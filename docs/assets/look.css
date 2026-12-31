@@ -457,7 +457,7 @@
 .kx-blood .kx-head a:hover { color: #fff; text-decoration-color: #fff; }
 .kx-iron .kx-head a { color: var(--ksbd-link-dark); text-decoration-color: currentColor; }
 
-.kx-steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.3rem; }
+.kx-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.3rem; }
 .kx-step {
   display: flex;
   flex-direction: column;
@@ -508,7 +508,7 @@
 }
 
 
-/* Lore: art tiles. Art is cropped from the official maps (tools/hero/crop_cards.py) */
+/* Lore: art tiles. The pictures are cut by tools/crop_art.py */
 .kx-tiles {
   display: grid;
   gap: 0.8rem;
@@ -535,7 +535,7 @@
   filter: saturate(0.9);
 }
 .kx-tile > div { display: grid; gap: 0.3rem; padding: 0.7rem 0.8rem 0.85rem; }
-.kx-tile h3 { margin: 0; font: 600 0.9rem/1.2 var(--kx-serif); letter-spacing: 0.02em; }
+.kx-tile h3, .md-typeset .kx-tile .kx-tile__name { margin: 0; font: 600 0.9rem/1.2 var(--kx-serif); letter-spacing: 0.02em; }
 .kx-tile p { margin: 0; font-size: 0.7rem; line-height: 1.5; color: var(--kx-mute); }
 .kx-tile:hover { border-color: var(--ksbd-red); color: var(--md-default-fg-color); box-shadow: 0 8px 24px #0000002a; }
 .kx-tile:hover img { transform: scale(1.06); filter: saturate(1.1); }
@@ -888,3 +888,80 @@
 .md-typeset .kx-up .kx-up__name { font-weight: 600; color: var(--kx-mute); }
 .md-typeset .kx-up--mastery .kx-up__name { color: var(--kx-gilt); }
 [data-md-color-scheme="default"] .md-typeset .kx-up--mastery .kx-up__name { color: #7a5410; }
+
+/* Pages as picture tiles on the Lore and Rules front pages (hooks/rule_cards.py):
+   the whole tile opens the page its name links to */
+.md-typeset .kx-pages { margin: 1em 0 1.6em; }
+.md-typeset .kx-tile p { margin: 0; }
+.kx-pages .kx-tile > p { line-height: 0; }
+.kx-pages .kx-tile:hover .kx-tile__name a { color: var(--ksbd-link-hover); }
+.md-typeset .kx-pages .kx-tile__name a { color: var(--md-default-fg-color); }
+.kx-pages .kx-tile__name a:first-child::after { content: ""; position: absolute; inset: 0; }
+.kx-pages .kx-tile__name a:not(:first-child), .kx-pages .kx-tile p:not(.kx-tile__name) a { position: relative; z-index: 1; }
+@media (max-width: 29.9375em) {
+  .kx-pages .kx-tile > p { flex: none; width: 38%; border-right: 2px solid var(--ksbd-red); }
+  .kx-pages .kx-tile img { width: 100%; height: 100%; min-height: 4.6rem; border-right: 0; }
+}
+
+/* Disciplines (hooks/discipline_page.py): a tile with its crest on the Path's
+   colour, and the same crest at the top of its page */
+.md-typeset .kx-discs { margin: 1em 0 2em; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+.md-typeset .kx-disc { flex-direction: row; align-items: stretch; color: var(--md-default-fg-color); scroll-margin-top: 4rem; }
+.kx-disc__crest { flex: none; display: grid; place-items: center; background: var(--band); color: var(--hue); }
+.kx-disc__crest svg { display: block; fill: currentcolor; }
+.kx-disc .kx-disc__crest { width: 4.6rem; border-right: 2px solid var(--hue); }
+.kx-disc .kx-disc__crest svg { width: 2.7rem; height: 2.7rem; }
+.kx-disc > div { flex: 1; align-content: center; }
+.kx-dischero .kx-wrap { grid-template-columns: minmax(0, 1fr) auto; }
+.kx-dischero .kx-disc__crest { order: 2; width: clamp(5.5rem, 20vw, 10rem); aspect-ratio: 1; border-radius: var(--kx-r); background: #00000033; }
+.kx-dischero .kx-disc__crest svg { width: 72%; height: 72%; }
+@media (max-width: 47.9375em) {
+  .kx-dischero .kx-wrap { grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 1rem; }
+  .kx-dischero .kx-disc__crest { order: 0; }
+}
+
+/* A relic's powers use the martial styles' cards, without a heading each */
+.md-typeset .kx-node .kx-node__name { margin: 0; font: 600 0.85rem/1.3 var(--kx-serif); }
+
+/* Foes (hooks/rule_cards.py): a box with the numbers in a row */
+.md-typeset .kx-foe {
+  --c: #7d7479;
+  margin: 1.4rem 0;
+  overflow: hidden;
+  border: 1px solid var(--kx-line);
+  border-top: 3px solid var(--c);
+  border-radius: var(--kx-r);
+  background: var(--kx-card);
+}
+.md-typeset .kx-foe--elite { --c: #8a63d2; }
+.md-typeset .kx-foe--standard { --c: #24786d; }
+.md-typeset .kx-foe--legend { --c: #c9962f; }
+.kx-foe__head { padding: 0.65rem 0.9rem 0.6rem; background: linear-gradient(100deg, color-mix(in srgb, var(--c) 30%, transparent), color-mix(in srgb, var(--c) 6%, transparent)); }
+.md-typeset .kx-foe__head h3, .md-typeset .kx-foe__head .kx-foe__name { margin: 0; font: 800 1.05rem/1.25 var(--kx-serif); }
+.md-typeset .kx-foe__head h3, .kx-foe__name { scroll-margin-top: 5rem; }
+.md-typeset .kx-foe__head .kx-foe__kind { margin: 0.15rem 0 0; font-size: 0.72rem; line-height: 1.4; }
+.kx-foe__stats { display: flex; flex-wrap: wrap; border-block: 1px solid var(--kx-line); }
+.kx-foe__stat { flex: 1 1 4.2rem; padding: 0.45rem 0.3rem 0.4rem; text-align: center; box-shadow: 1px 0 0 var(--kx-line), 0 1px 0 var(--kx-line); }
+.kx-foe__stat--wide { flex-grow: 2; }
+.md-typeset .kx-foe__stat b { display: block; font-size: 1.1rem; line-height: 1.2; }
+.kx-foe__stat span { font-size: 0.62rem; line-height: 1.3; color: var(--kx-mute); }
+.md-typeset .kx-foe > :not(.kx-foe__head, .kx-foe__stats) { margin-inline: 0.9rem; }
+.md-typeset .kx-foe > ul { margin-block: 0.5rem; }
+.md-typeset .kx-foe > p { margin-block: 0.6rem; }
+.md-typeset .kx-foe > :last-child { margin-bottom: 0.9rem; }
+
+/* A wide table of words on a phone (hooks/rule_cards.py): each row on its own,
+   with the column's name before what's in it */
+@media screen and (max-width: 47.9375em) {
+  .md-typeset .md-typeset__table:has(> [data-stack]) { display: block; }
+  .md-typeset [data-stack] thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .md-typeset [data-stack], .md-typeset [data-stack] tbody { display: block; }
+  .md-typeset [data-stack] tbody tr { display: flex; flex-wrap: wrap; gap: 0.15rem 1rem; padding: 0.6rem 0.8rem; }
+  .md-typeset [data-stack] tbody tr + tr { border-top: 1px solid var(--kx-line); }
+  .md-typeset [data-stack] tbody td { display: block; min-width: 0; padding: 0; border: 0; }
+  .md-typeset [data-stack] tbody td:first-child, [data-stack] .kx-long { flex: 1 0 100%; width: 100%; }
+  .md-typeset [data-stack] tbody td:first-child { font-size: 0.8rem; font-weight: 600; }
+  .md-typeset [data-stack] .kx-none { display: none; }
+  .md-typeset [data-stack] td[data-label]::before { content: attr(data-label) " "; margin-right: 0.3rem; font-size: 0.62rem; color: var(--kx-mute); }
+  .md-typeset [data-stack] .kx-long[data-label]::before { display: block; }
+}

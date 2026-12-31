@@ -4,58 +4,7 @@ title: Disciplines
 
 # Disciplines
 
-Your Discipline is your job in a fight. Each Path has four, and you pick one. Read the first lines under each name, choose the one that sounds like fun, and leave the rest of this page alone.
-
-| Path | Disciplines |
-| --- | --- |
-| [Iron](#iron) | [Belligerent Knight](#belligerent-knight), [Wall of Throne](#wall-of-throne), [Juggernaut](#juggernaut), [The Boss](#the-boss) |
-| [Edge](#edge) | [Cutter](#cutter), [Shadeside Knife](#shadeside-knife), [Duellist](#duellist), [The Hunter](#the-hunter) |
-| [Breath](#breath) | [Halo-Bearer](#halo-bearer), [Atru Mystic](#atru-mystic), [Iron Monk](#iron-monk), [The Master](#the-master) |
-| [Art](#art) | [White Hand](#white-hand), [Red Hand](#red-hand), [Word-Smith](#word-smith), [The Refined](#the-refined) |
-
-The big numbers under a Path are what it starts you with. Attributes, Tier and gear add to them. The box below them is the **Path mechanic**, which all four of its Disciplines share.
-
-Every Discipline has the same parts, and the label on each part says when it works:
-
-- **Always on** or **From the start**: its **core trait**, and any smaller traits. *Always on* works by itself. *From the start* is something you have, choose or use.
-- **While Halo is active**: its **Halo active effect**, which turns on at Halo 3 unless it names its own level.
-- **Signature**: its biggest move, which you can use at Halo 6. The [turn slot](combat.md#turn-slots) it spends comes after the word.
-- **Will rider** (Art only): how the Discipline changes the Will die.
-
-Below those is a card for each ability you can choose (eight for most). The card's colour and first line show its type, the flame in the corner is what it costs in Flame (for a Strike, on top of the wager), and its two talents and its mastery sit at the bottom.
-
-??? note "Design note"
-
-    Art has four Disciplines, one per colour of the Art that players can learn, and the Black Art is not a player option.
-
-    In Iron, Edge and Breath the Path mechanic is the same for all four Disciplines (December 2026, see [Characters](characters.md)). Anything that used to change it for one Discipline is gone, or is now one of that Discipline's own traits. Art still has a rider for each Discipline.
-
-    Every Discipline is for the character who has it, and none of them is a support class (December 2026). Each core trait, Halo active, Signature, ability and mastery has to help its owner more than any one ally, and still work with no ally there. At most one talent on an ability shares it. Support comes from [martial trees](styles.md) and the [Words of the Art](art.md), which anyone can learn.
-
-    A Halo active can name its own level, higher than 3, when it is worth more than the others (December 2026). *Battle Trance* is the first.
-
-    Flame is easiest to track when it only moves for something you chose to do. So a talent never adds a Flame gain to an ability that has none in its main text (December 2026). Some of those abilities now cost 1 Flame instead, and the talent makes them free.
-
-    A status that stops a foe acting has to cost something, or work once (December 2026). Prone can come free. Immobile needs a cost or a limit, such as 1 Flame, a trap, or once a turn. Sealed, Dazed and Stunned always cost Flame or work once a fight on each foe. A wager isn't a cost, because you make it anyway, and a Press can't miss, so anything free on a Press lands every turn. The Art Disciplines follow it too, but the spells in [Words of the Art](art.md) haven't been checked against it yet.
-
-## How a Discipline works
-
-- **Rung 1 (Tier I):** the core trait (and, for an Art Discipline, its Will rider), and **two abilities** from the list.
-- **Rung 2 (Tier II):** one more ability. Core traits have no upgrade of their own. Some Edge abilities improve theirs instead. You can't take the ones marked *(from rung 2)* before Tier II.
-- **Rung 3 (Tier III):** one more ability. Halo actives have no upgrade of their own.
-- **Rung 4 (Tier IV):** one ability's **mastery**, free, and one more ability.
-- **Rung 5 (Tier V):** one more ability, and you can start buying masteries.
-- Each ability has **two talents**, A and B. An ability comes without them, whether it was free or bought. You buy each talent separately, for **2 XP**, and you can have either, both or neither.
-- Each ability also has a **mastery**. The free one from rung 4 needs no talents. From Tier V you can buy others, for **6 XP** each. You need both of an ability's talents before you can buy its mastery, and there's no limit on how many you buy.
-- An active names the [turn slot](combat.md#turn-slots) it spends after its type (*Active · Strike*); gambits are Strikes (all but Feint, which uses your Press) and interrupts use your interrupt. A Signature, and a core trait or Halo active you use rather than one that is always on, carries the tag in its label.
-- More abilities from the list cost 3 XP each (see [Experience and trees](trees.md#experience-growing-between-tiers)). Actives and gambits take a loadout slot; passives and interrupts don't (you still use only one interrupt a round).
-
-??? note "Design note"
-
-    An ability used to come with one talent, and the other cost 3 XP. Since December 2026 each talent is bought on its own for 2 XP, and masteries can be bought at Tier V. Before, the one from rung 4 was the only one a character ever had. Characters made before the change keep the talents they had.
-
-    Each list has at least eight abilities, so a Tier V character holds six free ones and has still chosen what to leave out.
-
+Your Discipline is your job in a fight. Each Path has four, and you pick one. Read the line under each name, choose the one that sounds like fun, and open its page. You can leave the rest alone.
 
 ## Iron
 
@@ -409,6 +358,51 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 | **Whisper Doubt** | Active · Press (1 Flame) | Make a Press. The target also loses 2 Flame and its interrupt. | The target loses 3 Flame instead | It reaches Long | Its Strikes can't be Declared for the rest of the fight |
 | **Contract** | Active · Free | Once a fight for each foe, name one thing it must not do on its next turn, such as attack a certain ally. If it does, it becomes Exposed and owes you Debt. | Name two things | It lasts for the foe's next two turns | It's also Stunned on breaking it |
 | **Lovely Lie** | Interrupt (1 Flame) | When a foe attacks you or an ally at Close to you, it attacks an illusion instead: the attack misses. | The attacker is also Dazed | It protects allies within Short | Once a fight, it doesn't use your interrupt |
+
+## How a Discipline works
+
+- **Rung 1 (Tier I):** the core trait (and, for an Art Discipline, its Will rider), and **two abilities** from the list.
+- **Rung 2 (Tier II):** one more ability. Core traits have no upgrade of their own. Some Edge abilities improve theirs instead. You can't take the ones marked *(from rung 2)* before Tier II.
+- **Rung 3 (Tier III):** one more ability. Halo actives have no upgrade of their own.
+- **Rung 4 (Tier IV):** one ability's **mastery**, free, and one more ability.
+- **Rung 5 (Tier V):** one more ability, and you can start buying masteries.
+- Each ability has **two talents**, A and B. An ability comes without them, whether it was free or bought. You buy each talent separately, for **2 XP**, and you can have either, both or neither.
+- Each ability also has a **mastery**. The free one from rung 4 needs no talents. From Tier V you can buy others, for **6 XP** each. You need both of an ability's talents before you can buy its mastery, and there's no limit on how many you buy.
+- An active names the [turn slot](combat.md#turn-slots) it spends after its type (*Active · Strike*); gambits are Strikes (all but Feint, which uses your Press) and interrupts use your interrupt. A Signature, and a core trait or Halo active you use rather than one that is always on, carries the tag in its label.
+- More abilities from the list cost 3 XP each (see [Experience and trees](trees.md#experience-growing-between-tiers)). Actives and gambits take a loadout slot; passives and interrupts don't (you still use only one interrupt a round).
+
+??? note "Design note"
+
+    An ability used to come with one talent, and the other cost 3 XP. Since December 2026 each talent is bought on its own for 2 XP, and masteries can be bought at Tier V. Before, the one from rung 4 was the only one a character ever had. Characters made before the change keep the talents they had.
+
+    Each list has at least eight abilities, so a Tier V character holds six free ones and has still chosen what to leave out.
+
+## How to read a Discipline's page
+
+The big numbers under a Path are what it starts you with. Attributes, Tier and gear add to them. The box below them is the **Path mechanic**, which all four of its Disciplines share.
+
+Every Discipline has the same parts, and the label on each part says when it works:
+
+- **Always on** or **From the start**: its **core trait**, and any smaller traits. *Always on* works by itself. *From the start* is something you have, choose or use.
+- **While Halo is active**: its **Halo active effect**, which turns on at Halo 3 unless it names its own level.
+- **Signature**: its biggest move, which you can use at Halo 6. The [turn slot](combat.md#turn-slots) it spends comes after the word.
+- **Will rider** (Art only): how the Discipline changes the Will die.
+
+Its page also has a card for each ability you can choose (eight for most). The card's colour and first line show its type, the flame in the corner is what it costs in Flame (for a Strike, on top of the wager), and its two talents and its mastery sit at the bottom.
+
+??? note "Design note"
+
+    Art has four Disciplines, one per colour of the Art that players can learn, and the Black Art is not a player option.
+
+    In Iron, Edge and Breath the Path mechanic is the same for all four Disciplines (December 2026, see [Characters](characters.md)). Anything that used to change it for one Discipline is gone, or is now one of that Discipline's own traits. Art still has a rider for each Discipline.
+
+    Every Discipline is for the character who has it, and none of them is a support class (December 2026). Each core trait, Halo active, Signature, ability and mastery has to help its owner more than any one ally, and still work with no ally there. At most one talent on an ability shares it. Support comes from [martial trees](styles.md) and the [Words of the Art](art.md), which anyone can learn.
+
+    A Halo active can name its own level, higher than 3, when it is worth more than the others (December 2026). *Battle Trance* is the first.
+
+    Flame is easiest to track when it only moves for something you chose to do. So a talent never adds a Flame gain to an ability that has none in its main text (December 2026). Some of those abilities now cost 1 Flame instead, and the talent makes them free.
+
+    A status that stops a foe acting has to cost something, or work once (December 2026). Prone can come free. Immobile needs a cost or a limit, such as 1 Flame, a trap, or once a turn. Sealed, Dazed and Stunned always cost Flame or work once a fight on each foe. A wager isn't a cost, because you make it anyway, and a Press can't miss, so anything free on a Press lands every turn. The Art Disciplines follow it too, but the spells in [Words of the Art](art.md) haven't been checked against it yet.
 
 ## The Fated: a Nature anyone can take
 

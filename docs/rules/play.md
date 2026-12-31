@@ -7,6 +7,20 @@ hide:
 
 # Play a fight
 
+Pick a party and a fight, and play it against the computer. It runs in your browser, and there's nothing to install.
+
+**[Open the full-screen app](../app/index.md)** for the same fights with more room, which is best on a phone. New here? **[Play the battle tutorial](../app/index.md#tutorial)** first.
+
+<noscript><p>Play mode needs JavaScript.</p></noscript>
+
+<div id="ksbd-play" markdown="0"></div>
+
+<!-- ksbd-play -->
+
+## Before you start
+
+Pick a party of quick-start heroes from the [character creator](creator.md) at Tier I, II or III (or your own characters: see below), pick a fight from the [sample encounters](compendium/encounters.md) or build your own, and play it against the computer, with a party or solo. You choose who acts on your side's turn, the foes play themselves, and every roll is shown in the combat log. Tap an action, then tap the foe, ally or zone on the map you want to use it on. While it's picked, a card shows what it does, what it costs and your chance to hit. An action with no target has a button to use it instead (you can turn that step off on the setup screen). Actions are colour-coded: red attacks, purple gambits, blue support, teal movement, grey other. Your hero's resources sit above the actions: HP and vigor, Flame, Halo, Will, what's left of the turn, and once-a-fight powers. The name of each action appears over whoever is doing it, and when the computer is the one acting the fight stops a moment so you can read it before the dice are thrown. If the foes go too fast or too slow to follow, change the speed during the fight: it's in the menu on a phone, and at the top of the fight on this page. Nothing leaves your browser.
+
 !!! warning "Draft"
 
     This is a first version. It plays the draft rules and will change with them. It has the six quick-start heroes at Tiers I, II and III, ten compendium encounters, a fight builder with every foe in the compendium, a campaign builder and an arena.
@@ -28,14 +42,6 @@ hide:
     **[Fight smarter](../app/index.md#tutorial-2)**: the second battle tutorial, against two foes. It covers range, cover, statuses, the Feint and Shove gambits, hazards and Halo.
 
     All three tutorials are under Tutorial on the app's title screen. The battle tutorials are also at the top of the setup screen, and nothing from them carries over: your party, Wounds and any fight in progress stay as they were.
-
-Pick a party of quick-start heroes from the [character creator](creator.md) at Tier I, II or III (or your own characters: see below), pick a fight from the [sample encounters](compendium/encounters.md) or build your own, and play it against the computer, with a party or solo. You choose who acts on your side's turn, the foes play themselves, and every roll is shown in the combat log. Tap an action, then tap the foe, ally or zone on the map you want to use it on. While it's picked, a card shows what it does, what it costs and your chance to hit. An action with no target has a button to use it instead (you can turn that step off on the setup screen). Actions are colour-coded: red attacks, purple gambits, blue support, teal movement, grey other. Your hero's resources sit above the actions: HP and vigor, Flame, Halo, Will, what's left of the turn, and once-a-fight powers. The name of each action appears over whoever is doing it, and when the computer is the one acting the fight stops a moment so you can read it before the dice are thrown. If the foes go too fast or too slow to follow, change the speed during the fight: it's in the menu on a phone, and at the top of the fight on this page. Nothing leaves your browser.
-
-<noscript><p>Play mode needs JavaScript.</p></noscript>
-
-<div id="ksbd-play" markdown="0"></div>
-
-<!-- ksbd-play -->
 
 ## What the computer handles
 

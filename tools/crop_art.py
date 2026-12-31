@@ -58,20 +58,40 @@ for name, (source, box) in CROPS.items():
     os.makedirs(os.path.dirname(f"{OUT}/{name}"), exist_ok=True)
     im.save(f"{OUT}/{name}.jpg", quality=84, progressive=True)
 
-# The picture cards in the phone page lists (overrides/partials/phone-nav.html), cut
-# from the site pictures above and small enough to load quickly. 16:9, no lettering.
+# The picture cards on the home page, on the Lore and Rules front pages and in the phone
+# page lists (overrides/partials/phone-nav.html), cut from the site pictures above and
+# small enough to load quickly. 16:9, no lettering.
 MENU_SIZE = (440, 248)
 MENU = {
-    "cosmology": ("places/the-wheel", (110, 290, 790, 673)),
+    "cosmology": ("peoples/yisun", (17, 60, 297, 218)),
+    "wheel": ("places/the-wheel", (110, 290, 790, 673)),
     "places": ("places/yellow-city", (440, 345, 850, 576)),
     "peoples": ("peoples/four-peoples", (60, 60, 790, 471)),
     "seven": ("characters/the-seven", (250, 30, 610, 233)),
     "characters": ("characters/gog-agog", (0, 20, 382, 235)),
     "martial-arts": ("characters/white-chain-ki-rata", (58, 0, 474, 234)),
-    "creator": ("characters/maya-maybe-sword", (100, 60, 440, 251)),
+    "creator": ("characters/maya-maybe-sword", (100, 60, 420, 240)),
     "styles": ("characters/solomon-david", (60, 60, 540, 330)),
     "compendium": ("characters/jagganoth", (60, 60, 600, 364)),
     "play": ("play-app", (0, 0, 1280, 720)),
+    "history": ("characters/zoss-conquest", (60, 100, 620, 415)),
+    "factions": ("characters/four-orders-of-knights", (0, 150, 255, 293)),
+    "powers": ("martial-arts/krayu-mat-wing", (0, 80, 500, 361)),
+    "scripture": ("peoples/yis-and-un", (80, 95, 400, 275)),
+    "library": ("characters/meti-rat", (60, 195, 450, 414)),
+    "combat": ("characters/demiurges-fighting", (190, 40, 690, 321)),
+    "beyond-combat": ("characters/demiurges-golden-age", (0, 290, 400, 515)),
+    "power-scale": ("characters/metatron", (100, 20, 750, 386)),
+    "characters-rules": ("characters/zoss", (0, 40, 320, 220)),
+    "origins": ("peoples/four-peoples", (60, 640, 790, 1050)),
+    "disciplines": ("martial-arts/ki-rata-stance", (130, 130, 650, 422)),
+    "trees": ("martial-arts/ki-rata", (100, 0, 848, 421)),
+    "art": ("martial-arts/krayu-mat", (200, 0, 850, 366)),
+    "equipment": ("characters/jagganoth", (20, 380, 500, 650)),
+    "relics": ("characters/incubus", (180, 180, 500, 360)),
+    "keys": ("characters/maya-middle-army", (285, 20, 575, 183)),
+    "foes": ("characters/mammon", (20, 90, 475, 346)),
+    "quick-reference": ("characters/meti", (0, 40, 328, 225)),
 }
 
 os.makedirs(f"{OUT}/menu", exist_ok=True)

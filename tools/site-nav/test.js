@@ -1,5 +1,6 @@
 // Checks the phone navigation: the bottom bar, the full-screen page lists and
-// the "On this page" list (docs/assets/site-nav.js).
+// the "On this page" list (docs/assets/site-nav.js), then the cards the rules are
+// laid out in on a phone (hooks/discipline_page.py, hooks/rule_cards.py).
 //
 //   mkdocs build -d /tmp/site && python3 -m http.server 8123 -d /tmp/site &
 //   node tools/site-nav/test.js [http://localhost:8123]
@@ -74,6 +75,22 @@ function ok(cond, what) { if (!cond) failed++; console.log((cond ? "ok   " : "FA
       ok(await p.evaluate(() => { const b = document.querySelector("#kx-sheet [data-list]:not([hidden]) .kx-sheet__body"); return b && b.scrollWidth <= b.clientWidth; }), `${url} at ${w}px: ${t} fits`);
     }
   }
+  // cards and tiles
+  p = await at("/rules/disciplines/#duellist");
+  ok(await p.evaluate(() => { const r = document.getElementById("duellist").getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; }), "an old link to a Discipline lands on its tile");
+  ok((await p.locator(".kx-disc").count()) === 16, "there's a tile for all sixteen");
+  await p.locator("#duellist").click(); await p.waitForURL("**/disciplines/duellist/");
+  ok((await p.locator("h1").count()) === 1 && (await p.locator(".kx-part").count()) >= 3 && (await p.locator(".kx-abil").count()) >= 8, "it opens the Discipline's page, with its parts and abilities");
+  p = await at("/lore/");
+  await p.locator(".kx-pages .kx-tile").first().click({ position: { x: 20, y: 20 } }); await p.waitForURL("**/lore/cosmology/"); ok(true, "a tile's picture opens its page");
+  const cut = () => p.evaluate(() => [...document.querySelectorAll("article table")].filter((t) => { for (let e = t; e.tagName !== "ARTICLE"; e = e.parentElement) if (e.scrollWidth > e.clientWidth + 2) return true; }).length);
+  p = await at("/rules/relic-catalogue/"); ok((await cut()) === 0 && (await p.locator(".kx-node").count()) > 150, "relic powers are cards, with nothing cut off");
+  p = await at("/rules/origins/"); ok((await cut()) === 0, "a wide table of words fits a phone");
+  p = await at("/rules/compendium/legends/");
+  ok(await p.evaluate(() => { const f = [...document.querySelectorAll(".kx-foe")]; return f.length === 25 && f.every((x) => x.querySelectorAll(".kx-foe__stat").length >= 6 && x.querySelector("h3[id]")); }), "every named character has a boxed stat block");
+  p = await at("/rules/play/"); await p.waitForTimeout(500);
+  ok(await p.evaluate(() => document.getElementById("ksbd-play").getBoundingClientRect().top < innerHeight), "the game is on the first screen of Play a fight");
+
   await browser.close();
   console.log(failed ? failed + " failed" : "all passed");
   process.exit(failed ? 1 : 0);

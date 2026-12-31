@@ -1,0 +1,26 @@
+{% extends "main.html" %}
+
+{#- One Discipline's page (hooks/discipline_page.py cuts it out of
+    docs/rules/disciplines.md): a band in its Path's colour with its crest,
+    then its rules. The band holds the page's h1. -#}
+
+{% block tabs %}
+{{ super() }}
+{% set d = page.meta.disc %}
+<section class="kx-stylehero kx-dischero" style="--band:{{ d.band }};--hue:{{ d.hue }}">
+  <div class="kx-wrap">
+    <span class="kx-disc__crest">{{ d.crest }}</span>
+    <div>
+      <h1>{{ page.title }}</h1>
+      <p class="kx-stylehero__kind">{{ d.kind }}</p>
+      <p class="kx-lead">{{ d.lead }}</p>
+      <p class="kx-stylehero__links"><a href="{{ 'rules/disciplines/' | url }}">All Disciplines</a> <a href="{{ 'rules/creator/' | url }}">Make a character</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+  {% include "partials/actions.html" %}
+  {{ page.content }}
+{% endblock %}
