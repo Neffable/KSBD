@@ -622,7 +622,7 @@
 .kc-medges .mark.own { fill: #ffd98a; }
 .kc-medges .glow { fill: #ffc861; opacity: 0.45; }
 #ksbd-creator .shape .kc-mnode { align-items: center; justify-content: flex-start; gap: 0; padding: 4.5px 3px; overflow: visible; text-align: center; background: var(--s-pb); border: 1.5px solid var(--s-pl); border-radius: 5px; color: var(--s-ft); box-sizing: border-box; }
-#ksbd-creator .shape.flake .kc-mnode { justify-content: center; }
+#ksbd-creator .shape:is(.flake, .slash) .kc-mnode { justify-content: center; }
 #ksbd-creator .shape .kc-mnode b { font-size: 12px; line-height: 14px; }
 #ksbd-creator .shape .kc-mnode .k { font-size: 8px; line-height: 11px; font-weight: 700; letter-spacing: 0.08em; color: #e6bb58; }
 #ksbd-creator .shape .kc-mnode .x { font-size: inherit; color: #ffd35c; }
@@ -736,7 +736,7 @@
 #ksbd-creator .shape.disc.tall.named .kc-mnode b, #ksbd-creator .shape.disc.tall.named .kc-mnode.root b { font: 700 9.4px/10.5px var(--md-text-font-family, sans-serif); }
 #ksbd-creator .shape.disc.tall.named .kc-mnode .k { font-size: 6.5px; line-height: 8px; }
 #ksbd-creator .shape.disc.tall.named .kc-mnode.own::after { left: 2px; top: -1px; width: 14px; height: 14px; background: var(--s-ac); color: #14100e; font-size: 10px; line-height: 14px; display: block; text-align: center; }
-/* the Art of Cutting: the boxes lean with the cut, and those inside it are dark */
+/* the Art of Cutting: the boxes lean, and the keystones are dark */
 .kc-map.slash .kc-medges path.ln, .kc-map.slash .kc-medges path.near { opacity: 1; }
 #ksbd-creator .slash .kc-mnode, #ksbd-creator .slash .kc-mnode.cap { isolation: isolate; background: none; border-color: transparent !important; box-shadow: none; }
 #ksbd-creator .slash .kc-mnode::before { content: ""; position: absolute; inset: -1.5px; z-index: -1; transform: skewX(-9deg); background: var(--s-pb); border: 1.5px solid var(--s-pl); box-shadow: 1px 3px 5px #1a050680; }
@@ -755,12 +755,7 @@
 #ksbd-creator .slash .kc-mnode.own { background: none; box-shadow: none; }
 #ksbd-creator .slash .kc-mnode.own::before { background: var(--s-ob); border-color: #fff3cf; }
 #ksbd-creator .slash .kc-mnode.own::after { background: #1a0506; color: var(--s-ac); }
-#ksbd-creator .slash .kc-mchip.in { color: #ffd8b4; border-top-color: #ffffff59; }
-#ksbd-creator .slash .kc-mchip:hover, #ksbd-creator .slash .kc-mchip:focus-visible { color: inherit; }
-#ksbd-creator .slash .kc-mchip.lit { color: #4a1a10; border-top-color: #2a060859; }
-#ksbd-creator .slash .kc-mchip.own { color: #8d1212; font-weight: 800; }
 #ksbd-creator .slash.tall .kc-mnode .kx-need { top: -10px; font-size: 6.6px; line-height: 11px; }
-#ksbd-creator .slash.tall .kc-mchip { font-size: 7.9px; line-height: 10px; padding: 0; }
 #ksbd-creator .shape .kc-mname { position: absolute; left: 50%; top: calc(100% + 4px); transform: translateX(-50%); display: none; padding: 3px 7px; border: 1px solid #ff5a45; border-radius: 4px; background: #120e0c; color: #fff; font: 700 11px/1.2 var(--md-text-font-family, sans-serif); white-space: nowrap; }
 #ksbd-creator .shape .kc-mnode.sel .kc-mname { display: block; }
 #ksbd-creator .shape.tall .kx-need { font-size: 7px; }

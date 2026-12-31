@@ -440,12 +440,13 @@ SAID = {
         [P("foe", r=1, unbind=1)],
 
     # ---- styles: The Art of Cutting, Sword Law
-    "Afterimage becomes a passive": NOTE,
-    "It works once a round and no longer uses your interrupt": [irider("Afterimage", set={"free": "always", "once": "round"})],
-    "It still counts as an interrupt for Cut Between Moments": NOTE,  # as every free interrupt does
+    "Once a round, when an attack misses you, move one band away": [dict(x="int", on="missed", who="self", once="round", free="always", do=[dict(e="move", n=1)])],  # Already Gone
+    "This doesn't use your interrupt": NOTE,  # "free" above
+    "Once a round, when an attack misses you, your shade Presses the attacker with your bonus": [tag("shade", once="round")],  # The Shade Cuts
+    "This gives you no Flame but lowers its Guard by 2": NOTE,  # so does this
+    "This is on top of the one from Clean Line, and works without it": NOTE,  # lineUp
     "For this Strike, treat its Guard as 2 lower and deal +2 damage": [A(guardMinus=2, dmg=2)],
     "You can use this once per fight on each foe": [A(eachFoe=1)],
-    "Through the Guard treats the target's Guard as 3 lower instead of 2": [rider("Through the Guard", set={"guardMinus": 3})],
     "You gain 2 Flame, and your next Strike counts as your first of the fight again": [P("self", what="flame", n=2)],  # the sheathe does both
     "This also counts for any ability that triggers when you sheathe": NOTE,
     "While you're Bleeding, you have +1 Guard": [P("guard", n=1, **iff("bleeding"))],
@@ -455,7 +456,6 @@ SAID = {
     "Your first turn then has one action instead of two": NOTE,  # cutFirst does both
     "Once a fight, when a hit would defeat you, stay up at 1 HP until the end of your next turn": [tag("lifeCut", once="fight")],
     "At the start of that turn you gain 4 Flame, and your Strikes that turn can't miss": NOTE,  # lifeCut does it
-    "Cut the Thread makes the target lose 4 Flame instead of 2": [rider("Cut the Thread", set={"drain": 4})],
     "Once a round, when you use an interrupt, a foe at Close loses 1 Flame": [tag("cutMoment", once="round")],
     "Once a fight, study a foe you can see, however far away: you and your allies learn its Tier, Defense and Armor": [P("foe", r=9, learn="seam")],
     "Your next Strike that hits it this fight ignores its Armor": [hexed("foe", 9, "fight", P("pierceIn", n=99, uses=1, **iff("@me")))],

@@ -4949,6 +4949,37 @@ The second is the heroes' side: all twelve other Disciplines with no martial tre
 
 `python3 tools/combat-sim/winrates.py Art --fights 7680` runs the first, and `TUNE=foe_mages=artillery python3 tools/combat-sim/level.py Iron Edge Breath --fights 640` the second. Add `cant_parry=False` to `TUNE` for the old rule.
 
+## The Art of Cutting as crossing cuts
+
+Since 31 December 2026 the tree is straight cuts that cross, with 28 abilities where it had 35. *Ryam's Lesson*, *Guard Means Nothing*, *Never Fully Drawn*, *Sever the Distance*, *Unravel* and *Cut Between Moments* are gone, *Unbroken Stream* is part of *Meti's Infinite Edge*, and *Divide the Many* is called *Steady Grip*. Four upgrades became abilities of their own, because you can now reach them without what they used to improve: *Two Steps*, *Already Gone*, *The Shade Cuts* and *Ahead of the Blade*. *First Cut* ignores 2 Armor, up from 1.
+
+Each fighter spends the same XP on one way down the tree. Wins out of 100, 1,200 fights for each foe group:
+
+| Way down | Party I | II | III | IV | V | Alone I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| The three branches, before | 58 | 70 | 72 | 82 | 95 | 75 | 75 | 84 | 99 | 99 |
+| Down the left edge (damage) | 54 | 68 | 74 | 93 | 95 | 71 | 75 | 83 | 100 | 99 |
+| Left of the middle | 56 | 69 | 72 | 84 | 95 | 68 | 75 | 84 | 98 | 99 |
+| Down the middle (movement) | 53 | 61 | 57 | 60 | 82 | 64 | 67 | 60 | 65 | 88 |
+| Down the right edge (control) | 52 | 64 | 60 | 60 | 76 | 64 | 68 | 65 | 65 | 68 |
+| Sword Law, four ways | 58 to 61 | 66 to 73 | 67 to 74 | 75 to 81 | 88 to 93 | 76 to 81 | 70 to 87 | 75 to 84 | 81 to 96 | 94 to 99 |
+
+The harder fights of [Sword Law's test](#sword-law-as-six-swings):
+
+| Way down | Party IV | V | Alone IV | V |
+| --- | --- | --- | --- | --- |
+| The three branches, before | 16 | 39 | 91 | 96 |
+| Down the left edge (damage) | 30 | 40 | 98 | 97 |
+| Left of the middle | 17 | 40 | 90 | 96 |
+| Sword Law, four ways | 6 to 8 | 19 to 26 | 29 to 55 | 46 to 67 |
+
+- **Level with Sword Law up to Tier III, ahead from Tier IV,** for a fighter who goes down the left side. That's the aim for these two styles.
+- **The left edge is much stronger at Tier IV than before,** because *The Life Cut* and *Meti's Infinite Edge* now stand on the same cut.
+- **The second point of Armor hardly shows.** With *First Cut* at 1 Armor every number is within 2 points of these. Few foes in these fights wear enough for it to matter.
+- **The middle and the right look weak here, but most of what they do isn't played:** movement, reach, taking Flame, the gambits and the interrupts. Before, those branches weren't measured at all.
+
+`python3 tools/combat-sim/cutting_cuts.py 1200` runs it. Add `hard` for the second table and `form=1` for *First Cut* at 1 Armor.
+
 ## Still to test
 
 - Iron's Armor of 1 instead of 2: the win rates, and the gaps between Paths and between Iron's four Disciplines.

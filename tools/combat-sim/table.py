@@ -876,15 +876,14 @@ def cutter(T):
          'Balanced', 'Piercing', 'Blade at Rest')
     u.loadout = ['Draw and Cut']
     if T >= 3:
-        give(u, 'Through the Guard', 'All or Nothing', 'Divide the Many', 'Ahead of the Blade', 'Read the Line',
+        give(u, 'Through the Guard', 'All or Nothing', 'Steady Grip', 'Ahead of the Blade', 'Read the Line',
              'Cut the Arrow')
         u.loadout += ['Through the Guard']
         give(u, 'Return to the Scabbard')
         u.loadout += ['Return to the Scabbard']
     if T >= 5:
-        give(u, 'Cut Before the Bow', 'Never Fully Drawn')
-        give(u, 'Guard Means Nothing', "Meti's Infinite Edge", 'Unbroken Stream', 'Afterimage', 'Between Moments',
-             'The Shade Cuts', 'Imperceptible', 'Still Mind', 'Edge Sense',
+        give(u, 'Cut Before the Bow')
+        give(u, "Meti's Infinite Edge", 'Between Moments', 'Imperceptible', 'Still Mind', 'Edge Sense',
              'Draw and Cut mastery')
     return edge_ladder(u, T)
 
@@ -3570,7 +3569,7 @@ class Fight(foe_moves.Moves):
             notes.append('Momentum')
             use(a, 'Momentum')
         if a.has('First Cut'):
-            pen += 2 if a.has("Meti's Infinite Edge") else 1
+            pen += 2
         if a.has('Piercing'):
             pen += 1
         if a.has('Edge of Intent') and declare:

@@ -190,7 +190,7 @@ def _box(style, node):
 def _needs_links(needs, names):
     """What an ability needs, each name a link to its card."""
     link = lambda name: f'<a class="kx-node__to" href="#{"form-text" if name == "Form" else _node_id(name)}">{name}</a>'
-    return " or ".join(link(n) if n == "Form" or n in names else n for n in _plain(needs).split(" or "))
+    return " or ".join(link(n) if n == "Form" or n in names else n for n in re.split(r"(?<!\bAll) or ", _plain(needs)))
 
 
 def _cards(table, keystone, style, columns=None, names=()):

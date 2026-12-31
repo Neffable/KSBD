@@ -1057,11 +1057,8 @@ def iff(*c):
 UNTIL = r"(?: until the end of its next turn)?"
 LINKS = [
     # The Art of Cutting
-    (r"If you have more Flame than a foe once you've Pressed it, that Press gives two stacks of The Line", tag("cleanLine2")),
-    (r"When your Strike crits, it deals its damage twice", P("again", n=1, **iff("crit"))),
-    (r"Meti's Infinite Edge also triggers on any Declared Strike that hits", P("again", n=1, **iff("declared"))),
-    (r"The shade Afterimage leaves behind makes a Press against the attacker with your bonus, which gives you no Flame but lowers its Guard by 2",
-     irider("Afterimage", do=[dict(e="shadePress")])),
+    (r"If you have more Flame than a foe once you've Pressed it, gain a stack of The Line against it", tag("cleanLine2")),
+    (r"When your Strike crits, or a Declared Strike hits, it deals its damage twice", [P("again", n=1, **iff("crit")), P("again", n=1, **iff("declared"))]),
     # Sword Law
     (r"[Ww]hen your Strike hits, you may push the target one band", P("push", n=1, on="strike")),
     # both are in the creator's numbers (inStats), so play mode only adds them for the rest
@@ -1228,7 +1225,7 @@ LINKS = [
 CODED = {
     "Clean Line",
     "No Form at All",
-    "Two Steps", "Divide the Many", "No Hesitation",
+    "Two Steps", "Steady Grip", "No Hesitation",
     "Dedicated to Foolishness", "All or Nothing", "Still Mind",
     "Read the Line", "Swarm", "Resplendent Soul", "The Circle", "First Cut", "Pankration Hold", "Lizard Skin", "Borrowed Face",
     "Carried Off", "What Hatches", "Nobody Hears It Fall", "Second Heart", "The Other Throat",
