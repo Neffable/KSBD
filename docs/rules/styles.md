@@ -40,7 +40,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 
 ## How to read a tree
 
-**Reading a tree.** The Form is the root and is learned first. Each branch has a theme and its own list of nodes. A node's Tier is the lowest Tier that can buy it, and **Needs** says which nodes you must own first: "A or B" means either, "A + B" means both, and "Node (Tree)" is a node from another tree. In The Shadow Arts, "Moth clan" means you belong to it. A node costs its Tier + 2 XP: 3 at Tier I up to 7 at Tier V, and a keystone 2 more (see [Experience and trees](trees.md#experience-growing-between-tiers)). *Active* nodes take a loadout slot and name the [turn slot](combat.md#turn-slots) they spend (*Active · Strike*), *passive* nodes are [always on](#always-on), whichever Form you're in, *gambits* are new gambits only this style can use (cost in brackets), *interrupts* use your one interrupt a round and, like passives, are always ready without a loadout slot, *upgrades* add to the technique they name and never take a slot, and a *stance* is a second Form for its tree (see below). Each branch ends in a Tier IV **keystone**, the branch's biggest technique, and the capstone needs two keystones (three in Twenty Five Purities, one in Pilgrim Fist, Crashing Wave and Ki Rata, one with the tricks of six clans in The Shadow Arts, and any five wings in Krayu Mat). [Pankrash Circle Fighting](#pankrash-circle-fighting) has rings instead of branches: any two abilities on a ring open the next ring in, and all three keystones are on the innermost one. [Invincible Heavy Crashing Wave](#invincible-heavy-crashing-wave) has currents, and one of its four has no keystone. [Pattram Sword Hand](#pattram-sword-hand) has six limbs, and three of them have no keystone. Statuses are defined in [Combat](combat.md#statuses). Each tree has a **Tree diagram** box above its branches: open it to see the whole tree, with lines for what each node needs. **Big powers need Halo**: a capstone, and any Tier IV active that works once a fight or once a story, can only be used at Halo 6 or more (see [Combat](combat.md#halo)). Using one doesn't lower your Halo.
+**Reading a tree.** The Form is the root and is learned first. Each branch has a theme and its own list of nodes. A node's Tier is the lowest Tier that can buy it, and **Needs** says which nodes you must own first: "A or B" means either, "A + B" means both, and "Node (Tree)" is a node from another tree. In The Shadow Arts, "Moth clan" means you belong to it. A node costs its Tier + 2 XP: 3 at Tier I up to 7 at Tier V, and a keystone 2 more (see [Experience and trees](trees.md#experience-growing-between-tiers)). *Active* nodes take a loadout slot and name the [turn slot](combat.md#turn-slots) they spend (*Active · Strike*), *passive* nodes are [always on](#always-on), whichever Form you're in, *gambits* are new gambits only this style can use (cost in brackets), *interrupts* use your one interrupt a round and, like passives, are always ready without a loadout slot, *upgrades* add to the technique they name and never take a slot, and a *stance* is a second Form for its tree (see below). Each branch ends in a Tier IV **keystone**, the branch's biggest technique, and the capstone needs two keystones (three in Twenty Five Purities, one in Pilgrim Fist, Crashing Wave, Ki Rata and Vertigo Bullet, one with the tricks of six clans in The Shadow Arts, and any five wings in Krayu Mat). [Pankrash Circle Fighting](#pankrash-circle-fighting) has rings instead of branches: any two abilities on a ring open the next ring in, and all three keystones are on the innermost one. [Invincible Heavy Crashing Wave](#invincible-heavy-crashing-wave) has currents, and one of its four has no keystone. [Pattram Sword Hand](#pattram-sword-hand) has six limbs, and three of them have no keystone. Statuses are defined in [Combat](combat.md#statuses). Each tree has a **Tree diagram** box above its branches: open it to see the whole tree, with lines for what each node needs. **Big powers need Halo**: a capstone, and any Tier IV active that works once a fight or once a story, can only be used at Halo 6 or more (see [Combat](combat.md#halo)). Using one doesn't lower your Halo.
 
 **What you own is always on.** Every passive and interrupt you own, from every style, works in every Form and stance. So do their upgrades. Only what belongs to a Form itself changes with it: the Form's effect, and the nodes that say *Upgrade of* that Form or stance. You never check a list when you change.
 { #always-on }
@@ -106,7 +106,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 
     Attack tags let styles combo where the fiction says they should. The "best one" rule keeps a combo about breadth (new riders) rather than piling the same number twice, so the strongest single-style builds stay the ceiling.
 
-**Trees with a shape of their own.** Twenty Five Purities has a fourth branch, and its capstone asks for three keystones, each of which takes something from you for good. Pilgrim Fist is six roads that never meet again. Flying Snow is [a snowflake](styles/flying-snow.md#the-snowflake): start in the middle and grow outward along six matching arms. Crashing Wave is currents that meet and split on their way down, and each level works only once you've sunk that far. Krayu Mat is [an angel coming out of its armour](styles/krayu-mat-and-aguray-mat.md#the-way-out): you climb the middle, each stage opens two wings, and Aguray Mat goes down the other way. Pattram Sword Hand is [a low oak](styles/pattram-sword-hand.md#the-oak): the lower the limb, the earlier in a fight it helps you. The Shadow Arts is [a web](styles/the-shadow-arts.md#the-web): thirteen clans in a ring, and you start in yours. Five Elements Internal Technique is [a circle](styles/five-elements-internal-technique.md#the-circle): start at any element, and each one opens the next.
+**Trees with a shape of their own.** Twenty Five Purities has a fourth branch, and its capstone asks for three keystones, each of which takes something from you for good. Pilgrim Fist is six roads that never meet again. Flying Snow is [a snowflake](styles/flying-snow.md#the-snowflake): start in the middle and grow outward along six matching arms. Crashing Wave is currents that meet and split on their way down, and each level works only once you've sunk that far. Vertigo Bullet is [three grooves](styles/vertigo-bullet.md#the-grooves) that spiral out from the gun, with shortcuts between them. Krayu Mat is [an angel coming out of its armour](styles/krayu-mat-and-aguray-mat.md#the-way-out): you climb the middle, each stage opens two wings, and Aguray Mat goes down the other way. Pattram Sword Hand is [a low oak](styles/pattram-sword-hand.md#the-oak): the lower the limb, the earlier in a fight it helps you. The Shadow Arts is [a web](styles/the-shadow-arts.md#the-web): thirteen clans in a ring, and you start in yours. Five Elements Internal Technique is [a circle](styles/five-elements-internal-technique.md#the-circle): start at any element, and each one opens the next.
 
 ??? note "Design note"
 
@@ -1879,68 +1879,57 @@ A gun is a fist that arrives early. Gun Witches step inside your guard, put the 
 - **Circling.** You can also spend your free move to circle a foe at Close. It counts as moving one band for this style, but you stay in the band and don't need to Withdraw. You can't circle while something stops you moving.
 - **Spending it.** A Strike of yours that makes a foe's Vertigo fall to 0, hit or miss, doesn't get the Form's extra damage.
 
+**The grooves.** The tree is the inside of a gun barrel. Three grooves wind out from the muzzle, and the world stands round the rim.
+{ #the-grooves }
+
+- **Start at the gun and follow a groove outward.** Each ability opens the next one on its groove. Gold is the gun as a fist, teal makes foes dizzy, and red is the bullet with a will.
+- **A ricochet is a shortcut.** The first two abilities on every groove also open one further out on the groove beside it: the first opens the fourth, and the second opens the fifth. Gold bounces to teal, teal to red and red to gold.
+- **Any one keystone opens the capstone.** Nothing ever closes, so you can come back and follow another groove.
+
 ???+ info "Tree diagram"
 
     ![Vertigo Bullet tree diagram](tree-diagrams/vertigo-bullet.svg){ loading=lazy .ktree }
 
     [Open it full size](tree-diagrams/vertigo-bullet.svg).
 
-**Branch: The Gun Is a Fist** (arm's reach). Keystone **Point of Contact**.
+**Branch: The Gun Is a Fist** (gold: arm's reach). Keystone **Point of Contact**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Pistol-Whip** | Active · Press | Form | A Press at Close. On a hit, the target's Guard drops by 1 more. |
-| I | **Powder Burn** | Passive · Gun | Form | Your Strikes against foes at Close deal +1 damage. |
-| I | **Juggler's Hands** | Passive · Gun | Form | You can't be Disarmed. The first time each foe reaches 3 Vertigo in a fight, you have its weapon: it's Disarmed. |
-| II | **Muzzle to the Ribs** | Upgrade of *Powder Burn* | Powder Burn | Your Strikes against foes at Close also ignore 1 Armor. |
-| II | **Elbow, Barrel, Knee** | Upgrade of *Pistol-Whip* | Pistol-Whip | When Pistol-Whip hits, the target gains 1 Vertigo and takes a curse on its next attack. |
-| II | **Faster Than the Fist** | Interrupt | Pistol-Whip or Juggler's Hands | When a foe at Close attacks you, Press it first. |
-| III | **Both Barrels** | Active · Strike | Muzzle to the Ribs or Elbow, Barrel, Knee | Once a fight, a Strike at Close against a foe with 2 or more Vertigo. Its Vertigo falls to 0, and the Flame you wager counts twice for damage. |
-| III | **Reload on the Beat** | Upgrade of *Barrel to the Chest* | Juggler's Hands + Muzzle to the Ribs | Once a turn, when your gun Strike hits a foe at Close, it gains 1 Vertigo. |
-| III | **No Such Thing as a Fair Draw** | Passive · Gun | Faster Than the Fist + Pankration Hold ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | Once a turn, when you attack a Prone foe at Close, it gains 1 Vertigo. |
-| IV | **Point of Contact** | Passive · Gun | Both Barrels or Reload on the Beat or No Such Thing as a Fair Draw | Your Strikes at Close can't be answered by an interrupt. |
-| IV | **Second Barrel** | Upgrade of *Both Barrels* | Both Barrels | Both Barrels can be used twice a fight. |
+| I | **Pistol-Whip** | Active · Press | Form | A Press at Close. On a hit, the target's Guard drops by 1 more. From Tier II, when it hits, the target also gains 1 Vertigo and takes a curse on its next attack. |
+| I | **Powder Burn** | Passive · Gun | Pistol-Whip | Your Strikes against foes at Close deal +1 damage. From Tier II, they also ignore 1 Armor. |
+| II | **Faster Than the Fist** | Interrupt | Powder Burn | When a foe at Close attacks you, Press it first. |
+| II | **Juggler's Hands** | Passive · Gun | Faster Than the Fist or Round the Corner | You can't be Disarmed. The first time each foe reaches 3 Vertigo in a fight, you have its weapon: it's Disarmed. Once a turn, when your gun Strike hits a foe at Close, it gains 1 Vertigo. |
+| III | **Both Barrels** | Active · Strike | Juggler's Hands or Call the Shot | Once a fight, a Strike at Close against a foe with 2 or more Vertigo. Its Vertigo falls to 0, and the Flame you wager counts twice for damage. From Tier IV, you can use Both Barrels twice a fight. |
+| IV | **Point of Contact** | Passive · Gun | Both Barrels | Your Strikes at Close can't be answered by an interrupt. |
 
-**Branch: Which Way Is Up** (vertigo). Keystone **The Room Spins**.
+**Branch: Which Way Is Up** (teal: vertigo). Keystone **The Room Spins**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Spin Step** | Passive | Form | Once a turn, after a Press, move one band, ignoring Withdraw, or circle. It counts as moving a band for this style. |
-| I | **Turn Them Round** | Active · Press | Form | A Press at Close that also gives the target 1 Vertigo. You can push it one band and go with it. |
-| I | **Off the Wall** | Passive | Form | On a turn you've moved a band, you get +1 Defense until your next turn. |
-| II | **Where Did She Go** | Passive | Spin Step or Off the Wall | Moving away from a foe with any Vertigo ignores Withdraw. |
-| II | **Slide Under** | Interrupt | Off the Wall | When an attack misses you, move one band away. The attacker gains 1 Vertigo. |
-| II | **Sick to the Stomach** | Upgrade of *Barrel to the Chest* | Turn Them Round or Spin Step | A foe with 2 or more Vertigo also takes a curse on attacks against you. |
-| II | **Lost Their Footing** | Upgrade of *Turn Them Round* | Turn Them Round | A foe that already has 2 or more Vertigo is also Prone. |
-| III | **Shoot From the Fall** | Passive · Gun | Where Did She Go + On One Leaf ([Flying Snow](#flying-snow)) | On a turn you've moved two or more bands, the Vertigo your Form gives is 1 more. |
-| III | **Which Way Is Down** | Gambit (3 Flame) | Sick to the Stomach or Lost Their Footing | Against a foe with 3 Vertigo: it's Stunned, and its Vertigo falls to 0. It takes the place of your Press, not your Strike. Once a fight on each foe. |
-| III | **Wrong One** | Interrupt | Slide Under or Sick to the Stomach | When a foe with 2 or more Vertigo misses you, a foe at Close to it takes damage equal to your Tier. If there's nobody there, the attacker takes it. |
-| III | **It's Catching** | Upgrade of *Barrel to the Chest* | Sick to the Stomach | When you drop a foe, its Vertigo passes to another foe within Short of it. |
-| IV | **The Room Spins** | Upgrade of *Barrel to the Chest* | Which Way Is Down or Wrong One or It's Catching | When you give a foe Vertigo by moving and attacking, every other foe at Close to it gains 1 too. |
-| IV | **Nobody Left Standing** | Upgrade of *Barrel to the Chest* | The Room Spins | Foes with 3 Vertigo can't use interrupts against you. |
+| I | **Turn Them Round** | Active · Press | Form | A Press at Close that also gives the target 1 Vertigo. You can push it one band and go with it. From Tier II, a foe that already has 2 or more Vertigo is also Prone. |
+| I | **Spin Step** | Passive | Turn Them Round | Once a turn, after a Press, move one band, ignoring Withdraw, or circle. It counts as moving a band for this style. On a turn you've moved a band, you get +1 Defense until your next turn. From Tier II, moving away from a foe with any Vertigo ignores Withdraw. |
+| II | **Slide Under** | Interrupt | Spin Step | When an attack misses you, move one band away. The attacker gains 1 Vertigo. From Tier III, if the attacker already had 2 or more, a foe at Close to it also takes damage equal to your Tier. If there's nobody there, the attacker takes it. |
+| II | **Sick to the Stomach** | Upgrade of *Barrel to the Chest* | Slide Under or Pistol-Whip | A foe with 2 or more Vertigo also takes a curse on attacks against you. From Tier III, when you drop a foe, its Vertigo passes to another foe within Short of it. |
+| III | **Which Way Is Down** | Gambit (3 Flame) | Sick to the Stomach or Powder Burn | Against a foe with 3 Vertigo: it's Stunned, and its Vertigo falls to 0. It takes the place of your Press, not your Strike. Once a fight on each foe. |
+| IV | **The Room Spins** | Upgrade of *Barrel to the Chest* | Which Way Is Down | When you give a foe Vertigo by moving and attacking, every other foe at Close to it gains 1 too. Foes with 3 Vertigo can't use interrupts against you. |
 
-**Branch: A Bullet with a Will** (will). Keystone **Will in the Bullet**.
+**Branch: A Bullet with a Will** (red: will). Keystone **Will in the Bullet**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Call the Shot** | Passive · Gun | Form | Your first Strike each fight gets +1 boon. |
 | I | **Round the Corner** | Passive · Gun | Form | Your bullets curve. While a foe is at Close to you, your gun Strikes can hit any other foe within Short as if it were at Close, and they ignore cover. |
-| I | **Old Argument** | Passive | Form | +1 to clashes of wills against anyone with more Flame than you. |
-| II | **Say It and Fire** | Upgrade of *Call the Shot* | Call the Shot | You also get +1 boon on Declared Strikes against a foe with any Vertigo. |
-| II | **Past Your Ear** | Passive · Gun | Round the Corner or Call the Shot | When your gun Strike misses a foe, it gains 1 Vertigo. |
-| II | **Bullet Meets Bullet** | Interrupt | Round the Corner or Old Argument | When a foe attacks you, from any distance, it takes a curse on that attack. If the attack misses, the attacker gains 1 Vertigo. |
-| III | **Through One, Into the Next** | Upgrade of *Round the Corner* | Round the Corner | Once a round, when your Strike hits, another foe at Close to the target takes damage equal to half your Tier (rounded up) and gains 1 Vertigo. |
-| III | **Fire Without Looking** | Active · Strike | Round the Corner or Past Your Ear or Bullet Meets Bullet | Once a fight, a Strike at Close against a foe with 3 Vertigo that ignores Guard and Armor and can't be clashed. Its Vertigo falls to 0. |
-| III | **The Argument** | Upgrade of *Old Argument* | Old Argument + Steel ([Words of the Art](art.md#steel)) | A foe that clashes with you gains 1 Vertigo, win or lose. |
-| III | **Still in the Air** | Passive · Gun | Say It and Fire + Round the Corner | When your gun Strike misses, the bullet finds its way back: the target takes damage equal to your Tier at the start of its next turn. |
-| IV | **Will in the Bullet** | Passive | Through One, Into the Next or Fire Without Looking or The Argument or Still in the Air | Art users can't turn your bullets aside: they carry your will, as a sword would. |
-| IV | **It Knows Your Name** | Upgrade of *Will in the Bullet* | Will in the Bullet | Once a fight, when a Strike of yours misses, keep all the Flame you wagered. |
+| I | **Call the Shot** | Passive · Gun | Round the Corner | Your first Strike each fight gets +1 boon. |
+| II | **Bullet Meets Bullet** | Interrupt | Call the Shot | When a foe attacks you, from any distance, it takes a curse on that attack. If the attack misses, the attacker gains 1 Vertigo. |
+| II | **Past Your Ear** | Passive · Gun | Bullet Meets Bullet or Turn Them Round | When your gun Strike misses a foe, it gains 1 Vertigo. From Tier III, the bullet also finds its way back: the target takes damage equal to your Tier at the start of its next turn. |
+| III | **Fire Without Looking** | Active · Strike | Past Your Ear or Spin Step | Once a fight, a Strike at Close against a foe with 3 Vertigo that ignores Guard and Armor and can't be clashed. Its Vertigo falls to 0. |
+| IV | **Will in the Bullet** | Passive | Fire Without Looking | Art users can't turn your bullets aside: they carry your will, as a sword would. Once a round, when your Strike hits, the bullet goes on: another foe at Close to the target takes damage equal to half your Tier (rounded up) and gains 1 Vertigo. |
 
-**Capstone (Tier V, two keystones):** **The World Turns Round the Gun** · Strike: once a fight, you stop turning and the world does it for you. Every foe within Medium has 3 Vertigo. Then make a Strike that counts as Declared, ignores Armor, and can't be answered by an interrupt.
+**Capstone (Tier V, one keystone):** **The World Turns Round the Gun** · Strike: once a fight, you stop turning and the world does it for you. Every foe within Medium has 3 Vertigo. Then make a Strike that counts as Declared, ignores Armor, and can't be answered by an interrupt.
 
 ??? note "Design note"
 
-    The lore gives Vertigo Bullet two lines: guns work in arm's reach as precise melee weapons, and a master never has to stop to reload. The Form is those two lines, written for these rules. The Gun Witches as its practitioners are this game's choice; the lore doesn't say who uses it. Vertigo comes from the style's name, and it's the only thing to count: every branch gives it, uses it or spends it. The fist spends it on one heavy Strike, the spinner on their feet leaves foes unable to stand or answer, and a bullet with a will curves while you stay at arm's reach. *Will in the Bullet* answers the old argument that a sword carries its wielder's will and a bullet doesn't. A gunfighter gives up nothing to load, so the free move that everyone else spends on reloading is the one a Vertigo Bullet fighter spends on circling. Guns and bows stay separate: [Shivering Arrow](#shivering-arrow) is for great bows only, and nothing in either tree works with, or needs a node from, the other.
+    The lore gives Vertigo Bullet two lines: guns work in arm's reach as precise melee weapons, and a master never has to stop to reload. The Form is those two lines, written for these rules. The Gun Witches as its practitioners are this game's choice; the lore doesn't say who uses it. Vertigo comes from the style's name, and it's the only thing to count: every branch gives it, uses it or spends it. The fist spends it on one heavy Strike, the spinner on their feet leaves foes unable to stand or answer, and a bullet with a will curves while you stay at arm's reach. *Will in the Bullet* answers the old argument that a sword carries its wielder's will and a bullet doesn't. A gunfighter gives up nothing to load, so the free move that everyone else spends on reloading is the one a Vertigo Bullet fighter spends on circling. Guns and bows stay separate: [Shivering Arrow](#shivering-arrow) is for great bows only, and nothing in either tree works with, or needs a node from, the other. On 31 December 2026 the branches became [three grooves that spiral out from the gun](playtest.md#vertigo-bullet-as-a-spiral), and 36 abilities became 18. A barrel's grooves are what make a bullet spin, and they're all alike, so each groove has the same six steps and the same two ricochets.
 
 ## Rider of the Endless Path
 

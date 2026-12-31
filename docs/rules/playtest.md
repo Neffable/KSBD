@@ -4207,6 +4207,35 @@ Wins in 100, in the same fights. Each fighter fought 1,500 times in each kind of
 
 `python3 tools/combat-sim/howl_moon.py 1500` runs the table for both trees. `howl.py` still plays the branches one by one.
 
+## Vertigo Bullet as a spiral
+
+On 31 December 2026 [Vertigo Bullet](styles.md#vertigo-bullet) became three grooves that spiral out from the gun. Each ability opens the next on its groove, the first two on each groove also open one on the groove beside it, and any one keystone opens the capstone. Of its 36 abilities 18 are left: twelve went into others and six are gone. That gives more for the same XP, so the test compares fighters with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form.
+
+Wins in 100, in the same fights. Each fighter fought 900 times in each kind of fight, which is good to about 2 points.
+
+| Fighter | Party I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Gold first, now | 53 | 67 | 69 | 77 | 88 |
+| The Gun Is a Fist branch, before | 56 | 68 | 64 | 70 | 85 |
+| Teal first, now | 56 | 66 | 69 | 76 | 88 |
+| Which Way Is Up branch, before | 57 | 67 | 64 | 71 | 86 |
+| Red first, now | 54 | 66 | 69 | 81 | 93 |
+| A Bullet with a Will branch, before | 54 | 69 | 72 | 76 | 89 |
+| Red, then a ricochet into gold, now | 55 | 66 | 75 | 82 | 91 |
+| The best mix of branches, before | 60 | 69 | 70 | 78 | 90 |
+| Sword Law | 68 | 73 | 71 | 72 | 85 |
+| Art of Cutting | 57 | 68 | 76 | 78 | 97 |
+
+- **The best way out is about as strong as the best mix was.** It's within 5 points at every Tier: 5 behind at Tier I, 5 ahead at Tier III and 4 ahead at Tier IV.
+- **Every groove alone beats its old branch at Tiers IV and V,** by 2 to 7 points.
+- **Fighting alone,** the best way out wins 75, 85, 86, 99 and 100 in 100, against 77, 86, 87, 92 and 98 before.
+- **Two abilities were too strong to fold in.** *Say It and Fire* gave red 4 points more, so it's gone. *Through One, Into the Next* gave 3 more on a Tier I ability, so it went into *Will in the Bullet*.
+- **What to lower first.** If red runs away with your fights, take the curse off *Bullet Meets Bullet* at any distance but Close.
+- **The quickest way to the capstone is 40 XP** with the Form, or 32 with a ricochet (49 before).
+- **Not played by the script:** pushes, cover, *Round the Corner*'s curve, *Faster Than the Fist* and the capstone.
+
+`python3 tools/combat-sim/vertigo_spiral.py 900` runs the table for both trees. `vertigo.py` still plays the branches one by one.
+
 ## Flying Snow as a snowflake
 
 On 31 December 2026 the three branches of [Flying Snow](styles.md#flying-snow) became [a snowflake](styles/flying-snow.md#the-snowflake): six arms of four abilities round the Form, joined by a ring at Tier II. Of its 31 abilities 24 are left. Five went into others and two are gone. Three got stronger to become keystones: *Light Again*, *Storm Rider* and *Laughing All the Way*.
