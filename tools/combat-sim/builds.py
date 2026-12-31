@@ -3823,7 +3823,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if getattr(a, 'stopped', False) and m.get('hold') or getattr(a, 'winged', 0):
                     break_focus(a)  # Stop Time, Wings on the Breath: a miss breaks your focus
                 if m.get('miss_dmg') and not clashed and t.alive():
-                    wrist = (a.T + 1) // 2 if m['miss_dmg'] == 'half' else a.T
+                    wrist = a.Edge + sim.dmg_bonus(a) if m['miss_dmg'] == 'bonus' else (a.T + 1) // 2 if m['miss_dmg'] == 'half' else a.T
                     take(t, max(0, wrist - max(0, armor_t - m.get('pen', 0))))  # Loose Wrists
                 if clashed:
                     a.F = 0

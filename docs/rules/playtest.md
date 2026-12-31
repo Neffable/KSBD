@@ -4382,22 +4382,23 @@ Wins in 100. Each fighter fought 1,500 times in each kind of fight, which is goo
 
 | Fighter | Party I | II | III | IV | V | Alone I | II | III | IV | V |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Blue side first, now | 68 | 74 | 76 | 78 | 88 | 86 | 84 | 90 | 97 | 97 |
+| Blue side first, now | 68 | 74 | 74 | 79 | 88 | 86 | 84 | 90 | 97 | 99 |
 | Command branch, before | 66 | 73 | 75 | 81 | 88 | 86 | 84 | 89 | 96 | 96 |
-| Red middle first, now | 68 | 74 | 74 | 79 | 87 | 85 | 83 | 90 | 95 | 97 |
+| Red middle first, now | 68 | 74 | 75 | 83 | 89 | 85 | 82 | 90 | 98 | 98 |
 | Weight branch, before | 66 | 70 | 74 | 74 | 88 | 86 | 83 | 90 | 90 | 97 |
-| Green side first, now | 64 | 72 | 65 | 73 | 87 | 82 | 80 | 77 | 76 | 85 |
+| Green side first, now | 64 | 72 | 65 | 78 | 90 | 82 | 80 | 76 | 91 | 93 |
 | Shape branch, before | 64 | 71 | 69 | 72 | 86 | 85 | 82 | 81 | 78 | 79 |
-| A mix, now | 67 | 74 | 73 | 79 | 88 | 85 | 82 | 90 | 96 | 96 |
+| A mix, now | 67 | 74 | 72 | 83 | 89 | 85 | 81 | 90 | 99 | 98 |
 | The best mix of branches, before | 67 | 75 | 76 | 77 | 87 | 87 | 86 | 92 | 94 | 96 |
 | Art of Cutting | 58 | 69 | 76 | 78 | 96 | 75 | 75 | 86 | 86 | 98 |
 
 - **The Form only gives damage now.** Later the same day *Law of Shape* became +3 damage with Bladed attacks and the lost Flame, and nothing else. It used to give +2 damage (+3 from Tier III), 1 HP per Tier, +1 to hit after a turn with a Strike, and a push. The HP is in *Never Step Back* and *Crowd Is a Wall*, the +1 to hit is in *No Hesitation* and the push is in *Step Through*. The "now" rows count this.
-- **The best way forward is as strong as the best mix was,** within about 2 points at every Tier.
-- **The red middle gains the most in a party,** about 4 at Tiers II and IV. That brings it level with the blue side. If it's too much at your table, let *Splitting Blow* wait until Tier V to count twice.
-- **The green side is still the weakest from Tier III,** and 4 behind the old Shape branch there. Without the HP in *Crowd Is a Wall* it lost about 5 more at Tier IV. It leans on *Cleaving Line* and on hazards, which the script doesn't play.
+- **A new red keystone, and no ignoring Armor.** The same day *The Hand Becomes the Sword* made way for *It Does What It Was Made For*, because it was Pattram Sword Hand's idea. A Bladed Strike that misses still deals your damage bonus, minus Armor. *Let Us Cut God*, *Fill Him with Death* and the capstone no longer ignore Armor, which belongs to the Art of Cutting. The "now" rows count all of it.
+- **Up to Tier III it's close to the best mix before,** within about 5 points. Losing the 1 Armor costs a mix about 1 of them.
+- **Tier IV gains the most from the keystone,** about 4 to 5 in a party. A mix wins 83, where the best mix before won 77 and the Art of Cutting 78. If that's too much at your table, let a miss deal your Tier instead: that takes 2 to 3 off.
+- **The green side is still the weakest at Tier III,** 4 behind the old Shape branch. From Tier IV it can reach the red keystone, and it catches up. It leans on *Cleaving Line* and on hazards, which the script doesn't play.
 - **The quickest way to the capstone is 38 XP** with the Form (50 before), because one keystone can lead to the next. It still waits for Tier V.
-- **Not played by the script:** pushes, movement, hazards, cover, being knocked Prone, *Weight of the Blade*'s interrupt, *Let Us Cut God* against higher Tiers, *The Hand Becomes the Sword*, ignoring Armor after *Fill Him with Death*, and the capstone.
+- **Not played by the script:** pushes, movement, hazards, cover, being knocked Prone, *Weight of the Blade*'s interrupt, *Let Us Cut God* against higher Tiers, and the capstone.
 
 `python3 tools/combat-sim/sword_swings.py 1500` runs the table for both trees. `sword_law.py` still plays the branches one by one.
 
