@@ -1196,7 +1196,7 @@ SWING_SPAN = [[(i, i + 1) for i in range(5)] for _ in range(5)] + [[(0, 3), (3, 
 for _i in (1, 3):
     SWING_SPAN[_i].insert(0, (-.95, 0))
     SWING_SPAN[_i + 1].append((5, 5.95))
-SWING_LEAN, SWING_WIDE = (1.45, .95, .95, .95, .95, .45), 6.9  # where each swing's first column starts, so that a step leans the way it goes, and how wide the tree is, in columns
+SWING_LEAN, SWING_WIDE = (.95,) * 6, 6.9  # where each swing's first column starts (all in the middle), and how wide the tree is, in columns
 SWING_COLOURS = {"blue": "#7fb0dc", "purple": "#b79be0", "red": "#dd6457", "orange": "#dc9a4e", "green": "#8dbb74"}  # one for each column, in order
 SWING_FORM = "#dcb04c"  # and for what makes the Form stronger
 
@@ -1277,7 +1277,7 @@ def _swings(t, tall, host):
     for i, ahead in enumerate(SWING_AHEAD):
         for c, to in ahead:
             lean = 1 if at(i + 1, ang(to + .5, i + 1), 0)[0] > at(i, ang(c + .5, i), 0)[0] else -1
-            near = 34 if 0 < i < 4 and to != c else -16  # these swings have their columns in line, so the step between them is a whole one
+            near = 34 if to != c else -16  # a step to the next column leans further than one straight ahead
             p, q = at(i, ang(c + .5, i) + lean * near / R, -9), at(i + 1, ang(to + .5, i + 1) - lean * (near + 41 if near > 0 else 25) / R, deep[i + 1] + 9)
             art += arrow(p, q, gold if i == 4 else bone)
             way(main[i][c][0], main[i + 1][to // 3 if i == 4 else to][0], p, q, i == 4)
@@ -1318,7 +1318,7 @@ def _swings(t, tall, host):
             over += f'<g transform="translate({_d(x, y)}) rotate({math.degrees(a):.1f}) scale({f * (1.7 if tall else 1)} {1.7 if tall else 1})"><path d="M-8 -10L11 0L-8 10L-3 0Z" fill="{gold}" stroke="{dark}" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/></g>'
             way(one, two, at(i, a - f * .02, h - 20), at(i, a + f * .02, h - 20))
             edges[-1]["flat"] = True  # along the swing: the two touch, so there is no way to draw
-        a = ang(2.75 if i == 5 else -.3 if i in (1, 3) else 5.3 if i in (2, 4) else (3.93 if tall else 3.97) if f < 0 else 1.05 if tall else 1, i)  # clear of the arrows
+        a = ang(2.75 if i == 5 else -.3 if i in (1, 3) else 5.3 if i in (2, 4) else (3.93 if tall else 3.97) if f < 0 else .22, i)  # clear of the arrows
         x, y = at(i, a, -18)
         tier = f"TIER {ROMAN[SWING_TIER[i]]}"
         over += f'<g transform="translate({_d(x, y)}) rotate({math.degrees(a):.1f})">' + say(0, 0, tier + " \u27f6" if f > 0 else "\u27f5 " + tier if f < 0 else tier, 23 if tall else 18, "#d8c9ab", 600, f'letter-spacing="{1 if tall else 2}" stroke="{dark}" stroke-width="5" paint-order="stroke" stroke-linejoin="round" ') + "</g>"
