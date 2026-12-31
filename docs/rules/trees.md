@@ -25,7 +25,7 @@ That comes to about 3–5 XP a session.
 
 | Purchase | Cost | Limit |
 | --- | --- | --- |
-| A tree node (martial style) | Its Tier + 2 XP: **3** at Tier I, **4** at II, **5** at III, **6** at IV, **7** at V. A keystone costs 2 more (**8**) | Its Tier can't be above your Tier; needs a manual or teacher |
+| A tree node (martial style) | Its Tier + 2 XP: **3** at Tier I, **4** at II, **5** at III, **6** at IV, **7** at V. A keystone costs 2 more (**8**). Two styles' Forms cost some peoples 1 to 4 more (see [Soul flame](styles.md#soul-flame)) | Its Tier can't be above your Tier; needs a manual or teacher |
 | A Word of the Art, deepening a Word, or a working | 3 XP | See [Words of the Art](art.md) for their Tiers |
 | An ability of [the art of Space](art.md#the-art-of-space), or a [crossing](art.md#crossings) | Its Tier + 2 XP. A keystone costs 2 more (**8**) | Its Tier can't be above your Tier; needs the Words it names |
 | An extra Discipline ability | 3 XP | From your Discipline's list |
