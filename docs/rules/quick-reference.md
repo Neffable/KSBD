@@ -96,7 +96,7 @@ Roll a d6 for each dot in the action and each dot in the Attribute that fits, an
 | **Passive** | An ability that's always on |
 | **Path** | Your role in a fight: Iron, Edge, Breath or Art ([Characters](characters.md#the-seven-layers)) |
 | **Push, pull** | Moves someone one band: a push away from you, a pull toward you. Pushing someone into a hazard hurts them ([Range bands](combat.md#range-bands)) |
-| **What you hold** | You have two hands. Beside your weapon: a shield (+1 Defense), a second weapon (its tags too), a held relic (its powers), or nothing (items cost no free move). Swapping costs your free move ([Equipment](equipment.md#what-you-hold)) |
+| **What you hold** | You have two hands. Beside your weapon: a shield (+1 Defense), a second weapon (its tags count only if it's Paired; change which is your main one for free at the start of your turn), a held relic (its powers), or nothing (items cost no free move). Swapping costs your free move ([Equipment](equipment.md#what-you-hold)) |
 | **Relic** | A weapon or object with powers of its own that grow with you ([Relics](relics.md)) |
 | **Resonant** | A relic made for someone like you. You get the extra written after "Resonant:" in its powers ([Resonance](relics.md#resonance)) |
 | **Rung** | A step of your Discipline. Your rung is the same as your Tier ([How a Discipline works](disciplines.md#how-a-discipline-works)) |

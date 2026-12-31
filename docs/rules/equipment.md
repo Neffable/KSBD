@@ -35,19 +35,23 @@ You have two hands. Everything you hold fills one of them, or both. Your weapon 
 | --- | --- |
 | **A Two-handed weapon** | +1 damage. Both hands are full |
 | **A weapon and a shield** | +1 Defense |
-| **Two weapons** | Every attack has the tags of both, and the [attack tags](#attack-tags) of both |
+| **Two weapons** | Your main weapon's benefits. If the second one is **Paired**, its tags count too |
 | **A weapon and a held relic** | The relic's powers, which only work while you hold it (see [Relics](relics.md#attunement)) |
 | **A weapon and an empty hand** | Using a [one-use item](#consumables) doesn't cost your free move |
 
 - **Swapping** what you hold costs your free move. You can change both hands at once, but only to things you're carrying.
-- **Two weapons.** Pick which one is your main weapon: it sets your size, to hit, damage and reach. The second one only adds its tags. It can't be Two-handed, and both have to be melee weapons, or both ranged. The same tag on both counts once.
+- **Two weapons.** One is your main weapon, and you attack with that one: its size, to hit, damage, reach and tags. The second one adds nothing, unless it has the Paired tag. Then its tags and [attack tags](#attack-tags) count on every attack too. The same tag on both counts once, and Thrown only lets you throw the weapon that has it.
+- **Changing your main weapon** to the other one in your hands is free at the start of your turn, before you move or act.
+- **What can be a second weapon:** anything that isn't Two-handed. Both have to be melee weapons, or both ranged.
+- **A relic weapon** can go in either hand. Its powers work while you hold it, and its +1 damage counts while it's your main weapon.
+- **A shield** always works, whichever weapon you use.
 - **Bare hands** and **Worn** weapons fill a hand while you fight with them, like any other weapon. So a fist fighter has one hand to spare, and can use items for free.
 - **Held or worn.** A lantern, a pen or a lamp is held. A ring, a crown, a bell on a belt or a suit of armour is worn, and doesn't need a hand. The [catalogue](relic-catalogue.md) says which.
 - **What never needs a hand:** a sorcerer's [implement](art.md#implements), a mount's reins, and grabbing or shoving someone.
 
 ??? note "Design note"
 
-    Two-handed used to say "you can't use a shield or a second weapon", but a shield and a second weapon were tags themselves, so the rule almost never came up. Ethan asked for a system for held things, relics included. Now the other hand is one choice you make when you gear up, and there's nothing to count during a fight. See [how it was tested](#what-the-other-hand-is-worth).
+    Two-handed used to say "you can't use a shield or a second weapon", but a shield and a second weapon were tags themselves, so the rule almost never came up. Ethan asked for a system for held things, relics included. Now the other hand is one choice you make when you gear up, and there's nothing to count during a fight. A second weapon used to add its tags every time, which left players asking which weapon's benefits they had. Now it's always your main weapon's, and only the Paired tag adds the other's. See [how it was tested](#what-the-other-hand-is-worth).
 
 ## Weapon tags
 
@@ -63,6 +67,7 @@ A weapon has up to **two** tags. A relic can have three. Pick the ones that desc
 | **Flexible** | Your attacks ignore light and heavy cover, so you can Press past it too (full cover still blocks them), and you can use the Hook gambit |
 | **Gun** | Ranged. +1 damage, but an Art user who sees the shot can turn the bullet aside with an interrupt and a clash of wills, adding their Will (a sword carries its wielder's will; a bullet doesn't). It has to be [loaded](#loading) again after each Strike |
 | **Hooked** | You can use the Disarm and Hook gambits (see [Combat](combat.md#gambits)), and Hook costs you 1 less Flame |
+| **Paired** | In your other hand, this weapon's other tags and its [attack tags](#attack-tags) count on your main weapon's attacks too (see [What you hold](#what-you-hold)) |
 | **Piercing** | Your Strikes ignore 1 Armor |
 | **Point-Blank** | A ranged weapon that can also attack at Close |
 | **Pulling** | You can use the Pull gambit (drag the target one band toward you). A melee Pulling weapon also reaches Short |
@@ -79,7 +84,7 @@ Gambit discounts from tags and from techniques stack, but no gambit can cost les
 A Thrown weapon is a melee weapon you can let go of. In your hand it works like any other.
 
 - **What you can throw it with:** a Press, or a Strike at one foe, including abilities that are one of those. Gambits and Areas need it in your hand.
-- **Then it's gone,** hit or miss. It lies where your target stood, and you fight with your other weapon or your bare hands.
+- **Then it's gone,** hit or miss. It lies where your target stood, and you fight with your other weapon or your bare hands. A Thrown weapon in your other hand can only be thrown if it's Paired, or once you make it your [main weapon](#what-you-hold).
 - **Picking it up is free,** once you're at Close to it on your turn.
 - **Foes** don't keep track of this. They never run out of things to throw.
 
@@ -118,7 +123,7 @@ Every attack also carries **attack tags** that say what it's made with. They're 
 | **Gun** | A weapon with the Gun tag |
 | **Blunt** | An Unarmed blow with no edge, such as an open palm, a headbutt, a hold or a fingertip on a nerve. It's never Bladed, whatever makes your other Unarmed attacks Bladed |
 
-- **One kind each.** Bladed, Unarmed and Bow are a weapon's **kind**, and a weapon has one at most. An attack can still carry more than one tag: a thrown knife is Bladed and Thrown, two weapons share their tags, and some style abilities add one.
+- **One kind each.** Bladed, Unarmed and Bow are a weapon's **kind**, and a weapon has one at most. An attack can still carry more than one tag: a thrown knife is Bladed and Thrown, a [Paired](#weapon-tags) second weapon adds its tags, and some style abilities add one.
 - Foes have them too: every stat block has an **Attacks** line (see [Foes and encounters](foes.md#building-a-foe)).
 - Pattram Sword Hand's Form makes your Unarmed attacks Bladed too, so a fist fighter can use sword passives.
 - A Blunt attack is always Unarmed as well, so fist passives work for it. Ordinary punches, kicks and claws aren't Blunt. An ability with a <span class="kx-need">Blunt</span> box is always done with your body, even if you're holding a weapon. Blunt isn't Smashing, which is a weapon tag.
@@ -130,7 +135,7 @@ Every attack also carries **attack tags** that say what it's made with. They're 
 
 ??? note "Design note"
 
-    The list is short because tags that would do the same job at the table were merged. Disarming is part of Hooked, shields and second weapons are things you [hold](#what-you-hold), and Improvised is a rule rather than a tag (see [Weapons](#weapons)). There's no tag for mounted or one-handed weapons: any weapon can be used from the saddle (see [Mounts](combat.md#mounts)), and a ranged weapon here doesn't need two hands unless it's Two-handed.
+    The list is short because tags that would do the same job at the table were merged. Disarming is part of Hooked, a shield is something you [hold](#what-you-hold), and Improvised is a rule rather than a tag (see [Weapons](#weapons)). There's no tag for mounted or one-handed weapons: any weapon can be used from the saddle (see [Mounts](combat.md#mounts)), and a ranged weapon here doesn't need two hands unless it's Two-handed.
 
 ## Example weapons
 
@@ -144,8 +149,8 @@ If you'd rather not build a weapon from scratch, pick one of these and rename it
 | Knife | Light | Thrown, Concealable | Bladed | The most common weapon in Throne |
 | Throwing knives | Light | Thrown, Concealable | Bladed | Slim, flat and balanced for the throw |
 | Short sword | Light | Balanced, Piercing | Bladed | A sidearm for a knight or a guild enforcer |
-| Hook sword | Light | Hooked, Balanced | Bladed | A hooked blade that catches and pulls. Often carried in pairs |
-| Wind-and-fire wheel | Light | Hooked, Thrown | Bladed | A bladed ring for slashing and disarming. Often carried in pairs |
+| Hook sword | Light | Hooked, Paired | Bladed | A hooked blade that catches and pulls. Often carried in pairs |
+| Wind-and-fire wheel | Light | Piercing, Paired | Bladed | A bladed ring for slashing and turning blows. Often carried in pairs |
 | Cudgel | Light | Smashing, Concealable | — | A short club, a sap, a wine jug with intent |
 | Short spear | Light | Thrown, Defensive | Bladed | For jabbing around the edge of a tower shield |
 | Whip | Light | Pulling, Flexible | — | Leather or chain that curls round cover and drags you in |
@@ -340,13 +345,13 @@ Armour looks much stronger here than it is at the table. This script's foes hit 
 | --- | --- | --- | --- | --- |
 | Two-handed weapon, in a party | +0.8 | +1.0 | +1.3 | +0.5 |
 | Shield, in a party | +0.9 | +1.0 | +1.4 | +1.2 |
-| Second weapon (Piercing), in a party | +0.0 | +0.2 | +0.3 | +0.1 |
+| Paired second weapon (Piercing), in a party | +0.0 | +0.2 | +0.3 | +0.1 |
 | Two-handed weapon, alone | +2.2 | +2.5 | +2.0 | +2.8 |
 | Shield, alone | +1.2 | +2.0 | +1.6 | +2.1 |
-| Second weapon (Piercing), alone | +0.5 | +0.1 | +0.9 | +0.2 |
+| Paired second weapon (Piercing), alone | +0.5 | +0.1 | +0.9 | +0.2 |
 
 - **A shield and a Two-handed weapon are worth the same,** which is what they should be. Two-handed also takes one of the weapon's two tags.
-- **A second weapon looks weak here,** because this only counts one tag, Piercing. The other tags it can bring (Hooked, Thrown, Smashing, Balanced) aren't in these fights. If it still feels weak at the table, it's the first one to raise.
+- **A second weapon looks weak here,** because this only counts one tag, Piercing, and the choice of a main weapon each turn isn't counted. The other tags it can bring (Hooked, Smashing, Balanced) aren't in these fights. If it still feels weak at the table, it's the first one to raise.
 - **The empty hand isn't measured either.** These heroes don't carry items.
 
 ### Devil liquor in a fight
