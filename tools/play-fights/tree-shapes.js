@@ -84,7 +84,17 @@ const SIZES = [['wide', 2560, 1222, 'wwww'], ['laptop', 1440, 860, 'wwww'], ['ta
       await node.click(); await p.waitForTimeout(900);
       const at = await p.evaluate(() => { const c = document.querySelector('.kx-node.is-picked'), r = c.getBoundingClientRect(), t = [...document.querySelectorAll('.ktree-map')].find(m => m.offsetWidth).getBoundingClientRect(); return { name: c.querySelector('h3').textContent, seen: r.top > 0 && r.bottom < innerHeight, tree: t.top > 0 && t.bottom <= innerHeight, beside: t.right < r.left, pop: !!document.querySelector('.ktree-pop:popover-open') }; });
       A.match(at.name, /Splitting Blow/); A.deepEqual([at.seen, at.tree, at.beside, at.pop], [true, true, true, false], tag + ' ' + JSON.stringify(at));
-    } else { await node.click(); A.match(await p.locator('.ktree-pop').innerText(), /wager counted twice/); await p.keyboard.press('Escape'); }
+      // the tree needs no scrolling, the row being read glows, and a card lights up what it needs and opens
+      const glow = c => p.evaluate(c => [...document.querySelectorAll('.ktree-glow [data-for].' + c)].map(x => x.dataset.for.replace('node-', '')).sort().join(), c), card = p.locator('.kx-node', { has: p.locator('#node-splitting-blow') });
+      A.ok(await p.evaluate(() => { const m = document.querySelector('.ktree-side__map'); return m.scrollHeight <= m.clientHeight + 1 && document.documentElement.scrollWidth <= innerWidth; }), tag + ' the tree scrolls');
+      A.equal(await glow('is-row'), 'blade-without-fear,cleaving-line,no-hesitation,soaked-with-death,splitting-blow', tag);
+      await card.hover(); A.deepEqual([await glow('is-near'), await glow('is-need'), await glow('is-open')], ['splitting-blow', 'blade-without-fear,the-law-does-not-move', 'break-the-answer,soaked-with-death'], tag);
+      await card.locator('.kx-node__to').first().click(); await p.waitForTimeout(900); A.match(await p.locator('.kx-node.is-picked h3').innerText(), /The Law Does Not Move/i); A.match(p.url(), /#node-the-law-does-not-move$/);
+      // the menu folds away and comes back, and the bar goes to the other styles
+      const menu = p.locator('.md-sidebar--primary'); A.equal(await menu.isVisible(), false); await p.click('.kx-hop__menu'); A.equal(await menu.isVisible(), true); A.ok((await p.locator('.md-sidebar--primary .md-sidebar__scrollwrap').boundingBox()).height > 200, tag + ' menu height'); await p.click('.kx-hop__menu'); A.equal(await menu.isVisible(), false);
+      await p.click('.kx-hop__all summary'); A.equal(await p.locator('.kx-hop__all nav a').count(), 25); await p.keyboard.press('Escape'); A.equal(await p.locator('.kx-hop__all nav').isVisible(), false);
+      await p.click('.kx-hop__step >> nth=1'); A.match(p.url(), /pankrash-circle-fighting/);
+    } else { await node.click(); A.match(await p.locator('.ktree-pop').innerText(), /wager counted twice/); await p.click('.ktree-pop .kx-node__to >> nth=0'); A.match(await p.locator('.ktree-pop').innerText(), /The Law Does Not Move/i); await p.keyboard.press('Escape'); }
     if (shots) for (const s of ['the-art-of-cutting', 'pankrash-circle-fighting', 'pilgrim-fist', 'empty-palms']) { await p.goto(U + '/rules/styles/' + s + '/'); const m = p.locator('.ktree-map:visible'); await m.scrollIntoViewIfNeeded(); await p.waitForTimeout(200); await m.screenshot({ path: path.join(shots, 'rules-' + tag.replace(' ', '-') + '-' + s.split('-').pop() + '.png') }); }
     await p.close();
   }));

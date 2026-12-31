@@ -128,7 +128,12 @@ def _spots(lay):
         spots.append((target, b["name"], x, y, w, h))
     # upgrades are chips inside their technique's box, so they go on top
     spots += [(_node_id(name), name, c["x"], c["y"], c["w"], c["h"]) for name, c in lay["chips"].items()]
-    return {"w": lay["w"], "h": lay["h"], "min": lay.get("min"), "spots": spots}
+    glow = ""
+    if lay.get("shape") == "swings":  # the ways and the pieces themselves, for style-tree.js to light up
+        at = lambda key: {"root": "form-text", "cap": "capstone-text"}.get(key) or _node_id(key)
+        glow = "".join(f'<path data-from="{at(e["from"])}" data-to="{at(e["to"])}" d="{"" if e.get("flat") else e["d"]}"/>' for e in lay["edges"])
+        glow += "".join(f'<path data-for="{at(key)}" d="{wedge[0]}"/>' for key, wedge in lay["wedges"].items())
+    return {"w": lay["w"], "h": lay["h"], "min": lay.get("min"), "spots": spots, "glow": glow}
 
 
 def _node_id(name):
@@ -182,8 +187,15 @@ def _box(style, node):
     return f'<span class="kx-need" title="Needs this kind of attack"><span class="kx-sr">Needs: </span>{tag}</span>' if tag else ""
 
 
-def _cards(table, keystone, style, columns=None):
-    """columns: ability -> [(the column's name, its colour)], for a tree that has them"""
+def _needs_links(needs, names):
+    """What an ability needs, each name a link to its card."""
+    link = lambda name: f'<a class="kx-node__to" href="#{"form-text" if name == "Form" else _node_id(name)}">{name}</a>'
+    return " or ".join(link(n) if n == "Form" or n in names else n for n in _plain(needs).split(" or "))
+
+
+def _cards(table, keystone, style, columns=None, names=()):
+    """columns: ability -> [(the column's name, its colour)], for a tree that has them
+    names: the abilities to link to where a card says what it needs"""
     out = ['<div class="kx-nodes" markdown>']
     for tier, name, kind, needs, effect in _rows(table) if isinstance(table, str) else table:
         key = _plain(name) == keystone or keystone == "IV" and tier == "IV"
@@ -191,6 +203,7 @@ def _cards(table, keystone, style, columns=None):
         kind = re.sub(r" · (?:Bladed|Unarmed|Bow|Thrown|Smashing|Gun|Blunt)\b(?: (?:or|\+) \w+)*", "", kind)  # it's in the box
         cols = (columns or {}).get(_plain(name), [])
         tones = [tone for _, tone in cols]
+        needs = _needs_links(needs, names) if names else needs
         band = f' style="--col:{tones[0]};--col2:{tones[-1]}"' if cols else ""
         col = "".join(f'<span class="kx-node__col" style="--col:{tone}">{word}</span> · ' for word, tone in cols)
         out.append(f'<div class="kx-node{" kx-node--col" if cols else ""}{" kx-node--key" if key else ""}{" kx-node--need" if box else ""}"{band} markdown>\n\n'
@@ -230,6 +243,19 @@ def _page(style):
     return _finish(style, "\n\n".join(out))
 
 
+def _hop(name):
+    """The bar over the text: the site's menu (folded away on these pages), and the way to the other styles."""
+    slugs = list(_styles)
+    i = next(i for i, slug in enumerate(slugs) if _styles[slug]["name"] == name)
+    title = lambda slug: html.escape(_styles[slug]["name"])
+    step = lambda slug, word, d: f'<a class="kx-hop__step" href="../{slug}/" title="{word}: {title(slug)}" aria-label="{word} style: {title(slug)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{d}"/></svg></a>'
+    every = "".join(f'<a href="../{slug}/"{" aria-current=" + chr(34) + "page" + chr(34) if slug == slugs[i] else ""}>{title(slug)}</a>' for slug in slugs)
+    return ('<div class="kx-hop"><button type="button" class="kx-hop__menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>'
+            + step(slugs[i - 1], "Previous", "M15 5l-7 7 7 7")
+            + f'<details class="kx-hop__all"><summary><span class="kx-sr">Change style: </span>{title(slugs[i])}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><nav aria-label="All martial styles">{every}</nav></details>'
+            + step(slugs[(i + 1) % len(slugs)], "Next", "M9 5l7 7-7 7") + "</div>")
+
+
 def _side_by_side(style, body, diagram, heads, cap):
     """The tree stays in view beside the text, and the cards come in the order you climb it: swing by swing."""
     shapes, rows, name = _sibling("tree_shapes"), {}, style["name"]
@@ -239,13 +265,13 @@ def _side_by_side(style, body, diagram, heads, cap):
     _need(set(rows) == set(shapes.SWING_NODES), name, "the same abilities as in SWINGS (hooks/tree_shapes.py)")
     picture = re.search(r"!\[.*\]\(.*\)\{.*\}", diagram.group(0)).group(0)
     full = re.search(r"\[Open it full size\]\(.*?\)", diagram.group(0)).group(0)
-    out = ['<div class="ktree-side" markdown>', '<div class="ktree-side__form" markdown>', "## The Form", body[: diagram.start()].strip(), "</div>",
-           '<div class="ktree-side__map" markdown>', "## The tree { .ktree-side__title }", picture, f"Pick an ability to read it. {full}.\n{{ .ktree-side__hint }}", "</div>",
+    out = ['<div class="ktree-side" markdown>', '<div class="kx-hop"></div>', '<div class="ktree-side__form" markdown>', "## The Form", body[: diagram.start()].strip(), "</div>",
+           '<div class="ktree-side__map" markdown>', "## The tree { .ktree-side__title }", picture, f'<span class="ktree-side__how">Pick an ability to read it.</span> {full}.\n{{ .ktree-side__hint }}', "</div>",
            '<div class="ktree-side__text" markdown>']
     for i, swing in enumerate(shapes.SWINGS):
         way = "Start with any of these." if not i else "Any two of these open the capstone." if i == 5 else "The swing goes " + ("right." if shapes.SWING_FLOW[i] > 0 else "left.")
         out += [f"## {SWING_NAMES[i]} swing", f"Tier {shapes.ROMAN[shapes.SWING_TIER[i]]}. {way}",
-                _cards([rows[key] for key, *_ in swing], "IV", name, {key: [tones[c] for c in tone.split()] for key, _, _, tone in swing})]
+                _cards([rows[key] for key, *_ in swing], "IV", name, {key: [tones[c] for c in tone.split()] for key, _, _, tone in swing}, set(rows))]
     return "\n\n".join(out + ["## Capstone", body[cap.start():].strip(), "</div>", "</div>"])
 
 
@@ -310,6 +336,7 @@ def on_page_markdown(markdown, page, config, files, **kwargs):
 def on_page_content(content, page, **kwargs):
     if not page.file.src_uri.startswith(FOLDER):
         return content
+    content = content.replace('<div class="kx-hop"></div>', _hop(page.title))  # only now, so glossary_links.py leaves the style's name alone
     lays = _layouts[page.title]
     content, n = TREE_IMG.subn(lambda m: _tree_map(m.group(0), lays), content)
     _need(n == 1, page.title, "the diagram's picture on the built page")
@@ -333,4 +360,5 @@ def _one_map(img, lay, cls=""):
         f'<a class="ktree-node" href="#{target}" aria-label="{html.escape(label, quote=True)}" '
         f'style="left:{x / w:.3%};top:{y / h:.3%};width:{bw / w:.3%};height:{bh / h:.3%}"></a>'
         for target, label, x, y, bw, bh in lay["spots"])
-    return f'<span class="ktree-map{cls}" style="--w:{w}px">{img}{links}</span>'
+    glow = f'<svg class="ktree-glow" viewBox="0 0 {w} {h}" aria-hidden="true">{lay["glow"]}</svg>' if lay["glow"] and "--tall" in cls else ""
+    return f'<span class="ktree-map{cls}" style="--w:{w}px">{img}{links}{glow}</span>'
