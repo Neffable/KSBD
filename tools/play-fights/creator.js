@@ -288,12 +288,13 @@ const srv = http.createServer((q, s) => {
   old = await oldSave({ [TP]: ['root'] }, TP, [], { eyes: undefined }); A.equal(old.newEyes, false);
   old = await oldSave({ [TP]: LOOKS }, TP); A.deepEqual(old.nodes[TP], LOOKS); A.equal(old.newEyes, false); // two in each eye, and three keystones
   A.deepEqual((await oldSave({ [TP]: ['root', 'Look Harder', 'Self-Loathing Clarity'] }, TP)).nodes[TP], ['root', 'Look Harder']); // one isn't enough to look deeper
-  // Sword Law as four swings (31 December 2026): the same, and what another tree needs is Naked Instrument
-  const SL = 'Sword Law', AHEAD = ['root', 'Wide Arc', 'Break the Ground', 'Cleaving Line', 'God of Shapes', 'It Does What It Was Made For', 'cap'];
+  // Sword Law as swings (31 December 2026; six of them since the same evening): the same, and what another tree needs is Naked Instrument
+  const SL = 'Sword Law', AHEAD = ['root', 'Wide Arc', 'Break the Ground', 'Wheel of Steel', 'Cleaving Line', 'Grass Before the Scythe', 'God of Shapes', 'It Does What It Was Made For', 'cap'];
   old = await oldSave({ [SL]: ['root', 'Naked Instrument', 'Iron Wrist', 'Splitting Blow', 'Split the Mountain'] }, SL, ['t:' + SL + ':Splitting Blow'], { swings: undefined });
   A.deepEqual(old.nodes[SL], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newSwings, true); A.equal(old.play.form, 'Law of Shape');
   old = await oldSave({ [SL]: ['root', 'Naked Instrument', 'Wide Arc'], 'The Art of Cutting': ['root', 'Clean Line', "Ryam's Lesson"] }, SL, [], { swings: undefined });
   A.deepEqual(old.nodes[SL], ['root', 'Naked Instrument']); A(old.nodes['The Art of Cutting'].includes("Ryam's Lesson"), "Ryam's lesson stays"); A.equal(old.newSwings, true);
+  old = await oldSave({ [SL]: ['root', 'Naked Instrument', 'Let Us Cut God', 'Splitting Blow'] }, SL, [], { swings: 1 }); A.deepEqual(old.nodes[SL], ['root']); A.equal(old.newSwings, true); // from the four swings
   old = await oldSave({ [SL]: ['root'] }, SL, [], { swings: undefined }); A.equal(old.newSwings, false);
   old = await oldSave({ [SL]: AHEAD }, SL); A.deepEqual(old.nodes[SL], AHEAD); A.equal(old.newSwings, false); // straight ahead, then along the last swing to a second keystone
   A.deepEqual((await oldSave({ [SL]: AHEAD.map(n => n === 'It Does What It Was Made For' ? 'The Hand Becomes the Sword' : n) }, SL)).nodes[SL], AHEAD); // the keystone it had for a day is this one now

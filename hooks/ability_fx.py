@@ -186,6 +186,7 @@ def riders(s, kind="strike"):
     sub(r"(?:that |and )?deals? double damage", lambda m: o.__setitem__("mult", 2))
     sub(r"(?:at one foe )?that deals extra damage equal to three times your Tier", lambda m: o.__setitem__("dmg", "3T"))
     sub(r"with your wager counted one and a half times(?: \(round down\))?", lambda m: o.__setitem__("wagerMult", 1.5))
+    sub(r"with your wager counted twice", lambda m: o.__setitem__("wagerMult", 2))
     sub(r"(?:that )?rolls twice and keeps the better", lambda m: o.__setitem__("adv", 1))
     sub(r"(?:that )?can't be clashed", lambda m: o.__setitem__("noClash", 1))
     sub(r"can't miss(?: \(treat any roll as a hit\))?", lambda m: o.__setitem__("auto", 1))
@@ -280,11 +281,11 @@ ATK_OK = {"weight", "leapIn", "fist", "blast", "flat", "halo6", "take", "kind", 
           "after", "area", "half", "mainFull", "sunder", "hatred", "drain", "gain", "noInt", "move", "slay",
           "critSt", "uses", "guardMinus", "to", "x", "once", "noFlame", "guiltySt", "unconceal", "banish", "hatredAny", "hazx2",
           "strip", "full", "noLeave", "dmgFoes", "breakFeat", "dispel", "unbind",
-          "set", "brk", "mobMore", "selfDmg", "bothDmg", "plus", "guard2", "pressDry", "curseVs", "untilAct", "stTurns", "crash", "crashFoe", "nearSt",
+          "set", "brk", "selfDmg", "bothDmg", "plus", "guard2", "pressDry", "curseVs", "untilAct", "stTurns", "crash", "crashFoe", "nearSt",
           "mainSt", "chain", "landPress", "noReturn", "areaR", "dry", "knee", "cripple",  # Medicine Palm's Presses, Cripple the Arm
          
           # rush: move, Press and perhaps a Strike in one action
-          "bands", "noOver", "slip", "then", "perFoe", "stOnce", "stFirst", "dropStep", "stPay", "actSt", "stMain", "critOnce", "shake", "last", "edgeMax",
+          "bands", "noOver", "slip", "then", "perFoe", "stOnce", "stFirst", "stPay", "actSt", "stMain", "critOnce", "shake", "last", "edgeMax",
           "res", "choice", "missHalf", "devilSt", "devilFull", "halfAll", "debt", "debt2", "allyBoon", "allIn", "dmgHits", "autoW", "eachGuard",
           "declIf", "willDecl", "max", "split", "many", "bend", "seeHidden", "boonIf", "curseNext", "curseIf", "splash",
           "loseInt", "fear", "haloDrain", "term", "knot", "spread", "hexIn", "hexTill", "mainDmg", "alsoMax", "alsoFull", "alsoPlus", "stay", "stayDrop", "also",
@@ -308,7 +309,7 @@ COND_OK = {"declared", "tMocked", "tMissedMe", "overhead", "bloodied", "tBloodie
            "unarmoured", "allyClose", "close", "far", "farDef", "pressHit", "lowFlame", "notActed", "tAllyClose", "tGuilty",
            "tSt", "first", "firstRound", "devil", "tHatesMe", "light", "round<=3", "tag", "area", "aHatred", "aPet",
            "aExposedByMe", "tExposedByMe", "aClose", "allyBloodied", "crowd", "noStrike", "form", "angel", "living", "near", "noStrikeNow",
-           "swung", "forbade", "openTurn", "dropLast", "noRetreat",  # Sword Law
+           "swung", "forbade", "openTurn", "dropFresh", "tBled",  # Sword Law
            "noLoan",  # Diamond Soul
            "noAttackNow", "art", "tAlone", "tMarked", "tFresh", "tHeld", "drawn", "holding",
            "tNew", "firstTurn", "tRound", "tPressed", "crit", "wager", "by", "extraTurn", "headMove", "tUnbutted", "below", "bigger", "legend", "tHolds", "movedLast",
@@ -1067,21 +1068,25 @@ LINKS = [
     (r"\+2 damage \(\+3 from Tier III\)", [P("edge", n=2, on="strike"), P("edge", n=1, on="strike", **iff("tier:3"))]),
     (r"\+1 Defense; \+1 HP per Tier", P("def", n=1)),
     (r"your Bladed attacks deal \+3 damage", P("edge", n=3, on="strike", tag="Bladed")),
-    (r"If you made a Strike on your last turn, your Strikes get \+1 to hit", P("hit", n=1, on="strike", **iff("swung"))),
-    (r"You can stop a sword, but not its weight: a foe at Close that clashes your Strike takes damage equal to your Tier, minus Armor, whoever wins", tag("weight")),
-    (r"Your Strikes take no curse for a foe's higher Tier", P("ignScale", n=1, on="strike", **iff("higher"))),
-    (r"On your first turn of a fight, your first Strike ignores Guard and gets \+1 boon",
-     [P("ignGuard", n=1, on="strike", **iff("openTurn", "first")), P("boon", n=1, on="strike", **iff("openTurn", "first"))]),
-    (r"\+1 Defense against foes at Close while you haven't moved away from a foe this turn", P("def", n=1, **iff("noRetreat", "close"))),
-    (r"A move that brings you closer to any foe doesn't count", NOTE),
+    (r"If you made a Strike on your last turn, your Strikes get \+2 to hit", P("hit", n=2, on="strike", **iff("swung"))),
+    (r"A foe at Close that clashes your Strike takes damage equal to your Tier, minus Armor, whoever wins", tag("weight")),
+    (r"Your first Strike of a fight ignores Guard, and so does your first Strike after you drop a foe",
+     [P("ignGuard", n=1, on="strike", **iff("first")), P("ignGuard", n=1, on="strike", **iff("dropFresh"))]),
+    (r"You can't be pushed or knocked Prone", P("immune", st=["push", "Prone"])),
+    (r"\+1 Defense for each foe at Close to you past the first, up to \+2", P("def", n="crowd", max=2)),
     (r"A foe your Strike hits gains Hatred of you" + r" until the end of its next turn", P("onhit", on="strike", st=["Hatred"])),
-    (r"The first time your Strike hits each foe in a fight, it's Dazed and gains no Flame from Presses until the end of its next turn",
-     P("onhit", on="strike", st=["Dazed"], foeOnce=1, dry=1)),
+    (r"The first time your Strike hits each foe in a fight, it's Dazed until the end of its next turn",
+     P("onhit", on="strike", st=["Dazed"], foeOnce=1)),
+    (r"The first time your Strike hits each foe in a fight, it's Bleeding", P("onhit", on="strike", st=["Bleeding"], foeOnce=1)),
     (r"If you end your turn with a foe at Close and you didn't make a Strike, lose 1 Flame", tag("hesitation")),
-    (r"When a Strike pushes a foe, you may follow it one band for free", tag("follow")),
-    (r"Death is already in your body: you can't be Pacified, and while you're bloodied your Declared Strikes deal \+2 damage",
-     [P("immune", st=["Pacified"]), P("dmg", n=2, on="strike", **iff("bloodied", "declared"))]),
-    (r"You can't be knocked Prone while you hold a sword", P("immune", st=["Prone"], tag="Bladed")),
+    (r"When your Strike hits, you may push the target one band and follow it for free", [P("push", n=1, on="strike"), tag("follow")]),
+    (r"While you're bloodied, your Strikes deal \+2 damage", P("dmg", n=2, on="strike", **iff("bloodied"))),
+    (r"A foe with Hatred of you can't Withdraw from you", tag("leash")),
+    (r"Your Strikes deal \+2 damage to a foe that's Bleeding or bloodied", P("dmg", n=2, on="strike", **iff("tBled"))),
+    (r"When your Strike drops a foe, you may move one band for free, ignoring Withdraw", tag("skull")),
+    (r"Your area Strikes also push each foe they hit one band", tag("throwBack")),
+    (r"Your area Strikes deal \+2 damage to each foe they hit", tag("scythe")),
+    (r"Your Strikes destroy all cover and high ground at the target's band", P("breakFeat", on="strike", types=["cover", "high"], all=1)),
     # Pankrash Circle Fighting (the Turn and Stillness are written out in play.js)
     # Ki Rata
     (r"your Unarmed Strikes deal extra damage equal to your Tier \+ 2 to a foe you've hit with a Press this turn",
