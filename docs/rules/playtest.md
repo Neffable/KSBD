@@ -5300,7 +5300,7 @@ On 1 January 2027 the four Red-White subjects got [arts of their own](art.md#a-s
 - **In a party every version is within the test's error** of spending the XP elsewhere. A Tier V party with a Word-Smith wins nearly every one of these fights whatever they buy, so that column can't show much.
 - ***A Fair Offer* costs 3 Flame now.** At 2 it won a lone sorcerer 12 more fights in 100 than the upgrades did, for 5 XP. At 3 it's level.
 - ***Out of the Body* is the strongest of these alone**, about 12 more wins in 100. Its worth is the turn the foe spends getting its soul back. When we let the foe do it for one action, the keystone was worth nothing alone, so it keeps its price.
-- ***A Splinter* is the best upgrade alone**, 5 or 6 more wins in 100, because a foe with friends spends one attack on them.
+- ***A Splinter* is the best upgrade alone**, about 6 more wins in 100, because a foe with friends spends one attack on them.
 - ***The Whole Room Loves You* could make a fight last forever.** A flying foe with no Flame never won the clash, and the sorcerer couldn't reach it. A foe that's held off now gathers Flame for the next clash.
 - ***Come and Dream with Me* is a spell for the start of a fight.** When the computer cast it in round 3, instead of finishing a foe that was nearly down, a lone sorcerer won 12 fewer in 100. It doesn't do that any more, and so it hardly ever casts it alone.
 - **What this can't show:** the computer never uses *Somebody You Loved*, *Trade Eyes*, *Passenger* or *Name on Paper*. In these fights it never found a use for *Storey High* or *The Bill*, and hardly any for *It's Mutual*, *Fine Print* and *They Can Lean on It*. Those need a person. A fixed test checks that each one works.
