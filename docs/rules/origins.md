@@ -48,7 +48,7 @@ Rigid, lawful, reincarnating. Each angel's name is a verse of the Old Law, and t
 
 - **In fights, Cracked Shell**: each time you become bloodied, your fire bursts out. Everyone else at Close, friend or foe, takes damage equal to twice your Tier. Armor doesn't help.
 - **Outside fights, Cannot Lie**: you can't speak a falsehood. If you try, your shell cracks where everyone can see it. In return, anyone who knows what you are believes what you say.
-- **No Art**: angels can't use the Art (it's lying to the world), but you get one extra martial style root for free.
+- **No Art**: angels can't use the Art (it's lying to the world), but you get one extra martial style Form for free.
 - **No Keys**: angels can't wield a [Key](keys.md).
 - **Order**: choose whose orders you follow: **Thorn** (you purge devils and lawbreakers), **Root** (you guard places and people) or **Petal** (you've left your duties and sell your services). This is part of your story and changes no numbers.
 - **Nature, Law**. Trigger: seeing the Old Law broken, or being ordered by a superior. You enforce or obey, rigidly, even against your friends. Ends when the law is satisfied.

@@ -4,8 +4,8 @@ styles.md stays the only place the trees are written: the character creator,
 play mode, the simulator and the tree diagrams all read it. At build time this
 hook cuts it up instead of copying it by hand:
 
-* each "## Style" section that has a "**Form (root):**" line (or a companion
-  art's "**Practice (root):**") becomes the page
+* each "## Style" section that has a "**Form:**" line (or a companion
+  art's "**Practice:**") becomes the page
   rules/styles/<slug>.md, shown with overrides/style.html: a coloured band
   with the style's picture, then its Form, its diagram and a card per node;
 * on the styles page itself the style table becomes a grid of picture cards,
@@ -36,8 +36,8 @@ SOURCE = "rules/styles.md"
 FOLDER = "rules/styles/"
 ART = "assets/art/styles/"
 DEFAULT_BAND = "#5c1a12"
-FORM = re.compile(r"^\*\*(?:Form|Practice) \(root\):\*\*", re.M)
-PRACTICE = re.compile(r"^\*\*Practice \(root\):\*\*", re.M)
+FORM = re.compile(r"^\*\*(?:Form|Practice):\*\*", re.M)
+PRACTICE = re.compile(r"^\*\*Practice:\*\*", re.M)
 # a companion art's branches have no keystone, and its last one is "Shared:". Pankrash has rings, and one side trip. Twenty Five Purities has eyes.
 # Crashing Wave has currents, and one of them has no keystone. Krayu Mat has paths: up, out and down.
 # Flying Snow has the arms of a snowflake, Shivering Arrow the two hands of an archer, Diamond Soul the faces of a shard, and Pattram Sword Hand the limbs of an oak, three of them without a keystone
@@ -252,7 +252,7 @@ def _side_by_side(style, body, diagram, heads, cap):
 def _finish(style, text, short=False):
     name, body = style["name"], style["body"]
     # ids the diagram's Form and capstone boxes open
-    text = re.sub(r"^(\*\*(?:Form|Practice) \(root\):\*\*.*)$", r"\1\n{ #form-text }", text, count=1, flags=re.M)
+    text = re.sub(r"^(\*\*(?:Form|Practice):\*\*.*)$", r"\1\n{ #form-text }", text, count=1, flags=re.M)
     text = re.sub(r"^(\*\*Capstone \(.*)$", r"\1\n{ #capstone-text }", text, count=1, flags=re.M)
     cap_box = re.search(r"^\*\*Capstone \(.*?:\*\*\s+\*\*(.+?)\*\*", text, re.M)
     if cap_box and _box(name, cap_box.group(1)):
