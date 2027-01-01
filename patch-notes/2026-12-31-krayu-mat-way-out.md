@@ -1,5 +1,5 @@
 ## Martial arts
-- **Krayu Mat and Aguray Mat** is an angel coming out of its armour now. Climb the middle in three stages: *First Feather*, *Twin Soul Form*, *Burst the Seams*. Each stage opens the two wings beside it. Any five wings and *Burst the Seams* open the capstone.
+- **Krayu Mat** is an angel coming out of its armour now. Climb the middle in three stages: *First Feather*, *Twin Soul Form*, *Burst the Seams*. Each stage opens the two wings beside it. Any five wings and *Burst the Seams* open the capstone.
 - **Aguray Mat** goes the other way, down from the Form. Its five petals need only the Form, and any three open *The Holy Plum Blossom*, which counts as a wing.
 - It has 22 abilities instead of 39. Twelve went into others: *Twin Soul Form* adds your Tier when both rolls hit, *Pyre* reaches Medium, *Light Before the Dark* burns the foe, and *Eyes in the Wings* takes a Guard when your soul strikes.
 - New: *The Wing Closes*. Once a round, fold a wing in front of you and take less damage from a hit.

@@ -1,4 +1,4 @@
-"""Krayu Mat and Aguray Mat, node by node, in table.py's fights (bands, pushes, foes with their moves).
+"""Krayu Mat, node by node, in table.py's fights (bands, pushes, foes with their moves).
 
 One angel on each of the eight Iron and Breath Disciplines in turn, with and without the tree: how much more often
 the fight is won. Parties and alone, foes and budgets from level.py; nobody else has a tree or bought spells. Each

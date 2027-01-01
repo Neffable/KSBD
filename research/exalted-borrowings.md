@@ -34,11 +34,11 @@ Martial arts effects come from the one-line summaries in docs/dev/exalted-3e/ (c
 | Empty Palms | No Bottom to the Well | Bottomless Depths Defense (Water Dragon) |
 | Empty Palms | A Short Lecture | Humbling Enlightenment Commentary (Crane) |
 | Empty Palms | Teacher's Bruise | Kindly Sifu's Quill (Crane) |
-| Krayu Mat and Aguray Mat | One Down, Next | Devil-Slaying Spear Dance (Golden Janissary) |
-| Krayu Mat and Aguray Mat | Holy Fire Burns Deep | Cleansing Flame Strike (Golden Janissary) |
-| Krayu Mat and Aguray Mat | Light Before the Dark | Light-on-Dark Shield (Golden Janissary) |
-| Krayu Mat and Aguray Mat | Blinding Bloom | Lone Spark Lights the Conflagration (Golden Janissary) |
-| Krayu Mat and Aguray Mat | Doom Is Near | Where-Is-Doom Inquisition (Golden Janissary) |
+| Krayu Mat | One Down, Next | Devil-Slaying Spear Dance (Golden Janissary) |
+| Krayu Mat | Holy Fire Burns Deep | Cleansing Flame Strike (Golden Janissary) |
+| Krayu Mat | Light Before the Dark | Light-on-Dark Shield (Golden Janissary) |
+| Krayu Mat | Blinding Bloom | Lone Spark Lights the Conflagration (Golden Janissary) |
+| Krayu Mat | Doom Is Near | Where-Is-Doom Inquisition (Golden Janissary) |
 | Fierce Horse Soul | Every Step Followed | Inescapable Tumbleweed Prana (Swaying Grass Dance) |
 | Fierce Horse Soul | Breath Mends Body | Mind-Over-Body Meditation (Wood Dragon) |
 | Pattram Sword Hand | Bare-Skin Killer | Striking Fury Claws (Tiger) |

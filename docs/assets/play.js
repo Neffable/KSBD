@@ -332,7 +332,7 @@
   }
   // ---- Bows and guns at Close (equipment.md, Weapons)
   // styles and Disciplines whose attacks are made with the body, a mount or the Art, whatever they carry
-  var NOT_ARMS = ["Ki Rata", "Empty Palms", "Krayu Mat and Aguray Mat", "Pankrash Circle Fighting", "Leisure Kicks", "Head of John", "Demon Flips the Cart", "Medicine Palm", "Howl of the Cursed",
+  var NOT_ARMS = ["Ki Rata", "Empty Palms", "Krayu Mat", "Pankrash Circle Fighting", "Leisure Kicks", "Head of John", "Demon Flips the Cart", "Medicine Palm", "Howl of the Cursed",
     "Rider of the Endless Path", "Invincible Heavy Crashing Wave", "Fierce Horse Soul", "Iron Monk", "Juggernaut", "White Hand", "Red Hand", "Word-Smith", "The Refined"];
   // the tags of a bow, a gun or anything else made to be shot or thrown ("; Gun, Chopping"), or null
   function rangedGear(u) {
@@ -6038,7 +6038,7 @@
 
   // Poisoned Knife: once a round, and only used up if the poison takes
   function poisonOn(a, t, c) { setStatus(t, "Poisoned", 99, a); if (S(t, "Poisoned")) { onceUse(a, c); log("pc", nm(t) + " is Poisoned (" + esc(c.src) + ")."); } }
-  var CUTTING = "The Art of Cutting", WALL = "Krayu Mat and Aguray Mat";
+  var CUTTING = "The Art of Cutting", WALL = "Krayu Mat";
   function styleDmg(n, src, tr) { return { x: "edge", n: n, on: "strike", src: src, tr: tr, g: "s" }; }
   // the one that doesn't depend on the target: Crashing Wave's empty purse
   function plainStyleDmg(a) {
@@ -7142,7 +7142,7 @@
     } catch (e) { /* no storage */ }
   }
   function dropFight() { try { localStorage.removeItem(FIGHT_KEY); } catch (e) { /* no storage */ } }
-  function savedFight() { try { return JSON.parse(localStorage.getItem(FIGHT_KEY) || "null"); } catch (e) { return null; } }
+  function savedFight() { try { return JSON.parse((localStorage.getItem(FIGHT_KEY) || "null").split("Krayu Mat and Aguray Mat").join("Krayu Mat")); } catch (e) { return null; } }
   // A fight saved in December 2026, when changing Form also set the height someone was flying at (u.alt):
   // they fell from it, for damage that wasn't a number, which is saved as null
   function mended(u) {

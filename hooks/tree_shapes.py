@@ -3354,7 +3354,7 @@ SHAPES = {
     "The Shadow Arts": (_web, (WEB_WIDE, WEB_TALL), True),
     "Five Elements Internal Technique": (_elements, (CIRCLE_NODES,), False),
     "Ki Rata": (_point, (POINT_NODES,), False),
-    "Krayu Mat and Aguray Mat": (_angel, (ANGEL_NODES,), False),
+    "Krayu Mat": (_angel, (ANGEL_NODES,), False),
     "Howl of the Cursed": (_moon, (MOON_NODES,), False),
     "Sword Law": (_swings, (SWING_NODES,), False),
     "Sword Souls": (_rain, (RAIN_NODES,), False),

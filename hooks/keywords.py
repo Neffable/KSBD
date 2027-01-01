@@ -47,7 +47,7 @@ FEATURES = {
 STYLES = {
     "Pankrash Circle Fighting": [("Still", ["Still", "Stillness"], "Stillness", 2), ("The Turn", ["the Turn", "The Turn", "a Turn"], [("The Turn", 1, 0), ("Enough", 2, 0), ("Too little", 1, 0)], 0)],
     "Empty Palms": [("Palm of air", ["palm of air", "palms of air"], "Aligned Meridians", 4)],
-    "Krayu Mat and Aguray Mat": [
+    "Krayu Mat": [
         ("True form", ["true form", "stage", "stages"], "The true form", 2), ("Wings", ["Wings"], "1. Wings", 2), ("Burning Crown", ["Burning Crown"], "2. Burning Crown", 3),
         ("Whole Form", ["Whole Form"], "3. Whole Form", 3), ("Burn your soul", ["burn your soul", "burning your soul", "burned your soul", "Burn your soul"], "What you pay", 2)],
     "Pattram Sword Hand": [("Breath", ["breath", "breaths"], [("Sword Hand", 3, 1)], 0), ("Winded", ["winded"], "Winded", 1)],
