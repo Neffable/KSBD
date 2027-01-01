@@ -18,10 +18,15 @@ function tests({ K, X, mk }) {
   T['It cannot be knocked out of an empty hand'] = async () => { const c = axe(); const a = X.hasWeapon(c.u); await c.run('Press'); return eq([a, X.hasWeapon(c.u)], [true, false]); };
   T['Gambits need it in your hand'] = async () => { const c = axe(); return eq([await c.run('Feint'), await c.run('Shove')], ['no: out of reach', 'no: out of reach']); };
   T['Two Thrown weapons: the other hand goes first, then the main one, and both come back'] = async () => {
-    const c = axe(), h = K.heroes['c:a'], off = { k: 'weapon', id: 'own', name: 'Knife', size: 'Light', tags: ['Thrown'], kinds: ['Bladed'], pw: [] };
+    const c = axe(), h = K.heroes['c:a'], off = { k: 'weapon', id: 'own', name: 'Knife', size: 'Light', tags: ['Paired', 'Thrown'], kinds: ['Bladed'], pw: [] };
     h.offs = [{ k: 'empty', id: 'none', tags: [], kinds: [] }, off]; h.off = off; X.hold(c.u, off);
     const o = []; c.hit(); await c.run('Press'); o.push(!!c.u.flungOff, !!c.u.flung, c.u.off.k, X.reachOf(c.u)); await c.run('Strike', { wager: 4 }); o.push(!!c.u.flung, X.reachOf(c.u)); X.setCell(c.u, c.f.pos); X.pickUp(c.u); o.push(c.u.off.k, !!c.u.flung, !!c.u.flungOff, c.u.atags.join());
     return eq(o, [true, false, 'empty', 1, true, 0, 'weapon', false, false, 'Bladed,Thrown']);
+  };
+  T['A second Thrown weapon that is not Paired: thrown only as the main one, and it is the main one again'] = async () => {
+    const c = mk({ gear: 'Sword (Medium), no armour.', atags: ['Bladed'], at: 1, F: 9 }), h = K.heroes['c:a'], off = { k: 'weapon', id: 'own', name: 'Knife', size: 'Light', tags: ['Thrown'], kinds: ['Bladed'], pw: [] }; c.u.ctrl = 'me';
+    h.offs = [{ k: 'empty', id: 'none', tags: [], kinds: [] }, off]; h.off = off; X.hold(c.u, off); c.hit(); const e = c.u.edge, o = [X.reachOf(c.u), await c.run('Change main weapon'), X.reachOf(c.u), e - c.u.edge]; await c.run('Press'); o.push(!!c.u.flungOff, !!c.u.flung, c.u.edge === e, X.reachOf(c.u)); X.setCell(c.u, c.f.pos); X.pickUp(c.u); o.push(c.u.off.k, !!c.u.lead, e - c.u.edge);
+    return eq(o, [0, '', 1, 1, true, false, true, 0, 'weapon', true, 1]);
   };
   T['Nobody throws their only weapon as an answer, unless it comes back'] = () => { const f = m => { const c = m({ turn: 'foe' }); c.G.turn = X.newTurnCtx(c.f, 2); return X.counterReach(c.u, c.f); }; return eq([f(axe), f(back)], [false, true]); };
   T['A readied Press is thrown'] = async () => { const c = axe({ F: 0 }); c.u.readyOn = c.f.id; c.G.turn = X.newTurnCtx(c.f, 2); await X.fireReady(c.f); return eq([c.u.F, !!c.u.flung], [2, true]); };

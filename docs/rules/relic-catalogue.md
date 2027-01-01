@@ -416,7 +416,7 @@ Accountants of the guild swear by the Holy Ledger, under hoods that hide their f
 
 ### A Gun Witch's pair
 
-*Great relic: two light ranged weapons, Gun, Point-Blank (one in each hand). Made of war-relic steel. Resonates with the Hunter.*
+*Great relic: two light ranged weapons, Gun, Point-Blank, Paired (one in each hand). Made of war-relic steel. Resonates with the Hunter.*
 
 Gun Witches juggle their guns while they fire. These two are said to be cut from the corpse of the Gun God that their order lives inside. You don't have to know [Vertigo Bullet](styles.md#vertigo-bullet) to fire them, but they were made for people who do.
 
