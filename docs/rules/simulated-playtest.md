@@ -535,6 +535,16 @@ Solo depends a lot on the hero. Vorga (the Boss) and Gub (the monk) beat the thi
 
 The foe budget starts at one point a hero, less than that in the first two battles of a round and more in the last two, and each round adds half a point for a party of four. Three changes came out of earlier runs, under the older rules. With a bigger boss budget, a party of four lost to the first boss six times in ten. A pair lost to it about half the time while it brought a mob along, so in round 1 a pair now meets the boss alone. A Lone Hero, on the other hand, needed the budget to grow much faster than their share of a party's. Solo waves were all single mobs at first, because one point buys one foe and the roller leaned towards mobs. Now a lone hero meets mobs and single fighters in turn, and a mob with someone beside it in the fourth battle. That made the first round a little harder. From round 8 the budget climbs faster still, because heroes are near Tier V by then.
 
+**One plain light weapon** (December 2026). Heroes no longer bring their own weapons, shields and relics. Solo runs through the plain gate, stopped after the third boss, all six quick-start heroes in turn. In the last row the computer buys the biggest weapon of its hero's kind first, then one-use items.
+
+| Solo runs | Beat the first boss | Beat the second | Beat the third |
+| --- | --- | --- | --- |
+| Their own gear, without the shop (24) | 96% | 79% | 71% |
+| A plain light weapon, without the shop (36) | 97% | 81% | 58% |
+| A plain light weapon, with the shop (36) | 97% | 86% | 75% |
+
+So the early battles are no harder, and the shop makes up for the later ones. Fighting unarmed isn't ahead: with the shop, Gub and Mathra each beat the third boss in nearly every run. Four heroes beat the second boss in 11 of 12 runs, against 12 of 12 with their own gear.
+
 ### Rests and Wounds
 
 `adventure.py` links fights into an adventure: Standard, Hard, Standard, a long rest, then Standard, Hard and Deadly. HP, Wounds, Halo and Scars carry from fight to fight. Each row is 1,500 adventures: both parties at all five Tiers. The old rules cleared every Wound at any long rest. The fights here are from before the [bigger budgets](playtest.md#bigger-budgets): with today's sample encounters, a long rest before each Hard or Deadly fight is needed.

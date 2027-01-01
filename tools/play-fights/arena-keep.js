@@ -30,11 +30,12 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
 
   // ---- a character, made in the creator, goes in as a copy
   await p.goto(U + '/app/creator/');
-  await p.evaluate(() => { const C = KSBDCreator, s = C.blank(); s.name = 'Testy'; s.pid = 'testy-belligerent-knight'; s.notes = 'my notes'; C.use(s); C.normalize(); C.render(); });
-  const first = await mine(), page1 = await sheet(); A(first && first.build);
+  await p.evaluate(() => { const C = KSBDCreator, s = C.blank(); s.name = 'Testy'; s.pid = 'testy-belligerent-knight'; s.notes = 'my notes'; s.weapon = { name: 'Grudge', size: 'Heavy', ranged: false, tags: ['Smashing'], kinds: [], relic: false }; s.hand = { k: 'shield', name: '', size: 'Light', tags: [], kinds: [] }; s.merits.Artifact = 2; s.relicsOther = 1; s.relic.sample = C.D.relics.samples[0].name; s.relic.powers = [C.D.relics.samples[0].powers.find(x => x.tier === 1).name]; C.use(s); C.normalize(); C.render(); });
+  const first = await mine(), page1 = await sheet(); A(first && first.build); A.match(first.gear, /^Grudge \(Heavy; Smashing\)/); A.deepEqual([first.off.k, first.relicsOther, first.relicPw.length], ['shield', 1, 1]);
+  const plain = async () => { const h = await p.evaluate(k => { const h = KSBDPlay.heroes[k]; return [h.gear.split('),')[0], h.off.k, h.relicAt, h.relicsOther, h.relicPw.length, h.atags.join(), h.smashing]; }, K); A.deepEqual(h, ['Plain staff (Light', 'empty', '', 0, 0, '', false]); };
   await p.goto(U + '/app/'); await p.evaluate(id => { localStorage['ksbd-play-v1'] = JSON.stringify(Object.assign({}, KSBDPlay.ui.setup, { party: { ['c:' + id]: 'me' }, mode: 'solo', speed: 0 })); }, ID); await p.reload();
   await tap('[data-arena=open]'); await tab(p); A.match(await text(), /A copy of Testy goes in/); await shot('intro');
-  await enter(); A.equal(await left(), 12); A.match(await text(), /12 XP is unspent on the original's sheet/); A.equal(await p.locator('[data-arena=look]').count(), 0, 'nothing gained yet');
+  await enter(); await plain(); A.equal(await left(), 12); A.match(await text(), /12 XP is unspent on the original's sheet/); A.equal(await p.locator('[data-arena=look]').count(), 0, 'nothing gained yet');
 
   // ---- a new run starts from the original, not from the last copy
   await win(); await win(); A.equal(await left(), 18); await auto(); A(await left() < 18); await quit();
@@ -42,14 +43,15 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   await enter(); A.equal(await left(), 12, 'a fresh copy'); A.deepEqual(await mine(), first, 'the original is untouched'); A.deepEqual(await get('ksbd-play-xp-v1'), {});
 
   // ---- saved in the middle of a run: the original has the lot, and nothing is offered twice
-  await win(); await win(); await auto(); await tap('[data-arena=look]'); await shot('look'); A.match(await text(), /\+6 XP earned[\s\S]*New: /); await tap('[data-arena=keep]'); await idle(); await shot('saved');
-  let m = await mine(), s = await sheet(), cp = await copyOf(); A.deepEqual(m.abil.slice().sort(), cp.abil); A.equal(m.xpLeft, await left()); A.equal(m.build.xpEarned, 18); A.equal(m.build.notes, 'my notes'); A(!m.build.adv);
+  await win(); await win(); await auto(); await plain(); await tap('[data-arena=look]'); await shot('look'); A.match(await text(), /\+6 XP earned[\s\S]*New: /); await tap('[data-arena=keep]'); await idle(); await shot('saved');
+  let m = await mine(), s = await sheet(), cp = await copyOf(); const woken = first.relicPw; A.deepEqual(m.abil.filter(x => !woken.includes(x)).sort(), cp.abil); await plain();
+  A.equal(m.gear, first.gear, 'their own weapon is on the sheet again'); A.deepEqual([m.off.k, m.relicsOther, m.relicPw, m.build.weapon.name, m.build.merits.Artifact], ['shield', 1, woken, 'Grudge', 2]); A.equal(m.xpLeft, await left()); A.equal(m.build.xpEarned, 18); A.equal(m.build.notes, 'my notes'); A(!m.build.adv);
   A.deepEqual(s.nodes, m.build.nodes); A.equal(s.xpEarned, 18); A.equal(await p.locator('[data-arena=look]').count(), 0, 'nothing more to save'); A.match(await text(), /Testy has what the copy gained/);
   // undone, and saved again with more: four battles at 3 and a boss at 5
   await tap('[data-arena=undo]'); m = await mine(); A.deepEqual(m, first); A.deepEqual((await sheet()).nodes, page1.nodes); A.equal((await sheet()).xpEarned, page1.xpEarned); A.equal(await p.locator('[data-arena=undo]').count(), 0);
   await win(); await win(); await win(); await auto(); await tap('[data-arena=look]'); A.match(await text(), /Tier I to Tier II[\s\S]*\+17 XP/); await tap('[data-arena=keep]'); await idle(); A.equal((await mine()).tier, 2);
   // the creator opens it as it was saved, with no XP counted twice
-  await p.goto(U + '/app/creator/'); A.deepEqual(await p.evaluate(() => [KSBDCreator.S.tier, KSBDCreator.S.xpEarned, KSBDCreator.S.name]), [2, 29, 'Testy']); m = await mine(); A.deepEqual(m.abil.slice().sort(), (await (async () => { await p.goto(U + '/app/'); await tap('[data-arena=open]'); await idle(); return copyOf(); })()).abil);
+  await p.goto(U + '/app/creator/'); A.deepEqual(await p.evaluate(() => [KSBDCreator.S.tier, KSBDCreator.S.xpEarned, KSBDCreator.S.name]), [2, 29, 'Testy']); m = await mine(); A.deepEqual(m.abil.filter(x => !woken.includes(x)).sort(), (await (async () => { await p.goto(U + '/app/'); await tap('[data-arena=open]'); await idle(); return copyOf(); })()).abil);
 
   // ---- XP a game master gives the original meanwhile isn't a change, and is kept
   await p.evaluate(id => KSBDPlay.bag.credit(id, 'Testy', [{ a: 'gm1', n: 3, t: Date.now(), w: 'A gift' }]), ID); await p.goto(U + '/app/creator/'); A.equal(await p.evaluate(() => KSBDCreator.S.xpEarned), 32);
@@ -71,8 +73,9 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   await save(); A.equal((await mine()).build.xpEarned, 41); A.deepEqual(await sheet(), other);
 
   // ---- a run from before saving back was built still has it
-  await win(); await p.evaluate(k => { const h = KSBDPlay.ui.setup.camp.arena.heroes[k]; delete h.own; delete h.from; delete h.base; delete h.xpOnly; }, K);
+  await win(); await p.evaluate(k => { const h = KSBDPlay.ui.setup.camp.arena.heroes[k]; delete h.arms; delete h.own; delete h.from; delete h.base; delete h.xpOnly; }, K);
   A.equal((await p.evaluate(k => KSBDPlay.campaigns.arena.gains(k), K)).xp, 6);
+  await auto(); A.match(await p.evaluate(k => KSBDPlay.heroes[k].gear, K), /^Grudge \(Heavy/, 'and the gear it was begun with');
 
   // ---- the same run in two windows: the one left behind can't bring it back
   const q = await c.newPage(); await q.goto(U + '/app/'); await tap('[data-arena=open]', q); await idle(q); await quit(q); await tap('[data-arena=new]', q); await tap('[data-arena=new]', q); await enter(q);
