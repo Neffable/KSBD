@@ -481,7 +481,7 @@ Lore: [Incubus](../../lore/characters/incubus.md).
 
 **Attacks.** Ki Rata fists (Unarmed).
 
-- **Phase 1, DIAMOND**: only an attack that hits him can hurt him. Poison, hazards, Counter-Strikes, his own blows turned back on him and damage from a miss do nothing.
+- **Phase 1, DIAMOND**: only an attack that hits him can hurt him. Poison, hazards, Counter-Strikes and damage from a miss do nothing, and his own blow turned back on him does half damage.
 - *Total Concentration*: he has 3 actions on each of his turns, and can't be Pacified. When a foe beats him in a Clash of wills over his Strike, or turns it back on him, his focus breaks: he's Exposed, and until the end of his next turn he has 2 actions and can't use the five moves below.
 - *So Say I*: once in each turn, his own or anyone else's, when a Strike or a gambit hits him he can say that it missed. It isn't an interrupt.
 - *Time Stands Still*: at the start of each of his turns he can appear at Close to any foe he can see, however far or high. It isn't movement, so nothing that stops movement stops it.

@@ -679,7 +679,7 @@ window.KSBDArena = function (api, camp) {
     Object.assign(last, coins(last.boss, !!(g && g.hard), Math.max(1, (api.state() || {}).round || QUICK)));
     if (last.hunter) last.coin += BOUNTY;
     a.purse = a.purse || {}; standing().forEach(function (k) { a.purse[k] = (a.purse[k] || 0) + last.coin + (PURSE[p] || 0); });
-    if (ring) { a.won = true; a.blood = drew === "refused" ? "beat" : "spared"; a.wave = -1; } else a.n++;
+    if (ring) { a.won = true; a.blood = drew === "spared" ? "spared" : "beat"; a.wave = -1; } else a.n++;
     keys().forEach(function (k) { delete a.heroes[k].build.adv; }); // what was bought before this battle is locked now
     if (last.boss) {
       api.restUp(false); UI.setup.hp = {}; UI.setup.scars = {}; keys().forEach(api.clearScars); UI.setup.seen = {};

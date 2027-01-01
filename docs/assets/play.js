@@ -3706,6 +3706,7 @@
     await pause(500);
     stat(p, "counter", dmg);
     whyLine(["Flame " + bl.txt, bonusSays(a), lion ? "your Tier +" + p.T + ", all doubled" : "", bonus ? "round your circle +" + bonus : "", arm && !secret(to) ? "Armor −" + arm : "", S(to, "Vulnerable") ? "Vulnerable +2" : ""]);
+    if (to === a && ffx(a).diamond) { a.hitNow = true; dmg = Math.floor(dmg / 2); log("foe", nm(a) + " takes half of his own blow (Diamond)."); }
     damage(to, dmg, p, { math: ["A turned blow: " + a.name + " → " + to.name, "Its wager " + w + ": " + bl.txt, "Its damage bonus +" + a.edge, lion ? "Your Tier +" + p.T + ", all doubled" : "", bonus ? "Round your circle +" + bonus : "", arm ? "Armor −" + arm : "", S(to, "Vulnerable") ? "Vulnerable +2" : "", "= " + dmg + " damage"].filter(Boolean) });
     if (to.def && to.def.fx && alive(to)) used(to, "hit");
     if (to === a) loseFocus(a, p);

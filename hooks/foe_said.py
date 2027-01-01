@@ -314,7 +314,7 @@ TEXT = {
     "gambit, 6 Flame: the target is Stunned, and Incubus learns one of its wishes. A foe who has ever taken a deal from him is Exposed to him.": {"phase": {"2": {"gam": [{"n": "Dream-Walker", "cost": 6, "r": 0, "st": [["Stunned", 1]]}]}}},
     "his head is invulnerable. His Strikes ignore Scale; he takes no damage from crits.": {"phase": {"3": {"ignScale": 1, "noCrit": 1}}},
     "once a fight, a foe who accepts any offer from him in this fight (even a truce) becomes his emissary at the end of it.": None,
-    "only an attack that hits him can hurt him. Poison, hazards, Counter-Strikes, his own blows turned back on him and damage from a miss do nothing.": {"diamond": 1},
+    "only an attack that hits him can hurt him. Poison, hazards, Counter-Strikes and damage from a miss do nothing, and his own blow turned back on him does half damage.": {"diamond": 1},
     "he has 3 actions on each of his turns, and can't be Pacified. When a foe beats him in a Clash of wills over his Strike, or turns it back on him, his focus breaks: he's Exposed, and until the end of his next turn he has 2 actions and can't use the five moves below.": {"three": 1, "focus": 1, "immune": ["Pacified"]},
     "once in each turn, his own or anyone else's, when a Strike or a gambit hits him he can say that it missed. It isn't an interrupt.": {"soSay": 1},
     "at the start of each of his turns he can appear at Close to any foe he can see, however far or high. It isn't movement, so nothing that stops movement stops it.": {"still": 1, "flies": 1},

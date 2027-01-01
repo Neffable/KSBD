@@ -504,7 +504,19 @@ Since foes keep their full HP against a lone hero, solo runs end sooner. In 36 n
 
 The harder gate is a gamble. It's for when a hero is fresh, not for every battle.
 
-@@SOL@@
+**The Ring of Power, rebuilt** (January 2027). [Solomon David](compendium/legends.md#solomon-david) is now the same for every party. These are rested heroes as they'd be after 25 battles, with their XP spent, trophies taken and a better weapon bought, and the computer playing both sides. It always refused his offer, to see what came next. The rows come from 12 to 60 fights each, so read them as rough.
+
+| Who fights him | Drew blood at Tier III | Then beat him | Drew blood at Tier IV | Then beat him |
+| --- | --- | --- | --- | --- |
+| Gub, alone | 96% | 13% | 100% | 33% |
+| Vorga, alone | 75% | none | 33% | none |
+| Ithiel, alone | 55% | none | 67% | none |
+| Mathra, alone | 35% | none | 42% | 25% |
+| Nix, alone | 30% | none | 33% | none |
+| Seo, alone | none | none | none | none |
+| Four heroes | 55% | none | 75% | none |
+
+*Then beat him* is out of all the fights, not only those with blood. Gub does best because the Turn sends Solomon's own blows back at him. Seo leans on one big attack a turn, which *So Say I* answers, and the computer never saves enough Flame for a clash of wills.
 
 **Swarm fights** (December 2026). Once a round a lone hero meets three or four ragged foes in place of a usual battle. They were tuned so that a run is as hard as it was. These are solo runs, always through the plain gate:
 

@@ -30,7 +30,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   // a whole fight by the computer: three actions, his moves, and mobs wiped out at half HP
   const l = await p.evaluate(async () => {
     const K = KSBDPlay, nap = n => new Promise(g => setTimeout(g, n)); let all = '', i = 0;
-    for (; i < 12; i++) { K.setup({ party: { cutter3: 'ai', monk3: 'ai', angel3: 'ai', boss3: 'ai' }, enc: 'fb', fb: { foes: [['solomon-david', 1]], map: '', lvl: 'deadly' }, mode: 'party', ask: false, speed: 0, tier: 0 }); const g = K.state(), s = g.units.find(u => u.side === 'foe'); if (i % 2) s.HP = Math.floor(s.maxHP / 2) + 1; for (let j = 0; j < 800 && !g.over; j++) await nap(10); all += g.log.map(x => x.html.replace(/<[^>]+>/g, '')).join('\n') + '\n'; }
+    for (; i < 12; i++) { K.setup({ party: { cutter3: 'ai', monk3: 'ai', angel3: 'ai', boss3: 'ai' }, enc: 'fb', fb: { foes: [['solomon-david', 1]], map: '', lvl: 'deadly' }, mode: 'party', ask: false, speed: 0, tier: 0 }); const g = K.state(), s = g.units.find(u => u.side === 'foe'); if (i % 2) { s.HP = Math.floor(s.maxHP / 2) + 1; g.units.forEach(u => { if (u.side === 'pc') u.HP = u.maxHP = u.maxHP * 4; }); } for (let j = 0; j < 800 && !g.over; j++) await nap(10); all += g.log.map(x => x.html.replace(/<[^>]+>/g, '')).join('\n') + '\n'; }
     return all;
   });
   ['Time Stands Still', 'Ten Thousand Blows', 'Stolen Moment', 'So say I', 'Total Life Obliteration', "concentration breaks"].forEach(n => A(l.includes(n), n + ' never came up'));
