@@ -1128,6 +1128,13 @@ function tests({ X, mk, diff }) {
   };
   // ---- Debt and contracts
   T['Debt: the limit'] = async () => { const c = mk({}); const lim = c.X.debtLimit(c.u), a = net(c.u, c.f, 'press'); for (let i = 0; i < lim - 1; i++) c.X.takeDebt(c.u, 'test'); const b = net(c.u, c.f, 'press'); c.X.takeDebt(c.u, 'test'); return a === b && net(c.u, c.f, 'press') - a === -1 && c.X.inDebt(c.u); };
+  T['Borrowing is from a devil, and carries the Kiss'] = async () => {
+    const S = c => c.K.ui.setup, c = mk({ F: 2 }), ask = c.X.takeDebt; c.X.takeDebt(c.u, 'the school'); const own = [c.u.debt, c.u.kiss || 0]; ask(c.u, 'borrowed from a devil', true);
+    const n = mk({ lo: ['Loosen a Needle'], F: 1, two: 1, at2: 1 }); n.hit(); await n.run('Loosen a Needle');
+    const k = c.u.key, s = S(c), was = [s.debt, s.kiss], out = []; s.debt = { [k]: 3 }; s.kiss = { [k]: 1 }; const left = () => out.push(s.debt[k] + '/' + c.X.kissOf(k));
+    c.X.payDebt(k, false); left(); c.X.payDebt(k, true); left(); c.X.payDebt(k, true); left(); c.X.payDebt(k, false); left(); c.X.payDebt(k, false); left();
+    s.debt = was[0]; s.kiss = was[1]; const r = [own, c.u.debt, c.u.kiss, n.u.debt, n.u.kiss, out]; return '' + r === '1,0,2,1,1,1,2/1,1/0,1/0,0/0,0/0' || r;
+  };
   T['Good Credit'] = async () => mk({ abil: ['Good Credit'] }).X.debtLimit(mk({ abil: ['Good Credit'] }).u) - mk({}).X.debtLimit(mk({}).u) === 2;
   T['Force a breach'] = async () => { const c = mk({ F: 5 }); const no = await c.run('Force a breach'); c.f.terms = 'known'; c.X.rng.queue.length = 0; c.hit(); const r = await c.run('Force a breach'); const s = [c.u.F, c.S(c.f, 'Exposed')]; next(c); c.u.F = 5; const again = await c.run('Force a breach'); return /terms/.test(no) && r === '' && s.join() === '2,true' && /already/.test(again) || [no, r, s, again]; };
   T['Force a breach: a miss'] = async () => { const c = mk({ F: 5 }); c.f.terms = 'known'; c.q(0.1, 0.1, 0.1); const r = await c.run('Force a breach'); return r === '' && c.u.F === 1 && !c.S(c.f, 'Exposed') && !c.f.breachBy || [r, c.u.F, c.f.breachBy, c.f.st]; };

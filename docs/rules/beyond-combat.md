@@ -44,7 +44,7 @@ Roll a d6 for each dot in the action **plus** each dot in the Attribute that fit
 - **Untrained**: with 0 dots in the action, roll only the Attribute's dice, and a 6 counts as a 5.
 - **How likely**: with 4 dice (say Attribute 2 and action 2) you succeed outright about half the time and fail about one time in five. With 6 dice you succeed two times in three, and with 10 (a 5 and a 5) more than eight times in ten.
 - **Help**: an ally with a dot in the action can add 1 die, and shares any cost.
-- **Push**: before rolling, take 1 damage per Tier (or 1 Debt) to add a die.
+- **Push**: before rolling, take 1 damage per Tier (or 1 Debt to somebody who helps) to add a die.
 - **Specialty**: +1 die when one of yours fits.
 - **Magic is never its own action.** A teleport is Travel, a scrying is Sense, a lie made true outside combat is Sway with the Art (Art characters roll their Will as an extra die).
 
@@ -73,12 +73,14 @@ A Creed is the philosophy your character lives by, drawn from the setting's fait
 
 ## Debt and contracts
 
-Debt is power borrowed against the future. Creditors include devils, the Bank, a patron, a guild or a crime boss.
+Debt is what you owe. Only a devil gives you power for it. Anyone else you owe, such as the Bank, a patron, a guild or a crime boss, can ask you for something later, and that's all. Note who you owe each point to.
 
-- **Borrow** (any time, even mid-fight): take **1 Debt** to refill your Flame to 10, gain 3 Halo, or buy one tree node or Word of the Art now (even without the XP). Note who you owe.
+- **Owing anyone else**: take **1 Debt** for money, goods, help or a way out of trouble. It never buys Flame, Halo or an ability. A few abilities cost Debt to somebody, such as your school: the Debt is their price, and the power is your own.
+- **Borrowing from a devil** (any time, even mid-fight): take **1 Debt** to refill your Flame to 10, gain 3 Halo, or buy one tree node or Word of the Art now (even without the XP). Say which devil you owe. What it feeds you is the Black Flame, so the Debt comes with the Devil's Kiss.
 - **Collecting**: once a session, the GM can call in one Debt from a creditor. You pay with a service, a treasure, a Conviction betrayed, or a [Scar](combat.md#scars) (any but another debt). Paying clears it.
-- **Too much**: at Debt equal to 3 + your Tier, every roll takes a curse until you pay some off.
-- **The Devil's Kiss**: Debt owed for the Black Flame can't be paid with service, though mending the devil's mask will do. A sorcerer can owe it for [a second colour of the Art](art.md#a-new-colour). Each unpaid point at the end of a story becomes a growth, a part of your body turned devil: +1 damage, but you count as a devil for anything that hurts devils. Three growths and the devil owns you. [Devil liquor](equipment.md#marks-of-the-devils-kiss) can leave growths too, but those give no extra damage.
+- **Too much**: at Debt equal to 3 + your Tier, every roll takes a curse until you pay some off. All your Debt counts, whoever you owe.
+- **The Devil's Kiss**: this is the mark of Debt owed for the Black Flame, which means anything you borrowed from a devil, [a second colour of the Art](art.md#a-new-colour), or a relic that says you owe its devil. You can't pay that Debt with service, though mending the devil's mask will do. Each unpaid point at the end of a story becomes a growth, a part of your body turned devil: +1 damage, but you count as a devil for anything that hurts devils. Three growths and the devil owns you. A devil can borrow from another devil, and its growths show as cracks in the mask. [Devil liquor](equipment.md#marks-of-the-devils-kiss) can leave growths too, but those give no extra damage.
+- **Debt to a devil that gave you no power** leaves no Kiss, and a service can pay it. The [Scar](combat.md#scars) is one, and so is the price of [binding a devil](art.md#workings).
 - **Contracts as weapons**: if you know the terms of a foe's contract or binding, you can force a breach as a gambit (3 Flame): the foe is Exposed, and a bound devil is unbound.
 
 ## Merits

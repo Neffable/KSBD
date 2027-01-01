@@ -303,7 +303,7 @@ Pale flesh grows fast and doesn't know when to stop. Roll a d6. Whatever grows s
 
 Every cup, of any colour, leaves a **mark**: a patch of skin gone black and hot, where your soul's flame is turning into the devils'.
 
-- **Your body holds as many marks as your Resolve.** When you have more than that, they all run together into one **growth**, the same kind that unpaid Debt leaves (see [the Devil's Kiss](beyond-combat.md#debt-and-contracts)). Your marks go back to 0.
+- **Your body holds as many marks as your Resolve.** When you have more than that, they all run together into one **growth**, the same kind that unpaid Debt to a devil leaves (see [the Devil's Kiss](beyond-combat.md#debt-and-contracts)). Your marks go back to 0.
 - **A growth from liquor is worse than one from a deal.** You count as a devil for anything that hurts devils, and it counts toward the three that give the devil the whole of you, but it gives no extra damage. Nobody bargained for it.
 - **Marks fade in downtime**, all of them. Growths don't. Losing one is a story of its own.
 - Every Origin takes marks. On a devil they show as cracks in the mask, and on an angel as smoke under the stone.

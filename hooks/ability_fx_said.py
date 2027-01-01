@@ -148,7 +148,7 @@ SAID = {
     "Devils in it take full damage": [A(halfAll=1, devilFull=1)],
     "Resonant: the Wave reaches Long": [A(res={"reach": 3})],
     "Once a fight, a Strike with it that hits also leaves the target Poisoned": [P("onhit", on="strike", st=["Poisoned"], once="fight")],
-    "Take 1 Debt: the target is Poisoned and Vulnerable": [A(kind="gambit", st=["Poisoned", "Vulnerable"], debt=1)],
+    "Take 1 Debt to the devil whose bone it is: the target is Poisoned and Vulnerable": [A(kind="gambit", st=["Poisoned", "Vulnerable"], debt=1)],
     "Resonant: no Debt": [A(res={"debt": 0})],
     # A halo-glass lantern
     "Darkness and Concealment don't hide foes within Short from you or from allies at Close to you": [tag("lampLight")],

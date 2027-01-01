@@ -72,7 +72,7 @@ Roll a d6 for each dot in the action and each dot in the Attribute that fits, an
 | **Core trait** | What every member of a Discipline has from the start, at no cost |
 | **Creed** | The philosophy your character lives by ([Creeds](beyond-combat.md#creeds)) |
 | **Crit** | An attack total of 20 or more. It adds your Tier to the damage |
-| **Debt** | Power borrowed now and paid for later ([Debt and contracts](beyond-combat.md#debt-and-contracts)) |
+| **Debt** | What you owe. Only devils give power for it ([Debt and contracts](beyond-combat.md#debt-and-contracts)) |
 | **Declared** | A Strike with all your Flame behind it ([Declare](combat.md#declare)) |
 | **Defense** | The total an attack has to reach to hit you |
 | **Discipline** | Your job in a fight, inside your Path. There are sixteen ([Disciplines](disciplines.md)) |
