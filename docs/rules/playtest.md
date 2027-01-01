@@ -4670,14 +4670,16 @@ python3 tools/combat-sim/scars.py 1280 spent dmg=h low_atk hp=T1 def=3 hit=2
 
 ## Origins
 
-*30 December 2026.* Each [Origin](origins.md) now gives one benefit in fights, always on. Before that, a Kind Person's extra HP and Armor won 3 more fights in a hundred in a party and 6 alone, while the other Origins were worth less than 1.
+**These benefits are gone.** On 1 January 2027 every [Origin](origins.md) lost its bonus in fights, so races matter only outside them. This is what they were worth.
+
+*30 December 2026.* Each Origin gave one benefit in fights, always on. Before that, a Kind Person's extra HP and Armor won 3 more fights in a hundred in a party and 6 alone, while the other Origins were worth less than 1.
 
 One hero has only the benefit in the row, and is compared with the same hero without any. All sixteen Disciplines at every Tier, no martial trees, 1,280 fights for each Discipline. Without a benefit the hero wins 82% in a party and 81% alone. The last digit is within the luck of the dice.
 
 | Benefit | Whose | Points won in a party | Alone |
 | --- | --- | --- | --- |
 | *Try Again* (before 1 January 2027) | Human | +0.6 | +3.1 |
-| *Black Flame*, with no flesh to poison | Devil | +1.4 | +3.6 |
+| *Black Flame* | Devil | +1.4 | +3.0 |
 | *Cracked Shell* | Angel | +0.6 | +4.2 |
 | *Blood in the Air* | Goblin | +0.4 | +1.6 |
 | *Too Big to Break* | Kind Person | +1.6 | +1.7 |
@@ -4691,6 +4693,7 @@ One hero has only the benefit in the row, and is compared with the same hero wit
 - **In a party they're close.** Nothing is worth more than 2 fights in a hundred, so pick the one you like.
 - **Alone, humans, devils and angels gain more than Servants.** A lone hero is hit more, misses with nobody to cover for them, and has no friends at Close for an angel's fire to hurt.
 - **Try Again was cut back on 1 January 2027.** A Declared miss used to cost a human nothing, and now it loses half their Flame (rounded up). Run again that day, the old rule was worth +0.6 in a party and +3.2 alone, and the new one +0.4 and +1.4. A human who Declares whenever they can gets no more out of it (+0.2 and +1.5). The old rule's test already Declared every time.
+- **Devils lost their immunity to being Poisoned, Blinded and Bleeding on 1 January 2027.** It was hardly worth anything here: with it, *Black Flame* measured +1.4 in a party and +3.6 alone.
 - **Two Bodies at once is too much**, which is why a home-made species gets one.
 - **Long Limbs can't be judged here.** The test's heroes walk up to Close and stay there. A player who keeps a step back will get more from it.
 - **Everything else on this page has no Origin benefit in it.** The other tests compare Disciplines, so their heroes have none.

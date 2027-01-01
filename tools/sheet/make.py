@@ -120,7 +120,7 @@ def page1():
 <div class="tr-head"><h3>Halo</h3><small>+1 for each action you spend Flame on · after a fight −2, to 5 at most</small><span class="start">Start at <span class="line">{v("halo0")}</span></span></div>
 {track("halo", {1: "Spark", 3: "Halo", 6: "Body-flame", 10: "Golden"})}
 <div class="lit-row">
-<div class="glow a"><b>Always on · Origin</b>{lines("lit1", 3)}</div>
+<div class="glow a"><b>Always on · from the start</b>{lines("lit1", 3)}</div>
 <div class="glow b"><b>From 3 · Discipline</b>{lines("lit3", 3)}</div>
 <div class="glow c"><b>From 6 · Signature</b><small class="r">then Halo drops to 0 (from 10: to 5)</small>{lines("lit6", 3)}</div>
 </div></div>
@@ -230,7 +230,7 @@ def page2():
 <header><div class="ptitle">Build</div>{field("Origin", "origin", 1)}{field("Lineage (X ten Y)", "lineage", 1.3)}</header>
 
 <div class="three">
-<div class="panel">{h("Origin")}<div class="cv"><small>In fights</small></div>{lines("adv1", 2)}<div class="cv"><small>Outside fights</small></div>{lines("adv2", 2)}{h("Burdens", "−1 die on two actions each")}{lines("burden", 3)}</div>
+<div class="panel">{h("Origin")}{lines("adv1", 4)}{h("Burdens", "−1 die on two actions each")}{lines("burden", 3)}</div>
 <div class="panel">{h("Gear")}{field("Weapon · size · tags", "weapon")}{field("Armour", "armour")}{field("Relic", "relic")}<div class="cv"><small>Relic powers and bag</small></div>{lines("bag", 3)}</div>
 <div class="panel">{h("Your numbers")}<div class="sums">{sums()}</div></div>
 </div>
@@ -480,7 +480,7 @@ SAMPLE = {
     "name": "Mathra", "path": "Edge", "disc": "Cutter", "tier": "II", "def": 10, "guard": 4, "edge": "+5", "armor": 0,
     "hit": "+1", "hp": 18, "bloodied": 9, "vigor": 4, "flame0": 1, "halo0": 0,
     "ideal1": "I settled it with one clean cut", "ideal2": "I did something worthy of Maya", "ideal3": "I refused to kneel",
-    "lit1": "Try Again: when my Strike misses, I lose no Flame, or half if I Declared it.",
+    "lit1": "Steady Hand: the first Strike I miss each fight, I roll again.",
     "lit3": "Hair-Fine Edge: my Strikes ignore 1 Armor.",
     "lit6": "Final Slash (Strike): can't be clashed, always gets One Cut's bonus. If it hits, it's a crit.",
     "core": "One Cut: my first Strike each round gets +1 damage.",

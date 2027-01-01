@@ -30,7 +30,6 @@
   // a bought Attribute dot costs 2 XP times the rating it brings you to (trees.md); free dots stop at 4
   var ATTR_COST = 2, ATTR_OLD_COST = 6, ATTR_FREE_TOP = 4, ATTR_GROUP_DOTS = 6;
   var ATTR_TOP = 5; // highest Attribute rating
-  var MASKS = ["", "pale or white", "blue", "red", "high red or near-ebon", "Ebon"];
   var A = D.art, WORDS_TREE = "Words of the Art";
   // Builds saved while the Art had trees: each old colour tree becomes that colour's Words (see migrateArtTrees).
   var OLD_ART = {
@@ -65,7 +64,7 @@
       pid: "", // which entry in play mode's list is theirs (see playId)
       name: "", player: "", tier: 1, xpEarned: null,
       xpGot: [], born: 0, // XP from play mode already added, and when this character was started (see takeXp)
-      origin: D.origins[0].name, people: "", species: { name: "", job: "", body: "", sense: "" }, order: "",
+      origin: D.origins[0].name, people: "", species: { name: "", job: "" },
       path: D.paths[0].name, discipline: first.name,
       abilities: {}, lost: [], mastery: "", masteries: [], // the free one from rung 4, and the ones bought at Tier V
       nodes: {}, form: "", gave: {}, gaveNote: {}, // what Twenty Five Purities has cost, by the eye that took it (takers)
@@ -127,6 +126,7 @@
       b.oldFated = !!s.fated;
     }
     ["convictions", "creed", "fated", "destiny", "heirloom"].forEach(function (k) { delete b[k]; });
+    delete b.order; // until January 2027 an angel picked one
     delete b.consumables; // until January 2027 a new character picked three one-use items
     if (!/^[a-z0-9-]{1,200}$/.test(b.pid)) b.pid = "";
     // Until 29 December 2026 each Attribute dot moved a number. Now they give perks, so a character made before
@@ -246,7 +246,7 @@
     return {
       id: playId(),
       name: S.name, tier: S.tier, path: S.path, disc: S.discipline, origin: S.origin,
-      race: raceOf(), species: origin(S).species ? speciesName() : "", // their always-on benefits by name, and a Servant's species
+      species: origin(S).species ? speciesName() : "", // a Servant's
       title: (origin(S).species ? speciesName() : S.origin) || S.discipline,
       Def: st.def, HP: st.hp, armor: st.armor, guard: st.guard, edge: st.edge, hit: st.hit || 0, F: st.flameStart, halo: st.haloStart,
       vigmax: st.vigor, reach: reach, ranged: ranged, will: st.will !== "—", implement: S.implement, keyed: keyRank() > 0, feintCost: st.feint,
@@ -1011,13 +1011,10 @@
     var o = origin(S);
     var sp0 = isObj(S.species) ? S.species : {};
     S.species = {};
-    ["name", "job", "body", "sense"].forEach(function (k) { S.species[k] = typeof sp0[k] === "string" ? sp0[k] : ""; });
+    ["name", "job"].forEach(function (k) { S.species[k] = typeof sp0[k] === "string" ? sp0[k] : ""; });
     if (o.species) {
       if (S.people !== OWN && !byName(o.species, S.people)) S.people = o.species[0].name;
-      if (!byName(o.bodies, S.species.body)) S.species.body = o.bodies[0].name;
-      if (!byName(o.senses, S.species.sense)) S.species.sense = o.senses[0].name;
     }
-    if (o.orders && !byName(o.orders, S.order)) S.order = o.orders[0].name;
     S.tier = Math.min(5, Math.max(1, +S.tier || 1));
     migrateTalents(S.abilities);
     if (S.adv && S.adv.base) migrateTalents(S.adv.base.abilities);
@@ -2064,15 +2061,9 @@
     };
   }
 
-  function originFeatures() {
-    var o = origin(S), sp = o.species && speciesNow();
-    return sp ? { fight: byName(o.bodies, sp.body), outside: byName(o.senses, sp.sense) } : { fight: o.fight, outside: o.outside };
-  }
-  // A Servant's species: one of the ready-made ones, or their own (S.species), with a Body and a Sense from the same lists
+  // A Servant's species: one of the ready-made ones, or their own (S.species)
   function speciesNow() { return S.people === OWN ? S.species : byName(origin(S).species, S.people); }
   function speciesName() { return S.people === OWN ? S.species.name.trim() || "Own species" : S.people; }
-  // the character's always-on benefits, by name; a human has none outside fights (RACES in play.js runs the ones that matter in a fight)
-  function raceOf() { var f = originFeatures(); return [f.fight, f.outside].filter(Boolean).map(function (b) { return b.name; }); }
 
   // ------------------------------------------------------------ owned techniques
   function nodeInfo(t, id) {
@@ -2242,7 +2233,7 @@
       nodes: { "Pankrash Circle Fighting": ["root", "Pankration Hold", "Round and Back", "No Form at All"] }, attributes: { Might: 3, Grace: 1, Wits: 2, Presence: 3, Guile: 2, Resolve: 1 }, specialties: [["Command", "my crew"], ["Sway", "shaking people down"]], weapon: { name: "Iron-shod gauntlets", size: "Light", tags: ["Worn", "Smashing"] }, armour: "Light",
       actions: { Command: 3, Sway: 2, Force: 1 }, merits: { Followers: 2, Resources: 1 }, ideals: ["I made someone show me respect", "I got a better price than I was offered", "I saw that my crew ate first"] },
     { title: "Angel of the Thorn", pitch: "A holy wall of the Old Law who stands between the innocent and the devils.",
-      origin: "Angel", order: "Thorn", path: "Iron", discipline: "Wall of Throne", abilities: ["Plant the Staff", "Judgment", "Shield Wall"],
+      origin: "Angel", path: "Iron", discipline: "Wall of Throne", abilities: ["Plant the Staff", "Judgment", "Shield Wall"],
       nodes: { "Krayu Mat": ["root", "Petal Shield", "First Feather", "Law in the Bones"] }, attributes: { Might: 3, Grace: 1, Wits: 2, Presence: 2, Guile: 1, Resolve: 3 }, specialties: [["Study", "the Old Law"], ["Sense", "devils in disguise"]], weapon: { name: "Knight's spear", size: "Medium", tags: ["Piercing", "Defensive"] }, armour: "Heavy",
       actions: { Force: 2, Endure: 2, Study: 2 }, merits: { Backing: 2, Influence: 1 }, ideals: ["I stood between the innocent and harm", "I upheld the Old Law when it was hard", "I caught a devil in a lie"] },
     { title: "White Hand sorcerer", pitch: "A slippery mage of division who blinks across the field and steals moments.",
@@ -2259,7 +2250,7 @@
     var keep = { tier: 1, player: S.player };
     S = Object.assign(blank(), keep, {
       born: Date.now(),
-      name: "", origin: t.origin, people: t.people || "", order: t.order || "", path: t.path, discipline: t.discipline,
+      name: "", origin: t.origin, people: t.people || "", path: t.path, discipline: t.discipline,
       armour: t.armour, ideals: t.ideals.slice(), merits: Object.assign({}, t.merits), tab: "origin"
     });
     t.abilities.forEach(function (a) { S.abilities[a] = newAbility(); });
@@ -2301,7 +2292,6 @@
     var o = pick(D.origins);
     S.origin = o.name;
     if (o.species) S.people = pick(o.species).name;
-    if (o.orders) S.order = pick(o.orders).name;
     S.path = pick(D.paths.filter(function (p) { return !pathBlock(p.name); })).name;
     S.discipline = pick(discsFor(S.path)).name;
     normalize();
@@ -2502,18 +2492,15 @@
   function speciesPanel(o) {
     var lw = lockedWhy("core");
     function card(act, v, title, sub, text, on) { return '<button type="button" class="kc-card' + (on ? " on" : lw ? " no" : "") + '" aria-pressed="' + on + '"' + attrs(act, v) + blocked(on ? "" : lw) + '><span class="kc-card-t">' + esc(title) + "</span>" + (sub ? '<span class="kc-card-s">' + esc(sub) + "</span>" : "") + '<span class="kc-card-b">' + esc(text) + "</span></button>"; }
-    var h = '<h4 class="kc-sub">Species</h4><div class="kc-cards kc-cards4 kc-species">' + o.species.map(function (p) { return card("people", p.name, p.name, p.body + " · " + p.sense, p.text, S.people === p.name); }).join("") +
-      card("people", OWN, "Make your own", "Any Body · any Sense", "Koss made more servants than anyone has counted. Name one, and pick what it was made with.", S.people === OWN) + "</div>";
+    var h = '<h4 class="kc-sub">Species</h4><div class="kc-cards kc-cards4 kc-species">' + o.species.map(function (p) { return card("people", p.name, p.name, "", p.text, S.people === p.name); }).join("") +
+      card("people", OWN, "Make your own", "", "Koss made more servants than anyone has counted. Name one, and say what it was made for.", S.people === OWN) + "</div>";
     if (S.people !== OWN) return h;
     h += '<div class="kc-grid2"><label class="kc-field"><span>What your species is called</span><input data-k="sp-name" maxlength="40" value="' + esc(S.species.name) + '" placeholder="Lamplighter"></label>' +
       '<label class="kc-field"><span>The job Koss made it for</span><input data-k="sp-job" maxlength="120" value="' + esc(S.species.job) + '" placeholder="Keeping the lamps of the lower city"></label></div>';
-    [["Body", "in fights", o.bodies, "body"], ["Sense", "outside fights", o.senses, "sense"]].forEach(function (q) {
-      h += '<h4 class="kc-sub">' + q[0] + " <small>" + q[1] + '</small></h4><div class="kc-cards kc-cards4 kc-species">' + q[2].map(function (b) { return card("sp-" + q[3], b.name, b.name, "", b.text, S.species[q[3]] === b.name); }).join("") + "</div>";
-    });
     return h;
   }
   function panelOrigin() {
-    var o = origin(S), f = originFeatures();
+    var o = origin(S);
     var h = "";
     if (!S.adv) {
       var qs = '<div class="kc-cards kc-cards3">';
@@ -2534,18 +2521,14 @@
     var cards = '<div class="kc-cards kc-cards4">';
     D.origins.forEach(function (x) {
       var lw = S.origin !== x.name ? lockedWhy("core") : "";
-      cards += '<button type="button" class="kc-card' + (S.origin === x.name ? " on" : "") + (lw ? " no" : "") + '"' + attrs("origin", x.name) + blocked(lw) + '><span class="kc-card-t">' + esc(x.name) + '</span><span class="kc-card-s">' + esc(x.flame) + '</span><span class="kc-card-b">' + esc(x.plays || x.blurb) + "</span></button>";
+      cards += '<button type="button" class="kc-card' + (S.origin === x.name ? " on" : "") + (lw ? " no" : "") + '"' + attrs("origin", x.name) + blocked(lw) + '><span class="kc-card-t">' + esc(x.name) + '</span><span class="kc-card-s">' + esc(x.flame) + '</span><span class="kc-card-b">' + esc(x.blurb) + "</span></button>";
     });
     cards += "</div>";
-    var det = '<div class="kc-detail">' + (o.plays ? '<p class="kc-lore">' + esc(o.blurb) + "</p>" : "");
+    var det = '<div class="kc-detail">';
     if (o.species) det += speciesPanel(o);
-    if (o.orders) det += '<div class="kc-row"><span class="kc-row-k">Order</span>' + seg(o.orders.map(function (p) { return { v: p.name, label: esc(p.name) }; }), S.order, "order") + '</div><p class="kc-hint">' + esc(byName(o.orders, S.order).text) + "</p>";
-    det += feat("In fights", f.fight.name, f.fight.text) + (f.outside ? feat("Outside fights", f.outside.name, f.outside.text) : "");
-    if (o.death) det += feat("Death", "", o.death);
     o.extras.filter(function (e) { return !/foe template/i.test(e.name); }).forEach(function (e) { det += feat(e.name, "", e.text); });
-    if (S.origin === "Devil") det += feat("Mask", "", "At Tier " + ROMAN[S.tier] + " your mask is " + MASKS[S.tier] + ".");
     det += "</div>";
-    h += section("Origin", esc(o.name), cards + det);
+    h += section("Origin", esc(o.name), cards + (det === '<div class="kc-detail"></div>' ? "" : det));
     return h;
   }
 
@@ -3556,8 +3539,8 @@
   function boxes(n, filled) { var s = ""; for (var i = 0; i < n; i++) s += '<span class="box' + (i < (filled || 0) ? " x" : "") + '"></span>'; return s; }
 
   function sheetHTML() {
-    var st = stats(), o = origin(S), p = path(S), d = disc(S), x = xp(), of = originFeatures();
-    var originLbl = S.origin + (o.species ? " (" + speciesName() + ")" : "") + (S.order && o.orders ? " (" + S.order + ")" : "");
+    var st = stats(), o = origin(S), p = path(S), d = disc(S), x = xp();
+    var originLbl = S.origin + (o.species ? " (" + speciesName() + ")" : "");
     var w = S.weapon, weaponTxt = (w.name || w.size + " weapon") + " · " + w.size + (w.ranged ? " ranged" : "") + (w.tags.length ? " · " + w.tags.join(", ") : "") + (w.kinds && w.kinds.length ? " · " + w.kinds.join(", ") : "") + (w.relic ? " · relic" : "") + (handText() ? " · other hand: " + handText() : "");
     var armourTxt = S.armour + " armour" + (S.armourTag ? " · " + S.armourTag : "") + (S.relicArmour ? " (relic)" : "") + (S.relicName ? " · " + S.relicName : "");
     var relicTxt = ownedRelicPowers().map(function (p) { return p.name + " (" + ROMAN[p.tier] + ")"; }).join(", ");
@@ -3622,7 +3605,7 @@
     h += '<section class="page"><header class="sheet-head small"><div class="title">Build</div><div class="subtitle">' + esc(S.name || "Origin · Discipline · Martial") + "</div></header>";
     h += '<div class="two"><div class="panel"><h4>Origin</h4>';
     if (o.species && S.people === OWN && S.species.job.trim()) h += F(6, S.species.job, "What Koss made them for");
-    h += F(6, of.fight.name, "In fights") + (of.outside ? F(6, of.outside.name, "Outside fights") : "") + "</div>";
+    h += F(6, originLbl, "Born as") + "</div>";
     h += '<div class="panel"><h4>Discipline ladder</h4><div class="ladder">';
     var rungs = [["I", "Core trait", d.core.name], ["II", d.core.upgrade ? "Trait upgrade" : "Ability", d.core.upgrade ? d.core.name + "+" : ""], ["III", d.halo.upgrade ? "Halo upgrade" : "Ability", d.halo.upgrade ? d.halo.name + "+" : ""], ["IV", "Mastery", S.mastery], ["V", "Ability", ""]];
     rungs.forEach(function (r, i) {
@@ -3681,9 +3664,7 @@
     h += '<div class="cols">';
     function card(title, sub, text, slot, weapon) { return '<div class="rc"><b>' + esc(title) + "</b>" + (slot ? ' <span class="sl">' + esc(slot) + "</span>" : "") + (weapon ? ' <span class="sl">' + esc(weapon.join(" or ")) + "</span>" : "") + (sub ? ' <span class="rs">' + esc(sub) + "</span>" : "") + " " + esc(text) + "</div>"; }
     h += "<h4>Origin: " + esc(originLbl) + "</h4>";
-    h += card(of.fight.name, "In fights", of.fight.text) + (of.outside ? card(of.outside.name, "Outside fights", of.outside.text) : "");
-    if (o.orders) h += card(S.order, "Order", byName(o.orders, S.order).text);
-    if (o.death) h += card("Death", "", o.death);
+    h += '<div class="rc">' + esc(!o.species ? o.blurb : S.people !== OWN ? speciesNow().text : S.species.job.trim() ? "Made for: " + S.species.job : o.blurb) + "</div>";
     o.extras.filter(function (e) { return !/foe template/i.test(e.name); }).forEach(function (e) { h += card(e.name, "", e.text); });
     h += "<h4>" + esc(S.path) + " · " + esc(d.name) + "</h4>";
     h += card(p.mechanic, "Path", p.mechanicText);
@@ -3913,9 +3894,6 @@
       case "inkeep": incoming = null; history.replaceState(null, "", location.pathname + location.search); break;
       case "origin": S.origin = v; break;
       case "people": S.people = v; break;
-      case "sp-body": S.species.body = v; break;
-      case "sp-sense": S.species.sense = v; break;
-      case "order": S.order = v; break;
       case "override": S.override = !S.override; break;
       case "path": if (S.path !== v) { S.path = v; S.discipline = discsFor(v)[0].name; S.abilities = {}; S.lost = []; S.formGift = ""; S.mastery = ""; S.masteries = []; } break;
       case "discipline": if (S.discipline !== v) { S.discipline = v; S.path = disc(S).path; S.abilities = {}; S.lost = []; S.formGift = ""; S.mastery = ""; S.masteries = []; } break;

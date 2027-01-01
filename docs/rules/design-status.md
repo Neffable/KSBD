@@ -63,8 +63,8 @@ The theme gaps found in the first draft are now part of the rules:
 | --- | --- | --- |
 | Will and self-overcoming should drive Flame | Declare; Clash of wills | [Combat](combat.md#declare) |
 | Philosophies should shape advancement | Ideals, which earn XP when you act on them | [Beyond combat](beyond-combat.md#ideals) |
-| Debt and karma need rules | Debt, collection, the Devil's Kiss, contracts as weapons; death by Origin | [Beyond combat](beyond-combat.md#debt-and-contracts), [Origins](origins.md) |
-| Origins need real rules | Each Origin has a benefit in fights and, for all but humans, one outside them, always on, with death rules and foe templates; Servants pick a species or build one from two lists; devil mask colour = Tier | [Origins](origins.md) |
+| Debt and karma need rules | Debt, collection, the Devil's Kiss, contracts as weapons | [Beyond combat](beyond-combat.md#debt-and-contracts) |
+| Origins need real rules | Each Origin is a story and a foe template, with no bonus in fights; angels trade the Art and Keys for a second Form; Servants pick a species or make their own. Rules for outside fights are to come | [Origins](origins.md) |
 | Keys should mean claiming a universe | Authority by rank, Voices, Overload, Domains, the star on the brow | [Keys](keys.md) |
 
 **Tone** stays an open tuning target: KSBD fights are short, brutal and decided by will. The mock fights will test whether HP should drop and whether Declare and Exposed end fights quickly enough.
