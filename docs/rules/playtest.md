@@ -4654,7 +4654,7 @@ One hero has only the benefit in the row, and is compared with the same hero wit
 | Benefit | Whose | Points won in a party | Alone |
 | --- | --- | --- | --- |
 | *Try Again* (before 1 January 2027) | Human | +0.6 | +3.1 |
-| *Black Flame*, with no flesh to poison | Devil | +1.4 | +3.6 |
+| *Black Flame* | Devil | +1.4 | +3.0 |
 | *Cracked Shell* | Angel | +0.6 | +4.2 |
 | *Blood in the Air* | Goblin | +0.4 | +1.6 |
 | *Too Big to Break* | Kind Person | +1.6 | +1.7 |
@@ -4668,6 +4668,7 @@ One hero has only the benefit in the row, and is compared with the same hero wit
 - **In a party they're close.** Nothing is worth more than 2 fights in a hundred, so pick the one you like.
 - **Alone, humans, devils and angels gain more than Servants.** A lone hero is hit more, misses with nobody to cover for them, and has no friends at Close for an angel's fire to hurt.
 - **Try Again was cut back on 1 January 2027.** A Declared miss used to cost a human nothing, and now it loses half their Flame (rounded up). Run again that day, the old rule was worth +0.6 in a party and +3.2 alone, and the new one +0.4 and +1.4. A human who Declares whenever they can gets no more out of it (+0.2 and +1.5). The old rule's test already Declared every time.
+- **Devils lost their immunity to being Poisoned, Blinded and Bleeding on 1 January 2027.** It was hardly worth anything here: with it, *Black Flame* measured +1.4 in a party and +3.6 alone.
 - **Two Bodies at once is too much**, which is why a home-made species gets one.
 - **Long Limbs can't be judged here.** The test's heroes walk up to Close and stay there. A player who keeps a step back will get more from it.
 - **Everything else on this page has no Origin benefit in it.** The other tests compare Disciplines, so their heroes have none.

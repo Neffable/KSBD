@@ -105,9 +105,9 @@
       } },
 
     { tab: "origin", show: ["Origin"], name: "Origin", text: function () {
-        var o = C.origin(), more = o.species ? " Servants also pick a <b>species</b>, or make their own." : o.orders ? " Angels also pick an <b>order</b>." : "";
-        return "<b>What are they?</b> Tap a card, then read what's under it: they have a gift that's always on <b>in fights</b>, and most have one <b>outside them</b> too." + more;
-      }, pick: function () { var o = C.pick(D.origins.filter(originFits)); if (!o) return; C.S.origin = o.name; if (o.species) C.S.people = C.pick(o.species).name; if (o.orders) C.S.order = C.pick(o.orders).name; } },
+        var o = C.origin(), more = o.species ? " Servants also pick a <b>species</b>, or make their own." : "";
+        return "<b>What are they?</b> Tap a card, then read what's under it: it's a gift that's always on <b>in fights</b>." + more;
+      }, pick: function () { var o = C.pick(D.origins.filter(originFits)); if (!o) return; C.S.origin = o.name; if (o.species) C.S.people = C.pick(o.species).name; } },
 
     { tab: "discipline", show: ["Path"], name: "Path", nums: true, text: function () {
         return "<b>How do they fight?</b> Iron holds the line, Edge kills fast, Breath recovers and outlasts, and Art casts spells. <b>Defense</b> is the total a foe has to reach to hit you, and <b>HP</b> is how much you can take. The Art has the most to read, so it's a harder first pick.";

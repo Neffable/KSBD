@@ -8,7 +8,7 @@ A character has seven layers. Each is simple on its own, and the depth comes fro
 
 ## The seven layers
 
-1. **Origin** (by flame): Human, Devil, Angel or a Servant, who picks one of seven species or makes up their own. Each gives **a benefit in fights** and, for all but humans, **one outside them**, always on, and, for all but humans, a rule for death. See [Origins](origins.md).
+1. **Origin** (by flame): Human, Devil, Angel or a Servant, who picks one of seven species or makes up their own. Each gives **a benefit in fights** that's always on. See [Origins](origins.md).
 2. **Attributes**: six ratings in two groups that shape your out-of-combat rolls. Each gives a perk in a fight at 3 dots and another at 5, so two characters on the same Path and Discipline don't fight the same way. See [Attributes](#attributes) below.
 3. **Path**: your role in a fight. There are four:
 

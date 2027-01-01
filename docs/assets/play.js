@@ -1592,41 +1592,30 @@
     Guile: [["The Setup", "Your first gambit against each foe can't miss."], ["Right Where You Want Them", "Your first Strike against each foe can't miss. It can still be clashed."]],
     Resolve: [["Iron Will", "The first status a foe puts on you in a fight doesn't take hold."], ["Not Yet", "Once a fight, when a hit would defeat you, you stay up and can't be hurt until the end of your next turn. Then you fall, unless the fight is over."]]
   };
-  // What a hero's Origin or Servant species gives (origins.md): a benefit in fights and, for all but humans, one outside them, always on.
+  // What a hero's Origin or Servant species gives (origins.md): one benefit in fights, always on.
   // The words here match the rules; tools/play-fights/races.js checks they do
   var RACES = {
     "Try Again": "When your Strike misses, you lose no Flame. If you Declared it, you lose half (rounded up) instead of all.",
     "Black Flame": "When a foe at Close hits you with a Strike, it takes damage equal to half your Tier (rounded up). Armor doesn't help.",
-    "Nothing Under the Mask": "You have no flesh, only the mask. You can't be Poisoned, Blinded or Bleeding, in a fight or out of one.",
     "Cracked Shell": "Each time you become bloodied, your fire bursts out. Everyone else at Close, friend or foe, takes damage equal to twice your Tier. Armor doesn't help.",
-    "Cannot Lie": "You can't speak a falsehood. If you try, your shell cracks where everyone can see it. In return, anyone who knows what you are believes what you say.",
     "Blood in the Air": "You get +1 boon on Strikes and gambits against anyone who has lost HP.",
     "Too Big to Break": "No single hit can take more than half your full HP (rounded up), and you can't be pushed or pulled.",
     "Long Limbs": "Your melee attacks reach Short.",
     "Shed Mass": "While you're bloodied, you get +2 Defense.",
     "Crystal Heart": "A foe's crit deals no extra damage to you, and you can't be Poisoned, Blinded or Bleeding.",
     "Many in One": "You can use two interrupts a round, and you can't be Dazed or Stunned.",
-    "Pounce": "On a turn when you've moved, you get +1 boon on Strikes and gambits.",
-    "Scent of Feeling": "You smell what people feel: fear, love, a lie that worries the liar.",
-    "Porter's Back": "You can carry almost anything, all day, without tiring.",
-    "Splinter-Sense": "You always know where other Rootless are, and anyone you've ever held on to.",
-    "Shifting Face": "You can rearrange the plates of your face to pass for someone else.",
-    "Borrowed Stone": "You can move to a new body if someone makes you one, and you don't eat, breathe or sleep.",
-    "Clutch-Sense": "You can speak with your clutch-sisters at any distance.",
-    "Gate Keeper": "Touch a door and you know where it leads and who last went through it."
+    "Pounce": "On a turn when you've moved, you get +1 boon on Strikes and gambits."
   };
-  var RACE_OF = { Human: ["Try Again"], Devil: ["Black Flame", "Nothing Under the Mask"], Angel: ["Cracked Shell", "Cannot Lie"],
+  var RACE_OF = { Human: ["Try Again"], Devil: ["Black Flame"], Angel: ["Cracked Shell"],
     // the Servant peoples there were before December 2026's seven species, for a character saved then
-    Goblin: ["Blood in the Air", "Scent of Feeling"], "Kind Person": ["Too Big to Break", "Porter's Back"], Rootless: ["Long Limbs", "Splinter-Sense"] };
+    Goblin: ["Blood in the Air"], "Kind Person": ["Too Big to Break"], Rootless: ["Long Limbs"] };
   // the part of a benefit that the clauses of any other passive can say (genSetup); the rest asks race(u, name) where it matters
-  var NO_FLESH = { x: "immune", st: ["Poisoned", "Blinded", "Bleeding"] };
   var RACE_FX = {
-    "Nothing Under the Mask": [NO_FLESH],
     "Blood in the Air": [{ x: "boon", n: 1, on: "strike", if: ["tCut"] }, { x: "boon", n: 1, on: "gambit", if: ["tCut"] }],
     "Too Big to Break": [{ x: "immune", st: ["push"] }],
     "Long Limbs": [{ x: "reach", n: 1 }],
     "Shed Mass": [{ x: "def", n: 2, if: ["bloodied"] }],
-    "Crystal Heart": [NO_FLESH, { x: "nocrit" }],
+    "Crystal Heart": [{ x: "immune", st: ["Poisoned", "Blinded", "Bleeding"] }, { x: "nocrit" }],
     "Many in One": [{ x: "immune", st: ["Dazed", "Stunned"] }],
     "Pounce": [{ x: "boon", n: 1, on: "strike", if: ["pounced"] }, { x: "boon", n: 1, on: "gambit", if: ["pounced"] }]
   };

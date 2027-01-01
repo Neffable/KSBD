@@ -1834,7 +1834,7 @@ class Fight(foe_moves.Moves):
             use(t, 'Iron Will')
             self.L(f'      {t.name}: Iron Will. {s} doesn\'t take hold.')
             return
-        if t.race and (s in ('Poisoned', 'Bleeding', 'Blinded') and ('Black Flame' in t.race or 'Crystal Heart' in t.race)
+        if t.race and (s in ('Poisoned', 'Bleeding', 'Blinded') and 'Crystal Heart' in t.race
                        or s in ('Dazed', 'Stunned') and 'Many in One' in t.race):
             use(t, 'race: status')
             return

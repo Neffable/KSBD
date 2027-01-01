@@ -230,7 +230,7 @@ def page2():
 <header><div class="ptitle">Build</div>{field("Origin", "origin", 1)}{field("Lineage (X ten Y)", "lineage", 1.3)}</header>
 
 <div class="three">
-<div class="panel">{h("Origin")}<div class="cv"><small>In fights</small></div>{lines("adv1", 2)}<div class="cv"><small>Outside fights</small></div>{lines("adv2", 2)}{h("Burdens", "−1 die on two actions each")}{lines("burden", 3)}</div>
+<div class="panel">{h("Origin")}<div class="cv"><small>In fights</small></div>{lines("adv1", 4)}{h("Burdens", "−1 die on two actions each")}{lines("burden", 3)}</div>
 <div class="panel">{h("Gear")}{field("Weapon · size · tags", "weapon")}{field("Armour", "armour")}{field("Relic", "relic")}<div class="cv"><small>Relic powers and bag</small></div>{lines("bag", 3)}</div>
 <div class="panel">{h("Your numbers")}<div class="sums">{sums()}</div></div>
 </div>

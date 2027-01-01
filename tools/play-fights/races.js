@@ -14,29 +14,32 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   // ---- the builder
   const c = await page('/app/creator/'); await c.waitForFunction(() => window.KSBDCreator);
   const O = await c.evaluate(() => KSBDCreator.D.origins), sv = O.filter(o => o.species)[0];
-  A.equal(sv.name, 'Servant'); A.equal(sv.species.length, 7); A.equal(sv.bodies.length, 7); A.equal(sv.senses.length, 7);
-  ['bodies', 'senses'].forEach(k => sv[k].forEach(x => A.equal(sv.species.filter(s => s[k === 'bodies' ? 'body' : 'sense'] === x.name).length, 1, x.name)));
+  A.equal(sv.name, 'Servant'); A.equal(sv.species.length, 7); A.equal(sv.bodies.length, 7);
+  sv.bodies.forEach(x => A.equal(sv.species.filter(s => s.body === x.name).length, 1, x.name));
+  O.forEach(o => { A.ok(!o.outside && !o.death && !o.senses, o.name); A.deepEqual(o.extras.map(e => e.name), { Angel: ['No Art', 'No Keys', 'As a foe template'] }[o.name] || ['As a foe template']); });
   const card = (act, v) => c.locator('[data-act="' + act + '"][data-v="' + v + '"]');
   const snap = () => c.evaluate(() => { const s = KSBDCreator.snapshot(); return { race: s.race, species: s.species, title: s.title, races: s.races, HP: s.HP, armor: s.armor }; });
   await c.evaluate(() => { const K = KSBDCreator; K.template(K.templates[0]); K.S.name = 'T'; K.S.tab = 'origin'; K.render(); });
   const plain = await snap(); A.deepEqual(plain.race, ['Try Again']); A.equal(plain.species, '');
   await card('origin', 'Servant').click(); A.equal(await c.locator('[data-act="people"]').count(), 8);
-  for (const s of sv.species) { await card('people', s.name).click(); const n = await snap(); A.deepEqual(n, { race: [s.body, s.sense], species: s.name, title: s.name, races: 1, HP: plain.HP, armor: plain.armor }, s.name); }
+  for (const s of sv.species) { await card('people', s.name).click(); const n = await snap(); A.deepEqual(n, { race: [s.body], species: s.name, title: s.name, races: 1, HP: plain.HP, armor: plain.armor }, s.name); }
   await card('people', 'Xixo Vong').scrollIntoViewIfNeeded(); await shot(c, 'species');
   await card('people', 'own').click(); A.ok((await c.evaluate(() => KSBDCreator.checks().map(w => w[1]))).includes('Name your species.'));
   await c.fill('[data-k="sp-name"]', 'Lamplighter'); await c.fill('[data-k="sp-job"]', 'Keeping the lamps lit');
-  await card('sp-body', 'Pounce').click(); await card('sp-sense', 'Shifting Face').click();
-  A.deepEqual(await snap(), { race: ['Pounce', 'Shifting Face'], species: 'Lamplighter', title: 'Lamplighter', races: 1, HP: plain.HP, armor: plain.armor });
+  await card('sp-body', 'Pounce').click(); A.equal(await c.locator('[data-act="sp-sense"]').count(), 0);
+  A.deepEqual(await snap(), { race: ['Pounce'], species: 'Lamplighter', title: 'Lamplighter', races: 1, HP: plain.HP, armor: plain.armor });
   A.ok(!(await c.evaluate(() => KSBDCreator.checks().map(w => w[1]))).includes('Name your species.'));
   await card('sp-body', 'Pounce').scrollIntoViewIfNeeded(); await shot(c, 'own');
   await c.reload(); await c.waitForFunction(() => window.KSBDCreator); A.equal((await snap()).species, 'Lamplighter', 'it isn\'t kept');
   await c.evaluate(() => { KSBDCreator.S.tab = 'sheet'; KSBDCreator.render(); });
-  const sheet = await c.evaluate(() => document.querySelector('.page').parentNode.textContent); ['Servant (Lamplighter)', 'Keeping the lamps lit', 'Pounce', 'Shifting Face'].forEach(t => A.ok(sheet.includes(t), t));
+  const sheet = await c.evaluate(() => document.querySelector('.page').parentNode.textContent); ['Servant (Lamplighter)', 'Keeping the lamps lit', 'Pounce'].forEach(t => A.ok(sheet.includes(t), t));
   // builds saved before: the peoples keep their names, a broken one gets a species, and an angel keeps the free root
   const old = await c.evaluate(() => ['Goblin', 'Kind Person', 'Rootless', 'Gone', ''].map(n => { const K = KSBDCreator; K.template(K.templates[5]); const s = JSON.parse(JSON.stringify(K.S)); s.people = n; delete s.species; K.use(K.fromSaved(s)); K.normalize(); return [K.S.people, K.S.species.body]; }));
   A.deepEqual(old, [['Goblin', 'Blood in the Air'], ['Kind Person', 'Blood in the Air'], ['Rootless', 'Blood in the Air'], ['Goblin', 'Blood in the Air'], ['Goblin', 'Blood in the Air']]);
-  A.deepEqual(await c.evaluate(() => { const K = KSBDCreator; K.template(K.templates[3]); K.S.name = 'A'; return [K.snapshot().race, K.S.order, K.xpLeft() >= 0]; }), [['Cracked Shell', 'Cannot Lie'], 'Thorn', true]);
-  const texts = {}; O.forEach(o => [o.fight, o.outside].concat(o.bodies || [], o.senses || []).filter(Boolean).forEach(x => { texts[x.name] = x.text; }));
+  A.deepEqual(await c.evaluate(() => { const K = KSBDCreator; K.template(K.templates[3]); const s = JSON.parse(JSON.stringify(K.S)); s.order = 'Thorn'; K.use(K.fromSaved(s)); K.normalize(); K.S.name = 'A'; return [K.snapshot().race, 'order' in K.S, K.xpLeft() >= 0]; }), [['Cracked Shell'], false, true]); // saved with an Order, gone January 2027
+  // a home-made species saved with a Sense (gone January 2027) keeps its Body and loads without the Sense
+  A.deepEqual(await c.evaluate(() => { const K = KSBDCreator; K.template(K.templates[5]); const s = JSON.parse(JSON.stringify(K.S)); s.people = 'own'; s.species = { name: 'Old', job: 'x', body: 'Pounce', sense: 'Gate Keeper' }; K.use(K.fromSaved(s)); K.normalize(); K.S.name = 'B'; return [K.S.species, K.snapshot().race]; }), [{ name: 'Old', job: 'x', body: 'Pounce' }, ['Pounce']]);
+  const texts = {}; O.forEach(o => [o.fight].concat(o.bodies || []).filter(Boolean).forEach(x => { texts[x.name] = x.text; }));
   if (SHOTS) { const m = await page('/app/creator/', 390, 844); await m.waitForFunction(() => window.KSBDCreator); await m.evaluate(() => { const K = KSBDCreator; K.template(K.templates[5]); K.S.name = 'T'; K.S.people = 'own'; K.render(); }); await m.locator('[data-act="people"][data-v="own"]').scrollIntoViewIfNeeded(); await shot(m, 'own-phone'); }
   console.log('ok: seven species, make your own, and builds saved before');
 
@@ -48,7 +51,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   // one hero at Tier III with only the benefit being tried, foes at Close with 500 HP
   const fight = (race, f, arg) => Promise.race([new Promise((_, no) => setTimeout(() => no(new Error('stuck: ' + race + ' ' + f)), 15000).unref()), p.evaluate(async ([race, src, arg]) => {
     const T = KSBDPlay._t, key = Object.keys(KSBDPlay.heroes).filter(k => KSBDPlay.heroes[k].base === 'cutter' && KSBDPlay.heroes[k].T === 3)[0], h = KSBDPlay.heroes[key];
-    h.attrs = { Might: 2, Grace: 2, Wits: 2, Presence: 2, Guile: 2, Resolve: 2 }; h.halo = 0; h.race = race ? [race] : ['Cannot Lie'];
+    h.attrs = { Might: 2, Grace: 2, Wits: 2, Presence: 2, Guile: 2, Resolve: 2 }; h.halo = 0; h.race = race ? [race] : [''];
     KSBDPlay.setup({ party: { [key]: 'me' }, enc: 'bridge', ask: false, speed: 0, seen: {}, scars: {} });
     for (;;) { const g = KSBDPlay.state(), w = g && g.waiting; if (w && w.kind === 'choose') w.resolve(w.ready[0]); if (w && w.kind === 'act' && !g.busy) break; await new Promise(r => setTimeout(r, 20)); }
     const g = KSBDPlay.state(), u = g.turn.u, foes = g.units.filter(x => x.side === 'foe'); g.fast = true;
@@ -67,7 +70,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   await both('Cracked Shell', ({ u, foes, T, f }) => { const o = [], hurt = () => foes.map(x => x.kind === 'mob' ? x.bodies < 90 : 500 - x.HP); foes[foes.length - 1].pos = u.pos ? 0 : 1; T.damage(u, 25, f); o.push(hurt().slice(0, -1).every(x => x === true || x === 6), hurt().pop() || 0); const was = JSON.stringify(hurt()); T.damage(u, 2, f); o.push(JSON.stringify(hurt()) === was); u.HP = 40; T.damage(u, 25, f); o.push(JSON.stringify(hurt()) !== was); return o; },
     [true, 0, true, true], [false, 0, true, false]);
   const flesh = ({ u, f, T }) => (u.has['Still Mind'] = false) || ['Poisoned', 'Blinded', 'Bleeding', 'Weakened', 'Dazed', 'Stunned'].filter(s => { T.setStatus(u, s, 1, f); return u.st[s]; });
-  for (const n of ['Nothing Under the Mask', 'Crystal Heart']) { const s = await fight(n, flesh); A.deepEqual(s, ['Weakened', 'Dazed', 'Stunned'], n + ' ' + s); }
+  A.deepEqual(await fight('Crystal Heart', flesh), ['Weakened', 'Dazed', 'Stunned']); A.equal((await fight('Black Flame', flesh)).length, 6);
   A.deepEqual(await fight('Many in One', flesh), ['Poisoned', 'Blinded', 'Bleeding', 'Weakened']); A.equal((await fight('', flesh)).length, 6);
   const why = ({ u, f, T }) => { const o = []; for (const k of ['strike', 'gambit', 'press']) o.push(T.boons(u, f, k, { preview: true }).why.length); f.HP--; for (const k of ['strike', 'gambit', 'press']) o.push(T.boons(u, f, k, { preview: true }).why.length); u.movedTurn = true; for (const k of ['strike', 'gambit', 'press']) o.push(T.boons(u, f, k, { preview: true }).why.length); const n = o[0]; return o.map(x => x - n); };
   await both('Blood in the Air', why, [0, 0, 0, 1, 1, 0, 1, 1, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0]);

@@ -324,27 +324,17 @@ def parse_origins(docs):
             tx = sentence(tx)
             if label == "In fights":
                 o["fight"] = {"name": nm, "text": tx}
-            elif label == "Outside fights":
-                o["outside"] = {"name": nm, "text": tx}
-            elif label == "Death":
-                o["death"] = tx
-            elif label == "Order":
-                orders = re.findall(r"\*\*(\w+)\*\* \(([^)]*)\)", b)
-                _need(orders, "origins.md", "the angel Orders")
-                o["orders"] = [{"name": a, "text": plain(t)} for a, t in orders]
             else:
                 o["extras"].append({"name": label, "text": tx})
-        # Servants: the species, and the lists of Bodies and Senses they and home-made ones pick from
+        # Servants: the species, and the list of Bodies they and home-made ones pick from
         tables = {rows[0][0]: rows[1:] for _, part in sections(body, 3) if (rows := table(part))}
         if tables:
-            for key, col in (("bodies", "Body"), ("senses", "Sense")):
-                _need(tables.get(col), "origins.md", f"the table of {key}")
-                o[key] = [{"name": plain(n), "text": plain(t)} for n, t in tables[col]]
+            _need(tables.get("Body"), "origins.md", "the table of bodies")
+            o["bodies"] = [{"name": plain(n), "text": plain(t)} for n, t in tables["Body"]]
             _need(tables.get("Species"), "origins.md", "the table of species")
-            o["species"] = [dict(zip(("name", "text", "body", "sense"), map(plain, row))) for row in tables["Species"]]
+            o["species"] = [dict(zip(("name", "text", "body"), map(plain, row))) for row in tables["Species"]]
             for sp in o["species"]:
-                for key, col in (("bodies", "body"), ("senses", "sense")):
-                    _need(sp[col] in [x["name"] for x in o[key]], "origins.md", f"the {col} of {sp['name']}")
+                _need(sp["body"] in [x["name"] for x in o["bodies"]], "origins.md", f"the body of {sp['name']}")
         _need(o.get("species") or o.get("fight"), "origins.md", f"the benefit in fights of {name}")
         origins.append(o)
     _need(len(origins) >= 4, "origins.md", "the four Origins")
