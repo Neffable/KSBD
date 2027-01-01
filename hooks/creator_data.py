@@ -114,7 +114,7 @@ def weapon_box(node, nodes):
 # that says "In <its Form>, ..." is one of these too.
 OWN_WORDS = {
     "Pankrash Circle Fighting": r"\bStill\b|\bturn(?:ed)? a blow\b|\bsend a blow back\b",
-    "Krayu Mat and Aguray Mat": r"\bWings show\b|\bWhole Form\b",
+    "Krayu Mat": r"\bWings show\b|\bWhole Form\b",
     "Demon Flips the Cart": r"\bthe fire (?:is lit|out)\b|\bFuel\b|\bburning empty\b|\byou Eat\b",
     "Ki Rata": r".",  # all of it needs Single Point's Total Concentration
     "Leisure Kicks": r"\bContempt\b|\bkilling blow\b",
@@ -531,9 +531,9 @@ def parse_trees(docs, fname, kind):
         nm = re.search(r"^\*\*Needs:\*\*\s*(.*)$", body, flags=re.M)
         t["needs"] = plain(nm.group(1)) if nm else ""
         if not side:  # the heaviest armour its Form allows (styles.md#armour-in-a-form)
-            am = re.search(r"^\*\*Armour:\*\* (None|Light|Any)\. (.+)$", body, flags=re.M)
-            _need(am or "**Armour:**" not in body, where, "the '**Armour:** None.', 'Light.' or 'Any.' line")
-            t["armour"], t["armourWhy"] = (am.group(1), plain(am.group(2))) if am else ("Any", "")  # no line, no limit
+            am = re.search(r"^\*\*Armour:\*\* (None|Light)\.(?: (.+))?$", body, flags=re.M)
+            _need(am or "**Armour:**" not in body, where, "the '**Armour:** None.' or 'Light.' line (a style with no limit has no line)")
+            t["armour"], t["armourWhy"] = (am.group(1), plain(am.group(2) or "")) if am else ("Any", "")  # no line, no limit
         if side:
             _need(slot_ok(side.group(2)), where, "the practice's turn slot (Interrupt, say)")
             t["form"] = {"name": plain(side.group(1)), "text": form_text(side.group(3)), "slot": side.group(2)}

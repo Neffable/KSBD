@@ -25,7 +25,7 @@ Across the Wheel, fighting is a spiritual discipline. Schools teach their studen
 | [Pankrash Circle Fighting](pankrash.md) | Unarmed, sport | Lord Intra; pankration fighters in the Ring of Power |
 | [Ki Rata](ki-rata.md) | Internal / external fist art | [Solomon David](../characters/solomon-david.md), the Monks of the Silent Voice, the Old Monk, [White Chain](../characters/white-chain.md) |
 | [Empty Palms](empty-palms.md) | Internal, cold Atum | [White Chain](../characters/white-chain.md), [Allison](../characters/allison.md), Zao Xu |
-| [Krayu Mat and Aguray Mat](krayu-mat.md) | Angelic | All angels; [White Chain](../characters/white-chain.md) |
+| [Krayu Mat](krayu-mat.md) | Angelic | All angels; [White Chain](../characters/white-chain.md) |
 | [Fierce Horse Soul](fierce-horse-soul.md) | Internal, defensive | Most angels; 10 Vigilant Gaze |
 | [Pattram Sword Hand](pattram-sword-hand.md) | External | [6 Juggernaut Star](../characters/juggernaut-star.md) |
 | [Leisure Kicks](leisure-kicks.md) | External | Kin Kiran, 33 Judicious Rains, [White Chain](../characters/white-chain.md) |

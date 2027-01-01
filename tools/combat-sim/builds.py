@@ -19,7 +19,7 @@ Run: python3 tools/combat-sim/builds.py             (tree builds)
      python3 tools/combat-sim/builds.py companions  (each companion art beside each strong style)
      python3 tools/combat-sim/builds.py changers    (changing Form in the middle of a fight)
      python3 tools/combat-sim/builds.py switch      (Head of John, then Sword Souls, in a mixed party)
-     python3 tools/combat-sim/builds.py souls       (Krayu Mat and Aguray Mat, fresh and with half a soul burned)
+     python3 tools/combat-sim/builds.py souls       (Krayu Mat, fresh and with half a soul burned)
      python3 tools/combat-sim/builds.py heads       (Head of John: the brow, the talking head, and a head that dies with its body)
      python3 tools/combat-sim/builds.py gems        (Diamond Soul, guarding and lending, and with more sorcery about)
      python3 tools/combat-sim/builds.py archers     (Shivering Arrow: letting go early, late, or when it matters)
@@ -5288,7 +5288,7 @@ STYLES = {
     'Sword Law': ['Sword Law', 'Sword Law, splitting'],
     'Pankrash Circle Fighting': ['Pankrash', 'Pankrash, wrestler'],
     'Empty Palms': ['Empty Palms'],
-    'Krayu Mat and Aguray Mat': ['Krayu Mat, wings', 'Krayu Mat, twin soul', 'Aguray Mat'],
+    'Krayu Mat': ['Krayu Mat, wings', 'Krayu Mat, twin soul', 'Aguray Mat'],
     'Pattram Sword Hand': ['Pattram Sword Hand', 'Pattram, cleaving'],
     'Leisure Kicks': ['Leisure Kicks'],
     'Head of John': ['Head of John', 'Head of John, talking head'],
@@ -5423,7 +5423,7 @@ BUILDS['Aguray Mat, half burned'] = burnt(BUILDS['Aguray Mat'])
 
 
 def souls(N=4000):
-    styles(N, only=STYLES['Krayu Mat and Aguray Mat'] + ['Aguray Mat, half burned', 'Ki Rata, dodging', 'Cutting, every cut'])
+    styles(N, only=STYLES['Krayu Mat'] + ['Aguray Mat, half burned', 'Ki Rata, dodging', 'Cutting, every cut'])
 
 
 ARCHERS = ['Shivering Arrow', 'Shivering Arrow, hasty', 'Shivering Arrow, patient']
@@ -5554,7 +5554,7 @@ def mixed_cell(job):
     draw = random.Random(f'{T} {enc} {bare}')  # the same partners and seats for every build
     random.seed(str(job))
     CLASH[0] = True
-    style = HOME.get(build) or HOME_DEMON.get(build) or next((s for s, ways in STYLES.items() if build in ways), 'Invincible Heavy Crashing Wave' if build in BEGGARS else 'Leisure Kicks' if build in PROUD else 'Empty Palms' if build in PALMS else 'The Shadow Arts' if build.startswith('Shadow Arts') else 'Shivering Arrow' if build in ARCHERS else 'Head of John' if build in HEADS else 'Sword Souls' if build in SWITCH else 'Krayu Mat and Aguray Mat' if build in BUILDS and 'soul' in BUILDS[build](5) else None)
+    style = HOME.get(build) or HOME_DEMON.get(build) or next((s for s, ways in STYLES.items() if build in ways), 'Invincible Heavy Crashing Wave' if build in BEGGARS else 'Leisure Kicks' if build in PROUD else 'Empty Palms' if build in PALMS else 'The Shadow Arts' if build.startswith('Shadow Arts') else 'Shivering Arrow' if build in ARCHERS else 'Head of John' if build in HEADS else 'Sword Souls' if build in SWITCH else 'Krayu Mat' if build in BUILDS and 'soul' in BUILDS[build](5) else None)
     others, won = list(STYLES), 0
     for _ in range(N):
         seats = draw.sample(list(PATHS), 4)
