@@ -171,7 +171,7 @@ function tests({ K, X, mk, diff, HIT }) {
   T['Know the Style'] = async () => { const c = mk({ form: 'Road Stance', abil: ['Know the Style'] }); return Object.keys(c.u.lessons).length === 1; };
   // ---- Murderous Blade
   T['Drinking Edge, Red Mouth from Tier III'] = async () => { const c = mk({ abil: ['Drinking Edge', 'Red Mouth'], F: 6, T: 3, gear: 'Sword (Medium)', atags: ['Bladed'] }); c.u.HP = 39; c.u.vig = 0; c.u.thirst = 2; c.X.defeat(c.f, c.u); return c.u.HP === 40 && c.u.vig === 2 && c.u.thirst === 0; };
-  T['Scent of Blood: past Withdraw'] = async () => { const c = mk({ abil: ['Scent of Blood'], two: 1, at2: 1 }); c.g.HP = 50; await c.X.freeMove(c.u, { to: c.g.pos }); return c.u.pos === c.g.pos && c.G.turn.acts === 2; };
+  T['It Pulls You On: past Withdraw'] = async () => { const c = mk({ abil: ['It Pulls You On'], two: 1, at2: 1 }); c.g.HP = 50; await c.X.freeMove(c.u, { to: c.g.pos }); return c.u.pos === c.g.pos && c.G.turn.acts === 2; };
   T['Undo keeps the new state'] = async () => { const c = mk({ abil: ['See the Flaw', "Meti's Infinite Edge"] }); return JSON.stringify(c.u).length > 100; };
   // ---- what foes attack with, from their stat blocks
   T['Every foe has its Attacks line'] = async () => { const none = Object.keys(K.foes).filter(k => !X.foeAttacks(k).text); return none.length ? none.join() : true; };
