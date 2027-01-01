@@ -2158,8 +2158,8 @@
     if (artOpen() && !S.implement && !keyRank()) w.push(["todo", "Pick your implement on the Art step."]);
     artColours().forEach(function (c) { if (needsRoad(c) && !roadOf(c)) w.push(["todo", "Say where your " + c + " Art came from, on the Art step."]); });
     S.workings.forEach(function (n) { if ((working(n) || {}).black) w.push(["warn", n + " also needs one word of the Black Art, which only your GM can give you."]); });
-    if (artifactRating() >= 2 && !relicMaterial()) w.push(["todo", "Choose what your relic is made of (Gear step)."]);
-    if (artifactRating() >= 2 && !ownedRelicPowers().length) w.push(["todo", "Pick your relic's waking gift: one Tier I power, free (Gear step)."]);
+    if (artifactRating() >= 2 && !inRun() && !relicMaterial()) w.push(["todo", "Choose what your relic is made of (Gear step)."]);
+    if (artifactRating() >= 2 && !inRun() && !ownedRelicPowers().length) w.push(["todo", "Pick your relic's waking gift: one Tier I power, free (Gear step)."]);
     var owe = takers().filter(function (k) { return !gaveNow(k); }).length;
     if (owe) w.push(["todo", "Choose what Twenty Five Purities has cost you" + (owe > 1 ? " (" + owe + " to choose)" : "") + " on the Martial step."]);
     if (S.armour === "Heavy" && S.discipline === "Iron Monk") w.push(["warn", "Some Iron Monk powers only work unarmoured."]);
@@ -3061,9 +3061,37 @@
     return h + '<p class="kc-hint">' + say[H.k] + " In a fight you can swap what you hold with your free move.</p>";
   }
 
+  // ---- in the arena their own weapons, shield and relics wait outside, so the Gear step shows what they have in hand
+  // in the run, and sells tags for it (play-arena.js). `tagged` holds the tags picked but not yet paid for, by weapon
+  var tagged = {}, tagSaid = "", gearWas = "";
+  function inRun() { return !!(ARENA && ARENA.arms && ARENA.gear); }
+  function tagsOf(w) { return tagged[w.id] || w.tags; }
+  function runWeapon(g, w) {
+    var E = D.equipment, now = tagsOf(w), add = now.filter(function (t) { return w.tags.indexOf(t) < 0; }), off = w.tags.filter(function (t) { return now.indexOf(t) < 0; }), cost = add.length * g.cost, short = cost - g.purse, id = esc(w.id);
+    var h = '<p class="kc-arm"><b>' + esc(w.name) + "</b> " + esc([w.size + (w.ranged ? ", ranged" : ""), "+" + w.hit + " to hit", "Damage +" + w.edge].concat(w.kinds).join(" · ")) + "</p>";
+    if (w.relic) return h + w.tags.map(function (t) { return feat(t, "", (byName(E.tags, t) || {}).text || ""); }).join("") + '<p class="kc-hint">A relic\'s tags can\'t be changed.</p>';
+    h += '<div class="kc-row kc-row-top"><span class="kc-row-k">Tags ' + counter(now.length, 2) + '</span><div class="kc-chips">' + E.tags.filter(function (t) { return now.indexOf(t.name) >= 0 || !ARENA.tagWhy(w, t.name); }).map(function (t) { // only the ones this weapon can have
+      var on = now.indexOf(t.name) >= 0, why = ARENA.tagWhy(w, t.name) || (on || now.length < 2 ? "" : "A weapon has two tags at most. Take one off first.");
+      return chip(on, "runtag", w.id + "|" + t.name, esc(t.name), t.text, why);
+    }).join("") + "</div></div>" + now.map(function (t) { return feat(t, t === "Paired" && !w.off ? "for your other hand" : "", byName(E.tags, t).text); }).join("");
+    if (w.off && now.indexOf("Paired") < 0) h += '<p class="kc-hint">In your other hand, its tags count only if one of them is Paired.</p>';
+    if (!w.off && now.indexOf("Two-handed") >= 0 && (g.other || g.weapons.length > 1)) h += '<p class="kc-warn">Two-handed fills both hands, so ' + esc(g.other || g.weapons[1].name) + " stays in the bag.</p>";
+    if (add.length || off.length) h += '<div class="kc-row"><button type="button" class="kc-btn primary"' + attrs("runpay", w.id) + (short > 0 || !g.open ? " disabled" : "") + ">" + (cost ? "Pay " + cost + " guilders" : "Take off for free") + '</button><button type="button" class="kc-btn"' + attrs("runback", w.id) + ">Cancel</button>" +
+      '<span class="kc-hint">' + esc([add.length ? "Adds " + add.join(" and ") : "", off.length ? (add.length ? "takes off " : "Takes off ") + off.join(" and ") : ""].filter(Boolean).join(", ") + "." + (short > 0 ? " " + short + " guilder" + (short === 1 ? "" : "s") + " short." : off.length ? " Putting a tag back later costs " + g.cost + "." : "")) + "</span></div>";
+    return h;
+  }
+  function runGear() {
+    var g = ARENA.gear(); if (!g) return "";
+    gearWas = JSON.stringify(g);
+    return section("In hand in the arena", '<span class="kc-pill">' + g.purse + " guilder" + (g.purse === 1 ? "" : "s") + "</span>",
+      '<p class="kc-hint">Each tag you add costs ' + g.cost + " guilders, and taking one off is free. Size and kind stay as they are. Changes last until the run ends. Chopping, Concealable, Defensive and Worn aren\'t sold, because they do nothing in the app\'s fights yet. " + esc(S.name) + "'s own weapons, shield and relics wait outside until then.</p>" +
+      (tagSaid ? '<p class="kc-warn" role="alert">' + esc(tagSaid) + "</p>" : "") +
+      g.weapons.map(function (w) { return (g.weapons.length > 1 ? '<h4 class="kc-armh">' + (w.off ? "Other hand" : "Main weapon") + "</h4>" : "") + runWeapon(g, w); }).join("") + (g.other ? '<h4 class="kc-armh">Other hand</h4><p class="kc-arm"><b>' + esc(g.other) + "</b></p>" : ""));
+  }
+
   function panelGear() {
     var E = D.equipment, art = artifactRating(), maxTags = S.weapon.relic ? 3 : 2, h = "";
-    var w = (ARENA && ARENA.arms ? '<p class="kc-hint">This gear waits outside the arena. For the run ' + esc(S.name) + " has one plain light weapon, what they buy in the shop and what they win, so a change to a weapon, shield or relic here does nothing until it's over. Don't spend XP on their own relic now. Armour does count.</p>" : "") + '<div class="kc-grid2"><label class="kc-field"><span>Name</span><input data-k="wname" value="' + esc(S.weapon.name) + '" placeholder="e.g. a broken heirloom sword"></label>' +
+    var w = '<div class="kc-grid2"><label class="kc-field"><span>Name</span><input data-k="wname" value="' + esc(S.weapon.name) + '" placeholder="e.g. a broken heirloom sword"></label>' +
       '<label class="kc-field"><span>Or start from a sample</span><select data-act="sample">' + opt("", "Sample weapons…", true);
     E.samples.forEach(function (s, i) { w += opt(i, s.name + " · " + s.size + " · " + s.tags.join(", "), false); });
     w += "</select></label></div>";
@@ -3080,8 +3108,7 @@
     var at = attackTags();
     w += '<div class="kc-row kc-row-top"><span class="kc-row-k">Kind</span><div class="kc-chips">' + kindChips + "</div></div>" +
       '<p class="kc-hint">Pick one kind at most. It\'s free. Your attacks with it are ' + (at.length ? at.join(", ") : "untagged") + ": style abilities with that word in a <span class='kx-need'>box</span> work with them.</p>";
-    h += section("Weapon", "", w);
-    h += section("Your other hand", "", handPanel());
+    h += inRun() ? runGear() : section("Weapon", "", w) + section("Your other hand", "", handPanel());
     var aw = armourWeight();
     var a = seg(E.armour.map(function (x) { return { v: x.name, label: "<b>" + esc(x.name) + "</b><span>Armor +" + x.armor + "</span>", title: x.examples }; }), S.armour, "armour");
     var tight = formOptions().filter(function (f) { return !formFits(f); });
@@ -3093,9 +3120,9 @@
       a += '<div class="kc-row kc-row-top"><span class="kc-row-k">Tag ' + counter(S.armourTag ? 1 : 0, 1) + "</span>" + at + "</div></div>";
       if (S.armourTag) a += feat(S.armourTag, "", byName(E.armourTags, S.armourTag).text);
     }
-    if (art >= 2) a += toggle(S.relicArmour, "arelic", null, "Relic armour (+1 Armor)");
+    if (art >= 2 && !inRun()) a += toggle(S.relicArmour, "arelic", null, "Relic armour (+1 Armor)");
     h += section("Armour", esc(S.armour), a);
-    h += section("Relic", art >= 2 ? '<span class="kc-pill">' + ownedRelicPowers().length + " awake</span>" : "", relicPanel());
+    if (!inRun()) h += section("Relic", art >= 2 ? '<span class="kc-pill">' + ownedRelicPowers().length + " awake</span>" : "", relicPanel());
     var k = toggle(S.key.has, "key", null, "Holds a Key (a story event, at any Tier)");
     if (keyBlock()) k = '<p class="kc-warn">' + keyBlock() + (S.key.has ? " This one does nothing while the character is an angel." : "") + "</p>" + (S.key.has ? k : "");
     else if (S.key.has) {
@@ -3770,7 +3797,7 @@
   }
 
   function renderAside() {
-    var x = xp(), st = stats(), d = disc(S);
+    var x = xp(), st = runStats(), d = disc(S);
     var pct = x.budget ? Math.min(100, Math.round(100 * x.spent / x.budget)) : 0;
     function tile(v, l, n) { return '<div class="kc-tile" title="' + esc(n || "") + '"><b>' + esc(v) + "</b><span>" + esc(l) + "</span></div>"; }
     var h = '<div class="kc-id"><div class="kc-tierbadge"><b>' + ROMAN[S.tier] + "</b><span>" + TIER_NAMES[S.tier] + '</span></div><div><div class="kc-cname">' + esc(S.name || "Unnamed") + '</div><div class="kc-card-s">' +
@@ -3845,6 +3872,14 @@
       case "noportrait": S.portrait = ""; break;
       case "arenaspend": arenaSpend(); break;
       case "arenadone": ARENA.close(); return;
+      case "runtag": case "runpay": case "runback": {
+        var rg = ARENA.gear(), rid = v.split("|")[0], rt = v.split("|")[1], rw1 = rg && rg.weapons.filter(function (x) { return x.id === rid; })[0];
+        tagSaid = "";
+        if (rw1 && a === "runtag") { tagged[rid] = tagsOf(rw1).slice(); flip(tagged[rid], rt, 2); }
+        else if (rw1 && a === "runpay") { tagSaid = ARENA.retag(rid, tagsOf(rw1).slice()); }
+        else delete tagged[rid];
+        render(); return;
+      }
       case "advstart": S.xpEarned = xp().budget; S.adv = { base: snapshot(), log: [] }; S.tab = S.tab === "sheet" ? "trees" : S.tab; break;
       case "advdone": endRespread(); S.adv = null; break;
       case "newcircle": S.newCircle = false; break;
@@ -4157,15 +4192,23 @@
     var w = S.weapon, is = function (k) { return w.kinds.indexOf(k) >= 0; };
     return w.ranged ? mainTag("Gun") ? "gun" : is("Bladed") ? "rings" : "bow" : is("Unarmed") ? "hands" : is("Bladed") ? "blade" : "staff";
   }
-  // who they are with it, their own weapons, shield and relics left outside. The build isn't touched
-  function armedSnapshot(k) {
-    var own = S, w = ARMS[k], left = xpLeft(), snap;
+  // what fn finds with these in hand, their own weapons, shield and relics left outside. The build isn't touched
+  function armedAs(weapon, hand, fn) {
+    var own = S;
     try {
-      S = Object.assign({}, own, { weapon: { name: w[0], size: "Light", ranged: w[1], tags: w[3] ? [w[3]] : [], kinds: w[2] ? [w[2]] : [], relic: false }, hand: noHand(), relicArmour: false, relicsOther: 0, merits: Object.assign({}, own.merits, { Artifact: 0 }) });
-      snap = playSnapshot();
+      S = Object.assign({}, own, { weapon: weapon, hand: hand, relicArmour: false, relicsOther: 0, merits: Object.assign({}, own.merits, { Artifact: 0 }) });
+      return fn();
     } finally { S = own; }
+  }
+  function armedSnapshot(k) {
+    var w = ARMS[k], left = xpLeft(), snap = armedAs({ name: w[0], size: "Light", ranged: w[1], tags: w[3] ? [w[3]] : [], kinds: w[2] ? [w[2]] : [], relic: false }, noHand(), playSnapshot);
     if (snap) { snap.xpLeft = left; snap.relic = ""; }
     return snap;
+  }
+  // the numbers beside the steps: in the arena, with what they have in hand there
+  function runStats() {
+    var g = inRun() && ARENA.gear(), m = g && g.weapons[0], o = g && g.weapons[1];
+    return m ? armedAs(m, Object.assign(noHand(), o ? { k: "weapon", tags: o.tags, kinds: o.kinds } : g.shield ? { k: "shield" } : {}), stats) : stats();
   }
   function arenaPack() {
     var b = Object.assign({}, S); ["tab", "portrait", "play"].forEach(function (k) { delete b[k]; });
@@ -4227,7 +4270,12 @@
       load: function (build) { S = fromSaved(JSON.parse(JSON.stringify(build))); normalize(); arenaOpen(); return arenaPack(); },
       climb: function () { S.tier = Math.min(5, S.tier + 1); normalize(); return arenaPack(); },
       spend: function () { arenaSpend(); return arenaPack(); },
-      show: function () { S.tab = "trees"; render(); window.scrollTo(0, 0); }
+      show: function () { S.tab = "trees"; tagged = {}; tagSaid = ""; render(); window.scrollTo(0, 0); },
+      // the page around this frame was drawn again: show their weapon or purse here if it changed
+      fresh: function () {
+        var g = inRun() && ARENA.gear(); if (!g || S.tab !== "gear" || JSON.stringify(g) === gearWas) return;
+        tagged = {}; render();
+      }
     };
   }
   if (ARENA) {

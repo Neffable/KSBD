@@ -86,7 +86,7 @@ window.KSBDArena = function (api, camp) {
   var EXTRA = { charge: "Black powder charge", wine: "Wine of Lam", talisman: "Paper talisman" }, ASKS = 15;
   var COSTS = { smoke: 10, wraps: 10, hook: 10, brew: 12, poison: 12, egg: 12, dust: 15, salts: 15, liar: 15, furnace: 15, wine: 15, fort: 20, net: 20, charge: 20, talisman: 25, word: 10, nail: 12, biscuit: 12, marbles: 12, tattle: 15, knot: 15, hush: 20 };
   // weapons by size, a shield, and relics by rating: the great ones cost more. A battle pays about 17 with the bonus, a round about 95
-  var ARMS = { Light: 25, Medium: 30, Heavy: 35 }, SHIELD = 30, RELIC = 150, GREAT = 225;
+  var ARMS = { Light: 25, Medium: 30, Heavy: 35 }, SHIELD = 30, RELIC = 150, GREAT = 225, TAG = 10;
   var PRIZES = {
     purse: "A purse of " + PURSE.purse + " guilders", chest: "A chest of " + PURSE.chest + " guilders",
     xp1: "+1 XP each", xp3: "+3 XP each", rest: "Full HP for everyone, as far as Wounds allow", wound: "One Wound healed for each hero", relic: "A relic for each hero",
@@ -371,7 +371,7 @@ window.KSBDArena = function (api, camp) {
   // ------------------------------------------------------------ the creator, in a frame
   var frame = null, kit = null, waiting = null, busy = "", wrong = "";
   function creatorUrl() { return (api.APP ? root.getAttribute("data-creator") || "creator/" : "../../app/creator/") + "?arena"; }
-  function link() { return window.KSBDArenaLink || (window.KSBDArenaLink = { open: false, xp: [], saved: saved, close: close, ready: function (k) { kit = k; if (waiting) waiting(k); } }); }
+  function link() { return window.KSBDArenaLink || (window.KSBDArenaLink = { open: false, xp: [], saved: saved, close: close, gear: gearNow, retag: retagNow, tagWhy: BAG.tagWhy, ready: function (k) { kit = k; if (waiting) waiting(k); } }); }
   function creator() {
     if (kit && frame && frame.isConnected) return Promise.resolve(kit);
     link();
@@ -457,6 +457,7 @@ window.KSBDArena = function (api, camp) {
     if (m.op === "vote") { vote(from, +m.i); return ""; }
     if (m.op === "trophy") return h && theirs(k) === from ? trophy(k, String(m.name)) ? "" : "Somebody has just taken that relic, or needs it. Pick another." : "That hero isn't yours to pick for.";
     if (m.op === "buy") return h && theirs(k) === from ? buy(k, String(m.item)) : "That hero isn't yours to buy for.";
+    if (m.op === "tags") return h && theirs(k) === from ? retag(k, String(m.id), m.tags) : "That hero isn't yours to change.";
     if (m.op === "ready") { set(from, m.on ? "ready" : ""); return ""; }
     if (!h || theirs(k) !== from || wounds(k) >= 4) return "That hero isn't yours to spend for.";
     if (m.op === "get") {
@@ -858,6 +859,25 @@ window.KSBDArena = function (api, camp) {
   function purseOf(k) { return int(((NET.guest ? theirRun || {} : run().arena).purse || {})[k], 0, 99999); }
   // open between battles, trophies or not, but not with a battle left halfway
   function shopOpen() { if (NET.guest) return !!(theirRun && theirRun.shop); var r = run(); return !!r && !r.arena.over && !gone && !mine(); }
+  // ---- a weapon's tags: the builder's Gear step shows what the hero really has in hand here, and sells tags for it.
+  // The tags are kept in the bag (play-items.js), so they're gone with the run and never reach the sheet
+  function gearNow() {
+    var k = opened || lent && lent.key; if (!k || !HEROES[k]) return null;
+    var h = HEROES[k], o = (h.off || {}).k;
+    return { weapons: BAG.inHand(k), other: o === "shield" || o === "relic" ? BAG.offText(h.off) : "", shield: o === "shield", purse: purseOf(k), cost: TAG, open: shopOpen() };
+  }
+  // from the builder. A friend's goes to the host, and the builder is drawn again once the answer is in (tell)
+  function retagNow(id, tags) {
+    if (lent) { NET.arena({ op: "tags", key: lent.key, id: id, tags: tags }); return ""; }
+    var no = opened ? retag(opened, id, tags) : ""; api.render(); return no;
+  }
+  function retag(k, id, tags) {
+    var a = run().arena, r, cost; if (!shopOpen() || standing().indexOf(k) < 0 || !a.heroes[k].arms) return "Tags can't be changed now.";
+    r = BAG.retag(k, id, tags); if (r.why) return r.why;
+    cost = r.n * TAG; if (cost > purseOf(k)) return HEROES[k].name + " is " + many(cost - purseOf(k), "guilder") + " short.";
+    a.purse[k] = purseOf(k) - cost; r.go(); return "";
+  }
+  function tell() { if (link().open && kit && kit.fresh) kit.fresh(); }
   // who this player buys for
   function buyers() { return !shopOpen() ? [] : NET.guest ? Object.keys(theirRun.heroes).filter(function (k) { return HEROES[k] && !theirRun.heroes[k].out && theirRun.heroes[k].by === NET.me; }) : yours(); }
   // what's on the shelf: the arena's items and three more, but nothing rare,
@@ -895,7 +915,7 @@ window.KSBDArena = function (api, camp) {
     var ks = buyers(), k = UI.shop; if (!k) return "";
     if (ks.indexOf(k) < 0) { UI.shop = null; return ""; }
     var n = purseOf(k), p = BAG.packOf(k), its = p.items, tab = UI.shopTab || "use", h = HEROES[k], held = (h.off || {}).id, able = (h.offs || []).map(function (o) { return o.id; });
-    var words = { use: "One-use items for " + h.name + ". Up to three go into a fight, and the rest wait in the bag.", arms: h.name + " has: " + BAG.gearSays(h) + " Some abilities need one kind of weapon, such as Bladed, so check before you change. In the other hand, a second weapon's tags count only if it's Paired.", relics: "Relics that can help " + h.name + " here. Each comes with one power awake, and you can awaken more with XP, in the bag. The first relic is free to attune to. Each one more costs 1 starting Flame." }[tab];
+    var words = { use: "One-use items for " + h.name + ". Up to three go into a fight, and the rest wait in the bag.", arms: h.name + " has: " + BAG.gearSays(h) + " Some abilities need one kind of weapon, such as Bladed, so check before you change. In the other hand, a second weapon's tags count only if it's Paired. To change the tags of a weapon in hand, for " + TAG + " guilders each, open the Gear step where you spend XP.", relics: "Relics that can help " + h.name + " here. Each comes with one power awake, and you can awaken more with XP, in the bag. The first relic is free to attune to. Each one more costs 1 starting Flame." }[tab];
     // a weapon or a shield they've bought: into a hand, or out of it
     function grips(x) {
       var l = its.filter(function (it) { return it.k === x.k && it.of === x.name; }), on = l.filter(function (it) { return p.on.indexOf(it.id) >= 0; })[0], off = l.filter(function (it) { return it.id === held; })[0], free = l.filter(function (it) { return it !== on && it !== off; }), next = free.filter(function (it) { return able.indexOf(it.id) >= 0; })[0];
@@ -914,6 +934,7 @@ window.KSBDArena = function (api, camp) {
   }
   // drawn over the setup screen, and a friend's screen, each time either is
   function shopOver() {
+    tell();
     var h = shopHtml(), bx, f; if (!h) return;
     (root.firstChild || root).insertAdjacentHTML("beforeend", h); bx = root.querySelector(".kpar-shop .kp-mbox"); bx.scrollTop = shopTop;
     bx.addEventListener("scroll", function () { shopTop = bx.scrollTop; });
@@ -1047,7 +1068,7 @@ window.KSBDArena = function (api, camp) {
 
   return { floor: function (i) { return floorMap(FLOORS[i]); }, run: run, tune: tune, clean: clean, register: register, over: over, begin: begin, doomRoll: doomRoll, climb: climb, picking: picking, introHtml: introHtml, introGo: introGo, setupHtml: setupHtml, goHtml: goHtml, overHtml: overHtml, partyHtml: partyHtml, lobby: lobby, note: note, open: open, start: start, stale: stale, gains: gains, saveBack: saveBack, putBack: putBack, spendFor: spendFor, standing: standing, wave: wave, ready: ready, budget: budget, busy: function () { return busy; },
     fromFriend: fromFriend, fromHost: fromHost, cut: cut, guestHero: guestHero, guestReady: guestReady,
-    shopOver: shopOver, shelf: shelf, wares: wares, buy: buy, coins: coins, purseOf: purseOf,
+    shopOver: shopOver, shelf: shelf, wares: wares, buy: buy, retag: retag, coins: coins, purseOf: purseOf,
     pick: pick, trophy: trophy, vote: vote, count: count, voting: voting, ringNow: ringNow,
     // one of its heroes, as friends' browsers need it
     snapOf: function (k) { var r = run(); return r && r.arena.heroes[k] ? r.arena.heroes[k].snap : null; }, isKey: function (k) { return KEY.test(k); } };
