@@ -106,7 +106,7 @@
 
     { tab: "origin", show: ["Origin"], name: "Origin", text: function () {
         var o = C.origin(), more = o.species ? " Servants also pick a <b>species</b>, or make their own." : "";
-        return "<b>What are they?</b> Tap a card, then read what's under it: it's a gift that's always on <b>in fights</b>." + more;
+        return "<b>What are they?</b> Tap a card, then read what's under it: it's who they are, and it gives no bonus in a fight." + more;
       }, pick: function () { var o = C.pick(D.origins.filter(originFits)); if (!o) return; C.S.origin = o.name; if (o.species) C.S.people = C.pick(o.species).name; } },
 
     { tab: "discipline", show: ["Path"], name: "Path", nums: true, text: function () {

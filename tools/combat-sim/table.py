@@ -121,7 +121,7 @@ RACES = ['Try Again', 'Black Flame', 'Cracked Shell', 'Blood in the Air', 'Too B
 
 # Experiments for the second Discipline pass (disciplines.py); TUNE_ENV lets a run set them.
 TUNE = dict(
-    # An Origin's benefit in fights (origins.md), on level.py's Hero only: 'Try Again', or names joined by '+' (see RACES). '' = nobody has
+    # An Origin's benefit in fights (all gone from the rules on 1 January 2027), on level.py's Hero only: 'Try Again', or names joined by '+' (see RACES). '' = nobody has
     # one, so the Disciplines are compared on their own.
     race='',
     # How a human with Try Again fights. 'now': a Declared miss loses half their Flame, and they Declare when anyone would. 'always': the

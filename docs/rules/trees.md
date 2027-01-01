@@ -134,7 +134,6 @@ Each Discipline ability has two talents, and you buy each one separately for 2 X
 - **Bridges.** Many trees have a node that needs nodes from two of its branches. An ability that needs two whole styles belongs to neither tree: see [Where Styles Meet](where-styles-meet.md).
 - **Keystones.** Each branch ends in one Tier IV **keystone**. It's the branch's biggest technique, and it's what opens the way to the capstone.
 - **Capstone.** One per style, Tier V, and you need two keystones (three in Twenty Five Purities, one in Pilgrim Fist, Crashing Wave, Ki Rata and Vertigo Bullet, one with six clans' tricks in The Shadow Arts, and any five wings in Krayu Mat). These are the setting-defining feats: cutting without a blade, a punch that breaks a Key's authority, and so on. A capstone you use (rather than one that's always on), and a Tier IV active that works once a fight or once a story, needs Halo 6 or more, so the biggest moves come out once the fight has heated up.
-- **Origin benefits** work with every node, so a Devil and an Angel climbing the same tree still fight differently.
 
 **Companion arts**
 

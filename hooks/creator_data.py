@@ -311,32 +311,21 @@ def parse_origins(docs):
             continue
         name, flame = m.group(1), m.group(2)
         o = {"name": name.replace(" peoples", ""), "flame": flame, "extras": []}
-        pm = re.search(r"^\*\*Plays like:\*\*\s*(.*)$", body, flags=re.M)
-        o["plays"] = plain(pm.group(1)) if pm else ""
         intro = body.strip().split("\n\n")[0]
         o["blurb"] = plain(intro) if not intro.startswith(("-", "|")) else ""
         for b in bullets(body):
             lab = _labelled(b)
             if not lab:
                 continue
-            label, nm, tx = lab
-            tx = sentence(tx)
-            if label == "In fights":
-                o["fight"] = {"name": nm, "text": tx}
-            else:
-                o["extras"].append({"name": label, "text": tx})
-        # Servants: the species, and the list of Bodies they and home-made ones pick from
+            label, _, tx = lab
+            o["extras"].append({"name": label, "text": sentence(tx)})
+        # Servants: the species
         tables = {rows[0][0]: rows[1:] for _, part in sections(body, 3) if (rows := table(part))}
-        if tables:
-            _need(tables.get("Body"), "origins.md", "the table of bodies")
-            o["bodies"] = [{"name": plain(n), "text": plain(t)} for n, t in tables["Body"]]
-            _need(tables.get("Species"), "origins.md", "the table of species")
-            o["species"] = [dict(zip(("name", "text", "body"), map(plain, row))) for row in tables["Species"]]
-            for sp in o["species"]:
-                _need(sp["body"] in [x["name"] for x in o["bodies"]], "origins.md", f"the body of {sp['name']}")
-        _need(o.get("species") or o.get("fight"), "origins.md", f"the benefit in fights of {name}")
+        if "Species" in tables:
+            o["species"] = [dict(zip(("name", "text"), map(plain, row))) for row in tables["Species"]]
         origins.append(o)
     _need(len(origins) >= 4, "origins.md", "the four Origins")
+    _need(any(o.get("species") for o in origins), "origins.md", "the table of species")
     return origins
 
 

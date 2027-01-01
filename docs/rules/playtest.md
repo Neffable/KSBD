@@ -4670,7 +4670,9 @@ python3 tools/combat-sim/scars.py 1280 spent dmg=h low_atk hp=T1 def=3 hit=2
 
 ## Origins
 
-*30 December 2026.* Each [Origin](origins.md) now gives one benefit in fights, always on. Before that, a Kind Person's extra HP and Armor won 3 more fights in a hundred in a party and 6 alone, while the other Origins were worth less than 1.
+**These benefits are gone.** On 1 January 2027 every [Origin](origins.md) lost its bonus in fights, so races matter only outside them. This is what they were worth.
+
+*30 December 2026.* Each Origin gave one benefit in fights, always on. Before that, a Kind Person's extra HP and Armor won 3 more fights in a hundred in a party and 6 alone, while the other Origins were worth less than 1.
 
 One hero has only the benefit in the row, and is compared with the same hero without any. All sixteen Disciplines at every Tier, no martial trees, 1,280 fights for each Discipline. Without a benefit the hero wins 82% in a party and 81% alone. The last digit is within the luck of the dice.
 
