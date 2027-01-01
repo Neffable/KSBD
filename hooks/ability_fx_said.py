@@ -518,16 +518,14 @@ SAID = {
     # Law in the Bones, Petal Shield and Stiff Sadness are in play.js (nameBreaker, stiffen and an action of
     # its own), by the name of the node. What an upgrade once did is part of its technique now, some of it from
     # a later Tier. play.js keeps what a technique in your loadout gives all the time (lasts() there)
-    "If both rolls of Twin Soul Form would hit, add your Tier to the damage": [rider("Twin Soul Form", bothDmg="T")],
     "Your Strikes also count as divine against the dead, anything raised or bound by the Art, and anything bigger than you or of a higher Tier": [tag("divineDead")],
     "Divine Strikes deal +Tier damage and ignore Scale": [tag("divineDeep"), P("ignScale", n=1, on="strike", **iff("higher"))],
     "Once a round, while your Wings show, when a foe at Short or closer hits you, fold a wing in front of you":
         [dict(x="int", on="hit", who="self", k="strike", once="round", do=[dict(e="cut", n="T+shown")], **{"if": ["shown:1", "aWithin:1"]})],
     "Take less damage, equal to your Tier plus the number of stages showing": NOTE,
-    "Your Strikes get +2 damage while a quarter or more of your maximum HP is burned away": [P("edge", n=2, on="strike", **iff("burnt"))],
     "Your next Strike this fight also counts as Declared, and a miss loses only 1 Flame": [tag("griefFire")],
-    "Once a fight, when an ally at Close is defeated or you're first bloodied, the next time you burn your soul costs nothing": [tag("stiff")],
-    "Once a round, when a foe hits you or an ally at Close, burn your soul for your Tier to halve the damage":
+    "Once a fight, when an ally at Close is defeated or you're first bloodied, the next ability that would lower your maximum HP doesn't": [tag("stiff")],
+    "Once a round, when a foe hits you or an ally at Close, lower your maximum HP by your Tier to halve the damage":
         [dict(x="int", on="hit", who="any", r=0, k="strike", once="round", burn="T", do=[dict(e="half"), dict(e="hurtSrc", n="hT", r=1, late=1)])],
     "If that foe is within Short, it takes holy fire equal to half your Tier (round up), ignoring Armor": NOTE,
     "Once a fight, a Strike in a Wave out to Medium that deals full damage to every foe in it, and pushes each foe it hits one band for each stage showing":
@@ -549,17 +547,17 @@ SAID = {
     "Once your Burning Crown shows, you can't be knocked Prone either": [P("immune", st=["Prone"], **iff("shown:2"))],
     "Each action you spend can show two stages of your true form instead of one": [tag("burstSeams")],
     "When your soul strikes a foe from your Whole Form, that foe also loses 1 Guard, as if you'd hit it with a Press": [tag("bothSides")],
-    "Once a turn, when your Strike hits, you can burn your soul for your Tier + 1 to deal +3 damage per Tier": [tag("tinder")],
-    "Burn your soul for your Tier + 3: every foe within Short takes damage equal to your Tier x 2, ignoring Armor":
+    "Once a turn, when your Strike hits, you can lower your maximum HP by your Tier + 1 to deal +3 damage per Tier": [tag("tinder")],
+    "Lower your maximum HP by your Tier + 3: every foe within Short takes damage equal to your Tier x 2, ignoring Armor":
         [me("burn", "T+3"), P("foes", r=1, dmg="2T", pierce=1)],
-    "Once a fight, burn your soul for three times your Tier: a great wall of holy fire opens like a flower around everyone at Short or closer":
+    "Once a fight, lower your maximum HP by three times your Tier: a great wall of holy fire opens like a flower around everyone at Short or closer":
         [me("burn", "3T")],
     "Every foe inside takes damage equal to your Tier x 2, ignoring Armor": [P("foes", r=1, dmg="2T", pierce=1)],
     # what the flower does while it's open is in play.js (inBloom, zoneEnter, holdBloom)
     "You and your allies in it take no damage": [give("zero", 1, "team", 1), me("bloom")],
     "So does any foe that comes in later, once a turn": NOTE,
     "It stays open until the start of your next turn": NOTE,
-    "You can then hold it open for another round: burn your soul for your Tier, stay seated and do nothing else that turn": NOTE,
+    "You can then hold it open for another round: lower your maximum HP by your Tier, stay seated and do nothing else that turn": NOTE,
 
     # ---- Pattram Sword Hand, Leisure Kicks
     "Your Strikes ignore the Armor of objects and features": NOTE,

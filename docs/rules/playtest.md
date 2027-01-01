@@ -4219,6 +4219,7 @@ Wins in 100, in the same fights. One angel takes each of the eight Iron and Brea
 - ***The Wing Closes*** is the new ability, and it made no difference that this test can see.
 - **The quickest way to the capstone is 45 XP** with the Form (50 before).
 - **Holding *The Holy Plum Blossom* open** was added after this table. An angel who saves their soul for the flower and holds it wins the same share of ordinary party fights as before, within 1 point. When foes have half as much HP again, the angel wins 2 more in 100. The soul runs out after a round or two. That was 640 fights in each cell, at Tiers IV and V.
+- **Two upgrades went on 1 January 2027:** *Both Souls Strike* and *Nothing Left but Fire*. An angel who puts that XP into the next abilities instead wins the same share of fights, within 1 point, at Tiers III to V, in a party and alone. `python3 tools/combat-sim/krayu_two.py 1280 t=345` prints it.
 - **Not played by the script:** the capstone, height, hiding and ambushes.
 
 `python3 tools/combat-sim/krayu_wings.py 2560` runs the table for both trees, with keystones that add nothing to their Form. `krayu.py` still plays the old branches one by one.

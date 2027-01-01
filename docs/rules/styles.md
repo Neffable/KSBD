@@ -531,11 +531,6 @@ The oldest martial art in existence. An angel is a flame wearing a suit of armou
 - **2. Burning Crown.** Your Strikes get +2 damage against devils, Legends and anything bigger than you or of a higher Tier. At the end of each of your turns, every foe at Close takes fire damage equal to half your Tier (round up), minus Armor. You have −1 Defense.
 - **3. Whole Form.** You can't be pushed, and you have −2 Defense in all. Once on each of your turns, when you Strike, hit or miss, your soul strikes one foe within Short for your Tier x 2, plus 2, minus Armor.
 
-**Burning your soul.** Some Aguray Mat techniques cost a piece of you.
-{ #burning-your-soul }
-
-- **What you pay.** Lower your maximum HP by the amount the technique says, down to half of normal at most. Only a long rest or downtime brings it back.
-
 ??? note "Design note"
 
     The lore says angels moved this way when they fought lesser gods, and that Aguray Mat is a shield of holy fire shaped like a blossoming flower. The comic also gives that flower the name Holy Plum Blossom, and shows its price: the angel who opens it burns away his own soul. The stages of the true form, paying that price in maximum HP, and the smaller petals are this game's own reading. Holding the flower open comes from the comic too: he sits still and burns for as long as it stands.
@@ -556,7 +551,6 @@ The oldest martial art in existence. An angel is a flame wearing a suit of armou
 | I | **First Feather** | Upgrade of *Resplendent Soul* | Form | Once a fight, you can show your Wings without spending an action, and move one band for free as you do, ignoring Withdraw. |
 | II | **Twin Soul Form** | Active · Strike | First Feather | Body and soul strike at once: a Strike that rolls twice and keeps the better. |
 | III | **Burst the Seams** | Upgrade of *Resplendent Soul* | Twin Soul Form | Each action you spend can show two stages of your true form instead of one. |
-| III | **Both Souls Strike** | Upgrade of *Twin Soul Form* | Twin Soul Form | If both rolls of Twin Soul Form would hit, add your Tier to the damage. |
 
 **Path: The six wings** (two beside each stage). Keystones at Tier IV.
 
@@ -577,13 +571,12 @@ The oldest martial art in existence. An angel is a flame wearing a suit of armou
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Soul for Tinder** | Active · Free | Form | Once a turn, when your Strike hits, you can burn your soul for your Tier + 1 to deal +3 damage per Tier. |
+| I | **Soul for Tinder** | Active · Free | Form | Once a turn, when your Strike hits, you can lower your maximum HP by your Tier + 1 to deal +3 damage per Tier. |
 | I | **Petal Shield** | Active · Action | Form | You and allies at Close gain vigor equal to your Tier. |
-| II | **Pyre** | Active · Action | Form | Burn your soul for your Tier + 3: every foe within Short takes damage equal to your Tier x 2, ignoring Armor. |
-| II | **Light Before the Dark** | Interrupt | Form | Once a round, when a foe hits you or an ally at Close, burn your soul for your Tier to halve the damage. If that foe is within Short, it takes holy fire equal to half your Tier (round up), ignoring Armor. |
-| III | **Stiff Sadness** | Passive | Form | Once a fight, when an ally at Close is defeated or you're first bloodied, the next time you burn your soul costs nothing. Your next Strike this fight also counts as Declared, and a miss loses only 1 Flame. |
-| III | **Nothing Left but Fire** | Upgrade of *Soul for Tinder* | Soul for Tinder | Your Strikes get +2 damage while a quarter or more of your maximum HP is burned away. |
-| IV | **The Holy Plum Blossom** | Active · Action | Any three petals | Once a fight, burn your soul for three times your Tier: a great wall of holy fire opens like a flower around everyone at Short or closer. Every foe inside takes damage equal to your Tier x 2, ignoring Armor. So does any foe that comes in later, once a turn. You and your allies in it take no damage. It stays open until the start of your next turn. You can then hold it open for another round: burn your soul for your Tier, stay seated and do nothing else that turn. When the flower closes, every foe within Short burns again for your Tier, ignoring Armor. |
+| II | **Pyre** | Active · Action | Form | Lower your maximum HP by your Tier + 3: every foe within Short takes damage equal to your Tier x 2, ignoring Armor. |
+| II | **Light Before the Dark** | Interrupt | Form | Once a round, when a foe hits you or an ally at Close, lower your maximum HP by your Tier to halve the damage. If that foe is within Short, it takes holy fire equal to half your Tier (round up), ignoring Armor. |
+| III | **Stiff Sadness** | Passive | Form | Once a fight, when an ally at Close is defeated or you're first bloodied, the next ability that would lower your maximum HP doesn't. Your next Strike this fight also counts as Declared, and a miss loses only 1 Flame. |
+| IV | **The Holy Plum Blossom** | Active · Action | Any three petals | Once a fight, lower your maximum HP by three times your Tier: a great wall of holy fire opens like a flower around everyone at Short or closer. Every foe inside takes damage equal to your Tier x 2, ignoring Armor. So does any foe that comes in later, once a turn. You and your allies in it take no damage. It stays open until the start of your next turn. You can then hold it open for another round: lower your maximum HP by your Tier, stay seated and do nothing else that turn. When the flower closes, every foe within Short burns again for your Tier, ignoring Armor. |
 
 **Capstone (Tier V, needs Burst the Seams and any five wings):** **The Ancient Form** · Free: for a moment you are what angels were when they fought lesser gods. Once a fight, on your turn, show your Whole Form at once. Until the end of your next turn it costs you no Defense, your soul strikes every foe within Short instead of one, and your Strikes deal double damage to devils, Legends and anything bigger than you or of a higher Tier. Afterwards you take a [Burden](beyond-combat.md#burdens).
 
@@ -592,9 +585,9 @@ The oldest martial art in existence. An angel is a flame wearing a suit of armou
     - **In the shell.** You start every fight with nothing showing. If you change to another Form, or the fight ends, every stage folds away. Your own shell is your body, so it never counts as armour.
     - **Wings** also cross gaps, water and Difficult ground freely.
     - **The shell bursts.** If you're defeated in your Whole Form, everyone at Close, friend or foe, takes damage equal to your Tier x 2, minus Armor.
-    - **Burning your soul** isn't damage, so nothing can reduce it. You lose any HP above your new maximum. A Wound counts toward the half you can burn, and if you can't pay it all, you can't use the technique.
-    - **Holding the flower.** You can hold it round after round, for as long as you have soul to burn. You can't while you're Stunned.
-    - **Growing back.** Healing never brings it back. A long rest returns your Tier, and downtime returns all of it.
+    - **Lowering your maximum HP** isn't damage, so nothing can reduce it. You lose any HP above your new maximum. You can't go below half of your normal maximum, a Wound counts toward that half, and if you can't pay the whole price, you can't use the ability.
+    - **Holding the flower.** You can hold it round after round, for as long as you can pay. You can't while you're Stunned.
+    - **Growing back.** Healing never brings lost maximum HP back. A long rest returns your Tier, and downtime returns all of it.
     - **Whose fire it is.** Holy fire burns only your enemies, and so does the Burning Crown's.
 
 
