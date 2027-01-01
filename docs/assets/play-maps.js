@@ -16,8 +16,8 @@ window.KSBDMaps = function (api) {
   var FAR = 6; // spaces between the two sides' nearest starts before the builder says something
 
   // ------------------------------------------------------------ what you can paint
-  var GROUNDS = { cobble: "Cobbles", stone: "Stone", tile: "Tiles", plank: "Planks", straw: "Straw", mud: "Mud", blood: "Blood", ash: "Dust", roof: "Rooftop", water: "Water", void: "Open air", mist: "Mist" };
-  var FLAT = { cobble: "#48423e", stone: "#3d3a37", tile: "#50443f", plank: "#5b4733", straw: "#5e5238", mud: "#413830", blood: "#6e231f", roof: "#3b302c", water: "#2c5560", void: "#151313", wall: "#221d1c", sky: "#3a3140", ash: "#55504b", mist: "#747278" };
+  var GROUNDS = { cobble: "Cobbles", stone: "Stone", tile: "Tiles", plank: "Planks", straw: "Straw", mud: "Mud", blood: "Blood", ash: "Dust", slag: "Molten metal", roof: "Rooftop", water: "Water", void: "Open air", mist: "Mist" };
+  var FLAT = { cobble: "#48423e", stone: "#3d3a37", tile: "#50443f", plank: "#5b4733", straw: "#5e5238", mud: "#413830", blood: "#6e231f", roof: "#3b302c", water: "#2c5560", void: "#151313", wall: "#221d1c", sky: "#3a3140", ash: "#55504b", slag: "#c4551c", mist: "#747278" };
   var BACKS = { wall: "Indoors (walls)", roof: "Rooftops", water: "Water", sky: "Sky", mist: "Mist" };
   var PROP_NAMES = { stair: "Stairs", door: "Door", rubbish: "Rubbish", lamp: "Lamp", stall: "Stall", booth: "Booth", railing: "Railing", hooks: "Hooks", crowd: "Crowd", smoke: "Smoke", edge: "Ledge", face: "Stone face", tree: "Bare tree", tent: "Tent", shrine: "Shrine", hand: "Stone hand" };
   // "t" is the ground a preset lays down with it
@@ -32,6 +32,7 @@ window.KSBDMaps = function (api) {
     { label: "Fire", f: { type: "hazard", name: "Fire", dmg: 2, tags: ["lingering"], ev: "fire" } },
     { label: "Deep water", t: "water", f: { type: "hazard", name: "Deep water", dmg: 2, tags: ["hindering"], immune: ["rog", "canallan"] } },
     { label: "Long drop", t: "void", f: { type: "hazard", name: "Long drop", dmg: 4, tags: ["falling"] } },
+    { label: "Molten metal", t: "slag", f: { type: "hazard", name: "Molten metal", dmg: 2, tags: ["lingering"] } },
     { label: "Spikes", f: { type: "hazard", name: "Spikes", dmg: 2 } },
     { label: "Boiling oil", f: { type: "hazard", name: "Boiling oil", dmg: 2, tags: ["lingering", "hindering"] } }
   ];
@@ -234,14 +235,15 @@ window.KSBDMaps = function (api) {
     }
     return out;
   }
-  function thumb(map, flat) {
+  // marks: ids of hexes to ring in gold
+  function thumb(map, flat, marks) {
     var e = built(map), pt = !flat && api.onSide(); // the way round the map itself is
     return '<svg class="kpm-thumb" viewBox="0 0 ' + (pt ? e.H + " " + api.MAPW : api.MAPW + " " + e.H) + '" aria-hidden="true"><g' + (pt ? ' transform="matrix(0 1 1 0 0 0)"' : "") + '><rect width="' + api.MAPW + '" height="' + e.H + '" fill="' + FLAT[map.bg] + '"/>' +
       e.Z.map(function (z) {
         var hz = (z.feats || []).some(function (f) { return f.type === "hazard"; });
         return '<polygon points="' + api.hexPts(z, 4) + '" fill="' + FLAT[z.t] + '" stroke="' + (hz ? "#e0644a" : "#8a7f70") + '" stroke-width="' + (hz ? 12 : 5) + '"/>' +
           (map.pcs.indexOf(z.id) >= 0 || map.foes.indexOf(z.id) >= 0 ? '<circle cx="' + z.cx + '" cy="' + z.cy + '" r="' + (z.hw * 0.2).toFixed(1) + '" fill="' + (map.pcs.indexOf(z.id) >= 0 ? "#3fb8a8" : "#d0523c") + '"/>' : "");
-      }).join("") + walls(e) + "</g></svg>";
+      }).join("") + walls(e) + e.Z.filter(function (z) { return marks && marks.indexOf(z.id) >= 0; }).map(function (z) { return '<polygon points="' + api.hexPts(z, 9) + '" fill="rgba(240,196,90,0.2)" stroke="#f0c45a" stroke-width="14"/>'; }).join("") + "</g></svg>";
   }
 
   // ------------------------------------------------------------ the editor

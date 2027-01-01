@@ -1,13 +1,13 @@
 // Photographs the arena's floors (FLOORS in docs/assets/play-arena.js) from the 3D map, empty, for the
 // two gates on the arena's menu. Run it again after changing a floor or how the 3D arena looks.
-// usage: mkdocs build -d /tmp/site && node tools/arena-floors.js /tmp/site [floor number]
+// usage: mkdocs build -d /tmp/site && node tools/arena-floors.js /tmp/site [floor numbers, as 5,6]
 // It needs Playwright, and Python with Pillow. Makes docs/assets/art/arena/floor-<n>.webp
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), os = require('os'), { execFileSync } = require('child_process');
 const R = process.argv[2], ONLY = process.argv[3], OUT = path.join(__dirname, '../docs/assets/art/arena'), T = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponent(q.url.split('?')[0])); if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html'); if (!fs.existsSync(p)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': T[path.extname(p)] || 'text/html' }); fs.createReadStream(p).pipe(s); }).listen(0);
 (async () => {
   const b = await chromium.launch();
-  for (const i of ONLY ? [+ONLY] : [0, 1, 2, 3, 4]) {
+  for (const i of ONLY ? ONLY.split(",").map(Number) : [...Array(13).keys()]) {
     const p = await b.newPage({ viewport: { width: 1600, height: 900 } });
     await p.addInitScript(() => { window.KSBD_RELAY = ''; localStorage.setItem('ksbd-play-map3d', 'on'); });
     await p.goto('http://localhost:' + srv.address().port + '/app/');

@@ -27,7 +27,7 @@
  *
  * A run is a campaign run (play-campaign.js) with one scene, the next battle, and
  * `arena`: { n: battles won, wave: the battle the scene is for, heroes, used: foes met
- * lately, floor: this round's floor, last: what the last battle brought, won: they were let go or beat him, blood: "spared", "refused" or "beat", over, at }. So the party,
+ * lately, floor: this round's floor, turn: where its shifts start, last: what the last battle brought, won: they were let go or beat him, blood: "spared", "refused" or "beat", over, at }. So the party,
  * Wounds, saving, resuming and friends in the room work as in a campaign. It's kept
  * with the campaigns' progress, under the id "k:arena".
  *
@@ -112,47 +112,158 @@ window.KSBDArena = function (api, camp) {
   function any(l) { return l[Math.floor(Math.random() * l.length)]; }
 
   // ------------------------------------------------------------ the floors
-  // One floor lasts a whole round, the boss included; the next round has another.
-  // Each is drawn as rows of hexes. One marked true can also be shown in 3D (D3 in play.js):
+  // One floor lasts a whole round, the boss included; the next round has another. Something on it
+  // is different in every battle of the round (shifts).
+  // Each is drawn as rows of hexes, by these letters. One with no ground (t) has the floor's own.
   var HEX = {
-    ".": { name: "Sand", t: "straw" },
+    ".": {},
     ",": { name: "Bloody sand", t: "blood" },
     "o": { name: "Pillar", t: "stone", feats: [{ type: "cover", name: "Broken pillar", grade: "heavy" }], prop: "face" },
-    "b": { name: "Barricade", t: "straw", feats: [{ type: "cover", name: "Barricade", grade: "light" }], prop: "railing" },
+    "b": { name: "Barricade", feats: [{ type: "cover", name: "Barricade", grade: "light" }], prop: "railing" },
     "r": { name: "Rubble", t: "stone", feats: [{ type: "difficult", name: "Rubble" }], prop: "rubbish" },
     "h": { name: "Block", t: "stone", feats: [{ type: "high", name: "Stone block" }], prop: "stair" },
     "s": { name: "Spikes", t: "stone", feats: [{ type: "hazard", name: "Spikes", dmg: 2 }] },
     "~": { name: "Flooded pit", t: "water", feats: [{ type: "hazard", name: "Flooded pit", dmg: 2, tags: ["hindering"], immune: ["rog", "canallan"] }] },
     "=": { name: "Planks", t: "plank" },
     "f": { name: "Fire pit", t: "stone", feats: [{ type: "hazard", name: "Fire pit", dmg: 2, tags: ["lingering"], ev: "fire" }] },
-    "m": { name: "Smoke", t: "straw", feats: [{ type: "conceal", name: "Smoke" }], prop: "smoke" },
-    "g": { name: "Gate", t: "stone", prop: "door" }
+    "m": { name: "Smoke", feats: [{ type: "conceal", name: "Smoke" }], prop: "smoke" },
+    "g": { name: "Gate", t: "stone", prop: "door" },
+    "x": { name: "Molten metal", t: "slag", feats: [{ type: "hazard", name: "Molten metal", dmg: 2, tags: ["lingering"] }] },
+    "#": { name: "Iron grate", t: "stone" },
+    "k": { name: "Crates", feats: [{ type: "cover", name: "Crates", grade: "light" }] },
+    "S": { name: "Stall", feats: [{ type: "cover", name: "Market stall", grade: "light" }], prop: "stall" },
+    "T": { name: "Cart", feats: [{ type: "cover", name: "Loaded cart", grade: "heavy" }], prop: "stall" },
+    "C": { name: "Crowd", feats: [{ type: "difficult", name: "Crowd" }], prop: "crowd" },
+    "D": { name: "Crowd of the dead", feats: [{ type: "difficult", name: "Crowd of the dead" }], prop: "crowd" },
+    "F": { name: "Fog", feats: [{ type: "conceal", name: "Fog", ev: "smoke" }] },
+    "L": { name: "Lamp", prop: "lamp" },
+    "v": { name: "Long drop", t: "void", feats: [{ type: "hazard", name: "Long drop", dmg: 2, tags: ["falling"] }] },
+    "N": { name: "Nothing", t: "void", feats: [{ type: "hazard", name: "Nothing", dmg: 2, tags: ["falling"] }] },
+    "w": { name: "Deep water", t: "water", feats: [{ type: "hazard", name: "Deep water", dmg: 2, tags: ["hindering"], immune: ["rog", "canallan"] }] },
+    "B": { name: "Banners", feats: [{ type: "cover", name: "Banners", grade: "light" }] },
+    "t": { name: "Tent", feats: [{ type: "cover", name: "Refugee tents", grade: "light" }], prop: "tent" },
+    "p": { name: "Low wall", t: "stone", feats: [{ type: "cover", name: "Low wall", grade: "light" }] },
+    "H": { name: "Finger", t: "ash", feats: [{ type: "high", name: "Finger of a god" }], prop: "hand" },
+    "K": { name: "Knuckle", t: "ash", feats: [{ type: "cover", name: "Knuckle of the hand", grade: "heavy" }] }
   };
+  // ground: what "." is, its name and how it's drawn. bg: what's round it; with no bg it's the sand, with its crowd.
+  // starts: where each side stands, heroes first, filled in order (the sand has its own way, in floorMap). walls: between two hexes.
+  // shifts: what can change, in words and then by hex: "C2r" makes C2 rubble, "C2_" takes it away, and "C2|C3" is a
+  // wall. A shift with walls of its own replaces the floor's. One of them, or the floor as drawn, is each battle's: see shiftOf().
+  // When you change one, run tools/play-fights/floors.js: every shift has to leave two safe ways across.
+  var SAND = ["Sand", "straw"];
   var FLOORS = [
-    ["The Broken Pillars", ["..o...", "g..r.g", ".o..o.", "g.r..g", "...o.."]],
-    ["The Spiked Floor", [".b..b.", "g.s..g", "..hs..", "g..s.g", ".b..b."]],
-    ["The Drowned Floor", [".~~~~.", "g=..=g", "~.bb.~", "g=..=g", ".~~~~."]],
-    ["The Fire Pits", ["..m.b.", "g.f..g", ".m..m.", "g..f.g", ".b.m.."]],
-    ["The Champion's Floor", [".b.o.b.", "g..,..g", ".o,h,o.", "g..,..g", ".b.o.b."]]
+    { name: "The Broken Pillars", ground: SAND, rows: ["..o...", "g..r.g", ".o..o.", "g.r..g", "...o.."], shifts: [
+      ["two of the pillars have come down", "C1r C4. D5r"],
+      ["new columns have gone up in the middle", "D2o C4o"],
+      ["the rubble has been cleared for barricades", "D2b C4b"],
+      ["a great block has fallen in the middle", "C3h D3h D2. C4."],
+      ["stakes have been set between the pillars", "C3s D4s"]] },
+    { name: "The Spiked Floor", ground: SAND, rows: [".b..b.", "g.s..g", "..hs..", "g..s.g", ".b..b."], shifts: [
+      ["the spikes have moved out to the walls", "C2. D3. D4. C1s D5s"],
+      ["spikes ring the block", "C2s C4s D4."],
+      ["some of the spikes are broken, and litter the floor", "C2r D4r"],
+      ["braziers smoke beside the spikes", "B3m E3m"],
+      ["the barricades are gone, and there are more spikes", "B1. E1. B5. E5. C1s"]] },
+    { name: "The Drowned Floor", ground: SAND, rows: [".~~~~.", "g=..=g", "~.bb.~", "g=..=g", ".~~~~."], shifts: [
+      ["the water is low", "C1. D1. C5. D5."],
+      ["the water is high, and the middle is flooded", "C3~"],
+      ["planks have been laid over the pits", "B1= C1= D5= E5="],
+      ["the barricades have washed up against the planks", "C3. D3. B2b E4b"],
+      ["steam hangs over the water", "C2F D4F"]] },
+    { name: "The Fire Pits", ground: SAND, rows: ["..m.b.", "g.f..g", ".m..m.", "g..f.g", ".b.m.."], shifts: [
+      ["other pits have been lit", "C2. D4. D2f C4f"],
+      ["the fires have sunk to smoke", "C2m D4m"],
+      ["there's a third fire, in the middle", "C3f"],
+      ["wet wood fills the middle with smoke", "C3m D3m B3. E3."],
+      ["blocks have been hauled over the fires", "C2h D4h"]] },
+    { name: "The Champion's Floor", ground: SAND, rows: [".b.o.b.", "g..,..g", ".o,h,o.", "g..,..g", ".b.o.b."], shifts: [
+      ["the block in the middle is gone", "D3,"],
+      ["the pillars have moved in", "B3. F3. C3o E3o"],
+      ["barricades have been drawn up in the middle", "D2b D4b"],
+      ["spikes stand on two sides of the block", "D2s D4s"],
+      ["braziers smoke in the corners", "B1m F1m B5m F5m"]] },
+    // the city's floors: places in Throne and past it (docs/lore/places)
+    { name: "The Slag Works", ground: ["Foundry floor", "ash"], bg: "wall", starts: ["B2 B4 C2 C4", "F2 F4 E2 E4"], rows: [" .k.x.. ", "g..x...g", "..h#.h..", "gk....kg", " ..x.k. "], shifts: [
+      ["the metal has been turned to the far side", "E1. D2. D5. B1x C1x D1x E1x F1x"],
+      ["the metal pours down the near side", "E1. D2. D5. B5x C5x D5x E5x F5x"],
+      ["the channel has cooled, and its crust is rough going", "E1r D2r D5r"],
+      ["steam pours off the grate", "D3F E3F D4F"],
+      ["a ladle has spilled across the middle", "D3x D4x D2. E1."]] },
+    { name: "Old King's Road", ground: ["Road", "cobble"], bg: "roof", starts: ["B3 B5 C3 C5", "F3 F5 E3 E5"], rows: ["  S..  ", "  ..T  ", "g.....g", "..C.S..", "g.....g", "  S..  ", "  ...  "], shifts: [
+      ["it's the Traveling Hours, and the market has cleared", "C1. E2. C4. E4. C6."],
+      ["a crowd has come to watch from the middle", "C4. D3C D4C D5C"],
+      ["two carts have met at the crossroads", "C4. D4T C3T"],
+      ["a stall is on fire", "E4f"],
+      ["stalls have spread out into the road", "C3S E5S C4S"]] },
+    { name: "The Ghost Market", ground: ["Alley", "mud"], bg: "mist", starts: ["B2 B4 C2 C4", "F2 F4 E2 E4"], rows: [" .S.L. ", "gF..F.g", ".S.D.F.", "g.F..Sg", " .L.F. "], shifts: [
+      ["the fog has closed in over the middle", "C2F D2F C3F E3F B2. E2."],
+      ["the fog has lifted", "B2. E2. F3. C4. E5."],
+      ["more of the dead have come to trade", "D2D D4D"],
+      ["the dead have set up their stalls in the middle", "D3S C4S D2S"],
+      ["the fog lies along the edges", "B2. E2. C4. B1F D1F C5F E5F A3F"]] },
+    { name: "The Hanging Walks", ground: ["Deck", "plank"], bg: "sky", starts: ["B2 B4 C2 C4", "F2 F4 F3 G3"], rows: ["g..vv..g", "..k..k..", ".h.vv.h.", "..k..k..", "g..vv..g"], shifts: [
+      ["a new bridge has been strung to the north", "D1. E1."],
+      ["the south walk is cut", "D4v E4v D3. E3."],
+      ["the north walk is cut", "D2v E2v D3. E3."],
+      ["smoke from Furnace is blowing up between the boards", "D2F E4F C3F F3F"],
+      ["a cargo net has come down in the middle", "D3k E3."]] },
+    { name: "The Path of Banners", ground: ["Bridge", "cobble"], bg: "water", starts: ["B2 B4 C2 C4", "F2 F4 E2 E4"], rows: ["ww.ww.ww", "g.B..B.g", "...ko...", "g.B..B.g", "ww.ww.ww"], shifts: [
+      ["part of the span has fallen in", "D3w E3w"],
+      ["refugees have pitched their tents on it", "D2t E4t D3. E3t"],
+      ["the river is up over the edges", "C1w F1w C5w F5w A3w H3w"],
+      ["somebody has barred it, and wants a toll", "D2k D4k E3k"],
+      ["the banners have been taken down for washing", "C2. F2. C4. F4."]] },
+    { name: "The Empty Square", ground: ["Square", "tile"], bg: "wall", starts: ["B3 B5 C3 C5", "F3 F5 E3 E5"], rows: ["  p..p ", " ..... ", " ..N...", "g..N..g", " ..N...", " ..... ", "  p..p "], shifts: [
+      ["the nothing has moved", "D3. D5. C4N E4N"],
+      ["the nothing has closed up", "D3. D5."],
+      ["the nothing has spread", "C4N E4N"],
+      ["worshippers have come to sit round the nothing", "C4C E4C"],
+      ["the walls have been moved in", "C1. F1. C7. F7. C2p E2p C6p E6p"]] },
+    { name: "The Dead God's Hand", ground: ["Palm", "ash"], bg: "mist", starts: ["B3 B5 C3 C5", "F3 F5 E3 E5"], rows: [" H H H  ", " . . .  ", "g......g", "..K..K. ", "g......g", "  ..H.. "], shifts: [
+      ["the first finger has closed on the palm", "B1_ B2_ B4K D4K"],
+      ["the middle finger has closed on the palm", "D1_ D2_ D3K D4K"],
+      ["the last finger has closed on the palm", "F1_ F2_ E4K G4K"],
+      ["the palm has split", "D4v D5v"],
+      ["mist is coming up between the fingers", "C3F E3F D4F"]] },
+    { name: "The Labyrinth of Yre", ground: ["Hall", "tile"], bg: "wall", starts: ["B2 B4 C2 C4", "F2 F4 E2 E4"], rows: ["..o....", "g.....g", "...h...", "g.....g", "....o.."], walls: "C2|D2 C3|C4 D4|E4 D1|D2", shifts: [
+      ["the walls have moved", "C2|D2 C4|D4 B3|C2 E3|E4"],
+      ["the walls have moved", "C1|C2 D2|D3 D3|C4 E4|E5"],
+      ["the walls have moved", "C2|C3 C3|B4 E3|D2 E3|E4"],
+      ["the walls have moved", "C1|D1 C2|D2 D4|D5 C5|D5"],
+      ["the walls have sunk into the floor", "|"]] }
   ];
-  function floorMap(f) {
-    var m = { bg: "wall", look: "pit", grid: [f[1][0].length, f[1].length], zones: [], pcs: [], foes: [] }, W = m.grid[0];
-    f[1].forEach(function (row, y) {
-      row.split("").forEach(function (c, x) {
-        var id = "h" + x + "_" + y, z = Object.assign({ id: id, h: [x, y] }, copy(HEX[c]));
-        z.name += " " + "ABCDEFG"[x] + (y + 1); m.zones.push(z);
+  function coords(s) { return (s || "").split(" ").map(function (c) { return "h" + "ABCDEFGHIJ".indexOf(c.charAt(0)) + "_" + (c.charAt(1) - 1); }); }
+  // floor f as drawn (n = 0), or with its nth shift
+  function floorMap(f, n) {
+    var rows = f.rows.map(function (r) { return r.split(""); }), walls = f.walls || "", s = f.shifts[n - 1], W = rows[0].length;
+    if (s && /\|/.test(s[1])) walls = s[1];
+    else if (s) s[1].split(" ").forEach(function (e) { rows[e.charAt(1) - 1]["ABCDEFGHIJ".indexOf(e.charAt(0))] = e.charAt(2).replace("_", " "); });
+    var m = { bg: f.bg || "wall", grid: [W, rows.length], zones: [], pcs: [], foes: [], cut: walls.split(" ").map(function (w) { return coords(w.replace("|", " ")); }) };
+    if (!f.bg) m.look = "pit";
+    rows.forEach(function (row, y) {
+      row.forEach(function (c, x) {
+        if (c === " ") return;
+        var id = "h" + x + "_" + y, z = Object.assign({ id: id, h: [x, y], name: f.ground[0], t: f.ground[1] }, copy(HEX[c]));
+        z.name += " " + "ABCDEFGHIJ"[x] + (y + 1); m.zones.push(z);
       });
     });
-    // The foes start in their gates and one hex out of them, the heroes one and two hexes out of theirs, so a lone
-    // hero starts at Long from the first foe (Extreme on the wider floor). Nobody starts in spikes, fire or rubble:
-    // the hex by the wall that's used instead is just as far from every foe.
-    [1, 3].forEach(function (y) { m.foes.push("h" + (W - 1) + "_" + y); m.pcs.push("h1_" + y); });
-    [1, 3].forEach(function (y) {
-      var rough = m.zones.some(function (z) { return z.id === "h2_" + y && (z.feats || []).some(function (q) { return q.type === "hazard" || q.type === "difficult"; }); });
-      m.foes.push("h" + (W - 2) + "_" + y); m.pcs.push(rough ? "h3_" + (y === 1 ? 0 : 4) : "h2_" + y);
-    });
+    // The foes of the sand start in their gates and one hex out of them, the heroes one and two hexes out of theirs, so a
+    // lone hero starts at Long from the first foe (Extreme on the wider floor). Nobody starts in spikes, fire or rubble:
+    // the hex by the wall that's used instead is just as far from every foe. The city's floors keep the same distances.
+    if (f.starts) { m.pcs = coords(f.starts[0]); m.foes = coords(f.starts[1]); }
+    else {
+      [1, 3].forEach(function (y) { m.foes.push("h" + (W - 1) + "_" + y); m.pcs.push("h1_" + y); });
+      [1, 3].forEach(function (y) {
+        var rough = m.zones.some(function (z) { return z.id === "h2_" + y && (z.feats || []).some(function (q) { return q.type === "hazard" || q.type === "difficult"; }); });
+        m.foes.push("h" + (W - 2) + "_" + y); m.pcs.push(rough ? "h3_" + (y === 1 ? 0 : 4) : "h2_" + y);
+      });
+    }
     return MAPS.clean(m);
   }
+  // Which shift a battle has: 0 is the floor as drawn. turn is rolled for the round, and each battle has the next, so none
+  // comes twice before the boss is down. The Ring of Power never shifts
+  function shiftOf(a) { var f = FLOORS[a.floor]; return !f || ringNow(a) ? 0 : (a.turn + a.n) % (f.shifts.length + 1); }
 
   // ------------------------------------------------------------ the run
   function run() { var r = camp.run(); return r && r.arena ? r : null; }
@@ -169,7 +280,7 @@ window.KSBDArena = function (api, camp) {
   function standing() { return keys().filter(function (k) { return HEROES[k] && wounds(k) < 4; }); }
   function relics(l) { return (Array.isArray(l) ? l : []).filter(function (n, i) { return typeof n === "string" && !!BAG.trophy(n) && l.indexOf(n) === i; }).slice(0, 4); }
   function clean(a) {
-    var o = { n: int(a.n, 0, 9999), wave: int(a.wave, -1, 9999), swarm: int(a.swarm === undefined ? -1 : a.swarm, -1, 9999), heroes: {}, used: (Array.isArray(a.used) ? a.used : []).filter(function (k) { return typeof k === "string" && k.length < 60; }).slice(-30), floor: int(a.floor, -1, 9), over: a.over === true, won: a.won === true, classic: a.classic === true, blood: ["spared", "refused", "beat"].indexOf(a.blood) >= 0 ? a.blood : "", at: +a.at || 0, last: null, gates: [], gate: 0, votes: {}, vote: null, trophy: relics(a.trophy), took: [], purse: {}, doom: int(a.doom, 0, 100), hunt: null };
+    var o = { n: int(a.n, 0, 9999), wave: int(a.wave, -1, 9999), swarm: int(a.swarm === undefined ? -1 : a.swarm, -1, 9999), heroes: {}, used: (Array.isArray(a.used) ? a.used : []).filter(function (k) { return typeof k === "string" && k.length < 60; }).slice(-30), floor: int(a.floor, -1, 99), turn: int(a.turn, 0, 99), over: a.over === true, won: a.won === true, classic: a.classic === true, blood: ["spared", "refused", "beat"].indexOf(a.blood) >= 0 ? a.blood : "", at: +a.at || 0, last: null, gates: [], gate: 0, votes: {}, vote: null, trophy: relics(a.trophy), took: [], purse: {}, doom: int(a.doom, 0, 100), hunt: null };
     if (isObj(a.hunt)) o.hunt = { n: int(a.hunt.n, 0, 9999), d: int(a.hunt.d, 1, 100), of: int(a.hunt.of, 0, 100), key: typeof a.hunt.key === "string" && Object.prototype.hasOwnProperty.call(FOES, a.hunt.key) ? a.hunt.key : "" };
     (Array.isArray(a.gates) ? a.gates : []).slice(0, 2).forEach(function (g) { var l = isObj(g) ? FIGHTS.clean({ foes: g.foes }).foes : []; if (l.length) o.gates.push({ foes: l, hard: g.hard === true, prize: Object.prototype.hasOwnProperty.call(PRIZES, g.prize) ? g.prize : "", relics: relics(g.relics) }); });
     o.gate = Math.min(int(a.gate, 0, 1), Math.max(0, o.gates.length - 1));
@@ -315,6 +426,7 @@ window.KSBDArena = function (api, camp) {
     // any floor but the one they've just left
     if (ringNow(a)) a.floor = RINGFLOOR;
     else if (step(a.n) === 1 || !FLOORS[a.floor]) a.floor = any(FLOORS.map(function (x, i) { return i; }).filter(function (i) { return i !== a.floor; }));
+    if (step(a.n) === 1) a.turn = Math.floor(Math.random() * 60);
     a.wave = a.n; a.votes = {}; a.vote = null;
     setGate(0);
   }
@@ -322,7 +434,7 @@ window.KSBDArena = function (api, camp) {
     var r = run(), a = r.arena, g = a.gates[i], f = FLOORS[a.floor]; if (!g) return;
     a.gate = i;
     r.scenes = [{ id: "w" + a.n + (ringNow(a) ? "r" : ""), t: "fight", title: at(a), text: "", gm: "", cards: [], to: "", lose: "", src: "own",
-      fb: FIGHTS.clean({ name: at(a), foes: g.foes, map: "arena", own: { name: f[0], map: floorMap(f) }, lvl: "standard" }) }];
+      fb: FIGHTS.clean({ name: at(a), foes: g.foes, map: "arena", own: { name: f.name, map: floorMap(f, shiftOf(a)) }, lvl: "standard" }) }];
     r.i = 0; r.trail = []; r.res = {}; delete r.snap;
     camp.arrive();
   }
@@ -582,7 +694,7 @@ window.KSBDArena = function (api, camp) {
   function guestReady(c) {
     theirRun = c;
     if (c.trophies && c.trophies.length) return '<div class="kpar-guest">' + relicsHtml(c.trophies, function (k) { return !!c.heroes[k] && c.heroes[k].by === NET.me; }, c.solo) + "</div>" + status();
-    var d = c.friends[NET.me], g = (c.doom >= 0 ? '<div class="kpar-guest">' + doomHtml(int(c.doom, 0, 100)) + "</div>" : "") + (c.gates.length ? '<div class="kpar-guest">' + gatesHtml(c.gates, c.gate, c.votes, c.vote, d === undefined || c.vote || !c.voting ? "" : "vote", NET.me, !!c.voting, { floor: c.floor, boss: c.boss }) + "</div>" : ""); if (d === undefined) return g + status();
+    var d = c.friends[NET.me], g = (c.doom >= 0 ? '<div class="kpar-guest">' + doomHtml(int(c.doom, 0, 100)) + "</div>" : "") + (c.gates.length ? '<div class="kpar-guest">' + gatesHtml(c.gates, c.gate, c.votes, c.vote, d === undefined || c.vote || !c.voting ? "" : "vote", NET.me, !!c.voting, { floor: c.floor, shift: c.shift, boss: c.boss }) + "</div>" : ""); if (d === undefined) return g + status();
     return g + status() + '<div class="kp-row">' + (d === "ready" ? '<span class="kpar-yes" role="status">You\'re ready.</span> ' + btn("unready", "Not yet", "kp-sm") : btn("ready", "I'm ready", "kp-main")) + "</div>";
   }
 
@@ -898,12 +1010,18 @@ window.KSBDArena = function (api, camp) {
     var pic = api.look(f.name, e[0]), sol = /^ring-solomon/.test(e[0]);
     return '<span class="kpar-foe">' + (sol ? "" : '<span class="kpar-pic">' + (pic ? '<img src="' + esc(pic) + '" alt="">' : GAME.crestOf ? ic(GAME.crestFoe(f)) : "") + "</span>") + "<b>" + esc(f.name) + "</b><small>" + sort(f, e[1]) + "</small></span>";
   }
+  // the floor it's on, what's different about it this battle, and a small map with the hexes that changed in gold
+  function floorHtml(f, n, two, ring) {
+    var s = f.shifts[n - 1], m = floorMap(f, n), was = {}; floorMap(f, 0).zones.forEach(function (z) { was[z.id] = JSON.stringify(z); });
+    return '<span class="kpar-floor">' + MAPS.thumb(m, true, s ? m.zones.filter(function (z) { return was[z.id] !== JSON.stringify(z); }).map(function (z) { return z.id; }) : []) +
+      "<span>" + (two ? "Both open onto <b>" : "Onto <b>") + esc(f.name.replace(/^The/, "the")) + "</b>." + (ring ? "" : "<br>" + (s ? "This battle, " + esc(s[0]) + "." : "Nothing on it has been changed for this battle.")) + "</span></span>";
+  }
   // the gates. how: "gate" to pick one, "vote" to vote, "" to look; me: whose vote is whose; open: the vote isn't over;
-  // floor: its number, behind the arches; boss: the round's last battle; up: the one just picked, whose bars go up
+  // floor and shift: their numbers, behind the arches; boss: the round's last battle; up: the one just picked, whose bars go up
   function gatesHtml(gs, on, votes, tally, how, me, open, o) {
     o = o || {};
     var f = FLOORS[o.floor], two = gs.length > 1, words = tally ? tally.coin ? "The vote is tied, " + tally.c.join(" to ") + ". A coin is flipped, and it picks the " + (on ? "right" : "left") + " gate." : "The vote is " + Math.max(tally.c[0], tally.c[1]) + " to " + Math.min(tally.c[0], tally.c[1]) + " for the " + (on ? "right" : "left") + " gate." : open ? "Everyone votes. A tie is settled by a coin." : "";
-    return '<div class="kpar-gatesh"><h4>' + (two ? open ? "Vote for a gate" : tally ? "The vote is in" : "Choose your gate" : "Next through the gate") + "</h4>" + (f ? '<span class="kp-hint">' + (two ? "Both open onto " : "Onto ") + esc(f[0].replace(/^The/, "the")) + "</span>" : "") + (gs[0] && gs[0].foes && !(/^ring-/.test((gs[0].foes[0] || [])[0])) ? '<span class="kp-hint">Win in under ' + QUICK + " rounds for extra guilders: " + FAST + " for each round saved</span>" : "") + (words ? '<span class="kpar-words" role="status">' + words + "</span>" : "") + "</div>" +
+    return '<div class="kpar-gatesh"><h4>' + (two ? open ? "Vote for a gate" : tally ? "The vote is in" : "Choose your gate" : "Next through the gate") + "</h4>" + (f ? floorHtml(f, o.shift | 0, two, gs[0] && gs[0].foes && /^ring-/.test((gs[0].foes[0] || [])[0])) : "") + (gs[0] && gs[0].foes && !(/^ring-/.test((gs[0].foes[0] || [])[0])) ? '<span class="kp-hint">Win in under ' + QUICK + " rounds for extra guilders: " + FAST + " for each round saved</span>" : "") + (words ? '<span class="kpar-words" role="status">' + words + "</span>" : "") + "</div>" +
       '<div class="kpar-gates' + (two ? "" : " kpar-one") + '"' + (f ? ' style="--floor:url(' + art("arena/floor-" + o.floor + ".webp") + ')"' : "") + ">" + gs.map(function (g, i) {
       var by = Object.keys(votes || {}).filter(function (p) { return votes[p] === i; }).map(function (p) { return p === me ? "You" : NET.name(p); }), sel = !two || (open ? !!me && (votes || {})[me] === i : on === i);
       var sol = g.foes && /^ring-solomon/.test((g.foes[0] || [])[0]), cls = "kpar-gate" + (sel ? " kpar-on" : "") + (sel && o.up ? " kpar-up" : "") + (sol ? " kpar-ring" : "");
@@ -1060,7 +1178,7 @@ window.KSBDArena = function (api, camp) {
       '<div class="kpar-main' + (keys().length < 2 ? " kpar-lone" : "") + '">' + heroesHtml() + '<div class="kpar-side">' +
       (ringNow(a) && !trophies ? '<p class="kpar-ringp">Solomon David steps down onto the sand. He holds back, as he does with every challenger, and hurting him at all is hard. Beat him in a clash of wills to break his focus, then hit him before it returns. <b>Draw one drop of his blood</b> and he stops the fight to make you an offer.</p>' : "") +
       (!trophies && doomShown(a) ? doomHtml(a.doom) : "") +
-      (trophies || (fb ? gatesHtml(a.gates.length ? gateList(a) : [{ names: FIGHTS.names(fb.foes) }], a.gate, a.votes, a.vote, mine() || a.vote ? "" : voting() ? "vote" : "gate", NET.HOST, voting(), { floor: a.floor, boss: step(a.n) === ROUND && !ringNow(a), up: up }) + (voting() ? "<p>" + btn("count", "Count the votes now", "kp-sm") + "</p>" : "") : busy ? "" : "<p>" + btn("retry", "Go on", "kp-main") + "</p>")) +
+      (trophies || (fb ? gatesHtml(a.gates.length ? gateList(a) : [{ names: FIGHTS.names(fb.foes) }], a.gate, a.votes, a.vote, mine() || a.vote ? "" : voting() ? "vote" : "gate", NET.HOST, voting(), { floor: a.floor, shift: shiftOf(a), boss: step(a.n) === ROUND && !ringNow(a), up: up }) + (voting() ? "<p>" + btn("count", "Count the votes now", "kp-sm") + "</p>" : "") : busy ? "" : "<p>" + btn("retry", "Go on", "kp-main") + "</p>")) +
       "</div></div>" + (more ? '<div class="kpar-more">' + more + "</div>" : "") + "</div></div>";
   }
   function mine() { var f = api.saved(); return !!(f && f.camp && f.camp.id === ID); }
@@ -1091,7 +1209,7 @@ window.KSBDArena = function (api, camp) {
     var r = run(), a = r.arena, hs = {}, fs = {}, ts = a.over || !a.trophy.length ? [] : trophyList(a);
     if (!a.over) { keys().forEach(function (k) { hs[k] = { out: wounds(k) >= 4, pick: toPick(k), by: theirs(k) }; }); friends().forEach(function (p) { fs[p] = does(p); }); }
     var on = !a.over && a.wave === a.n && !climbing();
-    return { arena: { trophies: ts, solo: standing().length === 1, heroes: hs, friends: fs, music: tune(null), gates: on ? gateList(a) : [], gate: a.gate, floor: a.floor, boss: step(a.n) === ROUND && !ringNow(a), votes: a.votes, vote: a.vote, voting: on && voting(), doom: on && doomShown(a) ? a.doom : -1, purse: a.purse || {}, shop: shopOpen() }, ways: [], check: null, map: null, room: "", said: "", bag: [], find: "", name: r.name, at: a.over ? "The run is over" : at(a), title: a.over ? a.won ? "You won the Ring of Power" : "The run is over" : at(a), text: a.over ? many(a.n, "battle") + " won." : a.last ? lastWords(a.last) + (a.trophy.length ? " Every hero takes a trophy." : "") : "Fight your way to Solomon David.", fight: !a.over && a.wave === a.n, tier: false };
+    return { arena: { trophies: ts, solo: standing().length === 1, heroes: hs, friends: fs, music: tune(null), gates: on ? gateList(a) : [], gate: a.gate, floor: a.floor, shift: shiftOf(a), boss: step(a.n) === ROUND && !ringNow(a), votes: a.votes, vote: a.vote, voting: on && voting(), doom: on && doomShown(a) ? a.doom : -1, purse: a.purse || {}, shop: shopOpen() }, ways: [], check: null, map: null, room: "", said: "", bag: [], find: "", name: r.name, at: a.over ? "The run is over" : at(a), title: a.over ? a.won ? "You won the Ring of Power" : "The run is over" : at(a), text: a.over ? many(a.n, "battle") + " won." : a.last ? lastWords(a.last) + (a.trophy.length ? " Every hero takes a trophy." : "") : "Fight your way to Solomon David.", fight: !a.over && a.wave === a.n, tier: false };
   }
   // for the title screen: how the run stands, or the best there's been
   function note() {
@@ -1174,7 +1292,7 @@ window.KSBDArena = function (api, camp) {
     }
   });
 
-  return { floor: function (i) { return floorMap(FLOORS[i]); }, run: run, tune: tune, clean: clean, register: register, over: over, begin: begin, doomRoll: doomRoll, climb: climb, picking: picking, introHtml: introHtml, introGo: introGo, setupHtml: setupHtml, goHtml: goHtml, overHtml: overHtml, partyHtml: partyHtml, lobby: lobby, note: note, open: open, start: start, modeHtml: modeHtml, legalHtml: legalHtml, lookOver: lookOver, looked: looked, stale: stale, gains: gains, saveBack: saveBack, putBack: putBack, spendFor: spendFor, standing: standing, wave: wave, ready: ready, budget: budget, busy: function () { return busy; },
+  return { floor: function (i, n) { return floorMap(FLOORS[i], n || 0); }, floors: FLOORS, shiftOf: shiftOf, run: run, tune: tune, clean: clean, register: register, over: over, begin: begin, doomRoll: doomRoll, climb: climb, picking: picking, introHtml: introHtml, introGo: introGo, setupHtml: setupHtml, goHtml: goHtml, overHtml: overHtml, partyHtml: partyHtml, lobby: lobby, note: note, open: open, start: start, modeHtml: modeHtml, legalHtml: legalHtml, lookOver: lookOver, looked: looked, stale: stale, gains: gains, saveBack: saveBack, putBack: putBack, spendFor: spendFor, standing: standing, wave: wave, ready: ready, budget: budget, busy: function () { return busy; },
     fromFriend: fromFriend, fromHost: fromHost, cut: cut, guestHero: guestHero, guestReady: guestReady,
     shopOver: shopOver, shelf: shelf, wares: wares, buy: buy, retag: retag, coins: coins, purseOf: purseOf,
     pick: pick, trophy: trophy, vote: vote, count: count, voting: voting, ringNow: ringNow,

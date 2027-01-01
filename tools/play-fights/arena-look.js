@@ -57,4 +57,4 @@ const SIZES = { wide: [2560, 1115], laptop: [1366, 768], tablet: [820, 1180], ph
     await to(24); await win(); await none(); await check('ring'); await win(); await check('won');
   }
   A.deepEqual(errs, []); console.log('ok', WHO); await b.close(); srv.close();
-})().catch(e => { console.error(WHO, e.message); process.exit(1); });
+})().catch(e => { console.error(WHO, e.message, JSON.stringify(e.actual)); process.exit(1); });

@@ -49,7 +49,7 @@ function outward(p: Place, z: Zone, at: (x: number, z: number) => Zone | undefin
 }
 
 // ------------------------------------------------------------ what the ground is cut from
-const EARTH: Record<string, string> = { plank: '#6b4629', roof: '#4a3a34', ash: '#5b5555', cobble: '#6a625b', stone: '#7b6f62', tile: '#6f655c', mud: '#4d4036', straw: '#7a6238', blood: '#6b4038' };
+const EARTH: Record<string, string> = { plank: '#6b4629', roof: '#4a3a34', ash: '#5b5555', slag: '#3a2620', cobble: '#6a625b', stone: '#7b6f62', tile: '#6f655c', mud: '#4d4036', straw: '#7a6238', blood: '#6b4038' };
 /** The sides of the ground: a deck's hull or broken rock where there's a drop, and the banks of a pool. */
 export function cuts(p: Place): THREE.Group {
   const s = new Shape(), at = finder(p), bare = open(p);
@@ -281,7 +281,10 @@ export function props(p: Place, live: Live[], own: Map<string, THREE.Group>, glo
     else if (prop === 'tree') { tree(s, x - 0.27, y - 0.24, seed); tree(s, x + 0.3, y - 0.12, seed + 5); }
     else if (prop === 'tent') [[0.24, -0.26, 0], [-0.3, -0.12, 0.6]].forEach((q, k) => { gable(s, x + q[0]!, 0, y + q[1]!, 0.34, 0.4, 0.36, ['#a88a5c', '#7d4334', '#6d7568'][(seed + k) % 3]!, q[2]! + Math.PI / 2); s.add(new THREE.ConeGeometry(0.07, 0.22, 3), '#1b1413', x + q[0]! + Math.sin(q[2]!) * 0.165, 0.1, y + q[1]! + Math.cos(q[2]!) * 0.165, [0, q[2]!, 0]); });
     else if (prop === 'shrine') shrine(b, x, y - 0.28);
-    else if (prop === 'hand') { for (let k = 0; k < 4; k++) s.add(new THREE.CapsuleGeometry(0.075, [0.34, 0.5, 0.46, 0.28][k]!, 4, 10), shade('#a3978c', 0.92 + k * 0.05), x - 0.27 + k * 0.18, [0.2, 0.28, 0.26, 0.16][k]!, y - 0.3, [-0.18, 0, 0.12 - k * 0.08]); s.add(new THREE.CapsuleGeometry(0.075, 0.2, 4, 10), '#94887e', x - 0.42, 0.1, y - 0.02, [0, 0, 0.5]); }
+    else if (prop === 'hand' && /finger/i.test(n)) { // one finger, as wide as a tower, a little bent
+      [[0, 0.16, 0.34], [0.03, 0.46, 0.28], [0.1, 0.74, 0.2]].forEach((q, k) => s.add(new THREE.CapsuleGeometry(0.17 - k * 0.015, q[2]!, 5, 12), shade('#a3978c', 0.9 + k * 0.07), x, q[1]! + 0.06, y - 0.26 + q[0]!, [k * 0.17, 0, 0]));
+      s.add(new THREE.SphereGeometry(0.1, 10, 8).scale(0.95, 1.3, 0.35), '#cfc3b2', x, 0.86, y - 0.01, [0.25, 0, 0]);
+    } else if (prop === 'hand') { for (let k = 0; k < 4; k++) s.add(new THREE.CapsuleGeometry(0.075, [0.34, 0.5, 0.46, 0.28][k]!, 4, 10), shade('#a3978c', 0.92 + k * 0.05), x - 0.27 + k * 0.18, [0.2, 0.28, 0.26, 0.16][k]!, y - 0.3, [-0.18, 0, 0.12 - k * 0.08]); s.add(new THREE.CapsuleGeometry(0.075, 0.2, 4, 10), '#94887e', x - 0.42, 0.1, y - 0.02, [0, 0, 0.5]); }
     else if (prop === 'face') pillar(s, x + ux * 0.26, y + uy * 0.26, seed);
     else if (prop === 'door') { if (!gateSide(p, z, way)) arch(b, x + way[0] * 0.33, y + way[1] * 0.33, Math.atan2(way[0], way[1])); }
     else if (prop === 'smoke') {
@@ -289,12 +292,14 @@ export function props(p: Place, live: Live[], own: Map<string, THREE.Group>, glo
       else if (/curtain|booth|silk/i.test(n)) curtains(s, x, y, seed);
       else if (!p.pit) { [[-0.28, 0.2], [0.3, 0.14], [-0.2, -0.3]].forEach((q, k) => s.add(new THREE.SphereGeometry(0.11, 9, 6).scale(1.1, 0.45, 1), CLOTHS[(seed + k) % 5]!, x + q[0]!, 0.045, y + q[1]!)); s.add(new THREE.LatheGeometry([[0.06, 0], [0.075, 0.07], [0.02, 0.13], [0.015, 0.26], [0.035, 0.29], [0, 0.29]].map(q => new THREE.Vector2(q[0], q[1])), 9), GOLD, x + 0.22, 0, y - 0.28); b.smoke.push(new THREE.Vector3(x + 0.2, 0.35, y - 0.26)); }
     } else used = false;
+    if (t === 'slag') b.lamps.push(new THREE.Vector3(x, 0.08, y));
     if (/maze/i.test(rough?.name || '')) [0, 2, 4].forEach(k => { if (hash(seed, k) > 0.55) return; const [a, c] = SIDES[(k + seed) % 6]!; b.panes.push({ x: x + a * 0.47, y: top, z: y + c * 0.47, turn: Math.atan2(a, c) }); });
     if (used || burning) return;
     if (/curtain/i.test(f('conceal')?.name || '')) curtains(s, x, y, seed);
     else if (cover) {
       if (/fountain/i.test(n)) fountain(b, x, y - 0.24, 0.24);
-      else if (/hand|palm|wrist/i.test(n)) { s.add(new THREE.SphereGeometry(0.2, 9, 7), '#a3978c', x + 0.24, 0.08, y - 0.22); s.add(new THREE.SphereGeometry(0.14, 9, 7), '#94887e', x - 0.24, 0.05, y - 0.26); }
+      else if (/banner/i.test(n)) [-0.3, 0, 0.3].forEach((q, k) => { const Z = y - 0.34 + Math.abs(q) * 0.3, c = CLOTHS[(seed + k) % 5]!; post(s, x + q, Z, 0.78, 0.013, DARKWOOD, top); s.box(0.2, 0.014, 0.014, DARKWOOD, x + q, top + 0.74, Z + 0.015); s.box(0.17, 0.46, 0.012, c, x + q, top + 0.28, Z + 0.02); s.box(0.07, 0.07, 0.016, GOLD, x + q, top + 0.5, Z + 0.021, [0, 0, 0.785]); });
+      else if (/hand|palm|wrist|knuckle/i.test(n)) { s.add(new THREE.SphereGeometry(0.2, 9, 7), '#a3978c', x + 0.24, 0.08, y - 0.22); s.add(new THREE.SphereGeometry(0.14, 9, 7), '#94887e', x - 0.24, 0.05, y - 0.26); }
       else if (/wall/i.test(n)) for (let k = 0; k < 5; k++) s.box(0.16, 0.18 + hash(seed, k) * 0.12, 0.1, shade(ROCK, 0.8 + hash(seed, k + 7) * 0.3), x - 0.33 + k * 0.165, 0, y - 0.3);
       else if (cover.grade === 'heavy' || /rack|counter|bench/i.test(n)) { s.box(0.62, 0.34, 0.15, DARKWOOD, x, 0, y - 0.32); [0.05, 0.19].forEach((h, r) => { for (let k = 0; k < 5; k++) s.box(0.09, 0.1, 0.02, CLOTHS[(k + r + seed) % 5]!, x - 0.23 + k * 0.115, h, y - 0.24); }); crate(s, x - 0.38, y - 0.08, 0.17, 0.2, seed); }
       else if (t === 'plank' || /box|booth/i.test(n)) [-0.32, 0.32].forEach(q => { s.box(0.15, 0.1, 0.3, '#8c1c14', x + q, top, y - 0.08); s.box(0.045, 0.27, 0.32, shade(WOOD, 0.8), x + q * 1.22, top, y - 0.08); });

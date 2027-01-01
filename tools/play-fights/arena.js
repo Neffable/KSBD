@@ -43,7 +43,11 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   await tap('[data-arena=start]', p); await idle(p); await p.locator('.kpar-track').waitFor();
   let s = await S(p), a = s.camp.arena, ks = Object.keys(a.heroes);
   A.equal(ks.length, 2); A(ks.every(k => /^c:ar-/.test(k))); A.deepEqual([s.wounds, s.hp, a.n, a.wave], [{}, {}, 0, 0]); await shot('start', p);
-  const [K1, K2] = ks, floor = async () => (await S(p)).camp.scenes[0].fb.own.name, one = await floor(), same = async () => A.equal(await floor(), one, 'one floor a round');
+  const [K1, K2] = ks, floor = async () => (await S(p)).camp.scenes[0].fb.own.name, one = await floor(), shifts = new Set(), same = async () => {
+    A.equal(await floor(), one, 'one floor a round');
+    const c = await p.evaluate(() => { const C = KSBDPlay.campaigns, a = C.run().arena, n = C.arena.shiftOf(a); return { n, is: JSON.stringify(C.run().scenes[0].fb.own.map), want: JSON.stringify(C.arena.floor(a.floor, n)) }; });
+    A.ok(c.is === c.want, 'the fight is on the floor as it has shifted'); A.ok(!shifts.has(c.n), 'no shift comes twice in a round'); shifts.add(c.n);
+  };
 
   // ---- battle one: hurt, so the short rest matters
   await go(p, 'win', { hp: 0.3 }); await shot('won', p); A.equal(await p.locator('[data-cmd=again]').count(), 0, 'no second tries');

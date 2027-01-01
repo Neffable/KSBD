@@ -164,7 +164,7 @@ async function every(b) {
   const p = await open(b, { viewport: { width: 1200, height: 800 } }), last = async () => { A.deepEqual(p.errs, []); };
   const ids = await p.evaluate(() => {
     const P = KSBDPlay, add = (id, map) => { const e = P.maps.withMap(P.encounters.find(x => x.id === 'bridge'), id, { name: id, map: P.maps.clean(map) }); e.id = id; P.encounters.push(e); }, ids = P.encounters.map(e => e.id);
-    for (let i = 0; i < 4; i++) { add('floor' + i, P.campaigns.arena.floor(i)); ids.push('floor' + i); }
+    for (let i = 0; i < P.campaigns.arena.floors.length; i++) { add('floor' + i, P.campaigns.arena.floor(i)); ids.push('floor' + i); }
     // a map with every prop, ground and danger of the map builder on it, and walls between hexes
     const props = ['stair', 'rubbish', 'lamp', 'edge', 'booth', 'railing', 'door', 'hooks', 'stall', 'crowd', 'tree', 'tent', 'shrine', 'hand', 'face', 'smoke'], ground = ['cobble', 'plank', 'tile', 'stone', 'straw', 'mud', 'ash', 'blood', 'roof'];
     for (const bg of ['wall', 'roof', 'water', 'sky', 'mist']) {

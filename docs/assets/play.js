@@ -17922,11 +17922,12 @@
     void: '<rect width="40" height="40" fill="#151313"/><g fill="#2a2625"><circle cx="8" cy="10" r="1"/><circle cx="28" cy="30" r="1"/></g>',
     roof: '<rect width="30" height="16" fill="#2a2321"/><path d="M0 8 q7.5 -8 15 0 t15 0" stroke="#3b302c" fill="none" stroke-width="2"/>',
     wall: '<rect width="36" height="18" fill="#221d1c"/><path d="M0 0.5 H36 M0 9.5 H36 M12 0 V9 M30 9 V18" stroke="#161312"/>',
+    slag: '<rect width="40" height="40" fill="#d9601c"/><g fill="#4a2018"><path d="M2 3l12-2 5 8-9 6-9-4zM23 2l13 3 2 10-11 2-6-8zM4 20l11-3 6 9-8 10-10-5zM25 21l12-1 2 12-10 6-7-8z"/></g>',
     ash: '<rect width="40" height="40" fill="#4b4743"/><g fill="#5a5550"><ellipse cx="9" cy="8" rx="8" ry="2.5"/><ellipse cx="29" cy="24" rx="9" ry="3"/><ellipse cx="11" cy="34" rx="6" ry="2"/></g><g fill="#3b3734"><circle cx="27" cy="9" r="1.2"/><circle cx="15" cy="21" r="1"/><circle cx="34" cy="35" r="1.2"/></g>',
     mist: '<rect width="80" height="80" fill="#69676c"/><g fill="#7c7a80" opacity="0.7"><ellipse cx="22" cy="20" rx="18" ry="5"/><ellipse cx="60" cy="58" rx="19" ry="6"/></g><g fill="#5c5a60" opacity="0.7"><ellipse cx="60" cy="22" rx="14" ry="4"/><ellipse cx="18" cy="60" rx="13" ry="4"/></g>',
     sky: '<rect width="80" height="80" fill="#2b2430"/><g fill="#3a3140" opacity="0.7"><ellipse cx="20" cy="22" rx="16" ry="5"/><ellipse cx="60" cy="62" rx="20" ry="6"/></g>'
   };
-  var GSIZE = { cobble: [24, 24], plank: [40, 18], water: [40, 20], stone: [32, 20], tile: [16, 16], blood: [40, 40], straw: [20, 20], mud: [24, 24], void: [40, 40], roof: [30, 16], wall: [36, 18], ash: [40, 40], mist: [80, 80], sky: [80, 80] };
+  var GSIZE = { cobble: [24, 24], plank: [40, 18], water: [40, 20], stone: [32, 20], tile: [16, 16], blood: [40, 40], straw: [20, 20], mud: [24, 24], void: [40, 40], roof: [30, 16], wall: [36, 18], ash: [40, 40], slag: [40, 40], mist: [80, 80], sky: [80, 80] };
   function mapDefs() {
     return "<defs>" + Object.keys(GROUND).map(function (k) { return '<pattern id="kpg-' + k + '" patternUnits="userSpaceOnUse" width="' + GSIZE[k][0] + '" height="' + GSIZE[k][1] + '">' + GROUND[k] + "</pattern>"; }).join("") +
       '<filter id="kp-rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="16"/></filter>' +
