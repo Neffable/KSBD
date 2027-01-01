@@ -1472,3 +1472,17 @@ html.kp-plain #ksbd-play .kg-menu { -webkit-backdrop-filter: none; backdrop-filt
 [data-md-color-scheme="default"] #ksbd-play .kp-chips .kp-bad, [data-md-color-scheme="default"] #ksbd-play .kp-tgts .kp-tg.kp-on b { color: #8f2a17; }
 [data-md-color-scheme="default"] #ksbd-play .kp-tg small.kp-tgline, [data-md-color-scheme="default"] #ksbd-play .kp-sigon { color: #7a5410; }
 [data-md-color-scheme="default"] #ksbd-play .kp-btn.kp-stance.kp-stance:not(.kp-fire) { background: linear-gradient(90deg, #5f4a1e, #2b2116); }
+
+/* One drop of blood: Solomon David stops the last bout of an arena run to make his offer (firstBlood in play.js) */
+#ksbd-play .kp-asking .kp-mbox.kp-askbox.kp-mblood { width: min(36rem, calc(100vw - 1.25rem)); max-height: 88vh; border-color: #b07be0; box-shadow: 0 0 0 1px rgba(176, 123, 224, 0.5), 0 0 3.5rem rgba(120, 30, 170, 0.55); }
+#ksbd-play .kp-blood { display: grid; grid-template-columns: 9.5rem 1fr; gap: 0.9rem; align-items: center; margin: 0.2rem 0 0.5rem; }
+#ksbd-play .kp-blood > img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 15%; border: 1px solid #b07be0; border-radius: 4px; }
+#ksbd-play .kp-blood > span { display: grid; gap: 0.45rem; justify-items: start; }
+#ksbd-play .kp-blood > span > :nth-child(2) { justify-self: end; }
+#ksbd-play .kp-bloodvote { display: block; margin: 0 0 0.5rem; }
+#ksbd-play .kpar-sentence { display: grid; gap: 0.35rem; margin: 0.9rem 0; padding: 0.8rem 1.1rem; list-style: none; border-left: 3px solid #b07be0; background: rgba(120, 60, 160, 0.22); }
+#ksbd-play .kpar-sentence li { margin: 0; }
+@media (max-width: 40em) {
+  #ksbd-play .kp-asking:not(.kp-askput) .kp-mbox.kp-askbox.kp-mblood { max-height: 80vh; max-width: 36rem; }
+  #ksbd-play .kp-blood { grid-template-columns: 6rem 1fr; gap: 0.6rem; }
+}

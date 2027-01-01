@@ -31,6 +31,8 @@ compendium foes' moves" in docs/assets/play.js:
              noRout, mindless  stay [foe]  bound foe
   With it    with [foe]  pair [names]  swims  flies  sees  devil
   Signature  sig {when, need, area, r, dmg, st, push, flameEach, lower, slayBelow, strike, self, allies, spawn}
+  Solomon    diamond  three (actions)  focus (a stopped Strike breaks it)  soSay  follows  still (appears beside a foe)  stolen
+             tenThousand n  obliterate  noGuard  selfBurn n
   Legends    phase {"2": {...}, "3": {...}}: guard, edge, Def, boomNow, healNow, spawnNow, and any effect above
 """
 
@@ -285,9 +287,15 @@ TEXT = {
     "gambit, 6 Flame: the target is Stunned, and Incubus learns one of its wishes. A foe who has ever taken a deal from him is Exposed to him.": {"phase": {"2": {"gam": [{"n": "Dream-Walker", "cost": 6, "r": 0, "st": [["Stunned", 1]]}]}}},
     "his head is invulnerable. His Strikes ignore Scale; he takes no damage from crits.": {"phase": {"3": {"ignScale": 1, "noCrit": 1}}},
     "once a fight, a foe who accepts any offer from him in this fight (even a truce) becomes his emissary at the end of it.": None,
-    "Ki Rata (a Press that hits lowers the target's Guard by 2; a Strike after two such Presses ignores Armor), Law of Kings (he can't be Pacified or Dazed).": ({"pressGuard": 1, "immune": ["Pacified", "Dazed"]}, "His Strikes don't ignore Armor after two Presses."),
-    "once a round, he may declare a hit against him a miss. A Clash of wills contests it.": "Your hits always count.",
-    "his halo fills the sky. He gets +2 damage and his Strikes become a Burst.": {"phase": {"3": {"edge": 2, "burst": 1}}},
+    "only an attack that hits him can hurt him. Poison, hazards, Counter-Strikes, his own blows turned back on him and damage from a miss do nothing.": {"diamond": 1},
+    "he has 3 actions on each of his turns, and can't be Pacified. When a foe beats him in a Clash of wills over his Strike, or turns it back on him, his focus breaks: he's Exposed, and until the end of his next turn he has 2 actions and can't use the five moves below.": {"three": 1, "focus": 1, "immune": ["Pacified"]},
+    "once in each turn, his own or anyone else's, when a Strike or a gambit hits him he can say that it missed. It isn't an interrupt.": {"soSay": 1},
+    "at the start of each of his turns he can appear at Close to any foe he can see, however far or high. It isn't movement, so nothing that stops movement stops it.": {"still": 1, "flies": 1},
+    "once a round, a Press of his lowers the target's Guard by 4 instead of 1.": {"tenThousand": 4},
+    "once a round, when a foe's turn starts, he appears beside them and Presses them before they can act.": {"stolen": 1},
+    "once a round, when a foe steps out of reach of his attack, he's there before them, and the attack goes on.": {"follows": 1},
+    "once, on his turn, he Strikes every foe within Short with all his Flame. Everyone he hits takes half damage, and a mob he hits is wiped out.": {"phase": {"2": {"obliterate": 1}}},
+    "he burns his own Atum. His Strikes ignore Guard and deal +6 damage, and he loses 2 HP at the end of each of his turns.": {"phase": {"3": {"noGuard": 1, "edge": 6, "selfBurn": 2}}},
     "once a fight, a Declared Strike that ignores Guard and Scale.": {"sig": {"strike": {"declared": 1, "ignScale": 1, "ignGuard": 1}}},
     "Detonating Arrival (once a round, Fold to any band; everyone at Close where he lands takes 5 damage), His Passing (foes at Close at the start of his turn are Weakened).": {"arrive": 5, "startSt": ["Weakened", 0]},
     "a Tier V mob of 10 flying swords orbits him (use the Sword souls block below). They attack on his turns.": ({"phase": {"2": {"spawnNow": ["sword-souls", 10]}}}, "The swords take their own turns."),

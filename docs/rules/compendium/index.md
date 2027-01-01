@@ -203,4 +203,4 @@ Sorted by Tier, then type.
 | [Jagganoth](legends.md#jagganoth) | Legend | brute | Al'Mumit | The Seven |
 | [Mammon](legends.md#mammon) | Legend | artillery | Yre (Ynamon) | The Seven |
 | [Mottom](legends.md#mottom) | Legend | controller | Alím, the Palace of Radiance | The Seven |
-| [Solomon David](legends.md#solomon-david) | Legend | brute | The Celestial Hall, Rayuba | The Seven |
+| [Solomon David](legends.md#solomon-david) | Legend | skirmisher | The Celestial Hall, Rayuba | The Seven |

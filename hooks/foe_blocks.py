@@ -19,6 +19,7 @@ HEAD = re.compile(r"(?:Tier (I|II|III|IV|V)|.*counts as Tier (VI)\)) (mob|standa
 STATS = re.compile(r"Def (\d+), Guard (\d+), To hit \+(\d+), Damage \+(\d+), Armor (\d+), "
                    r"(?:HP \(?(\d+)( × player characters)?|threshold (\d+), (\d+) bodies)")
 FLAME = re.compile(r"Flame (\d+)")
+LEAST = re.compile(r"× player characters \([^)]*at least (\d+)")  # a Legend whose HP never falls below this
 BOLD = re.compile(r"\*\*(.+?)\*\*:? ?(.*)")
 PLACES = (("streets.md", "Streets of Throne"), ("devils.md", "Devils"), ("angels.md", "Angels"), ("orders.md", "Orders, cults and schools"),
           ("realms.md", "Realms beyond Throne"), ("legends.md", "Named characters"), ("foes.md", "Common foes"))
@@ -94,6 +95,9 @@ def load(docs):
                         cur.update(thr=int(s[8]), bodies=int(s[9]))
                     else:
                         cur["HPper" if s[7] or kind == "Legend" else "HP"] = int(s[6])
+                    least = LEAST.search(rest)
+                    if least:
+                        cur["HPleast"] = int(least[1])
                     continue
                 if cur is not None and line.startswith("- "):
                     cur["moves"] += _moves(line[2:])

@@ -502,7 +502,9 @@ Since foes keep their full HP against a lone hero, solo runs end sooner. In 36 n
 | Four heroes, before the change (8) | 100% | 63% | 63% | not tested |
 | Four heroes, always the plain gate (8) | 100% | 100% | 88% | not tested |
 
-The harder gate is a gamble. It's for when a hero is fresh, not for every battle. In 60 bouts with Tier III heroes who had no relics, a lone hero drew Solomon David's blood 72% of the time: Gub, Vorga and the angel every time, the hunter in 6 of 10, Mathra in 4 and Seo in 3.
+The harder gate is a gamble. It's for when a hero is fresh, not for every battle.
+
+@@SOL@@
 
 **Swarm fights** (December 2026). Once a round a lone hero meets three or four ragged foes in place of a usual battle. They were tuned so that a run is as hard as it was. These are solo runs, always through the plain gate:
 

@@ -382,18 +382,24 @@ Lore: [Incubus](../../lore/characters/incubus.md).
 
 ### Solomon David
 
-*Beyond the scale (counts as Tier VI) Legend, brute.* Def 9, Guard 11, To hit +6, Damage +21, Armor 3, HP 27 × player characters (108 for four), Flame 7.
+*Beyond the scale (counts as Tier VI) Legend, skirmisher.* Def 12, Guard 11, To hit +6, Damage +21, Armor 5, HP 27 × player characters (108 for four; at least 54), Flame 7.
 
 **Attacks.** Ki Rata fists (Unarmed).
 
-- **Phase 1, DIAMOND**: *Ki Rata* (a Press that hits lowers the target's Guard by 2; a Strike after two such Presses ignores Armor), *Law of Kings* (he can't be Pacified or Dazed).
-- **Phase 2, Bloodied: So Say I**: once a round, he may declare a hit against him a miss. A Clash of wills contests it.
-- **Phase 3, Quarter HP: The Star Emperor**: his halo fills the sky. He gets +2 damage and his Strikes become a Burst.
+- **Phase 1, DIAMOND**: only an attack that hits him can hurt him. Poison, hazards, Counter-Strikes, his own blows turned back on him and damage from a miss do nothing.
+- *Total Concentration*: he has 3 actions on each of his turns, and can't be Pacified. When a foe beats him in a Clash of wills over his Strike, or turns it back on him, his focus breaks: he's Exposed, and until the end of his next turn he has 2 actions and can't use the five moves below.
+- *So Say I*: once in each turn, his own or anyone else's, when a Strike or a gambit hits him he can say that it missed. It isn't an interrupt.
+- *Time Stands Still*: at the start of each of his turns he can appear at Close to any foe he can see, however far or high. It isn't movement, so nothing that stops movement stops it.
+- *Ten Thousand Blows*: once a round, a Press of his lowers the target's Guard by 4 instead of 1.
+- *Stolen Moment*: once a round, when a foe's turn starts, he appears beside them and Presses them before they can act.
+- *Nowhere to Run*: once a round, when a foe steps out of reach of his attack, he's there before them, and the attack goes on.
+- **Phase 2, Bloodied: Total Life Obliteration**: once, on his turn, he Strikes every foe within Short with all his Flame. Everyone he hits takes half damage, and a mob he hits is wiped out.
+- **Phase 3, Quarter HP: Slayer of Immortal Souls**: he burns his own Atum. His Strikes ignore Guard and deal +6 damage, and he loses 2 HP at the end of each of his turns.
 - **Signature, Ten-Point Blow**: once a fight, a Declared Strike that ignores Guard and Scale.
 
 **Where and who.** The Celestial Hall, Rayuba. The Seven.
 
-**Running it.** "I am my own justification." His tournament grants a wish to anyone who draws one drop of his blood. **Bring him to the scale**: win the Ring of Power, or appeal to Zoss, whom he idolizes.
+**Running it.** "I am my own justification." His tournament grants a wish to anyone who draws one drop of his blood. In the Ring of Power he holds back until then: his damage bonus is +4, and he doesn't use Stolen Moment, Nowhere to Run or his Signature. He holds back for 10 rounds at most. The first time he loses any HP he stops the fight, calls the challenger magnificent and offers to let them go with a minor sentence. If they refuse, his HP is full again and he fights on at full strength. **Bring him to the scale**: win the Ring of Power, or appeal to Zoss, whom he idolizes.
 
 Lore: [Solomon David](../../lore/characters/solomon-david.md).
 
