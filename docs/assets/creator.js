@@ -1440,10 +1440,19 @@
     Paper: { h: ["Fold", "Write"], say: "Fold makes things that march and fly, and Write makes words that have to be obeyed. Every piece of it is easy to destroy, so it wins by being cheap and everywhere.",
       m: function (a, b) { return '<path d="M100 96L6 20L78 128Z" fill="' + a + '"/>' + '<path d="M100 96L194 20L122 128Z" fill="' + b + '"/>' + '<path d="M78 128L100 96L122 128L100 176ZM122 128L190 116L146 100Z" fill="' + a + '"/>' + '<path d="M78 128L28 188L92 160Z" fill="' + b + '"/>'; } },
     Air: { h: ["Breath", "Fire"], say: "Breath takes sound away and moves people about, and Fire burns whoever stands in it. Neither knows your friends from your foes.",
-      m: function (a, b) { return '<path d="M100 2Q168 70 158 130Q148 194 100 196Q52 194 42 130Q38 96 66 64Q70 92 84 92Q104 60 100 2Z" fill="' + a + '"/>' + '<path d="M102 84Q136 122 128 154Q120 184 100 186Q78 184 74 156Q72 134 88 120Q92 134 98 130Q106 112 102 84Z" fill="' + b + '"/>'; } }
+      m: function (a, b) { return '<path d="M100 2Q168 70 158 130Q148 194 100 196Q52 194 42 130Q38 96 66 64Q70 92 84 92Q104 60 100 2Z" fill="' + a + '"/>' + '<path d="M102 84Q136 122 128 154Q120 184 100 186Q78 184 74 156Q72 134 88 120Q92 134 98 130Q106 112 102 84Z" fill="' + b + '"/>'; } },
+    Flesh: { h: ["Mend", "Ruin"], say: "Mend is what keeps a body going, and Ruin is what ends it. They're the same knowledge, and both of them need you close.",
+      m: function (a, b) { return '<path d="M60 200V118L30 84Q24 70 38 70L66 92V28Q72 14 82 28V84L88 12Q98 0 106 12V84L116 22Q126 10 134 24L128 92L144 56Q156 46 162 60L150 132Q146 160 134 170V200Z" fill="' + a + '"/><path d="M80 128Q100 108 122 128T100 168Q84 160 80 128Z" fill="' + b + '"/>'; } },
+    Mind: { h: ["Mask", "Thread"], say: "Mask changes what they see, and Thread pulls on what they think. Nothing in it is real, so it lasts only until somebody looks properly.",
+      m: function (a, b) { return '<path d="M100 6Q18 6 24 90Q30 160 100 196Z" fill="' + a + '"/><path d="M100 6Q182 6 176 90Q170 160 100 196Z" fill="' + b + '"/><path d="M44 82Q64 62 86 84Q64 96 44 82Z" fill="' + b + '"/><path d="M114 84Q136 62 156 82Q136 96 114 84Z" fill="' + a + '"/><path d="M66 136Q84 150 100 146V154Q80 158 66 136Z" fill="' + b + '"/><path d="M134 154Q118 142 100 146V154Q116 150 134 154Z" fill="' + a + '"/>'; } },
+    Heart: { h: ["Love", "Dread"], say: "Love gets people to stand by you, and Dread gets them to run. Neither one draws blood: the fight goes the way you want because they do.",
+      m: function (a, b) { return '<path d="M100 190Q0 116 14 56Q30 6 74 20Q94 28 100 50Z" fill="' + a + '"/><path d="M100 190Q200 116 186 56Q170 6 126 20Q106 28 100 50L114 88L88 116L106 144Z" fill="' + b + '"/>'; } },
+    Soul: { h: ["Oath", "Flame"], say: "Oath is a bargain and what it costs to break, and Flame is what's left when the body isn't there. You pay for most of it out of your own fire.",
+      m: function (a, b) { return '<circle cx="100" cy="74" r="66" fill="none" stroke="' + a + '" stroke-width="13"/><path d="M100 30Q132 70 122 98Q116 116 100 116Q84 116 78 98Q72 74 90 58Q96 48 100 30Z" fill="' + a + '"/><path d="M20 150H180V160H106V196H94V160H20Z" fill="' + b + '"/><path d="M4 184L24 158L44 184ZM156 184L176 158L196 184Z" fill="' + b + '"/>'; } }
   };
   var ART_TONE = { White: { l: "#e9e9e5", r: "#0c0c0e", a: ["#fbfbf9", "#d2d2cc", "#0c0c0e"], b: ["#34343a", "#1f1f24", "#fbfbf9"] },
-    Red: { l: "#e6d9d3", r: "#7c141b", a: ["#f6eeea", "#d3b3aa", "#7c141b"], b: ["#9c222b", "#5b0c12", "#f6eeea"] } };
+    Red: { l: "#e6d9d3", r: "#7c141b", a: ["#f6eeea", "#d3b3aa", "#7c141b"], b: ["#9c222b", "#5b0c12", "#f6eeea"] },
+    "Red-White": { l: "#fbfbf9", r: "#a61e29", a: ["#efd6d3", "#dfaeaa", "#a61e29"], b: ["#c23a44", "#7e121b", "#fbfbf9"] } };
   function artSpell(sub, v) { var o = A.spells[v + "|" + sub]; return o && o.name; }
   function artCross(sub) { return A.crossings.filter(function (x) { return x.words[1] === sub; }); }
   // where everything stands: a spell with its upgrade under it, two to a half, then each half's own spell, and the crossings at the foot
