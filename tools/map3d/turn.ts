@@ -2,5 +2,6 @@
 const TURN: Record<string, number> = {
   'the-god-of-the-lake': -1.05, // its horn points straight ahead
   'rootless-wanderer': 0.6, // a fighting stance, best from the side
+  nix: 0.3, // or the knives hide the face
 };
 export const turn = (key: string) => TURN[key] ?? -0.35;
