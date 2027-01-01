@@ -10,9 +10,9 @@
     imp: "an-ebon-devil", cutpurses: "saar", vash: "gilded-devil-broker", killboss: "blade-witch", ambush: "elemvy-guile", priest: "pursuer", nand: "a-demiurge-s-herald", puppet: "shades",
     "silver-spike-rail-crew": "penitent-labour-brigade", "white-crest-clutch": "peregrine-knight", "dead-letter-carrier": "hunger-ledger-enforcer", "patkun-sharper": "gilded-devil-broker", halitoad: "frog",
     "fragrant-flower-guard": "belligerent-knight", "infinite-mother": "the-widow", "holy-ledger-auditors": "clerk-knight", "mind-jacker": "petal-knight-assassin", swallower: "unbound-devil", "pale-cacodaemon-gang": "unbound-devil",
-    "court-bailiffs": "eye-revealed-acolytes", "concordant-harmony-patrol": "belligerent-knight", "root-knight": "armour-bound-devil", "guild-attack-angel": "6-juggernaut-star", "low-number-priest": "twenty-five-purities-monk",
+    "court-bailiffs": "eye-revealed-acolytes", "concordant-harmony-patrol": "belligerent-knight", "guild-attack-angel": "6-juggernaut-star", "low-number-priest": "twenty-five-purities-monk",
     "imperial-legion": "golden-army-warlord", "ring-of-power-champion": "night-district-pit-champion", "star-emperor-s-emissary": "a-demiurge-s-herald", "celestial-guard": "golden-army-warlord", "celestial-bowmen": "archer",
-    "golden-army-gun-line": "gun-witch", "hollowed-key-bearer": "shades", "23-liminal-blossom": "6-juggernaut-star", "10-vigilant-gaze": "6-juggernaut-star", "2-michael": "6-juggernaut-star", "kierinsaval-of-the-golden-feather": "inquisitor-of-the-eye",
+    "golden-army-gun-line": "gun-witch", "hollowed-key-bearer": "shades", "10-vigilant-gaze": "6-juggernaut-star", "2-michael": "6-juggernaut-star", "kierinsaval-of-the-golden-feather": "inquisitor-of-the-eye",
     krismayana: "archer", mottom: "judge-of-the-heretic-s-court", incubus: "kiine-shapeshifter", "priests-of-the-count": "eye-revealed-acolytes", tutthug: "night-district-pit-champion", tutcoat: "belligerent-knight", tutbow: "archer", lieut: "city-of-knives-duelist"
   };
   // a hero goes by their Discipline
