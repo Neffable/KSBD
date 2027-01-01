@@ -87,7 +87,7 @@
       spiral: 1, newSpiral: false, // Vertigo Bullet as a spiral, and whether to say so (see newSpiral)
       flake: 1, newFlake: false, // Flying Snow as a snowflake, and whether to say so (see newFlake)
       eyes: 1, newEyes: false, // Twenty Five Purities as eyes within eyes, and whether to say so (see newEyes)
-      cuts: 2, newCuts: false, // the Art of Cutting as crossing cuts, and whether to say so (see newCuts)
+      cuts: 2, // the Art of Cutting as crossing cuts (see newCuts)
       swings: 3, newSwings: false, oldSwings: false, // Sword Law as six swings (1 was four), whether to say so, and whether they learned it when steps went straight ahead (see newSwings)
       plant: 1, newPlant: false, // Medicine Palm as one plant, and whether to say so (see newPlant)
       bow: 1, newBow: false, // Shivering Arrow as a bow, and whether to say so (see newBow)
@@ -115,6 +115,9 @@
   // A saved build over a blank one. Builds saved before Attributes existed keep
   // the baseline of 2 in each (normalize fills it in), not a new character's 1.
   function fromSaved(s) {
+    // Until January 2027 Krayu Mat had a longer name, and a build names its styles in several places
+    var was = "Krayu Mat and Aguray Mat", text = JSON.stringify(s);
+    if (text.indexOf(was) >= 0) s = JSON.parse(text.split(was).join(KRAYU));
     var b = Object.assign(blank(), { attributes: {} }, s);
     delete b.consumables; // until January 2027 a new character picked three one-use items
     if (!/^[a-z0-9-]{1,200}$/.test(b.pid)) b.pid = "";
@@ -167,7 +170,7 @@
     return b;
   }
 
-  var WEIGHTS = ["None", "Light", "Heavy"], PILGRIM = "Pilgrim Fist", PURITIES = "Twenty Five Purities Path", PANKRASH = "Pankrash Circle Fighting", SHADOW = "The Shadow Arts", FIVE = "Five Elements Internal Technique", KIRATA = "Ki Rata", HOWL = "Howl of the Cursed", CARTS = "Demon Flips the Cart", JOHN = "Head of John", BLADE = "Murderous Blade", KRAYU = "Krayu Mat and Aguray Mat", VERTIGO = "Vertigo Bullet", CRASHING = "Invincible Heavy Crashing Wave", SNOW = "Flying Snow", LAW = "Sword Law", CUTTING = "The Art of Cutting", ARROW = "Shivering Arrow", RIDERS = "Rider of the Endless Path", HUNT = "Fierce Horse Soul", FIST = "Evil-Quelling Fist", SWORDS = "Sword Souls", PATTRAM = "Pattram Sword Hand", KICKS = "Leisure Kicks", EMPTY = "Empty Palms", DIAMOND = "Diamond Soul", DOCTOR = "Medicine Palm"; // up here because the first normalize() needs them
+  var WEIGHTS = ["None", "Light", "Heavy"], PILGRIM = "Pilgrim Fist", PURITIES = "Twenty Five Purities Path", PANKRASH = "Pankrash Circle Fighting", SHADOW = "The Shadow Arts", FIVE = "Five Elements Internal Technique", KIRATA = "Ki Rata", HOWL = "Howl of the Cursed", CARTS = "Demon Flips the Cart", JOHN = "Head of John", BLADE = "Murderous Blade", KRAYU = "Krayu Mat", VERTIGO = "Vertigo Bullet", CRASHING = "Invincible Heavy Crashing Wave", SNOW = "Flying Snow", LAW = "Sword Law", CUTTING = "The Art of Cutting", ARROW = "Shivering Arrow", RIDERS = "Rider of the Endless Path", HUNT = "Fierce Horse Soul", FIST = "Evil-Quelling Fist", SWORDS = "Sword Souls", PATTRAM = "Pattram Sword Hand", KICKS = "Leisure Kicks", EMPTY = "Empty Palms", DIAMOND = "Diamond Soul", DOCTOR = "Medicine Palm"; // up here because the first normalize() needs them
   var S;
   try { S = ARENA ? null : JSON.parse(localStorage.getItem(STORE)); } catch (e) { S = null; }
   S = S && S.v === 1 ? fromSaved(S) : blank();
@@ -814,7 +817,7 @@
   function newCuts() {
     if (S.cuts === 2) return;
     S.cuts = 2; // 1: the same cuts, for a few hours, with six abilities joined to others
-    S.newCuts = onlyNeeded(CUTTING);
+    onlyNeeded(CUTTING);
   }
 
   // And Medicine Palm became one plant. What another tree needs is Walk On.
@@ -2112,9 +2115,9 @@
     artColours().forEach(function (c) { out.push("art:" + c); });
     return out;
   }
-  // Each style says how heavy the armour can be in its Form (styles.md#armour-in-a-form)
+  // Some styles limit how heavy the armour can be in their Form, and only those mention it (styles.md#armour-in-a-form)
   function armourLimit(f) { var t = tree(formTree(f)); return t && t.armour || "Any"; }
-  function limitText(l) { return l === "None" ? "no armour" : l === "Light" ? "light armour at most" : "any armour"; }
+  function limitText(l) { return l === "None" ? "no armour" : "light armour at most"; }
   function formFits(f, weight) { var l = armourLimit(f); return !!S.override || l === "Any" || WEIGHTS.indexOf(weight || armourWeight().name) <= WEIGHTS.indexOf(l); }
   // the Forms they know and can be in, in the armour they wear
   function formsWorn() { return formOptions().filter(function (f) { return formFits(f); }); }
@@ -2229,7 +2232,7 @@
       actions: { Command: 3, Sway: 2, Force: 1 }, merits: { Followers: 2, Resources: 1 }, creed: "Knight Belligerent", convictions: ["My crew eats first", "Respect is owed", "Never pay full price"] },
     { title: "Angel of the Thorn", pitch: "A holy wall of the Old Law who stands between the innocent and the devils.",
       origin: "Angel", order: "Thorn", path: "Iron", discipline: "Wall of Throne", abilities: ["Plant the Staff", "Judgment", "Shield Wall"],
-      nodes: { "Krayu Mat and Aguray Mat": ["root", "Petal Shield", "First Feather", "Law in the Bones"] }, attributes: { Might: 3, Grace: 1, Wits: 2, Presence: 2, Guile: 1, Resolve: 3 }, specialties: [["Study", "the Old Law"], ["Sense", "devils in disguise"]], weapon: { name: "Knight's spear", size: "Medium", tags: ["Piercing", "Defensive"] }, armour: "Heavy",
+      nodes: { "Krayu Mat": ["root", "Petal Shield", "First Feather", "Law in the Bones"] }, attributes: { Might: 3, Grace: 1, Wits: 2, Presence: 2, Guile: 1, Resolve: 3 }, specialties: [["Study", "the Old Law"], ["Sense", "devils in disguise"]], weapon: { name: "Knight's spear", size: "Medium", tags: ["Piercing", "Defensive"] }, armour: "Heavy",
       actions: { Force: 2, Endure: 2, Study: 2 }, merits: { Backing: 2, Influence: 1 }, creed: "Concordant", convictions: ["The Old Law", "Protect the innocent", "Devils lie"] },
     { title: "White Hand sorcerer", pitch: "A slippery mage of division who blinks across the field and steals moments.",
       origin: "Human", path: "Art", discipline: "White Hand", abilities: ["Blink Strike", "Fold Away", "Haste"],
@@ -2607,34 +2610,6 @@
   }
 
   var viewTree = null;
-  // How each tree opens, said on that tree only. Keep it in step with the tree's own
-  // paragraph in docs/rules/styles.md. tools/play-fights/tree-opens.js checks that every tree has one.
-  var OPENS = {};
-  OPENS[CUTTING] = "Start anywhere on the top row. Each node opens the ones its lines lead down to. Any two keystones open the capstone.";
-  OPENS[LAW] = "Start anywhere on the first swing. Each node opens the next one along its swing, and the one a step forward. Any two keystones open the capstone.";
-  OPENS[PANKRASH] = "Start on the outer ring. You can learn a node once you know one that touches it. Any two keystones open the capstone.";
-  OPENS[KIRATA] = "Start anywhere on the top row. Two nodes side by side open the one between them. Any one keystone opens the capstone.";
-  OPENS[EMPTY] = "Start at the bottom of the wrist, then climb any finger bone by bone. Any two keystones open the capstone.";
-  OPENS[KRAYU] = "Climb the middle. Each stage opens the two wings beside it. Any three petals of Aguray Mat open its flower. The capstone needs Burst the Seams and any five wings.";
-  OPENS[PATTRAM] = "Start on any limb. Each node opens the next one out. Any two keystones open the capstone.";
-  OPENS[KICKS] = "Start on any of the first three steps. Every step opens the next three. Shame or Both Hands opens the capstone.";
-  OPENS[JOHN] = "Start at any of the three studs. Each node opens the ones its cracks run on to. Any two keystones open the capstone.";
-  OPENS[CARTS] = "Start with any Tier I flame. Each lights the ones it touches. Any two keystones open the capstone.";
-  OPENS[SNOW] = "Start with any Tier I node and grow outward along the arms. Any two keystones open the capstone.";
-  OPENS[ARROW] = "Start with any Tier I node. One from each hand opens the next Tier. One keystone from each hand opens the capstone.";
-  OPENS[PURITIES] = "Start with any Tier I node. Any two in an eye open the next eye in, and each deeper look costs you something human. Any three keystones open the capstone.";
-  OPENS[SHADOW] = "Start with your own clan's trick, then learn from any clan next to one you know. The capstone needs six clans' tricks, and your clan's secret or a treasure.";
-  OPENS[SWORDS] = "Start with the sword at the top. Each one opens the two just below it. Any two keystones open the capstone.";
-  OPENS[DOCTOR] = "Start with any Tier I node: up to heal, down to harm. Each opens the ones it's joined to. Any two keystones open the capstone.";
-  OPENS[DIAMOND] = "Start with any Tier I facet. Each opens every facet it touches. Any two keystones open the capstone.";
-  OPENS[PILGRIM] = "Start with any Tier I node. The roads split and never meet again, but you can walk more than one. Any one keystone opens the capstone.";
-  OPENS[BLADE] = "Start on the left with either Tier I node. Each opens the ones its veins reach across the blade. Any two keystones open the capstone.";
-  OPENS[HOWL] = "Start anywhere in the crescent. Each node opens the ones it's joined to. Any two keystones open the capstone.";
-  OPENS[VERTIGO] = "Start at the gun and follow a groove outward. A white arrow is a shortcut to another groove. Any one keystone opens the capstone.";
-  OPENS[RIDERS] = "Start in the middle and ride round either loop: yours above, your mount's below. One keystone from each opens the capstone.";
-  OPENS[CRASHING] = "Start with any Tier I node. Each opens the ones it flows into. Any one keystone opens the capstone.";
-  OPENS[FIVE] = "Start at any element. Each one opens the next. The capstone needs all five.";
-  OPENS[HUNT] = "Climb any of the three pillars from the bottom. Any one Tier III node opens both Tier IV nodes. Evil-Quelling Fist opens the capstone.";
   // Where Styles Meet: a card each, the ones you could learn now first
   function panelMeet(free) {
     var own = S.nodes[MEET.name] || [];
@@ -2684,8 +2659,7 @@
       '<span class="kc-pill">' + (S.nodes[t.name] || []).length + " / " + (t.nodes.length + 2) + " nodes</span></header>";
     if (t.needs) v += '<p class="kc-needs"><b>Needs</b> ' + esc(t.needs) + (/^Unarmed/.test(t.needs) && S.weapon.kinds.length && S.weapon.kinds.indexOf("Unarmed") < 0 ? ' <span class="kc-warn">You carry ' + esc(S.weapon.name || "a weapon") + ". Put it away to fight in this Form.</span>" : "") + "</p>";
     if (flameXp(t.name) && !free[t.name] && !block) v += '<p class="kc-needs kc-flamecost"><b>Your soul</b> ' + { Servant: "A Servant's cool white flame", Human: "A human's warm black flame", Devil: "A devil's hot black flame" }[S.origin] + " isn't this style's, so its Form costs you " + nodeCost(t.name, "root", free) + " XP, " + flameXp(t.name) + " more than usual. You pay it once: the rest costs the usual.</p>";
-    if (t.armour) v += '<p class="kc-needs"><b>Armour</b> ' + esc(limitText(t.armour).replace(/^./, function (c) { return c.toUpperCase(); }) + " in its Form. " + t.armourWhy) + (formFits(t.name) ? "" : ' <span class="kc-warn">You wear ' + esc(S.armour.toLowerCase()) + " armour.</span>") + "</p>";
-    if (OPENS[t.name]) v += '<p class="kc-needs kc-opens"><b>How it opens</b> ' + esc(OPENS[t.name]) + "</p>";
+    if (t.armour && t.armour !== "Any") v += '<p class="kc-needs"><b>Armour</b> ' + esc(limitText(t.armour).replace(/^./, function (c) { return c.toUpperCase(); }) + " in its Form." + (t.armourWhy ? " " + t.armourWhy : "")) + (formFits(t.name) ? "" : ' <span class="kc-warn">You wear ' + esc(S.armour.toLowerCase()) + " armour.</span>") + "</p>";
     if (/^At your lowest/.test((t.oath || {}).name || "")) { var bn = burdenDots(); v += '<p class="kc-hint"><b>Your Burden: ' + bn + ".</b> " + (bn ? "It comes off your Depth in every fight." : "You own nothing worth stealing.") + "</p>"; }
     if (/^The furnace/.test((t.oath || {}).name || "")) v += '<p class="kc-hint"><b>Who feeds you?</b> ' + (+(S.merits.Resources || 0) ? "You have Resources, so you eat your fill and start each fight with 4 Fuel and three meals." : "You have no dots of Resources. Unless someone else pays, each day's food takes a roll.") + "</p>";
     if (/^Pride/.test((t.oath || {}).name || "")) v += '<p class="kc-hint"><b>Silk and wine:</b> ' + (+(S.merits.Resources || 0) >= 2 ? "your Resources start every fight with 1 Contempt." : "with 2 dots of Resources, you'd start every fight with 1 Contempt.") + "</p>";
@@ -2706,7 +2680,6 @@
     if (t.name === SWORDS && S.newRain) v += '<div class="kc-needs kc-respread"><b>Sword Souls is a rain of swords now</b><p>Start with the one sword at the top, and each sword opens the two just below it. This character can choose their way down again: they keep Answering Blade and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newrain", "", "Got it") + "</div>";
     if (t.name === DIAMOND && S.newShard) v += '<div class="kc-needs kc-respread"><b>Diamond Soul is a shard now</b><p>Start at the base, and each facet opens every facet it touches. This character can choose their facets again: they keep Gem Skin and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newshard", "", "Got it") + "</div>";
     if (t.name === PURITIES && S.newEyes) v += '<div class="kc-needs kc-respread"><b>Twenty Five Purities is an eye inside an eye now</b><p>Any two purities in an eye open the one inside it, and each time you look deeper you give up something human. This reader can choose their way in again: they keep First Purity and anything another style needs, and the XP they spent on the rest is back. What they gave up counts for as deep as they look.</p>' + chip(false, "neweyes", "", "Got it") + "</div>";
-    if (t.name === CUTTING && S.newCuts) v += '<div class="kc-needs kc-respread"><b>The Art of Cutting is crossing cuts now</b><p>Start anywhere on the top row, then follow the lines down: each ability opens the ones its lines lead to. This character can choose their way again: they keep First Cut, and the XP they spent on the rest is back.</p>' + chip(false, "newcuts", "", "Got it") + "</div>";
     if (t.name === LAW && S.newSwings) v += '<div class="kc-needs kc-respread"><b>Sword Law is six swings now</b><p>Each ability does one thing. Start anywhere on the first swing. After that, step forward along the arrows or follow a swing the way it points. This character can choose their way forward again: they keep Law of Shape and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newswings", "", "Got it") + "</div>";
     if (t.name === DOCTOR && S.newPlant) v += '<div class="kc-needs kc-respread"><b>Medicine Palm is one plant now</b><p>Start at the ground. Grow up to heal and to stop a fight quietly, or dig down to the Forbidden Points. This doctor can choose their way again: they keep Healing Press and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newplant", "", "Got it") + "</div>";
     if (t.name === PATTRAM && S.newOak) v += '<div class="kc-needs kc-respread"><b>Pattram Sword Hand is an oak now</b><p>Start on any of its six limbs and go out along it. Low limbs help you early in a fight, and high ones once you\'re out of breath. This character can choose their way up again: they keep Sword Hand and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newoak", "", "Got it") + "</div>";
@@ -3900,7 +3873,6 @@
       case "neweight": S.newEight = false; break;
       case "newrain": S.newRain = false; break;
       case "newshard": S.newShard = false; break;
-      case "newcuts": S.newCuts = false; break;
       case "newswings": S.newSwings = false; break;
       case "newplant": S.newPlant = false; break;
       case "neweyes": S.newEyes = false; break;

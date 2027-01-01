@@ -1,5 +1,5 @@
-// The Martial step says how a tree opens on that tree only, and no step of the
-// builder starts with a wall of text.
+// Ethan, 1 January 2027: no "How it opens" line on any tree, and no armour line on a style with no limit.
+// Each capstone still says what it needs, and no step of the builder starts with a wall of text.
 // usage: mkdocs build -d /tmp/site && node tools/play-fights/tree-opens.js /tmp/site [screenshot folder]
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path'), A = require('assert');
@@ -23,12 +23,12 @@ const srv = http.createServer((q, s) => {
       K.S.tab = 'trees'; K.S.tier = 5; K.render();
       const names = [...document.querySelectorAll('.kc-titem')].map(x => x.querySelector('span').textContent).filter(n => n !== K.D.meet.name); // Where Styles Meet isn't a tree
       out.trees = names.length;
-      const seen = new Set();
       for (const view of ['map', 'list']) for (const t of names) {
         K.S.treeView = view; K.view(t); K.render();
-        const o = [...R.querySelectorAll('.kc-opens')], w = o.length === 1 && o[0].textContent;
-        if (!w || !/capstone/.test(w)) out.bad.push(t);
-        if (view === 'map') { if (seen.has(w)) out.bad.push('same words: ' + t); seen.add(w); }
+        if (/How it opens|any armour/i.test(R.textContent)) out.bad.push(t);
+        const tr = K.D.trees.find(x => x.name === t), line = [...R.querySelectorAll('.kc-needs')].some(x => /^Armour/.test(x.textContent));
+        if (line !== ['None', 'Light'].includes(tr.armour)) out.bad.push('armour line: ' + t);
+        if (!K.nodeGate(t, 'cap')) out.bad.push('the capstone does not say what it needs: ' + t);
       }
       K.S.treeView = 'map'; K.view('Fierce Horse Soul'); K.render();
       for (const s of [...R.querySelectorAll('.kc-step')].map(x => x.dataset.v)) {

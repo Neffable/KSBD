@@ -11,27 +11,27 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 | Style | Kind | Needs | [Armour](#armour-in-a-form) |
 | --- | --- | --- | --- |
 | [The Art of Cutting](#the-art-of-cutting) | Internal and external sword art; White-touched | A Bladed weapon | Light |
-| [Sword Law](#sword-law) | External sword creed | A medium or heavy Bladed weapon: a sword or heavier | Any |
+| [Sword Law](#sword-law) | External sword creed | A medium or heavy Bladed weapon: a sword or heavier | — |
 | [Pankrash Circle Fighting](#pankrash-circle-fighting) | External fist art; defensive | Unarmed | Light |
 | [Ki Rata](#ki-rata) | Internal and external fist art | Unarmed | None |
 | [Empty Palms](#empty-palms) | Internal, cold Atum; many palms, thrown far | Unarmed | None |
-| [Krayu Mat and Aguray Mat](#krayu-mat-and-aguray-mat) | Internal, angelic arts | Angels only | Any |
+| [Krayu Mat](#krayu-mat) | Internal, angelic arts | Angels only | — |
 | [Pattram Sword Hand](#pattram-sword-hand) | External killing school | Unarmed | Light |
 | [Leisure Kicks](#leisure-kicks) | External, feet only; the hands only for killing blows | Unarmed | None |
 | [Head of John](#head-of-john) | Internal, hardening; the head only | Three studs set into the skull (one for each crack you can start) | Light |
-| [Demon Flips the Cart](#demon-flips-the-cart) | Internal and external, strength | Humans and devils only (hot black Atum). You eat three or four times as much as anyone else | Any |
+| [Demon Flips the Cart](#demon-flips-the-cart) | Internal and external, strength | Humans and devils only (hot black Atum). You eat three or four times as much as anyone else | — |
 | [Flying Snow](#flying-snow) | Internal, lightness | Learned over years by listening to the wind; the Form costs 6 XP | None |
-| [Shivering Arrow](#shivering-arrow) | Internal and external archery, Peregrine Knights; patient | A heavy Bow: a great bow | Any |
+| [Shivering Arrow](#shivering-arrow) | Internal and external archery, Peregrine Knights; patient | A heavy Bow: a great bow | — |
 | [Twenty Five Purities Path](#twenty-five-purities-path) | Internal, perfection | One of the eighty-eight copies of the manual | None |
 | [The Shadow Arts](#the-shadow-arts) | Internal and external assassin schools | Initiation into one of the thirteen hidden clans, and its clan law | Light |
-| [Sword Souls](#sword-souls) | Internal, weapons moved by will | A weapon of your own that you swing or throw. Jagganoth's two secrets need his oath or his blade | Any |
+| [Sword Souls](#sword-souls) | Internal, weapons moved by will | A weapon of your own that you swing or throw. Jagganoth's two secrets need his oath or his blade | — |
 | [Medicine Palm](#medicine-palm) | Internal healing art of travelling doctors | A copy of the Blood Flower Manual or a doctor of the order to teach you, and an oath to do no harm | Light |
 | [Diamond Soul](#diamond-soul) | Internal, gem-body; protective | A shard of the Worldstone to commune with daily | None |
 | [Pilgrim Fist](#pilgrim-fist) | External, a wandering order's fist art | Join the wandering order of pilgrims, troubadours and merchants. A staff, a spear, a blade or bare hands | Light |
-| [Murderous Blade](#murderous-blade) | Internal, a forbidden draining art | One iron or steel weapon, bonded to you with your own blood and fed fresh blood at every long rest | Any |
+| [Murderous Blade](#murderous-blade) | Internal, a forbidden draining art | One iron or steel weapon, bonded to you with your own blood and fed fresh blood at every long rest | — |
 | [Howl of the Cursed](#howl-of-the-cursed) | Neither internal nor external: a curse, not a school | A curse: settle its trigger, its beast and its craving with the GM. Any weapon, or none | Light |
 | [Vertigo Bullet](#vertigo-bullet) | External, the Gun Witches' gun art | One or more guns, and a Gun Witch to teach you | Light |
-| [Rider of the Endless Path](#rider-of-the-endless-path) | External mounted art | A bonded mount: a beast, a machine or a bound shade. Any weapon | Any |
+| [Rider of the Endless Path](#rider-of-the-endless-path) | External mounted art | A bonded mount: a beast, a machine or a bound shade. Any weapon | — |
 | [Invincible Heavy Crashing Wave](#invincible-heavy-crashing-wave) | Internal and external, the Mendicant Knights' art, for crowds | Taught by Mendicant Knights. Strongest if you own nothing | None |
 | [Five Elements Internal Technique](#five-elements-internal-technique) | Companion art; internal | A teacher of the exercises, and time to do them. Works beside any Form | — |
 | [Fierce Horse Soul](#fierce-horse-soul) | Companion art; internal, defensive | An angelic order to teach you. Any Origin, though most who practise it are angels. Works beside any Form | — |
@@ -92,7 +92,7 @@ A Form you get for free, such as an heirloom style, has no extra cost.
 
     Dropping your Form is free because Ethan wanted it to be. It has to come before you attack, as with letting go of the gem skin, so that nobody can strike with a Form and then slip out of its price.
 
-**Armour in a Form.** Each style names the heaviest [armour](equipment.md#armour) you can wear in its Form: *None*, *Light* or *Any*. In heavier armour you can't be in that Form.
+**Armour in a Form.** Some styles limit the [armour](equipment.md#armour) you can wear in their Form, to *None* or *Light*. In heavier armour you can't be in that Form. A style that doesn't mention armour has no limit.
 { #armour-in-a-form }
 
 - **It limits the Form and nothing else.** The style's passives, interrupts, techniques and gambits work in any armour, unless they need something only the Form has. A style's *stance* has the same limit as its Form.
@@ -102,7 +102,7 @@ A Form you get for free, such as an heirloom style, has no extra cost.
 
 ??? note "Design note"
 
-    Once worn armour took damage off every hit, nearly everyone would have worn plate. So each martial art says what armour its Form allows. Ethan wanted that limit on the Form alone, to keep it simple.
+    Once worn armour took damage off every hit, nearly everyone would have worn plate. So most martial arts limit the armour their Form allows. Ethan wanted that limit on the Form alone, to keep it simple.
 
 **Attack tags: how styles combo.** Some abilities carry an [attack tag](equipment.md#attack-tags): Bladed, Unarmed, Bow, Gun and so on. It stands in a <span class="kx-need">Bladed</span> box in the corner of the ability. A tagged passive works only for attacks that carry its tag, whichever Form you're in. That's how styles combo: a Sword Law fighter who learned *All or Nothing* uses it with any blade, and a Pattram fighter, whose fists are Bladed, can use Sword Law's *Naked Instrument*. A tagged gambit, active or interrupt (*Cut the Tendon*, say) can only be used while you're armed for it: a Bladed one needs a Bladed weapon in your hand, or fists that count as Bladed. An upgrade of a tagged ability goes with it. A tag written *Unarmed or Thrown* means either, and *Unarmed + Bladed* means the attack must carry both. The Blunt box is different: it doesn't ask for anything, it says what the blow is. *Ovis' Palm* is an Unarmed blow with no edge, whatever is in your other hand, so no blade passive helps it. A few abilities have the box because their own text names the attack, as *Clean Line* does with "your next Bladed Strike": only the part the text names needs it.
 { #attack-tags }
@@ -117,7 +117,7 @@ A Form you get for free, such as an heirloom style, has no extra cost.
 
     Until 31 December 2026 only the biggest style's bonus counted. Ethan thought it more fun if they stack, and it's one rule less to remember. The price of a mix is XP: every style you add costs its Form first, and that XP would have gone deeper into your own style. The [mock fights](playtest.md#cross-style-combos) compare the two.
 
-**Trees with a shape of their own.** Twenty Five Purities is [an eye inside an eye](styles/twenty-five-purities-path.md#eyes-within-eyes), four deep: any two abilities in one open the next, and each time you look deeper you give up something for good. Pilgrim Fist is six roads that never meet again. Flying Snow is [a snowflake](styles/flying-snow.md#the-snowflake): start in the middle and grow outward along six matching arms. Crashing Wave is currents that meet and split on their way down, and each level works only once you've sunk that far. Shivering Arrow is [a bow](styles/shivering-arrow.md#the-drawn-bow): you pull the string down one Tier at a time, and it takes one ability with each hand. Rider of the Endless Path is [a road like an 8](styles/rider-of-the-endless-path.md#the-figure-of-eight): start where it crosses and ride round the rider's loop, the mount's, or both. Vertigo Bullet is [three grooves](styles/vertigo-bullet.md#the-grooves) that spiral out from the gun, with shortcuts between them. Sword Law is [six swings of one sword](styles/sword-law.md), back and forth and each further forward: step forward to the next column, or follow the swing the way it's going. Sword Souls is [a rain of swords](styles/sword-souls.md#the-rain): one at the top, and each opens the two below it. Krayu Mat is [an angel coming out of its armour](styles/krayu-mat-and-aguray-mat.md#the-way-out): you climb the middle, each stage opens two wings, and Aguray Mat goes down the other way. Pattram Sword Hand is [a low oak](styles/pattram-sword-hand.md#the-oak): the lower the limb, the earlier in a fight it helps you. Leisure Kicks is [a staircase](styles/leisure-kicks.md#the-staircase): every step opens the next three, and the colours repeat all the way up. Empty Palms is [an open hand](styles/empty-palms.md#the-hand): an ability for each of its 27 bones, from the wrist out along the fingers, and three keystones above. The Shadow Arts is [a web](styles/the-shadow-arts.md#the-web): thirteen clans in a ring, and you start in yours. Diamond Soul is [a shard](styles/diamond-soul.md#the-shard) cut into facets, and each one opens every facet it touches. Medicine Palm is [one plant](styles/medicine-palm.md#the-plant): grow up from the ground to heal, or dig down to harm. Five Elements Internal Technique is [a circle](styles/five-elements-internal-technique.md#the-circle): start at any element, and each one opens the next. Fierce Horse Soul is [a gate](styles/fierce-horse-soul.md#the-gate): climb any of its three pillars, and any one Tier III ability opens both of the Tier IV ones.
+**Trees with a shape of their own.** Twenty Five Purities is [an eye inside an eye](styles/twenty-five-purities-path.md#eyes-within-eyes), four deep: any two abilities in one open the next, and each time you look deeper you give up something for good. Pilgrim Fist is six roads that never meet again. Flying Snow is [a snowflake](styles/flying-snow.md#the-snowflake): start in the middle and grow outward along six matching arms. Crashing Wave is currents that meet and split on their way down, and each level works only once you've sunk that far. Shivering Arrow is [a bow](styles/shivering-arrow.md#the-drawn-bow): you pull the string down one Tier at a time, and it takes one ability with each hand. Rider of the Endless Path is [a road like an 8](styles/rider-of-the-endless-path.md#the-figure-of-eight): start where it crosses and ride round the rider's loop, the mount's, or both. Vertigo Bullet is [three grooves](styles/vertigo-bullet.md#the-grooves) that spiral out from the gun, with shortcuts between them. Sword Law is [six swings of one sword](styles/sword-law.md), back and forth and each further forward: step forward to the next column, or follow the swing the way it's going. Sword Souls is [a rain of swords](styles/sword-souls.md#the-rain): one at the top, and each opens the two below it. Krayu Mat is [an angel coming out of its armour](styles/krayu-mat.md#the-way-out): you climb the middle, each stage opens two wings, and Aguray Mat goes down the other way. Pattram Sword Hand is [a low oak](styles/pattram-sword-hand.md#the-oak): the lower the limb, the earlier in a fight it helps you. Leisure Kicks is [a staircase](styles/leisure-kicks.md#the-staircase): every step opens the next three, and the colours repeat all the way up. Empty Palms is [an open hand](styles/empty-palms.md#the-hand): an ability for each of its 27 bones, from the wrist out along the fingers, and three keystones above. The Shadow Arts is [a web](styles/the-shadow-arts.md#the-web): thirteen clans in a ring, and you start in yours. Diamond Soul is [a shard](styles/diamond-soul.md#the-shard) cut into facets, and each one opens every facet it touches. Medicine Palm is [one plant](styles/medicine-palm.md#the-plant): grow up from the ground to heal, or dig down to harm. Five Elements Internal Technique is [a circle](styles/five-elements-internal-technique.md#the-circle): start at any element, and each one opens the next. Fierce Horse Soul is [a gate](styles/fierce-horse-soul.md#the-gate): climb any of its three pillars, and any one Tier III ability opens both of the Tier IV ones.
 
 ??? note "Design note"
 
@@ -131,7 +131,7 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 
 **Needs:** A Bladed weapon (a broken one works). Any Origin.
 
-**Armour:** Light. Plate slows the one cut that matters.
+**Armour:** Light.
 
 **Form:** **First Cut**: your Strikes ignore 2 Armor. In this Form you can't make more than one Strike a turn, whatever grants it.
 
@@ -514,9 +514,9 @@ An open hand, moving gently, thirty paces from you. Then a palm of air that nobo
 
     The old Form was +1 damage to big things, which said nothing about how the style looks. Ethan's reading of the comic is that Empty Palms is strong and straightforward, known for many strikes at once and for invisible palms of air thrown a long way, and that the one enormous palm it can throw is how it fights titans. So that's the whole style now: many palms or one great one, and nothing to keep count of between turns. A foe can always try to clash your Strike, because that's left to a few special abilities to stop. The number of palms, the great palm's rules and the way anger spoils a flurry are this game's own. Little-Finger Parry used to be free, and was worth more than the palms were, so now it costs Flame (see the [mock fights](playtest.md#many-palms)). The tree is an open hand, with an ability for each of its 27 bones and three keystones above them. The wrist is where every palm starts, and each finger answers one question: how big you can fight, how far you reach, how many you hit, how you keep your head, and why they can't touch you. The flurry used to come with the Form, and is now the first thing you learn. Nothing in the tree gets better by itself: a longer reach and a third palm used to come with your Tier, and now you learn them (see [how it tested](playtest.md#empty-palms-an-open-hand)). [Leisure Kicks](#leisure-kicks) also throws flurries, but those are Presses, at Close, and feed its pride.
 
-## Krayu Mat and Aguray Mat
+## Krayu Mat
 
-*Internal, angelic arts.* Lore: [Krayu Mat and Aguray Mat](../lore/martial-arts/krayu-mat.md).
+*Internal, angelic arts.* Lore: [Krayu Mat](../lore/martial-arts/krayu-mat.md).
 
 The oldest martial art in existence. An angel is a flame wearing a suit of armour, and Krayu Mat lets the flame out: first the wings, then a burning crown, then the whole of what's inside. It's terrible to face, but the more of you there is outside the armour, the less there is in it. Aguray Mat is the art within the art, where you burn your own soul to make holy fire.
 
@@ -545,7 +545,7 @@ The oldest martial art in existence. An angel is a flame wearing a suit of armou
 
 ???+ info "Tree diagram"
 
-    ![Krayu Mat and Aguray Mat tree diagram](tree-diagrams/krayu-mat-and-aguray-mat.svg){ loading=lazy .ktree }
+    ![Krayu Mat tree diagram](tree-diagrams/krayu-mat.svg){ loading=lazy .ktree }
 
 **Path: Out of the shell** (what you know in the stone, then the three stages).
 
@@ -1372,8 +1372,6 @@ Thirteen hidden clans, and each does one thing better than anyone alive. You bel
 Your weapon leaves your hand, cuts, and comes back because you told it to. A beginner calls one weapon with a word or a whistle. A master holds a storm of them in the air and never opens their mouth.
 
 **Needs:** A weapon of your own that you swing or throw: a sword, an axe, a hammer, even a staff, but not a bow or a gun. Learn the calls from a teacher, or live with one weapon until it answers you. The secret at the bottom, *Blood Sated Sword Soul*, is Jagganoth's own: to learn it you also need a Belligerent Knight's oath to him, or a blade he once made orbit him.
-
-**Armour:** Any. Your will does the moving.
 
 | Tier | What you move | How you command it |
 | --- | --- | --- |

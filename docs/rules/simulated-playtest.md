@@ -20,7 +20,7 @@ Each character was built at Tier I with 12 XP, then climbed on paper to Tier III
 
 | Character | Build | Tier I | Tier V loadout |
 | --- | --- | --- | --- |
-| **Ithiel**, angel of the Thorn | Iron / Wall of Throne, Krayu Mat and Aguray Mat | Def 5, HP 22, Guard 5, Armor 2 | Judgment, Twin Soul Form, Petal Shield, Blossoming Fire, Aguray Mat, Ten Thousand Places, capstone *What They Would Wreak Upon Flesh* |
+| **Ithiel**, angel of the Thorn | Iron / Wall of Throne, Krayu Mat | Def 5, HP 22, Guard 5, Armor 2 | Judgment, Twin Soul Form, Petal Shield, Blossoming Fire, Aguray Mat, Ten Thousand Places, capstone *What They Would Wreak Upon Flesh* |
 | **Mathra**, Maya-style cutter | Edge / Cutter, The Art of Cutting | Def 11, HP 13, Guard 3 | Draw and Cut, Through the Guard, both keystones and the *Bladeless Cut* capstone |
 | **Gub**, Iron Monk brawler | Breath / Iron Monk, Pankrash Circle Fighting | Def 8, HP 17, Guard 3, Armor 2 | Bottle to the Head, Artless Strike, Mockery, Hundred Fists, The Beetle Cuts the Lion, capstone *Royalty Has No Steps* |
 | **Seo**, White Hand sorcerer | Art / White Hand, [Words of the Art](art.md) (White) | Def 7, HP 15, Guard 3 | Blink Strike, Haste, Space Cut, *Distance Cut*, Pocket of Now, *Annihilation* |

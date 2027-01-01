@@ -513,7 +513,7 @@ SAID = {
     "Your Strikes can spare a foe's life, with +1 boon if it's bloodied": [tag("mercy")],  # boons() gives the boon
     "You can't be Dazed, Pacified or given Hatred": [P("immune", st=["Dazed", "Pacified", "Hatred"])],
 
-    # ---- Krayu Mat and Aguray Mat
+    # ---- Krayu Mat
     "Once a turn, when you drop a foe, Rush another foe for free": [trig("drop", "freeRush", once="turn")],
     # Law in the Bones, Petal Shield and Stiff Sadness are in play.js (nameBreaker, stiffen and an action of
     # its own), by the name of the node. What an upgrade once did is part of its technique now, some of it from

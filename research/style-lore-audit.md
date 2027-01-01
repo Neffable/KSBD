@@ -20,7 +20,7 @@ Checked 2026-12-21. Each tree in `docs/rules/styles.md` (Form, branches, keyston
 | 10 | Head of John | Good | "Uncomfortable in Cold" (a lore drawback) grants an immunity; "Four Weeks" and the capstone swap meanings |
 | 11 | The Art of Cutting | Good | Divide the Many and Ten Thousand Lines break Meti's "never make multiple cuts"; the Life Cut and Meti's Infinite Edge have no nodes |
 | 12 | Shivering Arrow | Good | Road Warden branch (volleys, Locust Rain) is the opposite of the one patient shot |
-| 13 | Krayu Mat and Aguray Mat | Good | Aguray Mat is a shield in the lore; the keystone makes it a damage burst |
+| 13 | Krayu Mat | Good | Aguray Mat is a shield in the lore; the keystone makes it a damage burst |
 | 14 | Fierce Horse Soul | Good | Trample and Horse Archer read "horse" literally; Burning Finger duplicates the Empty Palms node of the same name |
 | 15 | Flying Snow | Good | Capstone Bamboo Grove is a bodyguard power with no lore root |
 | 16 | Sword Souls | Good | A demiurge's personal Supreme Divine Art with no way to learn it; capstone misses "nowhere to evade" |
@@ -147,7 +147,7 @@ Gaps:
 
 Rebuilt in December 2026 around the judgment and one arrow held for as long as you can bear it. The stages of the draw, the foe's Hatred, the shivering air and the amends are this game's own reading, so they stay on the rules page and off the lore page.
 
-### 13. Krayu Mat and Aguray Mat (Good)
+### 13. Krayu Mat (Good)
 
 Matches: angels only, oldest art, made against unbound devils and lesser gods, too strong for a weak soul flame, Twin Soul Form (White Chain), the "stiff sadness", made against stone, fire and darkness, capstone named from Reeve's line.
 

@@ -821,7 +821,7 @@ The script leaves out the capstone, foes who learn to wait, and how well a real 
 
 *These numbers are from before 29 December 2026, when 18 of the tree's nodes changed. The newer ones are in [Krayu Mat, tidied up](#krayu-mat-tidied-up).*
 
-Krayu Mat and Aguray Mat were rebuilt in December 2026 around the angel's [true form](styles/krayu-mat-and-aguray-mat.md#the-true-form) coming out of the armour in stages. The goal was to lift the style from about fifteenth to the group just under Ki Rata, where the lore puts it, and to make the player pay for it.
+Krayu Mat was rebuilt in December 2026 around the angel's [true form](styles/krayu-mat.md#the-true-form) coming out of the armour in stages. The goal was to lift the style from about fifteenth to the group just under Ki Rata, where the lore puts it, and to make the player pay for it.
 
 At first each turn showed one more stage for free, and the Burning Crown burned friends as well. Later the same month both changed: **a stage now costs an action**, as many times a turn as you have actions, and **the fire burns only enemies**. To pay for the action, the soul's own blow in the Whole Form went from Tier + 2 to Tier x 2, plus 2.
 
@@ -849,7 +849,7 @@ At first each turn showed one more stage for free, and the Burning Crown burned 
 
 *These numbers are from before 31 December 2026, when the tree changed shape. The newer ones are in [Krayu Mat as a way out](#krayu-mat-as-a-way-out).*
 
-[Krayu Mat and Aguray Mat](styles.md#krayu-mat-and-aguray-mat) kept the stages of the true form, burning your soul, the keystones and the capstone. It got rules of its own for the rest: you choose how much to show, it was made to fight gods, fire has a price, holy fire knows its enemies, you aren't human, and the Old Law binds you. Eighteen nodes changed. Several of the Wings nodes now grow with each stage you show, and Aguray Mat has more to do for a fighter on their own.
+[Krayu Mat](styles.md#krayu-mat) kept the stages of the true form, burning your soul, the keystones and the capstone. It got rules of its own for the rest: you choose how much to show, it was made to fight gods, fire has a price, holy fire knows its enemies, you aren't human, and the Old Law binds you. Eighteen nodes changed. Several of the Wings nodes now grow with each stage you show, and Aguray Mat has more to do for a fighter on their own.
 
 One fighter of the style, played up one branch, in fights with bands, pushes and foes that use their moves: how many more fights in 100 are won than with a fighter who has no style. Before / after, 2,560 fights a cell. The foes a lone fighter meets have a quarter more HP. Differences of 2 points are mostly luck.
 
@@ -4199,7 +4199,7 @@ Wins in 100. Each fighter fought 1,200 times in each kind of fight, which is goo
 
 ## Krayu Mat as a way out
 
-On 31 December 2026 [Krayu Mat and Aguray Mat](styles.md#krayu-mat-and-aguray-mat) became an angel coming out of its armour. Three stages go up the middle, each stage opens the two wings beside it, and Aguray Mat goes down from the Form as a flower of five petals. It has 22 abilities instead of 39, one of them new. Twelve old ones went into others and six are gone. That gives more for the same XP, so the test compares angels with the same XP: 9, 17, 34, 52 and 72 at Tiers I to V, with the Form.
+On 31 December 2026 [Krayu Mat](styles.md#krayu-mat) became an angel coming out of its armour. Three stages go up the middle, each stage opens the two wings beside it, and Aguray Mat goes down from the Form as a flower of five petals. It has 22 abilities instead of 39, one of them new. Twelve old ones went into others and six are gone. That gives more for the same XP, so the test compares angels with the same XP: 9, 17, 34, 52 and 72 at Tiers I to V, with the Form.
 
 Wins in 100, in the same fights. One angel takes each of the eight Iron and Breath Disciplines in turn, beside three others in a party and then alone, for 2,560 fights in each cell. That's good to about 1 point. The first row has no style at all. Foes have a quarter more HP when the angel is alone, or it would win nearly every fight.
 
