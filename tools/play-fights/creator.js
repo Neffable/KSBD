@@ -157,14 +157,15 @@ const srv = http.createServer((q, s) => {
   old = await oldSave({ [KM]: FLY }, KM, [], ANGEL); A.deepEqual(old.nodes[KM], FLY); A.equal(old.newWings, false); // four wings and the flower open the capstone
   old = await oldSave({ [KM]: FLY.filter(n => n !== 'Pyre') }, KM, [], ANGEL); A(!old.nodes[KM].includes('The Holy Plum Blossom') && !old.nodes[KM].includes('cap'), 'two petals open no flower, and four wings no capstone: ' + old.nodes[KM]);
   old = await oldSave({ [KM]: ['root', 'Descend Like Judgment', 'Burst the Seams', 'Six Wings'] }, KM, [], ANGEL); A.deepEqual(old.nodes[KM], ['root']); // no stage can be skipped
-  // Leisure Kicks as a staircase (31 December 2026): the Form stays and the rest comes back once
-  const LK = 'Leisure Kicks', CLIMB = ['root', 'Flicker Kick', 'Long Legs', 'The Sleeve Falls Back', 'Two Kicks', 'Sweep', 'They All Saw That', 'Den of Sin', 'Heel on the Neck', 'Nobody Gets Up', 'Shame', 'cap'];
-  old = await oldSave({ [LK]: ['root', 'Flicker Kick', 'Two Kicks', 'Hands in Sleeves', 'Shame'] }, LK, ['t:' + LK + ':Two Kicks'], { stairs: undefined });
+  // Leisure Kicks as a staircase of thirty (1 January 2027): the Form stays and the rest comes back once
+  const LK = 'Leisure Kicks', CLIMB = ['root', 'Is That All?', 'Fine Silk', 'Too Angry to Aim', 'Mock the Fallen', 'Kick Their Pride', 'Pour Another', 'Den of Sin', 'You Started This', "Don't Touch the Silk", 'Shame', 'cap'];
+  old = await oldSave({ [LK]: ['root', 'Flicker Kick', 'Two Kicks', 'Hands in Sleeves', 'Shame'] }, LK, ['t:' + LK + ':Two Kicks'], { stairs: 1 });
   A.deepEqual(old.nodes[LK], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newStairs, true); A.equal(old.play.form, 'Beneath My Feet');
   old = await oldSave({ [LK]: ['root'] }, LK, [], { stairs: undefined }); A.equal(old.newStairs, false);
-  old = await oldSave({ [LK]: CLIMB }, LK); A.deepEqual(old.nodes[LK], CLIMB); A.equal(old.newStairs, false); // over every other step, and Shame alone opens the door
+  old = await oldSave({ [LK]: CLIMB }, LK); A.deepEqual(old.nodes[LK], CLIMB); A.equal(old.newStairs, false); // one colour all the way, and Shame alone opens the door
   A.deepEqual((await oldSave({ [LK]: CLIMB.filter(n => n !== 'Shame').concat('Rain of Heels') }, LK)).nodes[LK], CLIMB.filter(n => n !== 'Shame' && n !== 'cap').concat('Rain of Heels')); // Rain of Heels doesn't
-  A.deepEqual((await oldSave({ [LK]: ['root', 'Flicker Kick', 'Is That All?', 'The Sleeve Falls Back', 'Two Kicks'] }, LK)).nodes[LK], ['root', 'Flicker Kick', 'Is That All?']); // never over two
+  const ZIG = ['root', 'Flicker Kick', 'Walk In Slowly', 'Fine Silk', 'Too Angry to Aim', 'Two Kicks', 'Sweep', 'Kick Their Pride', 'Pour Another']; A.deepEqual((await oldSave({ [LK]: ZIG }, LK)).nodes[LK], ZIG);
+  A.deepEqual((await oldSave({ [LK]: ['root', 'Flicker Kick', 'Long Legs', 'Too Angry to Aim'] }, LK)).nodes[LK], ['root', 'Flicker Kick', 'Long Legs']); // never over three
   const HC = 'Howl of the Cursed';
   // Empty Palms as one open hand (31 December 2026): the Form stays
   const EP = 'Empty Palms', GATHER = ['root', 'Flurry of Palms', 'Wisdom', 'No Wasted Palm', 'Restraint', 'Nothing in the Hand', 'Emptiness', 'A Third Palm', 'Turn the Point', 'Every Palm Lands', 'No Sky for the Wicked', 'A Palm for Everyone', 'Too Many to Count', 'Empty Palm Vanquishes the Wicked', 'cap'];

@@ -4805,6 +4805,8 @@ Wins in 100. Each fighter fought 900 times in each kind of fight, which is good 
 
 ## Leisure Kicks as a staircase
 
+The tree has changed since (see [Leisure Kicks with thirty steps](#leisure-kicks-with-thirty-steps)).
+
 On 31 December 2026 [Leisure Kicks](styles.md#leisure-kicks) became one staircase of 18 steps, where every step opens the next two. It had 38 abilities before: 17 went into others and three are gone. The test compares fighters with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form.
 
 Wins in 100 for a party of four with one Leisure Kicks fighter. Each fighter fought 900 times in each kind of fight, which is good to about 2 points.
@@ -4827,7 +4829,34 @@ Wins in 100 for a party of four with one Leisure Kicks fighter. Each fighter fou
 - **The quickest way to the capstone is 50 XP** with the Form, as before. The whole tree is 94.
 - **Not played by the script:** where people stand, being Prone, Halo and the capstone.
 
-`python3 tools/combat-sim/leisure_stairs.py 900` runs the table for both trees.
+The script now plays this staircase against the one of thirty steps, so it no longer runs this table.
+
+## Leisure Kicks with thirty steps
+
+On 1 January 2027 the staircase of [Leisure Kicks](styles.md#leisure-kicks) went from 20 abilities to 30. Abilities that did two or three things were split, so each does one, and every step opens the next three instead of two. The test compares fighters with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form.
+
+Wins in 100 for a party of four with one Leisure Kicks fighter. Each fighter fought 700 times in each kind of fight, which is good to about 2 points.
+
+| Fighter | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Red and gold steps | 60 | 73 | 70 | 75 | 89 |
+| Violet and gold steps | 55 | 71 | 70 | 78 | 88 |
+| Red and violet steps | 58 | 70 | 70 | 78 | 88 |
+| A mix of all three | 60 | 72 | 73 | 79 | 91 |
+| Red and gold, before | 56 | 70 | 68 | 76 | 88 |
+| Violet and gold, before | 58 | 71 | 72 | 77 | 90 |
+| Red and violet, before | 57 | 68 | 69 | 77 | 88 |
+| A mix of all three, before | 58 | 69 | 72 | 79 | 89 |
+| Sword Law | 66 | 74 | 71 | 72 | 86 |
+
+- **It's level with the tree before it**, within 4 at every Tier.
+- **One colour is enough.** Fighters who climb on a single colour win 58 to 59, 66 to 69, 67 to 72, 73 to 77 and 85 to 91 at Tiers I to V. Gold on its own is the lowest at Tier II.
+- **Alone,** the new routes win 78 to 85 at Tier I, 82 to 88 at Tier II, 85 to 92 at Tier III and 89 to 95 at Tiers IV and V.
+- **It's still behind Sword Law at Tier I.** With +2 damage in place of +1, *Flicker Kick* lifts the fighters who start with it to between 62 and 65, but the best mix then wins 82 at Tier IV. It stays at +1.
+- **The quickest way to the capstone is 54 XP** with the Form (50 before). The whole tree is 142.
+- **Not played by the script:** pulls and pushes, *Sweep*'s Prone, Halo, the capstone, and a foe that agrees to *Kneel*.
+
+`python3 tools/combat-sim/leisure_stairs.py 700` runs the table for both trees.
 
 ## Empty Palms, one and many
 

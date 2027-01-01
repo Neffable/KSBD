@@ -22,7 +22,7 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
     }
     const p = await b.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(U + '/app/creator/'); await p.waitForFunction(() => window.KSBDCreator);
     // an upgrade of a Form is part of that Form only
-    const more = await p.evaluate(() => { const K = KSBDCreator; K.use(K.blank()); K.template(K.templates[1]); Object.assign(K.S, { name: 'Palms', tier: 3, xpEarned: 62, nodes: { 'Empty Palms': ['root', 'Flurry of Palms'], 'Leisure Kicks': ['root', 'Flicker Kick', 'Long Legs', 'Fine Silk', 'Two Kicks'], 'Where Styles Meet': ['Hands and Feet'] } });
+    const more = await p.evaluate(() => { const K = KSBDCreator; K.use(K.blank()); K.template(K.templates[1]); Object.assign(K.S, { name: 'Palms', tier: 3, xpEarned: 62, nodes: { 'Empty Palms': ['root', 'Flurry of Palms'], 'Leisure Kicks': ['root', 'Flicker Kick', 'Long Legs', 'Sure Feet', 'Two Kicks'], 'Where Styles Meet': ['Hands and Feet'] } });
       return ['Empty Palms', 'Leisure Kicks'].map(f => { K.S.form = f; K.normalize(); const s = K.snapshot(); return s.formMore.some(m => m[0] === 'Hands and Feet'); }); });
     A.deepEqual(more, [true, false]);
     // any Tier I trick: the clan's own is enough
