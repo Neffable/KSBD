@@ -43,7 +43,7 @@ FORM = re.compile(r"^\*\*(?:Form|Practice):\*\*", re.M)
 PRACTICE = re.compile(r"^\*\*Practice:\*\*", re.M)
 # a companion art's branches have no keystone, and its last one is "Shared:". Pankrash has rings, and one side trip. Twenty Five Purities has eyes.
 # Crashing Wave has currents, and one of them has no keystone. Krayu Mat has paths: up, out and down.
-# Flying Snow has the arms of a snowflake, Shivering Arrow the two hands of an archer, Diamond Soul the faces of a shard, and Pattram Sword Hand the limbs of an oak, three of them without a keystone. Empty Palms has the bones of a hand, half of its parts without one
+# Flying Snow has the arms of a snowflake, Shivering Arrow the two hands of an archer, Diamond Soul the faces of a diamond, and Pattram Sword Hand the limbs of an oak, three of them without a keystone. Empty Palms has the bones of a hand, half of its parts without one
 BRANCH = re.compile(r"^\*\*(?:Branch|Shared|Ring|Side trip|Current|Path|Arm|Hand|Limb|Bones|Face|Eye): (.+?)\*\*(?: \((.+?)\))?\.(?:\s*Keystones? \*\*(.+?)\*\*\.| (Keystones at Tier IV|Every ability on this ring is a keystone|Every ability in this eye is a keystone)\.| Both come free\.)?$", re.M)
 NODE_HEAD = "| Tier | Node | Type | Needs | Effect |"
 MEET_HEAD = "| Tier | Ability | Type | Needs | Effect |"

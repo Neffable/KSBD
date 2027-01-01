@@ -5027,7 +5027,7 @@ python3 tools/combat-sim/level.py try 'area_mobs=half' 'area_mobs=full' 'Red Han
 
 ## Diamond Soul as a shard
 
-On 31 December 2026 the three branches of [Diamond Soul](styles.md#diamond-soul) became [a shard](styles/diamond-soul.md#the-shard): 19 facets, and each opens every facet it touches. It had 34 abilities. Most of the ones that went are part of another ability now, often from a later Tier.
+On 31 December 2026 the three branches of [Diamond Soul](styles.md#diamond-soul) became [one stone](styles/diamond-soul.md#the-diamond): 19 facets, and each opens every facet it touches. It had 34 abilities. Most of the ones that went are part of another ability now, often from a later Tier.
 
 Four ways of buying through the shard were played against four through the old branches, with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form. Wins in 100, in the same 1,000 fights of each kind at each Tier. Differences of 2 or 3 points are mostly luck.
 

@@ -509,7 +509,7 @@ def parse_trees(docs, fname, kind):
             heads = list((WEB_BRANCH if web else BRANCH).finditer(body))
             if "\n**Arm: " in body or "\n**Face: " in body:
                 # Flying Snow's snowflake (styles.md#the-snowflake), where a ring joins the arms, and Diamond Soul's shard
-                # (#the-shard), where a facet opens those beside it: their needs go round
+                # (#the-diamond), where a facet opens those beside it: their needs go round
                 t["flake"] = True
             if not heads and CURRENT.search(body):
                 heads = list(CURRENT.finditer(body))
