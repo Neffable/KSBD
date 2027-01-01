@@ -63,11 +63,12 @@ def drops(a,tgts):
     if not g: return old_drops(a,tgts)
     if old_drops(a,tgts): return True
     t=min(tgts,key=lambda e:(e.mob is None,e.guard if e.mob is None else 0))
+    if g.get('patient') and OPT.get('bank') and getattr(a,'hard_for',0)>=OPT['bank'] and a.HP>a.maxHP*.4 and a.F+2>=t.guard: return True  # bank=3: lets go whenever it has saved that much
     return a.HP>a.maxHP*g.get('bold',9) and a.F+2>=t.guard
 def turn(a,allies,tgts):
     g=a.m['gem']
     if not g.get('new'): return old_turn(a,allies,tgts)
-    was=a.stone
+    was=a.stone; a.saved=0; a.hard_for=min(3,getattr(a,'hard_for',0)+1) if was and b.ROUND[0]>1 and g['patient'] and not OPT.get('nops') and not OPT.get('boon') else 0
     if 'cap' in a.used: return old_turn(a,allies,tgts)
     spent=0
     near=[t for t in b.at_close(tgts) if t.alive()] or tgts[:1]
@@ -78,7 +79,7 @@ def turn(a,allies,tgts):
         if x>=min(8,big.HP) or x>=big.HP:
             a.used.add('ta'); a.F-=OPT.get('tac',2); b.take(big,x); a.drops+=not big.alive(); spent=1; b.in_stone(a,False)
             if g['shed']: shed(a,near)
-            if g['patient']: a.lucky=max(getattr(a,'lucky',0),1)
+            if g['patient']: patience(a)
             a.thorny=-9
             return spent
     if g['shed'] and was and a.HP>a.maxHP*OPT.get('shedhp',.35):
@@ -87,15 +88,19 @@ def turn(a,allies,tgts):
         if n>=2*a.T or any(t.mob is None and t.HP<=a.T-(t.Armor or 0) for t in near):
             if a.F+2>=min(t.guard if t.mob is None else 1 for t in tgts):
                 b.in_stone(a,False); shed(a,near); a.thorny=-9
-                if g['patient']: a.lucky=max(getattr(a,'lucky',0),1)
+                if g['patient']: patience(a)
                 return 0
     r=old_turn(a,allies,tgts) or 0
     if was and not a.stone:
         if g['shed']: shed(a,near)
-        if g['patient']: a.lucky=max(getattr(a,'lucky',0),1)
+        if g['patient']: patience(a)
     if a.stone and g['layer2'] and 'gl' not in a.used and a.F>=2 and a.HP<=a.maxHP*.75:
         a.used.add('gl'); a.F-=2; a.vig=min(a.maxHP//4,getattr(a,'vig',0)+int(OPT.get('gl',1)*a.Armor))
     return r
+def patience(a):
+    # +1 damage for each round in a row in the skin, up to +3 (boon=1: the boon it gave before)
+    if OPT.get('boon'): a.lucky=max(getattr(a,'lucky',0),1)
+    elif not OPT.get('nops'): a.saved=a.hard_for
 def shed(a,near):
     for t in near:
         x=a.T-(getattr(t,'Armor',0) or 0)

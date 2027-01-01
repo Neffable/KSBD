@@ -2388,8 +2388,11 @@
   function corona(u) { return u.has && u.has["Inner Sun"] && haloLit(u, 3) ? 1 : 0; }
   // damage waiting for their next Strike: from a trigger, from Blessing (once, however often they bless themselves) and from Lesson by Pain, which lasts for this turn only
   function lessonDmg(u) { return G && G.turn && G.turn.u === u && G.turn.lessonDmg || 0; }
-  function nextDmgDone(u) { u.blessDmg = 0; if (lessonDmg(u)) G.turn.lessonDmg = 0; if (bellowsDmg(u)) G.turn.bellows = 0; } // hit or miss
-  function nextDmg(u) { return (u.nextEdge || 0) + (u.blessDmg || 0) + lessonDmg(u) + bellowsDmg(u); }
+  function nextDmgDone(u) { u.blessDmg = 0; if (lessonDmg(u)) G.turn.lessonDmg = 0; if (bellowsDmg(u)) G.turn.bellows = 0; if (savedDmg(u)) G.turn.savedDmg = 0; } // hit or miss
+  function nextDmg(u) { return (u.nextEdge || 0) + (u.blessDmg || 0) + lessonDmg(u) + bellowsDmg(u) + savedDmg(u); }
+  // Patience of Stone: saved up while the gem skin is on (u.stoneN: turns ended in it, in a row), and there for one Strike on the turn it comes off
+  function savedDmg(u) { return G && G.turn && G.turn.u === u && G.turn.savedDmg || 0; }
+  function stoneSaved(u) { return u.form === "Gem Skin" && gtag(u, "patience") ? Math.min(3, u.stoneN || 0) : 0; }
   // called each time Flame is spent
   function gainHalo(u) {
     if (u.lieut && bossOf(u)) u = bossOf(u); // it was the Boss's Flame
@@ -4793,15 +4796,17 @@
   function gemSet(u, on) {
     if (on === (u.form === "Gem Skin")) return;
     if (on) { u.form = "Gem Skin"; u.formOff = null; } else { u.formOff = u.form; u.form = null; }
+    u.stoneN = 0;
     log("pc", nm(u) + (on ? " turns to gem: +" + gemArmor(u) + " Armor, and Strikes deal half damage (Gem Skin)." : " lets the gem skin go."));
   }
   // u lets go of its own skin on its turn: Out of the Stone (letGo), Patience of Stone, Shed the Skin
   function shedHits(u) { return foesAtClose(u).map(function (f) { return { f: f, n: Math.max(0, u.T - armorOf(f)) }; }).filter(function (x) { return x.n > 0; }); }
   function slipSkin(u) {
     if (u.form !== "Gem Skin") return;
+    var saved = stoneSaved(u);
     gemSet(u, false);
     T().letGo = true;
-    if (gtag(u, "patience")) { T().strikeBoon = "Patience of Stone"; log("pc", nm(u) + "'s next Strike this turn gets +1 boon (Patience of Stone)."); }
+    if (saved) { T().savedDmg = saved; log("pc", nm(u) + "'s next Strike this turn deals +" + saved + " damage (Patience of Stone)."); }
     if (gtag(u, "shed") && foesAtClose(u).length) {
       log("pc", "The skin flies off in splinters, at every foe at Close (Shed the Skin).");
       shedHits(u).forEach(function (x) { if (alive(x.f)) damage(x.f, x.n, u); });
@@ -4939,8 +4944,8 @@
   // the computer: hard, unless letting go drops a foe that a half-strength Strike wouldn't.
   // Someone in a lent skin who isn't badly hurt lets go to Strike.
   async function aiGem(u, t) {
-    var now = u.form || u.formOff, can = u.F >= Math.max(1, guardOf(t, u)) && band(u, t) <= Math.max(reachOf(u), 1), full = can ? gEstDmg(u, t, u.F, {}, null) * (skinHard(u) || u.form === "Gem Skin" ? 2 : 1) : 0;
-    var drops = t.kind !== "mob" && full >= gLeft(t) && Math.ceil(full / 2) < gLeft(t);
+    var now = u.form || u.formOff, can = u.F >= Math.max(1, guardOf(t, u)) && band(u, t) <= Math.max(reachOf(u), 1), saved = stoneSaved(u), full = can ? gEstDmg(u, t, u.F, {}, null) * (skinHard(u) || u.form === "Gem Skin" ? 2 : 1) + saved : 0;
+    var drops = t.kind !== "mob" && full >= gLeft(t) && Math.ceil((full - saved) / 2) < gLeft(t);
     // or the splinters are worth it: they drop someone, or there are several to hit, and it can Strike too
     if (!drops && u.form === "Gem Skin" && gtag(u, "shed") && u.HP > u.maxHP * 0.35) {
       var sh = shedHits(u);
@@ -6832,6 +6837,7 @@
   }
   function readerOf(t) { return G.units.filter(function (p) { return p.side !== t.side && p.readOn && p.readOn[t.id] && alive(p); })[0]; }
   function endTurn(u) {
+    if (G.turn && G.turn.u === u && !G.turn.bonus) u.stoneN = u.form === "Gem Skin" ? Math.min(3, (u.stoneN || 0) + 1) : 0; // Patience of Stone
     offHit();
     bleedOut();
     if (u.alms && !u.bowl && G.turn && G.turn.u === u && !G.turn.bonus) u.alms = 0;
@@ -10465,7 +10471,7 @@
     var keep = {};
     ["gonce", "miles", "drift", "contempt", "lessons", "mount", "speed", "noKit", "oath", "post", "holdBack"].forEach(function (k) { keep[k] = u[k]; });
     if (u.seals) u.sealsKept = u.seals;
-    u.inForm = altOf(HEROES[u.key], to) ? to : u.inForm; u.form = off ? null : to;
+    u.inForm = altOf(HEROES[u.key], to) ? to : u.inForm; u.form = off ? null : to; u.stoneN = 0;
     if (h !== was || !sameTree) {
       u.armor += u.stanceArmor || 0;
       ["Def", "guard", "edge", "armor"].forEach(function (k) { u[k] += h[k] - was[k]; });
@@ -17651,6 +17657,7 @@
     if (own && lf && alive(lf)) out.push('<span class="kp-st kp-st-road" title="The Line: your next Bladed Strike against ' + esc(lf.name) + ' deals +' + stacksOn(u, lf) + ' damage. Pressing someone else starts it over">The Line ' + stacksOn(u, lf) + "<i>: " + esc(lf.name) + "</i>" + "</span>");
     else if (own && u.has && (u.has["Clean Line"] || gtag(u, "cleanLine2"))) out.push('<span class="kp-st kp-st-none" title="The Line: Press a foe to gain a stack against it. Your next Bladed Strike against that foe deals +1 damage for each">The Line 0</span>');
     if (own && nextDmg(u)) out.push('<span class="kp-st kp-st-road" title="Your next Strike deals this much more damage, then it\'s gone">Next Strike +' + nextDmg(u) + " damage</span>");
+    if (own && u.form === "Gem Skin" && gtag(u, "patience")) out.push('<span class="kp-st kp-st-' + (stoneSaved(u) ? "road" : "none") + '" title="Patience of Stone: +1 damage for each round in a row you\'ve ended your turn in your gem skin, up to +3. Your next Strike on the turn you let it go deals this much more">Patience of Stone ' + stoneSaved(u) + "</span>");
     if (own && u.nextBoon) out.push('<span class="kp-st kp-st-road" title="' + esc("Your next attack gets a boon (roll a d6 and add it to the d20)" + (u.nextBoonWhy ? ": " + u.nextBoonWhy : "")) + '">Next attack +' + u.nextBoon + " boon" + (u.nextBoon > 1 ? "s" : "") + "</span>");
     if (u.pressHits && !own) out.push('<span class="kp-st kp-st-press" title="Guard lowered by Presses">Guard −' + u.pressHits + "</span>");
     return out;

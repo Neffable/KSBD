@@ -5082,8 +5082,8 @@ Four ways of buying through the new tree were played with the same XP as before:
 | In a party | I | II | III | IV | V |
 | --- | --- | --- | --- | --- | --- |
 | Hard, and foes break on you | 63 | 80 | 81 | 84 | 87 |
-| Hard, then lets go | 61 | 69 | 71 | 83 | 93 |
-| Lends the skin | 62 | 69 | 76 | 75 | 86 |
+| Hard, then lets go | 60 | 65 | 65 | 79 | 89 |
+| Lends the skin | 63 | 69 | 75 | 73 | 84 |
 | All against sorcery | 54 | 74 | 67 | 63 | 82 |
 | Gem Skin and nothing else | 47 | 55 | 51 | 56 | 69 |
 | Before | 54 to 62 | 66 to 78 | 67 to 77 | 77 to 80 | 86 to 88 |
@@ -5093,8 +5093,8 @@ Four ways of buying through the new tree were played with the same XP as before:
 | Alone | I | II | III | IV | V |
 | --- | --- | --- | --- | --- | --- |
 | Hard, and foes break on you | 76 | 84 | 89 | 95 | 93 |
-| Hard, then lets go | 67 | 70 | 76 | 94 | 97 |
-| Lends the skin | 77 | 70 | 80 | 82 | 90 |
+| Hard, then lets go | 72 | 64 | 73 | 89 | 92 |
+| Lends the skin | 75 | 67 | 78 | 81 | 84 |
 | All against sorcery | 69 | 73 | 65 | 60 | 62 |
 | Gem Skin and nothing else | 52 | 48 | 52 | 50 | 47 |
 | Before | 66 to 80 | 71 to 83 | 72 to 84 | 86 to 94 | 83 to 92 |
@@ -5103,6 +5103,7 @@ Four ways of buying through the new tree were played with the same XP as before:
 
 - **The Form alone is no bargain any more.** It wins less than having no style, because you still hit for half and can't wear armour.
 - **The best way through is level with before, or a few points ahead.** That holds at every Tier, in a party and alone.
+- ***Patience of Stone* gives damage now, not a boon.** It was changed the same day, and the two ways that use it were played again. They win about 3 points less than with the boon at most Tiers, and up to 6 less. Alone at Tier I, letting go wins 5 more.
 - **Going all in against sorcery is for a party that needs it.** These fights hold few sorcerers. Alone, with sorcery from half the foes, it wins 75 at Tier III and 67 at Tier IV.
 - ***Stone Shoulder* hurts each foe once a fight.** On every Press it was worth about 20 points alone at Tier I.
 - **The quickest way to the capstone is 45 XP** with the Form. It was 41.

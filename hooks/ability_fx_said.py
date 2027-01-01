@@ -911,7 +911,7 @@ SAID = {
     "Once a fight, when a foe clashes your Blunt Strike, you win the clash, and the Flame it bid is added to your damage": [tag("openPalm", once="fight")],  # clashOut() in play.js
     "If it hits, the target is then Vulnerable until the end of its next turn": [A(st=["Vulnerable"])],
     # letting go: slipSkin() in play.js
-    "When you let the skin go, your next Strike this turn gets +1 boon": [tag("patience")],
+    "When you let the skin go, your next Strike this turn deals +1 damage for each round in a row you've had it on, up to +3": [tag("patience")],
     "On a turn you let the skin go, your free move ignores Withdraw": [P("freeWithdraw", n=1, **iff("letGo"))],
     "When you let the skin go, it flies off in splinters: every foe at Close takes damage equal to your Tier, minus its Armor": [tag("shed")],
     "Once a fight, in Gem Skin, hurl all your hardness at a foe within Short: it takes damage equal to twice your Armor, minus its own": [P("foe", r=1, dmg="2armor")],
