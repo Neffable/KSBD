@@ -1073,8 +1073,6 @@
 #ksbd-play .kpb .kp-mbox h4 { margin: 0.9rem 0 0.2rem; }
 #ksbd-play .kpb .kp-row { align-items: center; margin: 0.35rem 0; }
 #ksbd-play .kpb .kp-row .kp-btn, #ksbd-play .kpb .kp-tool > div:first-child .kp-btn { min-height: 2.4rem; }
-#ksbd-play .kpb .kpb-item > div:first-child { justify-content: flex-start; flex-wrap: wrap; }
-#ksbd-play .kpb .kpb-item > .kp-hint { margin: 0.15rem 0; }
 #ksbd-play .kpb-give, #ksbd-play .kpb-lab select, #ksbd-play .kpb-form input, #ksbd-play .kpb-loot + select { box-sizing: border-box; min-height: 2.4rem; padding: 0.2rem 0.4rem; font: inherit; font-size: 1rem; color: inherit; background: var(--kp-surface); border: 1px solid var(--kp-line); border-radius: 4px; }
 #ksbd-play .kpb-give { max-width: 11rem; }
 #ksbd-play .kpb-form input { display: block; width: 100%; margin-top: 0.2rem; min-height: 2.6rem; }
@@ -1085,6 +1083,58 @@
 #ksbd-play .kpb-pow p { margin: 0.1rem 0 0.35rem; }
 #ksbd-play .kpb-pow.kp-on > div > b { color: var(--kp-accent); }
 #ksbd-play .kpb-loot { justify-content: space-between; }
+/* the bag itself: who it is, what's in hand, three places for the next fight, then the rest */
+#ksbd-play .kpb-bag .kp-mbox { box-sizing: border-box; max-width: 50rem; }
+#ksbd-play .kpb-bag .kp-mbox h4 { margin: 1.3rem 0 0.2rem; }
+#ksbd-play .kpb-bag p.kp-hint { margin: 0.15rem 0; }
+#ksbd-play .kpb-head { display: flex; align-items: center; gap: 0.8rem; }
+#ksbd-play .kpb-head h3 { margin: 0; }
+#ksbd-play .kpb-head a { color: var(--kp-accent); text-decoration: underline; }
+#ksbd-play .kpb-xp { color: var(--kp-accent); }
+#ksbd-play .kpb-xp::after { content: "."; }
+#ksbd-play .kpb-face { --d: #a8812f; flex: none; display: grid; place-items: center; width: 3.9rem; height: 3.9rem; overflow: hidden; font-size: 1.9rem; font-weight: 700; color: #fff6e4; border: 2px solid var(--d); border-radius: 50%; background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--d) 50%, #241818), #1a1213); }
+#ksbd-play .kpb-face img { width: 100%; height: 100%; object-fit: contain; transform: scale(2.1); transform-origin: 50% 8%; }
+#ksbd-play .kpb-told { position: sticky; z-index: 2; top: 0; }
+#ksbd-play .kpb-pic { flex: none; display: grid; place-items: center; width: 2.9rem; height: 2.9rem; font-size: 1.65rem; line-height: 1; color: #ffdc8f; border: 1px solid var(--kp-line-2); border-radius: 0.4rem; background: radial-gradient(circle at 50% 30%, #4a3424, #1e1513); }
+#ksbd-play .kpb-pic .kg-i { margin: 0; }
+#ksbd-play .kpb-slots { display: grid; gap: 0.5rem; }
+#ksbd-play .kpb-slot { display: flex; align-items: center; gap: 0.65rem; min-width: 0; padding: 0.5rem 0.6rem; border: 1px solid var(--kp-line-2); border-radius: var(--kp-radius); background: var(--kp-surface); }
+#ksbd-play .kpb-slot > div { flex: 1; min-width: 0; display: grid; gap: 0.1rem; }
+#ksbd-play .kpb-slot small { font-size: 0.72rem; color: var(--kp-muted); }
+#ksbd-play .kpb-slot b { line-height: 1.25; overflow-wrap: anywhere; }
+#ksbd-play .kpb-slot .kp-hint { line-height: 1.3; }
+#ksbd-play .kpb-slot select { box-sizing: border-box; width: 100%; min-height: 2.2rem; padding: 0.15rem 0.3rem; font: inherit; font-size: 1rem; color: inherit; background: var(--kp-surface); border: 1px solid var(--kp-line-2); border-radius: 4px; }
+#ksbd-play .kpb-slot option { color: #1b1718; background: #f4ecdd; }
+#ksbd-play .kpb-none { border-style: dashed; }
+#ksbd-play .kpb-none .kpb-pic { opacity: 0.55; }
+#ksbd-play .kpb-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; margin: 0.6rem 0 0; }
+#ksbd-play .kpb-nums > div { display: flex; flex-direction: column-reverse; align-items: center; padding: 0.3rem 0.2rem; border-radius: var(--kp-radius); background: var(--kp-surface-2); }
+#ksbd-play .kpb-nums dt { margin: 0; font-size: 0.74rem; font-weight: 400; color: var(--kp-muted); }
+#ksbd-play .kpb-nums dd { margin: 0; font-size: 1.15rem; font-weight: 700; line-height: 1.3; }
+#ksbd-play .kpb-n { margin-left: 0.4rem; color: var(--kp-accent); }
+#ksbd-play .kpb-going, #ksbd-play .kpb-list { display: grid; gap: 0.5rem; margin-top: 0.45rem; }
+#ksbd-play .kpb-item { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; gap: 0.35rem 0.7rem; padding: 0.6rem; border: 1px solid var(--kp-line-2); border-radius: var(--kp-radius); background: var(--kp-surface); }
+#ksbd-play .kpb-in { border-color: var(--kp-accent); background: var(--kp-accent-bg); }
+#ksbd-play .kpb-what { min-width: 0; overflow-wrap: anywhere; }
+#ksbd-play .kpb-what .kpb-lab { margin-top: 0.3rem; }
+#ksbd-play .kpb .kpb-acts { grid-column: 1 / -1; flex-wrap: wrap; gap: 0.4rem; margin: 0; }
+#ksbd-play .kpb-item > .kpb-relic { grid-column: 1 / -1; }
+#ksbd-play .kpb .kp-btn.kpb-toss { color: var(--kp-muted); background: none; border-color: transparent; box-shadow: none; text-decoration: underline; text-underline-offset: 0.2em; padding-inline: 0.3rem; }
+#ksbd-play .kpb-item .kpb-give { max-width: 7rem; }
+#ksbd-play .kpb-empty { display: grid; place-items: center; min-height: 2.6rem; color: var(--kp-muted); border: 1px dashed var(--kp-line-2); border-radius: var(--kp-radius); }
+#ksbd-play .kpb-later.kpb-later { margin: 0.4rem 0 0; padding: 0; font-size: inherit; border: 0; background: none; box-shadow: none; }
+#ksbd-play .kpb-later summary.kpb-sum { display: list-item; margin: 0; padding: 0.35rem 0; font: inherit; letter-spacing: 0; color: var(--kp-muted); background: none; border: 0; }
+#ksbd-play .kpb-later summary.kpb-sum::before, #ksbd-play .kpb-later summary.kpb-sum::after { display: none; }
+#ksbd-play .kpb-later p { margin: 0.4rem 0; }
+@media (min-width: 46rem) {
+  #ksbd-play .kpb-slots, #ksbd-play .kpb-going { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #ksbd-play .kpb-nums { grid-template-columns: repeat(6, 1fr); }
+  #ksbd-play .kpb-going .kpb-item { grid-template-rows: 1fr auto; }
+  #ksbd-play .kpb-going .kpb-toss { min-height: 1.8rem; }
+  #ksbd-play .kpb-list .kpb-pic { grid-row: 1 / 3; }
+  #ksbd-play .kpb-list .kpb-acts { grid-column: 2; }
+  #ksbd-play .kpb-empty { min-height: 7rem; }
+}
 
 /* the stance button: the stance you're in, what it does, and the way to the others */
 #ksbd-play .kp-btn.kp-stance.kp-stance { flex-direction: row; display: flex; align-items: center; gap: 0.55rem; width: 100%; margin: 0.45rem 0; padding: 0.4rem 0.6rem; text-align: left; white-space: normal; border: 1px solid #a8812f; background: linear-gradient(90deg, rgba(150, 112, 36, 0.38), rgba(34, 25, 14, 0.5)); color: #f4ead6; }
