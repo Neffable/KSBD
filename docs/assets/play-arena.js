@@ -61,6 +61,13 @@
  * less an extra elite joins the foes, and doom goes back to 0. hunt is this battle's roll: { n: the battle, d: what came
  * up, of: the doom it was rolled against, key: the elite, or "" }. last.hunter says that the battle just won had one.
  *
+ * The Classic Arena (UI.setup.arenaClassic, and classic on its run) is the same run with a stricter way in: every
+ * hero has to be a legal new Tier I character. The creator judges that (newCheck() in creator.js), looked() keeps what
+ * it said for each build, and start() asks it again. A hero goes in with 12 XP. If the original has more, or less, the
+ * difference is spare, which goes back on when gains are saved. make() opens the creator on a new character or on a
+ * copy of one that needs mending; it joins the play list under an id of its own, marked fresh, so the one it was made
+ * from never changes.
+ *
  * The best runs are saved under "ksbd-play-arena-v1": { id: { id, name, n, T, at } }.
  * Test: tools/play-fights/arena.js, arena-keep.js for the copies, and arena-shop.js for guilders and the shop. Balance: tools/play-fights/arena-runs.js.
  */
@@ -158,7 +165,7 @@ window.KSBDArena = function (api, camp) {
   function standing() { return keys().filter(function (k) { return HEROES[k] && wounds(k) < 4; }); }
   function relics(l) { return (Array.isArray(l) ? l : []).filter(function (n, i) { return typeof n === "string" && !!BAG.trophy(n) && l.indexOf(n) === i; }).slice(0, 4); }
   function clean(a) {
-    var o = { n: int(a.n, 0, 9999), wave: int(a.wave, -1, 9999), swarm: int(a.swarm === undefined ? -1 : a.swarm, -1, 9999), heroes: {}, used: (Array.isArray(a.used) ? a.used : []).filter(function (k) { return typeof k === "string" && k.length < 60; }).slice(-30), floor: int(a.floor, -1, 9), over: a.over === true, won: a.won === true, blood: ["spared", "refused", "beat"].indexOf(a.blood) >= 0 ? a.blood : "", at: +a.at || 0, last: null, gates: [], gate: 0, votes: {}, vote: null, trophy: relics(a.trophy), took: [], purse: {}, doom: int(a.doom, 0, 100), hunt: null };
+    var o = { n: int(a.n, 0, 9999), wave: int(a.wave, -1, 9999), swarm: int(a.swarm === undefined ? -1 : a.swarm, -1, 9999), heroes: {}, used: (Array.isArray(a.used) ? a.used : []).filter(function (k) { return typeof k === "string" && k.length < 60; }).slice(-30), floor: int(a.floor, -1, 9), over: a.over === true, won: a.won === true, classic: a.classic === true, blood: ["spared", "refused", "beat"].indexOf(a.blood) >= 0 ? a.blood : "", at: +a.at || 0, last: null, gates: [], gate: 0, votes: {}, vote: null, trophy: relics(a.trophy), took: [], purse: {}, doom: int(a.doom, 0, 100), hunt: null };
     if (isObj(a.hunt)) o.hunt = { n: int(a.hunt.n, 0, 9999), d: int(a.hunt.d, 1, 100), of: int(a.hunt.of, 0, 100), key: typeof a.hunt.key === "string" && Object.prototype.hasOwnProperty.call(FOES, a.hunt.key) ? a.hunt.key : "" };
     (Array.isArray(a.gates) ? a.gates : []).slice(0, 2).forEach(function (g) { var l = isObj(g) ? FIGHTS.clean({ foes: g.foes }).foes : []; if (l.length) o.gates.push({ foes: l, hard: g.hard === true, prize: Object.prototype.hasOwnProperty.call(PRIZES, g.prize) ? g.prize : "", relics: relics(g.relics) }); });
     o.gate = Math.min(int(a.gate, 0, 1), Math.max(0, o.gates.length - 1));
@@ -169,7 +176,7 @@ window.KSBDArena = function (api, camp) {
       var l = isObj(h.left) ? h.left : {};
       o.heroes[k] = { build: h.build, snap: h.snap, earned: h.earned === undefined ? undefined : int(h.earned, 0, 99999), up: h.up === true, left: { abilities: int(l.abilities, 0, 9), mastery: int(l.mastery, 0, 1) } };
       if (armsOf(h.arms)) o.heroes[k].arms = h.arms;
-      if (typeof h.own === "string" && h.own) { o.heroes[k].own = h.own.slice(0, 200); o.heroes[k].base = int(h.base, 0, 99999); if (isObj(h.from)) o.heroes[k].from = h.from; if (h.xpOnly === true) o.heroes[k].xpOnly = true; }
+      if (typeof h.own === "string" && h.own) { o.heroes[k].own = h.own.slice(0, 200); o.heroes[k].base = int(h.base, 0, 99999); if (isObj(h.from)) o.heroes[k].from = h.from; if (h.xpOnly === true) o.heroes[k].xpOnly = true; if (isFinite(h.spare) && Math.round(+h.spare)) o.heroes[k].spare = int(h.spare, -99999, 99999); }
     });
     if (isObj(a.purse)) Object.keys(o.heroes).forEach(function (k) { if (int(a.purse[k], 0, 99999)) o.purse[k] = int(a.purse[k], 0, 99999); });
     o.took = (Array.isArray(a.took) ? a.took : []).filter(function (k, i, l) { return typeof k === "string" && !!o.heroes[k] && l.indexOf(k) === i; });
@@ -408,7 +415,7 @@ window.KSBDArena = function (api, camp) {
     regear();
   }
   var opened = "";
-  function saved(p) { if (lent) { lent.pack = p; return; } if (opened && run()) { put(opened, p); api.saveSetup(); } }
+  function saved(p) { if (making) { made(p); return; } if (lent) { lent.pack = p; return; } if (opened && run()) { put(opened, p); api.saveSetup(); } }
   function showFrame() { frame.classList.add("kp-arshow"); frame.removeAttribute("aria-hidden"); frame.tabIndex = 0; document.documentElement.classList.add("kp-arlock"); frame.focus(); }
   function hideFrame() { link().open = false; frame.classList.remove("kp-arshow"); frame.setAttribute("aria-hidden", "true"); frame.tabIndex = -1; document.documentElement.classList.remove("kp-arlock"); }
   function spend(key) {
@@ -420,11 +427,85 @@ window.KSBDArena = function (api, camp) {
     if (from && from.blur) from.blur();
   }
   function close() {
+    if (making) { doneMaking(); return; }
     if (lent) { giveBack(true); return; }
     var key = opened; opened = ""; hideFrame();
     api.saveSetup(); api.render();
     var b = root.querySelector('[data-arena="spend"][data-id="' + key + '"]') || root.querySelector('[data-cmd="start"]'); if (b) b.focus({ preventScroll: true });
   }
+  // ------------------------------------------------------------ the Classic Arena: legal new characters only
+  function classic() { return !!UI.setup.arenaClassic && picking(); }
+  // what the creator said about each hero, and the build it was about: { key: { of, r } }
+  var seen = {}, unchecked = false;
+  function bodyOf(k) { return api.isCustom(k) ? JSON.stringify(buildOf(k)) : "ready"; }
+  function looked(k) { var x = seen[k]; return x && x.of === bodyOf(k) ? x.r : null; }
+  function look1(c, k) { var r = api.isCustom(k) ? c.check(buildOf(k)) : c.checkTemplate(READY[HEROES[k].base || k]); seen[k] = { of: bodyOf(k), r: r }; return r; }
+  function candidates() { return Object.keys(HEROES).filter(function (k) { return !HEROES[k].net && !HEROES[k].arena && (api.isCustom(k) ? buildOf(k) : READY[k] !== undefined); }).concat(team().filter(function (k) { return !api.isCustom(k) && READY[k] === undefined; })); }
+  // look over everyone who hasn't been yet. Called as the screen is drawn
+  function lookOver() {
+    if (!classic() || busy || unchecked || NET.guest) return;
+    var l = candidates().filter(function (k) { return !looked(k); }); if (!l.length) return;
+    setTimeout(function () {
+      if (!classic() || busy) return;
+      work("Checking who is allowed in…", function (c) { l.forEach(function (k) { if (HEROES[k]) look1(c, k); }); }).then(function (ok) { if (!ok) { unchecked = true; api.render(); } });
+    }, 0);
+  }
+  function barred() { return team().filter(function (k) { var r = looked(k); return r && r.faults.length; }); }
+  function unsure() { return team().some(function (k) { return !looked(k); }); }
+  // ---- making one: { key: who it's made from, or "", id: its id in the play list once it's saved, base: the build as it opened, draft: no name yet }
+  var making = null, draft = null;
+  function make(key, tab) {
+    var b = key ? buildOf(key) : draft, mine = key && (api.roster()[key.slice(2)] || {}).fresh;
+    if (key && !b) return;
+    if (b) { b = copy(b); if (key && !mine) { b.name = (b.name + " (new)").slice(0, 80); b.born = Date.now(); delete b.pid; } }
+    work("Opening the character builder…", function (k) {
+      making = { key: key || "", id: mine ? key.slice(2) : "", base: "", draft: key ? null : draft }; link().xp = []; link().arms = ""; link().open = true;
+      k.make(b, tab);
+    }).then(function (ok) { if (ok) showFrame(); else making = null; });
+  }
+  // every change there: a character with a name is kept at once, as the creator keeps its own
+  function made(p) {
+    var b = JSON.stringify(bare(p.build));
+    if (!making.base) { making.base = b; return; }
+    if (b === making.base && !making.id) return; // only looked at
+    if (!p.snap) { if (!making.key && !making.id) making.draft = bare(p.build); return; }
+    making.draft = null;
+    if (!making.id) making.id = "h" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    var r = json(ROSTER) || {}, e = Object.assign({}, p.snap, { id: making.id, saved: Date.now(), fresh: 1, build: bare(p.build) }); e.build.pid = making.id; r[making.id] = e;
+    try { store(ROSTER, r); } catch (x) { console.warn(x); making.id = ""; full = true; }
+  }
+  function doneMaking() {
+    var m = making, k = "c:" + m.id, on = UI.setup.party = UI.setup.party || {}, was = m.key && on[m.key] && on[m.key] !== "off" ? on[m.key] : ""; making = null; hideFrame();
+    if (!m.key) draft = m.draft;
+    if (full) { full = false; wrong = "This browser's storage is full or turned off, so the character wasn't kept."; }
+    if (m.id) {
+      api.registerRoster();
+      if (UI.setup.mode === "solo") Object.keys(on).forEach(function (x) { on[x] = "off"; });
+      if (m.key && m.key !== k) on[m.key] = "off";
+      if (HEROES[k] && (on[k] || "off") === "off" && team().length < 4) on[k] = was || "me";
+    }
+    api.saveSetup(); api.render();
+    var b = root.querySelector('[data-arena="mend"][data-id="' + k + '"]') || root.querySelector('[data-arena="make"]'); if (b) b.focus({ preventScroll: true });
+  }
+  // the top of the party step: which arena, and what the classic one asks
+  function modeHtml() {
+    if (!picking()) return "";
+    var on = classic();
+    return '<div class="kp-row kp-mode kpar-mode"><span>Arena</span>' + [["", "Open"], ["1", "Classic"]].map(function (o) { return btn("mode", o[1], "kp-sm" + (!!o[0] === on ? " kp-on" : ""), ' data-id="' + o[0] + '" aria-pressed="' + (!!o[0] === on) + '"'); }).join("") + "</div>" +
+      (on ? '<p class="kp-hint"><b>Classic Arena.</b> Everyone starts from nothing: only a legal new Tier I character can go in, with the 12 XP a new one has and nothing from earlier play.</p><p>' + btn("make", draft ? "Go on with the new character" : "Build a new character", "kp-main") + "</p>" + status() + (unchecked ? "<p>" + btn("recheck", "Check again", "kp-sm") + "</p>" : "") : '<p class="kp-hint">Bring anyone, at any Tier. In Classic, everyone starts as a new Tier I character.</p>');
+  }
+  // what the check says, on each hero's card
+  function legalHtml(k) {
+    if (!classic() || HEROES[k].net) return "";
+    var r = looked(k), on = team().indexOf(k) >= 0, own = api.isCustom(k), id = ' data-id="' + esc(k) + '"';
+    if (own && !buildOf(k)) return '<div class="kpar-check kpar-bad"><b>✗ Can\'t be checked</b><p>Open them once in the character creator first.</p></div>';
+    if (!r) return '<div class="kpar-check"><span class="kp-hint">' + (unchecked ? "Not checked" : "Checking…") + "</span></div>";
+    var mend = own ? btn("mend", (api.roster()[k.slice(2)] || {}).fresh ? "Change" : "Change a copy", "kp-sm" + (on && r.faults.length ? " kp-main" : ""), id + ' aria-label="' + esc("Change " + HEROES[k].name) + '"') : "";
+    if (!r.faults.length) return '<div class="kpar-check kpar-legal"><b>✓ Legal new Tier I</b>' + (on && own && r.notes.length ? "<p>" + esc(r.notes.join(" ")) + "</p>" : "") + mend + "</div>";
+    return '<div class="kpar-check kpar-bad"><b>✗ Not allowed in yet</b>' + (on ? "<ul>" + r.faults.map(function (f) { var t = "<b>" + esc(f.step + (f.sec && f.sec !== f.step ? ", " + f.sec : "")) + "</b> " + esc(f.text); return "<li>" + (own ? '<button type="button" data-arena="mend"' + id + ' data-tab="' + esc(f.tab) + '">' + t + "</button>" : t) + "</li>"; }).join("") + "</ul>" :
+      "<p>" + esc(r.faults.map(function (f) { return f.step; }).filter(function (x, i, l) { return l.indexOf(x) === i; }).join(", ")) + "</p>") + mend + "</div>";
+  }
+
   function spendFor(ks) { return work("Spending XP…", function (k) { ks.forEach(function (key) { load(k, key); put(key, k.spend()); }); api.saveSetup(); }); }
   function climbing() { return keys().some(function (k) { return run().arena.heroes[k].up; }); }
   function climb() {
@@ -509,21 +590,28 @@ window.KSBDArena = function (api, camp) {
     s = json(STORE);
     return s && c && s.name === c.name && s.discipline === c.disc ? s : null;
   }
+  // the XP on a sheet; one that says nothing has what a new character has
+  function haves(b, fresh) { return b.xpEarned === null || b.xpEarned === undefined || b.xpEarned === "" ? +fresh.xpEarned : +b.xpEarned || 0; }
   function lacking() { return team().filter(function (k) { return api.isCustom(k) && !buildOf(k); }); }
   function start() {
     var ks = team().slice(0, UI.setup.mode === "solo" ? 1 : 4), was = copy(UI.setup.party), mode = UI.setup.mode, heroes = {}, seats = {}, xp = {};
     if (!ks.length || lacking().length) return Promise.resolve(false);
+    var strict = classic();
     return work("Opening the gates…", function (k) {
+      // the last word on who is allowed in, whatever the screen said
+      if (strict && ks.map(function (key) { return look1(k, key); }).some(function (r) { return r.faults.length; })) return;
       ks.forEach(function (key) {
         var own = api.isCustom(key), t = own ? null : READY[HEROES[key].base || key], id = "c:ar-" + (own ? key.slice(2) : HEROES[key].base || key).replace(/[^\w-]/g, "").slice(0, 60), p;
         link().arms = armsOf((UI.setup.arenaArms || {})[key]) || "auto";
-        if (own) { xp[id] = BAG.entries(key); link().xp = xp[id]; p = k.load(buildOf(key)); }
+        if (own) { xp[id] = strict ? [] : BAG.entries(key); link().xp = xp[id]; p = k.load(strict ? k.check(buildOf(key)).build : buildOf(key)); }
         else { link().xp = []; p = k.template(t, BASE[key].name); }
-        heroes[id] = { build: p.build, snap: p.snap, arms: armsOf(p.arms), up: false, left: p.todo }; if (own) Object.assign(heroes[id], { own: key.slice(2), from: bare(buildOf(key)), base: +p.build.xpEarned || 0 }); seats[id] = was[key];
+        heroes[id] = { build: p.build, snap: p.snap, arms: armsOf(p.arms), up: false, left: p.todo }; if (own) Object.assign(heroes[id], { own: key.slice(2), from: bare(buildOf(key)), base: +p.build.xpEarned || 0 });
+        if (own && strict) { heroes[id].base = haves(buildOf(key), p.build); heroes[id].spare = heroes[id].base - p.build.xpEarned; }
+        seats[id] = was[key];
       });
       camp.leave();
       api.dropCamp(ID);
-      camp.seat({ id: ID, v: 1, at: Date.now(), name: "The arena", about: "", scenes: [], i: 0, xp: 0, res: {}, trail: [], arena: { n: 0, wave: -1, heroes: heroes, used: [], floor: -1, last: null, over: false, won: false, gates: [], gate: 0, votes: {}, vote: null, trophy: [], purse: {}, doom: 0, hunt: null, at: Date.now() } }, { party: seats, mode: mode, xp: xp });
+      camp.seat({ id: ID, v: 1, at: Date.now(), name: "The arena", about: "", scenes: [], i: 0, xp: 0, res: {}, trail: [], arena: { n: 0, wave: -1, classic: strict, heroes: heroes, used: [], floor: -1, last: null, over: false, won: false, gates: [], gate: 0, votes: {}, vote: null, trophy: [], purse: {}, doom: 0, hunt: null, at: Date.now() } }, { party: seats, mode: mode, xp: xp });
       regear(); ready(); UI.arenaPick = false; api.saveSetup();
       if (api.tab) api.tab("fight");
     });
@@ -564,7 +652,10 @@ window.KSBDArena = function (api, camp) {
     return { id: id, snap: c, build: b, base: h.own ? h.base : total(k) - won, xpOnly: !!h.xpOnly || !!b.override || !(h.own && h.from ? same(h.from, b) && xpSame(h, id, b) : (+c.saved || 0) < run().arena.at) };
   }
   // what went into relics counts as unspent: the relics stay in the arena
-  function total(k) { var b = run().arena.heroes[k].build, got = b.xpGot || []; return (+b.xpEarned || 0) + BAG.entries(k).reduce(function (n, e) { return n + (got.indexOf(e.a) >= 0 ? 0 : e.n); }, BAG.sunk(k)); }
+  function spare(k) { return run().arena.heroes[k].spare || 0; } // the original's XP beyond a new character's, which stayed behind (Classic Arena)
+  // what the Classic Arena leaves off a copy and the original keeps
+  var OLDER = ["meritStory", "respread", "attrOld", "attrPlaced", "flameOld", "formGift", "oldFist", "oldSwings"];
+  function total(k) { var b = run().arena.heroes[k].build, got = b.xpGot || []; return (+b.xpEarned || 0) + spare(k) + BAG.entries(k).reduce(function (n, e) { return n + (got.indexOf(e.a) >= 0 ? 0 : e.n); }, BAG.sunk(k)); }
   function fresh(now, was) { return (now || []).filter(function (x, i, l) { return (was || []).indexOf(x) < 0 && l.indexOf(x) === i; }); }
   function raised(now, was) { return Object.keys(now || {}).filter(function (n) { return +now[n] > (+(was || {})[n] || 0); }).map(function (n) { return n + " " + (+(was || {})[n] || 0) + " to " + now[n]; }); }
   // What saving would change, or null if there's nothing to save: { id, name, xp, xpOnly, why, lines }
@@ -577,7 +668,7 @@ window.KSBDArena = function (api, camp) {
       g.lines = ["+" + xp + " XP to spend in the character creator"]; return g;
     }
     if (s.tier > o.snap.tier) g.lines.push("Tier " + ROMAN[o.snap.tier] + " to Tier " + ROMAN[s.tier]);
-    if (xp) g.lines.push("+" + xp + " XP earned, with " + Math.max(0, BAG.left(k) + BAG.sunk(k)) + " left to spend");
+    if (xp) g.lines.push("+" + xp + " XP earned, with " + Math.max(0, BAG.left(k) + BAG.sunk(k) + spare(k)) + " left to spend");
     [["New: ", fresh(s.abil, o.snap.abil).concat(fresh(b.words, was.words), fresh(b.workings, was.workings))], ["New talents: ", fresh(talents(b), talents(was))], ["Deepened: ", fresh(b.deep, was.deep)], ["Raised: ", raised(b.attributes, was.attributes).concat(raised(b.actions, was.actions), raised(b.merits, was.merits))], ["Mastery: ", fresh([b.mastery].concat(b.masteries || []), [was.mastery].concat(was.masteries || [])).filter(Boolean)]].forEach(function (x) { if (x[1].length) g.lines.push(x[0] + x[1].join(", ")); });
     if (["loadout", "form", "weapon", "armour", "armourTag"].some(function (f) { return b[f] !== undefined && was[f] !== undefined && JSON.stringify(sorted(b[f])) !== JSON.stringify(sorted(was[f])); })) g.lines.push("The Form, loadout and gear on the copy's sheet");
     return g.lines.length ? g : null;
@@ -601,9 +692,9 @@ window.KSBDArena = function (api, camp) {
           BAG.credit(o.id, g.name, [{ a: rec.a, n: g.xp, t: rec.at, w: "From the arena" }]);
           Object.assign(h, { own: o.id, base: t, xpOnly: true });
         } else {
-          var p = load(c, k, true), sunk = BAG.sunk(k), b = bare(Object.assign({}, o.build, p.build));
+          var p = load(c, k, true), sunk = BAG.sunk(k) + spare(k), b = bare(Object.assign({}, o.build, p.build));
           if (sunk) { b.xpEarned = (+b.xpEarned || 0) + sunk; p.snap.xpLeft = (+p.snap.xpLeft || 0) + sunk; }
-          KEEPS.forEach(function (f) { if (o.build[f] !== undefined) b[f] = copy(o.build[f]); });
+          KEEPS.concat(a.classic ? OLDER : []).forEach(function (f) { if (o.build[f] !== undefined) b[f] = copy(o.build[f]); });
           b = bare(b); rec.made = b; u[o.id] = rec; store(UNDO, u);
           write(o.id, Object.assign({}, p.snap, { id: o.id, name: o.snap.name, model: b.model || "", icon: b.icon || "", saved: Date.now(), build: b }));
           Object.assign(h, { own: o.id, base: +b.xpEarned || 0, from: b });
@@ -698,7 +789,7 @@ window.KSBDArena = function (api, camp) {
     var r = run(), a = r.arena, l; a.over = true; delete r.snap;
     a.trophy = [];
     if (!a.n || NET.guest) return;
-    var rec = { id: "r" + (a.at || Date.now()).toString(36), n: a.n, T: keys().reduce(function (m, k) { return Math.max(m, (HEROES[k] || {}).T || 1); }, 1), name: keys().map(function (k) { return a.heroes[k].snap.name; }).join(", "), won: a.won || undefined, blood: a.blood || undefined, at: Date.now() };
+    var rec = { id: "r" + (a.at || Date.now()).toString(36), n: a.n, T: keys().reduce(function (m, k) { return Math.max(m, (HEROES[k] || {}).T || 1); }, 1), name: keys().map(function (k) { return a.heroes[k].snap.name; }).join(", "), won: a.won || undefined, classic: a.classic || undefined, blood: a.blood || undefined, at: Date.now() };
     l = records().filter(function (x) { return x.id !== rec.id; }).concat(rec).sort(function (x, y) { return y.n - x.n; }).slice(0, 10);
     var o = {}; l.forEach(function (x) { o[x.id] = x; });
     try { localStorage.setItem(BEST, JSON.stringify(o)); } catch (e) { /* no storage */ }
@@ -709,14 +800,15 @@ window.KSBDArena = function (api, camp) {
   function status() { return busy ? '<p class="kpar-busy" role="status"><i></i>' + esc(busy) + "</p>" : wrong ? '<p class="kpf-warn" role="alert">⚠ ' + esc(wrong) + "</p>" : ""; }
   function bestHtml(n) {
     var l = records().slice(0, n);
-    return l.length ? "<h4>Best runs</h4><ol class=\"kpar-best\">" + l.map(function (x) { return "<li><b>" + many(int(x.n, 0, 9999), "battle") + " won</b>, " + (x.won === true ? (x.blood === "spared" ? "drew Solomon David\'s blood and walked free" : x.blood === "beat" ? "beat Solomon David at full strength" : "drew Solomon David\'s blood") + (+x.n > FINAL ? ", fell in round " + roundOf(int(x.n, 0, 9999)) : "") : +x.n === FINAL ? x.blood === "refused" ? "drew Solomon David\'s blood, refused his mercy and fell" : "fell to Solomon David" : "fell in round " + roundOf(int(x.n, 0, 9999))) + ' <span class="kp-hint">' + esc(String(x.name || "").slice(0, 200)) + ", Tier " + (ROMAN[int(x.T, 1, 5)]) + "</span></li>"; }).join("") + "</ol>" : "";
+    return l.length ? "<h4>Best runs</h4><ol class=\"kpar-best\">" + l.map(function (x) { return "<li><b>" + many(int(x.n, 0, 9999), "battle") + " won</b>, " + (x.won === true ? (x.blood === "spared" ? "drew Solomon David\'s blood and walked free" : x.blood === "beat" ? "beat Solomon David at full strength" : "drew Solomon David\'s blood") + (+x.n > FINAL ? ", fell in round " + roundOf(int(x.n, 0, 9999)) : "") : +x.n === FINAL ? x.blood === "refused" ? "drew Solomon David\'s blood, refused his mercy and fell" : "fell to Solomon David" : "fell in round " + roundOf(int(x.n, 0, 9999))) + ' <span class="kp-hint">' + esc(String(x.name || "").slice(0, 200)) + ", Tier " + (ROMAN[int(x.T, 1, 5)]) + (x.classic === true ? ", Classic" : "") + "</span></li>"; }).join("") + "</ol>" : "";
   }
   function picking() { return !!UI.arenaPick && !run() && !NET.guest; }
   // before a run: the ordinary party screen, with this in place of the fight picker
   function introHtml() {
-    var no = lacking(), up = team().filter(function (k) { return HEROES[k].base && HEROES[k].T > 1; }), own = team().some(api.isCustom);
-    return '<h3>2. The arena</h3><div class="kpc"><h2 class="kpc-title">The arena</h2><div class="kpc-prose"><p>Fight your way through five rounds to the Ring of Power, where Solomon David waits. Hurting him at all is a feat. Draw one drop of his blood and he offers to let you go: accept and you\'ve won, or refuse and face his full strength.</p></div>' +
-      "<ul class=\"kpar-rules\"><li><b>Choose your gate.</b> Each battle has two, with different foes and a prize. The harder one pays better.</li>" + (UI.setup.mode === "solo" ? "<li><b>Once a round, a swarm.</b> Both gates hold three or four weak foes, with a fifth of the usual HP and no damage bonus.</li>" : "") + "<li><b>Between battles:</b> a short rest, and XP you can spend at once. HP climbs to the next quarter, and Wounds stay.</li><li><b>Every fifth battle is a boss.</b> Then comes a long rest: full HP, and one Wound cleared. Each hero also takes a relic to keep for the run, all of them different. A hero alone picks one of two.</li><li><b>Every battle pays XP</b> like a whole session: " + PAY + " each, and " + BOSSPAY + " for a boss. Heroes climb a Tier when they've earned enough.</li><li><b>Every battle pays guilders</b> to spend in the shop on one-use items, weapons and relics, and more the fewer rounds it takes you to win.</li><li><b>Each round is harder</b> than the one before.</li><li><b>Ki Rata brings Doom.</b> Each battle where somebody uses it adds " + DOOM + "%, and so does each with both colours of the Art. Doom is the chance, in every battle, that an extra elite joins your foes. Then it goes back to 0.</li></ul>" +
+    var old = classic(), out = old ? barred() : [], no = lacking(), up = team().filter(function (k) { return HEROES[k].base && HEROES[k].T > 1; }), own = team().some(api.isCustom);
+    return '<h3>2. The arena</h3><div class="kpc"><h2 class="kpc-title">' + (old ? "The Classic Arena" : "The arena") + '</h2><div class="kpc-prose"><p>Fight your way through five rounds to the Ring of Power, where Solomon David waits. Hurting him at all is a feat. Draw one drop of his blood and he offers to let you go: accept and you\'ve won, or refuse and face his full strength.</p></div>' +
+      (out.length ? '<div class="kpar-check kpar-bad" role="alert"><b>✗ ' + esc(out.map(function (k) { return HEROES[k].name; }).join(" and ")) + " can't go in yet.</b><p>Only legal new Tier I characters can. What's wrong is in red on the party step.</p>" + btn("who", "Show me", "kp-sm kp-main") + "</div>" : "") +
+      "<ul class=\"kpar-rules\">" + (old ? "<li><b>Everyone starts new.</b> Each hero is a legal new Tier I character with 12 XP.</li>" : "") + "<li><b>Choose your gate.</b> Each battle has two, with different foes and a prize. The harder one pays better.</li>" + (UI.setup.mode === "solo" ? "<li><b>Once a round, a swarm.</b> Both gates hold three or four weak foes, with a fifth of the usual HP and no damage bonus.</li>" : "") + "<li><b>Between battles:</b> a short rest, and XP you can spend at once. HP climbs to the next quarter, and Wounds stay.</li><li><b>Every fifth battle is a boss.</b> Then comes a long rest: full HP, and one Wound cleared. Each hero also takes a relic to keep for the run, all of them different. A hero alone picks one of two.</li><li><b>Every battle pays XP</b> like a whole session: " + PAY + " each, and " + BOSSPAY + " for a boss. Heroes climb a Tier when they've earned enough.</li><li><b>Every battle pays guilders</b> to spend in the shop on one-use items, weapons and relics, and more the fewer rounds it takes you to win.</li><li><b>Each round is harder</b> than the one before.</li><li><b>Ki Rata brings Doom.</b> Each battle where somebody uses it adds " + DOOM + "%, and so does each with both colours of the Art. Doom is the chance, in every battle, that an extra elite joins your foes. Then it goes back to 0.</li></ul>" +
       '<p class="kp-hint">' + (own ? "<b>A copy of " + esc(team().filter(api.isCustom).map(function (k) { return HEROES[k].name; }).join(" and ")) + " goes in.</b> The original stays as it is. You can save what the copy gains to it later, during the run or when it ends." : "The arena uses copies. Your one-off fights and campaigns keep their own Wounds and XP.") + (up.length ? " Quick-start heroes all start at Tier I here." : "") + "</p>" +
       (team().length ? armsHtml() : "") +
       (no.length ? '<p class="kpf-warn">⚠ ' + esc(no.map(function (k) { return HEROES[k].name; }).join(", ")) + (no.length > 1 ? " were" : " was") + ' saved before the arena was built, so it can\'t level them yet. Open them once in the <a href="' + esc(api.creator) + '">character creator</a> and come back.</p>' : "") + status() + undoHtml() + bestHtml(5) + "</div>";
@@ -734,7 +826,14 @@ window.KSBDArena = function (api, camp) {
     if (armsOf(ev.target.value)) UI.setup.arenaArms[k] = ev.target.value; else delete UI.setup.arenaArms[k];
     api.saveSetup();
   });
-  function introGo() { return '<button type="button" class="kp-btn kp-main" data-campgo data-arena="start"' + (busy || !team().length || lacking().length ? " disabled" : "") + ">Enter the arena</button>"; }
+  function introGo() {
+    if (classic() && team().length) {
+      var n = barred().length;
+      if (n) return '<button type="button" class="kp-btn kp-main" data-campgo data-arena="who"' + (busy ? " disabled" : "") + ">✗ " + (n > 1 ? n + " heroes aren't legal" : "Not legal yet: fix it") + "</button>";
+      if (unsure()) return '<button type="button" class="kp-btn kp-main" data-campgo data-arena="start" disabled>' + (unchecked || lacking().length ? "Not checked" : "Checking…") + "</button>";
+    }
+    return '<button type="button" class="kp-btn kp-main" data-campgo data-arena="start"' + (busy || !team().length || lacking().length ? " disabled" : "") + ">Enter the arena</button>";
+  }
   // the drawn icons and crests are the app's; the rules page does without
   var GAME = api.APP && window.KSBDGame || {}, HUE = window.KSBDIcons && window.KSBDIcons.hue || {};
   function ic(n) { return GAME.icon ? GAME.icon(n) : ""; }
@@ -950,7 +1049,7 @@ window.KSBDArena = function (api, camp) {
     if (a.over) return '<h3>2. The arena</h3><div class="kpc kpar"><h2 class="kpc-title">' + (a.blood === "spared" ? "Released from the arena" : a.won ? "You won the Ring of Power" : "The run is over") + '</h2><p>' + (a.blood === "spared" ? "You drew a drop of Solomon David\'s blood, and he kept his word. After <b>" + many(a.n, "battle") + "</b> won, you walk out of the arena with a minor sentence " + (keys().length > 1 ? "each" : "to serve") + ".</p>" + sentencesHtml() + "<p>The run counts as won." : a.won ? (a.blood === "beat" ? "You refused Solomon David\'s mercy and beat him at his full strength. <b>" : "Somebody drew a drop of Solomon David\'s blood. <b>") + many(a.n, "battle") + "</b> won before and after it." : a.blood === "refused" ? "The party won <b>" + many(a.n, "battle") + "</b> and drew a drop of Solomon David\'s blood. They refused his mercy, and he crushed them." : a.n === FINAL ? "The party won <b>" + many(a.n, "battle") + "</b> and fell to Solomon David in the Ring of Power." : a.n ? "The party won <b>" + many(a.n, "battle") + "</b> and fell in round " + roundOf(a.n) + "." : "The party fell in its first battle.") + "</p>" + status() + keepHtml() + undoHtml() + (dropping ? '<p class="kpf-warn" role="alert">⚠ What ' + esc(unsaved().map(nameOf).join(" and ")) + " gained isn't saved to the original. Press again to leave it behind.</p>" : "") + bestHtml(10) + '<div class="kp-row kpc-nav">' + btn("leave", "Leave the arena") + "</div></div>";
     var p = party(), fb = s && a.wave === a.n && s.fb, some = yours().some(function (k) { return toPick(k).length; }), trophies = trophyHtml(a), up = lifted; lifted = false;
     var more = keepHtml() + undoHtml() + friendsHtml() + (p.n < keys().length ? '<p class="kp-hint">Fewer foes come for a smaller party' + (p.n === 1 ? ", and a hero alone fights as a Lone Hero" : "") + ".</p>" : "");
-    return '<h3>2. The arena</h3><div class="kpc kpar kpar-run"><div class="kpar-in"><header class="kpar-head"><div class="kpar-at"><h2 class="kpc-title">' + esc(at(a)) + "</h2>" +
+    return '<h3>2. The arena</h3><div class="kpc kpar kpar-run"><div class="kpar-in"><header class="kpar-head"><div class="kpar-at"><h2 class="kpc-title">' + esc(at(a)) + "</h2>" + (a.classic ? '<span class="kpar-tag">Classic Arena</span>' : "") +
       (a.last ? '<p class="kpar-last" role="status">' + esc(lastWords(a.last)) + "</p>" : "") + (took ? '<p class="kpar-last" role="status">' + esc(took) + "</p>" : "") + "</div>" + track(a) +
       '<div class="kpar-do">' + (shopOpen() && yours().length ? btn("shop", ic("coins") + " Shop", "kp-sm kpar-shopb", ' data-id="' + esc(yours()[0]) + '"') : "") + (some ? btn("auto", "Spend it all for me", "kp-sm", ' title="The computer buys more of what each hero already knows."') : "") + btn("leave", "Leave for now", "kp-sm") + btn("quit", sure ? "End this run for good?" : "End the run", "kp-sm" + (sure ? " kpf-sure" : "")) + "</div></header>" + status() +
       (a.won && a.last && a.last.ring ? '<div class="kpar-wish"><div><b>You\'ve won.</b><p>You refused Solomon David\'s mercy and beat him at his full strength. Nobody has done that before. Stop here with the win, or fight on for as long as you last. The win counts either way.</p></div>' + btn("finish", "Stop here, victorious", "kp-main") + "</div>" : "") +
@@ -993,7 +1092,7 @@ window.KSBDArena = function (api, camp) {
   // for the title screen: how the run stands, or the best there's been
   function note() {
     var r = camp.runOf(ID), l = records()[0];
-    return r && r.arena && !r.arena.over ? at(r.arena) : l ? "Best: " + many(int(l.n, 0, 9999), "battle") + " won" + (l.won === true ? ", and Solomon\'s blood" : "") : "Five rounds, then Solomon David";
+    return r && r.arena && !r.arena.over ? (r.arena.classic ? "Classic. " : "") + at(r.arena) : l ? "Best: " + many(int(l.n, 0, 9999), "battle") + " won" + (l.won === true ? ", and Solomon\'s blood" : "") : "Five rounds, then Solomon David";
   }
 
   // a hero takes one. Returns whether they did
@@ -1041,6 +1140,11 @@ window.KSBDArena = function (api, camp) {
     else if (what === "vote" && NET.guest) NET.arena({ op: "vote", i: +b.dataset.id });
     else if (what === "ready" || what === "unready") NET.arena({ op: "ready", on: what === "ready" });
     else if (NET.guest) return;
+    else if (what === "mode") { UI.setup.arenaClassic = !!b.dataset.id; wrong = ""; unchecked = false; api.saveSetup(); api.render(); again("mode", b.dataset.id); }
+    else if (what === "recheck") { unchecked = false; wrong = ""; api.render(); }
+    else if (what === "make") make("", draft ? draft.tab : "");
+    else if (what === "mend") make(b.dataset.id, b.dataset.tab);
+    else if (what === "who") { toSetup("party"); var w = root.querySelector(".kp-hero .kpar-bad ul"); if (w) { w.scrollIntoView({ block: "center" }); if (w.querySelector("button")) w.querySelector("button").focus({ preventScroll: true }); } }
     else if (what === "start") start();
     else if (what === "gate") { lifted = run().arena.gate !== +b.dataset.id; pick(+b.dataset.id); api.render(); again("gate", b.dataset.id); }
     else if (what === "vote") { vote(NET.HOST, +b.dataset.id); api.render(); again("vote", b.dataset.id); }
@@ -1066,7 +1170,7 @@ window.KSBDArena = function (api, camp) {
     }
   });
 
-  return { floor: function (i) { return floorMap(FLOORS[i]); }, run: run, tune: tune, clean: clean, register: register, over: over, begin: begin, doomRoll: doomRoll, climb: climb, picking: picking, introHtml: introHtml, introGo: introGo, setupHtml: setupHtml, goHtml: goHtml, overHtml: overHtml, partyHtml: partyHtml, lobby: lobby, note: note, open: open, start: start, stale: stale, gains: gains, saveBack: saveBack, putBack: putBack, spendFor: spendFor, standing: standing, wave: wave, ready: ready, budget: budget, busy: function () { return busy; },
+  return { floor: function (i) { return floorMap(FLOORS[i]); }, run: run, tune: tune, clean: clean, register: register, over: over, begin: begin, doomRoll: doomRoll, climb: climb, picking: picking, introHtml: introHtml, introGo: introGo, setupHtml: setupHtml, goHtml: goHtml, overHtml: overHtml, partyHtml: partyHtml, lobby: lobby, note: note, open: open, start: start, modeHtml: modeHtml, legalHtml: legalHtml, lookOver: lookOver, looked: looked, stale: stale, gains: gains, saveBack: saveBack, putBack: putBack, spendFor: spendFor, standing: standing, wave: wave, ready: ready, budget: budget, busy: function () { return busy; },
     fromFriend: fromFriend, fromHost: fromHost, cut: cut, guestHero: guestHero, guestReady: guestReady,
     shopOver: shopOver, shelf: shelf, wares: wares, buy: buy, retag: retag, coins: coins, purseOf: purseOf,
     pick: pick, trophy: trophy, vote: vote, count: count, voting: voting, ringNow: ringNow,

@@ -2206,7 +2206,7 @@
     var tip = why || title;
     return (tip ? ' title="' + esc(tip) + '"' : "") + (why ? ' aria-disabled="true" data-why="' + esc(why) + '"' : "");
   }
-  function limitWhy(n, max, what) { return !S.override && n >= max ? "You can have " + max + " " + what + ". Remove one first, or turn on GM override." : ""; }
+  function limitWhy(n, max, what) { return !S.override && n >= max ? "You can have " + max + " " + what + ". Remove one first" + (ARENA ? "." : ", or turn on GM override.") : ""; }
   function typeBadge(t) { return '<span class="kc-type kc-' + esc(String(t).toLowerCase()) + '">' + esc(t) + "</span>"; }
   // The turn slot an ability spends (combat.md#turn-slots): written on the rules
   // pages for actives; every gambit an ability gives is a Strike and every interrupt an Interrupt.
@@ -2220,6 +2220,81 @@
     return '<section class="kc-sec"><header><h3>' + esc(title) + "</h3>" + (meta ? '<span class="kc-meta">' + meta + "</span>" : "") + "</header>" + body + "</section>";
   }
   function counter(n, of, word) { return '<span class="kc-pill' + (n === of ? " ok" : n > of ? " over" : "") + '">' + n + " / " + of + (word ? " " + word : "") + "</span>"; }
+
+  // ------------------------------------------------------------ is this a legal new character?
+  // For the Classic Arena (play-arena.js), which only lets in what the rules give a brand new character: Tier I,
+  // D.xp.creation XP, no game master override, nothing from play, and nothing left to pick that a fight needs.
+  // Works on a copy of s. Returns { faults, notes, build }: each fault is { tab, step, sec, text, also } (sec: the
+  // section's heading, or "" for the top of the step; also: other steps it's about), and build is s with everything
+  // that isn't allowed taken off it, except what only the player can choose to give up.
+  function newCheck(s) {
+    var own = S, faults = [], notes = [], out;
+    function bad(tab, sec, text, also) { faults.push({ tab: tab, step: STEPS.filter(function (q) { return q.id === tab; })[0].label, sec: sec, text: text, also: also || [] }); }
+    function some(l) { return l.slice(0, 5).join(", ") + (l.length > 5 ? " and " + (l.length - 5) + " more" : ""); }
+    // everything they have, as [step, section, name]
+    function held() {
+      var l = [];
+      Object.keys(S.abilities).forEach(function (a) { l.push(["discipline", "Abilities", a]); });
+      [S.mastery].concat(S.masteries).filter(Boolean).forEach(function (a) { l.push(["discipline", "Abilities", "the mastery of " + a]); });
+      Object.keys(S.nodes).forEach(function (t) { S.nodes[t].forEach(function (id) { l.push(["trees", "", (nodeInfo(t, id) || {}).name || id]); }); });
+      S.words.forEach(function (w) { l.push(["art", verb(w) ? "Verbs" : "Subjects", w]); });
+      S.deep.forEach(function (w) { l.push(["art", verb(w) ? "Verbs" : "Subjects", w + ", deepened"]); });
+      S.arts.forEach(function (n) { l.push(["art", "", n]); });
+      S.workings.forEach(function (n) { l.push(["art", "Workings", n]); });
+      ownedRelicPowers().forEach(function (r) { l.push(["gear", "Relic", r.name]); });
+      return l;
+    }
+    try {
+      // as saved, with the limits off, so that nothing is quietly taken away before it has been counted
+      S = Object.assign(fromSaved(JSON.parse(JSON.stringify(s))), { adv: null, override: true }); normalize();
+      var was = held(), tier = S.tier, slots = S.loadout.length, tags = S.weapon.tags.length, got = s.xpEarned == null || s.xpEarned === "" ? defaultXp() : +s.xpEarned;
+      var key = S.key.has && !keyBlock(), others = S.relicsOther, burdens = S.burdens.length, story = S.meritStory;
+      // and as the rules make them: nothing kept from older rules or from play
+      Object.assign(S, { tier: 1, override: false, xpEarned: D.xp.creation, meritStory: 0, respread: false, attrOld: {}, flameOld: [], formGift: "", oldFist: false, oldSwings: false, lost: [], burdens: [], relicsOther: 0 });
+      S.key.has = false;
+      Object.keys(S.abilities).forEach(function (a) { S.abilities[a].gift = false; });
+      normalize();
+      var now = held().map(function (x) { return x[2]; }), gone = {};
+      if (tier > 1) bad("origin", "Tier", "This is a Tier " + ROMAN[tier] + " character. A new one is Tier I.");
+      if (!S.name.trim()) bad("origin", "Name", "Give your character a name.");
+      was.forEach(function (x) { if (now.indexOf(x[2]) < 0) { var k = x[0] + "|" + x[1]; (gone[k] = gone[k] || []).push(x[2]); } });
+      Object.keys(gone).forEach(function (k) { bad(k.split("|")[0], k.split("|")[1], "Not open to a new Tier I character: " + some(gone[k]) + "."); });
+      if (slots > LOADOUT_MAX) bad("loadout", "Active abilities", LOADOUT_MAX + " active abilities at most, and this loadout has " + slots + ".");
+      if (tags > S.weapon.tags.length) bad("gear", "Weapon", S.weapon.tags.length + " weapon tags at most, and this has " + tags + ".");
+      if (key) bad("gear", "Key", "A Key comes from the story. A new character has none.");
+      if (others) bad("gear", "Relic", "Other relics come from play. A new character has none besides their own.");
+      if (burdens) bad("life", "Burdens", "Burdens come from play. A new character has none.");
+      // XP, and where it went. The player decides what to give back
+      var x = xp(), by = [
+        ["trees", Object.keys(S.nodes).reduce(function (n, t) { return n + S.nodes[t].reduce(function (m, id) { return m + nodeCost(t, id, x.free); }, 0); }, 0)],
+        ["discipline", 3 * Math.max(0, takenAbilities().length - freeAbilities()) + takenAbilities().reduce(function (n, a) { var m = S.abilities[a.name]; return n + talentPrice(m, m.talents.length); }, 0)],
+        ["art", artCost().total],
+        ["attributes", attrXp(S.attributes) + ACTION_COST * actionBought() + SPEC_COST * specBought()],
+        ["life", MERIT_COST * meritBought()], ["gear", relicXp()]
+      ].filter(function (q) { return q[1]; }).sort(function (a, b) { return b[1] - a[1]; });
+      if (x.spent > x.budget) bad(by[0][0], by[0][0] === "discipline" ? "Abilities" : "", (Object.keys(gone).length ? "Without those, it still costs " : "This character costs ") + x.spent + " XP, and a new one has " + x.budget + ". Give back " + (x.spent - x.budget) + " XP. Spent on " +
+        by.map(function (q) { return STEPS.filter(function (z) { return z.id === q[0]; })[0].label + ": " + q[1]; }).join(", ") + "." + (story && meritBought() ? " Merit points from the story don't count here." : ""), by.slice(1).map(function (q) { return q[0]; }));
+      // what a fight needs, still to pick
+      var few = freeAbilities() - takenAbilities().length;
+      if (few > 0) bad("discipline", "Abilities", "Pick " + few + " more " + (few > 1 ? "abilities. They're free." : "ability. It's free."));
+      attrGroups().forEach(function (g) { var n = ATTR_GROUP_DOTS - groupDots(g); if (n > 0) bad("attributes", g, "Place " + n + " more " + g + " dot" + (n > 1 ? "s" : "") + "."); });
+      if (S.path === "Art" && !artColours().length) bad("art", "Subjects", "Learn a subject. The first is free.");
+      else if (!formOptions().length) bad("trees", "", "Learn a Form to fight in: a martial style, or a subject of the Art.");
+      else if (!S.form) bad("gear", "Armour", armourWeight().name + " armour is too heavy for every Form this character knows.");
+      if (artOpen() && !S.implement) bad("art", "Implement", "Pick an implement. It's free.");
+      artColours().forEach(function (c) { if (needsRoad(c) && !roadOf(c)) bad("art", "", "Say where the " + c + " Art came from."); });
+      if (takers().some(function (k) { return !gaveNow(k); })) bad("trees", "", "Choose what " + PURITIES + " has cost.");
+      // worth saying, but it doesn't keep them out
+      if (got > D.xp.creation) notes.push("They go in with " + D.xp.creation + " XP, as a new character does. The other " + (got - D.xp.creation) + " stays on the sheet.");
+      if (x.spent < x.budget) notes.push((x.budget - x.spent) + " XP not spent yet. You can spend it in the arena.");
+      var cands = loadoutCandidates().length, room = Math.min(LOADOUT_MAX, cands) - S.loadout.length;
+      if (room > 0) notes.push("The loadout has room for " + room + " more.");
+      var blank = [[actionFreeUsed() < actionCap().total, "actions"], [specCount() < specialtyMax(), "specialties"], [S.ideals.some(function (t) { return !t.trim(); }), "Ideals"], [meritPoints() < meritFree(), "Merits"]].filter(function (q) { return q[0]; }).map(function (q) { return q[1]; });
+      if (blank.length) notes.push("Not finished, but the arena never uses it: " + blank.join(", ") + ".");
+      out = { faults: faults, notes: notes, left: Math.max(0, x.budget - x.spent), cut: was.length > now.length || slots > LOADOUT_MAX || tags > S.weapon.tags.length, build: S };
+    } finally { S = own; }
+    return out;
+  }
 
   // ------------------------------------------------------------ quick start
   var TEMPLATES = [
@@ -2240,7 +2315,7 @@
       nodes: { "Krayu Mat": ["root", "Petal Shield", "First Feather", "Law in the Bones"] }, attributes: { Might: 3, Grace: 1, Wits: 2, Presence: 2, Guile: 1, Resolve: 3 }, specialties: [["Study", "the Old Law"], ["Sense", "devils in disguise"]], weapon: { name: "Knight's spear", size: "Medium", tags: ["Piercing", "Defensive"] }, armour: "Heavy",
       actions: { Force: 2, Endure: 2, Study: 2 }, merits: { Backing: 2, Influence: 1 }, ideals: ["I stood between the innocent and harm", "I upheld the Old Law when it was hard", "I caught a devil in a lie"] },
     { title: "White Hand sorcerer", pitch: "A slippery mage of division who blinks across the field and steals moments.",
-      origin: "Human", path: "Art", discipline: "White Hand", abilities: ["Blink Strike", "Fold Away", "Haste"],
+      origin: "Human", path: "Art", discipline: "White Hand", abilities: ["Blink Strike", "Haste"],
       nodes: {}, words: ["Space", "Cut", "Bind", "Turn", "Self"], attributes: { Might: 1, Grace: 2, Wits: 3, Presence: 1, Guile: 3, Resolve: 2 }, specialties: [["Study", "forbidden texts"], ["Sneak", "slipping through crowds"]], weapon: { name: "Knife", size: "Light", tags: ["Concealable"] }, armour: "None",
       actions: { Study: 3, Sense: 2, Sneak: 1 }, merits: { Contacts: 2, Resources: 1 }, ideals: ["I was gone before they knew I'd been there", "I learned something my master hid from me", "I paid the price for a secret"] },
     { title: "Goblin shadow hunter", pitch: "A goblin trapper who smells fear, and whose beast runs down what gets away.",
@@ -2518,9 +2593,9 @@
       '<label class="kc-field"><span>Player</span><input data-k="player" value="' + esc(S.player) + '"></label></div>');
     h += section("Look and story", "printed on page 4", lookPanel());
     var tiers = [];
-    for (var t = 1; t <= 5; t++) tiers.push({ v: t, label: '<b class="kc-roman">' + ROMAN[t] + "</b><span>" + TIER_NAMES[t] + "</span>" });
-    h += section("Tier", S.adv ? "use Climb a Tier in the level-up bar" : "", seg(tiers, S.tier, "tier") +
-      '<p class="kc-hint">The GM picks the starting Tier; Tier I is the default. A higher Tier gives the XP characters usually have by then (' + D.xp.thresholds.slice(1).join(" / ") + '), plus each Tier\'s rung, action dot and specialty. Free action dots stop at 3; higher ones cost XP. Going back down drops nodes the character can no longer hold.</p>');
+    for (var t = 1; t <= (making ? Math.max(1, S.tier) : 5); t++) tiers.push({ v: t, label: '<b class="kc-roman">' + ROMAN[t] + "</b><span>" + TIER_NAMES[t] + "</span>" });
+    h += section("Tier", S.adv ? "use Climb a Tier in the level-up bar" : "", seg(tiers, S.tier, "tier") + (making ? '<p class="kc-hint">Everyone in the Classic Arena starts at Tier I.</p>' :
+      '<p class="kc-hint">The GM picks the starting Tier; Tier I is the default. A higher Tier gives the XP characters usually have by then (' + D.xp.thresholds.slice(1).join(" / ") + '), plus each Tier\'s rung, action dot and specialty. Free action dots stop at 3; higher ones cost XP. Going back down drops nodes the character can no longer hold.</p>'));
     var cards = '<div class="kc-cards kc-cards4">';
     D.origins.forEach(function (x) {
       var lw = S.origin !== x.name ? lockedWhy("core") : "";
@@ -3826,7 +3901,7 @@
       '<aside class="kc-aside" aria-live="polite"></aside></div></div><div class="ksbd-sheet kc-sheet"></div>';
     stepper = root.querySelector(".kc-steps"); aside = root.querySelector(".kc-aside"); panel = root.querySelector(".kc-panel"); sheet = root.querySelector(".kc-sheet");
     if (APP && window.KSBDLook) LOOK = window.KSBDLook({
-      get S() { return S; }, D: D, root: root, arena: !!ARENA, lesson: LESSON, roman: ROMAN, tiers: TIER_NAMES, render: function () { render(); },
+      get S() { return S; }, D: D, root: root, get arena() { return !!ARENA && !making; }, lesson: LESSON, roman: ROMAN, tiers: TIER_NAMES, render: function () { render(); },
       esc: esc, attrs: attrs, blocked: blocked, dim: dim, lockMark: lockMark, typeBadge: typeBadge, slotBadge: slotBadge,
       path: function () { return path(S); }, disc: function () { return disc(S); }, discsFor: discsFor, pathBlock: pathBlock, lockedWhy: lockedWhy, haloAt: haloAt,
       free: freeAbilities, taken: takenAbilities, abilityBlock: abilityBlock, abilityRules: abilityRules, abilityExtras: abilityExtras, xpLeft: xpLeft, arenaSpend: function () { arenaSpend(); render(); }
@@ -3853,9 +3928,9 @@
     h += '<div class="kc-xpbox"><div class="kc-xprow"><span>XP spent</span><b class="' + (x.spent > x.budget ? "kc-over" : "") + '">' + x.spent + " / " + x.budget + "</b></div>" +
       '<div class="kc-meter' + (x.spent > x.budget ? " over" : "") + '"><span style="width:' + pct + '%"></span></div>' +
       (ARENA ? "" : '<label class="kc-xprow kc-small"><span>XP earned</span><input type="number" min="0" data-k="xpEarned" value="' + (S.xpEarned == null ? "" : esc(S.xpEarned)) + '" placeholder="' + defaultXp() + '"></label>') + "</div>";
-    if (!S.adv) h += '<button type="button" class="kc-btn kc-small"' + attrs("advstart") + ' title="Add XP and buy upgrades for this character, keeping what it already has">Level up this character</button>';
+    if (!S.adv && !making) h += '<button type="button" class="kc-btn kc-small"' + attrs("advstart") + ' title="Add XP and buy upgrades for this character, keeping what it already has">Level up this character</button>';
     if (!ARENA) h += '<div class="kc-gm">' + toggle(S.override, "override", null, "GM override") + '<span class="kc-hint">' + (S.override ? "Rules limits are off: XP, free picks and caps." : "Lets the GM break XP and pick limits.") + "</span></div>";
-    h += todoList();
+    if (!making) h += todoList(); // the bar on top says what's missing
     aside.innerHTML = LOOK.aside ? LOOK.aside(h) : h;
   }
 
@@ -3890,8 +3965,8 @@
     fitMaps(spot);
   }
 
-  function render() { normalize(); save(); renderSteps(); renderAside(); renderPanel(); renderNav(); if (LOOK.after) LOOK.after(); if (LESSON.after) LESSON.after(true); }
-  function soft() { save(); renderSteps(); renderAside(); sheet.innerHTML = sheetHTML(); if (LOOK.after) LOOK.after(); if (LESSON.after) LESSON.after(false); }
+  function render() { normalize(); recheck(); save(); renderSteps(); renderAside(); renderPanel(); renderNav(); markNew(); if (LOOK.after) LOOK.after(); if (LESSON.after) LESSON.after(true); }
+  function soft() { recheck(); save(); renderSteps(); renderAside(); sheet.innerHTML = sheetHTML(); markNew(); if (LOOK.after) LOOK.after(); if (LESSON.after) LESSON.after(false); }
   function sheetOnly() { save(); sheet.innerHTML = sheetHTML(); }
 
   // ------------------------------------------------------------ events
@@ -3921,6 +3996,7 @@
       case "model": pickModel(v); return;
       case "arenaspend": arenaSpend(); break;
       case "arenadone": ARENA.close(); return;
+      case "arenatrim": S = Object.assign(found.build, { tab: S.tab }); break;
       case "runtag": case "runpay": case "runback": {
         var rg = ARENA.gear(), rid = v.split("|")[0], rt = v.split("|")[1], rw1 = rg && rg.weapons.filter(function (x) { return x.id === rid; })[0];
         tagSaid = "";
@@ -4267,8 +4343,56 @@
     return { build: b, arms: arms, snap: arms ? armedSnapshot(arms) : playSnapshot(), todo: { xp: Math.max(0, xpLeft()), abilities: free, mastery: S.tier >= 4 && !S.mastery ? 1 : 0 } };
   }
   function arenaSave() { if (ARENA.open) ARENA.saved(arenaPack()); }
+  // ---- making or mending a character for the Classic Arena. making is true while that's what this page is for:
+  // every step is open, as for a new character, and what newCheck finds is marked in red on its step and its section
+  var making = false, found = null;
+  function arenaMode(on) {
+    making = on; found = null;
+    root.classList.toggle("kc-new", on);
+    var h = document.querySelector(".ka-top h1"), b = document.querySelector(".ka-top .kl-spend");
+    if (h) h.textContent = on ? "New hero" : "Spend XP";
+    if (b) b.hidden = on;
+  }
+  // before each drawing: a new character's XP, and the limits back on once nothing is over them
+  function recheck() {
+    if (!making) return;
+    S.xpEarned = D.xp.creation; S.adv = null;
+    found = newCheck(S);
+    if (S.override && S.tier === 1 && !found.cut) { S.override = false; normalize(); }
+  }
+  var listed = null; // whether the list of faults is unfolded: on a phone only once it's tapped
+  function newBar() {
+    var l = found.faults, head = l.length === 1 ? "✗ One thing to fix before the arena" : "✗ " + l.length + " things to fix before the arena";
+    if (listed === null) listed = window.matchMedia("(min-width: 45.01em)").matches;
+    return '<div class="kc-newbar' + (l.length ? " kc-bad" : "") + '" role="status"><div>' + (l.length ? "" : "<b>✓ A legal new Tier I character</b>") +
+      (l.length ? "<details" + (listed ? " open" : "") + "><summary>" + head + "</summary><ul>" + l.map(function (f) { return '<li><button type="button"' + attrs("tab", f.tab) + "><b>" + esc(f.step + (f.sec && f.sec !== f.step ? ", " + f.sec : "")) + "</b> " + esc(f.text) + "</button></li>"; }).join("") + "</ul></details>" : "<p>" + esc(found.notes.join(" ") || "Ready for the Classic Arena.") + "</p>") +
+      (l.length && (S.tier > 1 || S.override || S.key.has || S.relicsOther || S.burdens.length) ? '<button type="button" class="kc-btn"' + attrs("arenatrim") + ">Take off what isn't allowed</button>" : "") + "</div>" +
+      '<button type="button" class="kc-btn' + (l.length ? "" : " primary") + '"' + attrs("arenadone") + ">" + (l.length ? "Back to the arena" : "Use this character") + "</button></div>";
+  }
+  // the red marks: a step's number becomes an !, and the section says what's wrong under its heading
+  function markNew() {
+    if (!making) return;
+    var l = found.faults, tabs = {};
+    l.forEach(function (f) { [f.tab].concat(f.also).forEach(function (t) { tabs[t] = 1; }); });
+    [].forEach.call(stepper.querySelectorAll(".kc-step"), function (b) {
+      if (!tabs[b.getAttribute("data-v")]) return;
+      b.classList.add("kc-bad"); b.classList.remove("done"); b.querySelector(".kc-step-n").textContent = "!";
+      b.setAttribute("aria-label", b.title + ": something here isn't allowed");
+    });
+    var bars = root.querySelector(".kc-bars"), fold; bars.innerHTML = newBar(); fold = bars.querySelector("details");
+    if (fold) fold.addEventListener("toggle", function () { listed = fold.open; });
+    [].forEach.call(panel.querySelectorAll(".kc-badsay"), function (x) { x.remove(); });
+    [].forEach.call(panel.querySelectorAll(".kc-sec.kc-bad"), function (x) { x.classList.remove("kc-bad"); });
+    l.forEach(function (f) {
+      var here = f.tab === S.tab, also = f.also.indexOf(S.tab) >= 0; if (!here && !also) return;
+      var sec = here && f.sec && [].filter.call(panel.querySelectorAll(".kc-sec"), function (x) { var h = x.querySelector("h3"); return h && h.textContent === f.sec; })[0], at = sec ? sec.querySelector("header") : panel.querySelector(".kc-phead");
+      if (sec) sec.classList.add("kc-bad");
+      at.insertAdjacentHTML("afterend", '<p class="kc-badsay">✗ ' + esc(f.text) + "</p>");
+    });
+  }
   // level-up mode from the start: XP earned is written down before the Tier can change what it defaults to
   function arenaOpen() {
+    arenaMode(false);
     S.override = false; S.xpEarned = xp().budget; viewTree = null; incoming = null;
     if (!S.adv) S.adv = { base: snapshot(), log: [] };
     takeXp(); gift = null; normalize();
@@ -4320,6 +4444,18 @@
       load: function (build) { S = fromSaved(JSON.parse(JSON.stringify(build))); normalize(); arenaOpen(); return arenaPack(); },
       climb: function () { S.tier = Math.min(5, S.tier + 1); normalize(); return arenaPack(); },
       spend: function () { arenaSpend(); return arenaPack(); },
+      // is this build a legal new character? And the ready-made one with this number?
+      check: function (build) { return newCheck(build); },
+      checkTemplate: function (i) { var own = S; try { S = blank(); applyTemplate(TEMPLATES[i]); S.name = "x"; return newCheck(S); } finally { S = own; } },
+      // open the builder on a new character, or on a copy of one that needs mending
+      make: function (build, tab) {
+        S = build ? fromSaved(JSON.parse(JSON.stringify(build))) : Object.assign(blank(), { born: Date.now() });
+        Object.assign(S, { xpGot: [], adv: null, play: null, tab: tab || "origin" });
+        // what older rules or the story gave for free costs XP here
+        Object.assign(S, { meritStory: 0, respread: false, attrOld: {}, flameOld: [], formGift: "", oldFist: false, oldSwings: false });
+        Object.keys(S.abilities).forEach(function (a) { S.abilities[a].gift = false; });
+        viewTree = null; incoming = null; gift = null; arenaMode(true); render(); window.scrollTo(0, 0);
+      },
       show: function () { S.tab = "trees"; tagged = {}; tagSaid = ""; render(); window.scrollTo(0, 0); },
       // the page around this frame was drawn again: show their weapon or purse here if it changed
       fresh: function () {
