@@ -98,6 +98,42 @@ Lore: [Beasts of the Wheel](../../lore/bestiary.md#in-the-comic-and-its-stories)
 
 Lore: [Districts of Throne](../../lore/places/districts.md#ashton).
 
+### Giant for hire
+
+*Tier I elite, brute.* Def 6, Guard 4, To hit +1, Damage +5, Armor 1, HP 30, Flame 1.
+
+**Attacks.** A roof beam (Smashing).
+
+- *Roof Beam*: a Strike that also pushes the target one band.
+- *Too Big to Move*: it can't be pushed or made Prone.
+- **Signature, Falls Over**: once a fight, when bloodied, it topples: Strike damage at its full Flame to every foe at Close, and everyone hit is Prone.
+
+**Where and who.** Anywhere a wall, a cart or a person needs moving. Hired giants.
+
+**Running it.** Dim, good-natured and paid by the day. It knocks people away from whoever is paying and apologizes as it does. When it's hurt it loses its footing, so don't be underneath.
+
+*The lore says only that giants wander the Wheel and hire out as mercenaries. Its moves are invented for play.*
+
+Lore: [Beasts of the Wheel](../../lore/bestiary.md).
+
+### Rootless wanderer
+
+*Tier I elite, defender.* Def 8, Guard 5, To hit +1, Damage +4, Armor 2, HP 21, Flame 1.
+
+**Attacks.** Fists bound in iron (Unarmed, Smashing).
+
+- *Grasping Root* · Gambit (3 Flame): at Medium, pull the target one band and it is Immobile until the end of its next turn.
+- *Sap*: it clears Poisoned and Bleeding at the start of each of its turns.
+- **Signature, One More Splinter**: once a fight, when it would drop, it stays at 1 HP and clears every status.
+
+**Where and who.** Anywhere in the Wheel. The Rootless.
+
+**Running it.** A splinter of the Great Dark Root, held in shape by iron bands. It's searching for something it can't name, and has decided that somebody here has it. It pulls that person close and won't let go.
+
+*The lore gives the Rootless no powers. Its moves are invented for play.*
+
+Lore: [Peoples](../../lore/peoples.md#servant-races-in-broken-worlds).
+
 ## Old King's Road
 
 ### Market cutpurses
@@ -287,6 +323,25 @@ Lore: [Beasts of the Wheel](../../lore/bestiary.md#from-broken-worlds).
 **Running it.** Runs at the nearest foe. Use the single [Rog](../foes.md#sample-foes) block for a big prize animal.
 
 Lore: [Beasts of the Wheel](../../lore/bestiary.md#in-the-comic-and-its-stories).
+
+### An Undying Lord
+
+*Tier III Legend, defender.* Def 9, Guard 8, To hit +3, Damage +11, Armor 3, HP 17 × player characters (68 for four), Flame 4.
+
+**Attacks.** An executioner's sword (Bladed).
+
+- **Phase 1, Many in One**: *King of the Dead* (it can't be Poisoned, Dazed or pushed), *Tithe* (when a foe within Short drops, it regains HP equal to that foe's Tier × 3).
+- **Phase 2, Bloodied: The Court Is Called**: a mob of 8 bound shades climbs out of the ground at Close to it.
+- **Phase 3, Quarter HP: Every Voice at Once**: its Guard drops by 2 and it gets +2 damage, and anyone who ends their turn at Close takes 3 damage.
+- **Signature, Kneel**: once a fight, every foe within Short is Prone and Weakened until the end of their next turn.
+
+**Where and who.** The Hollows, in the Shades. Undying Lords.
+
+**Running it.** A king of Throne's dead: many shades bound into one corpse so that it can think. It doesn't chase anyone. It calls its court and waits for somebody to drop.
+
+*The lore doesn't say how the Undying Lords fight. Its moves are invented for play.*
+
+Lore: [Peoples](../../lore/peoples.md#the-dead).
 
 ## The Hells
 

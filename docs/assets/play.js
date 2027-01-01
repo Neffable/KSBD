@@ -19341,7 +19341,12 @@
         '<div class="kp-row kp-looksize" role="group" aria-label="Size">' + SIZES.map(function (s) { return b("z", s[0], s[0] === o.z, s[1], "kp-btn kp-sm"); }).join("") + '</div><p class="kp-hint">Models stand on the 3D map, on computers. On the flat map it is a paper cut-out, or a picture in a round icon.</p>';
     }
     // foes who can share another's model: Layla Brimstone is a Gun Witch, a knight's master is a knight, and a satrap dresses in gold like a warlord
-    var SAME = { "layla-brimstone": "gun-witch", "imperial-satrap": "golden-army-warlord", "belligerent-knight-master": "belligerent-knight", warband: "wardevil", "void-drift-devils": "unbound-devil", "thorn-knight-captain": "6-juggernaut-star", "thorn-outrider": "6-juggernaut-star", "thorn-lance": "6-juggernaut-star" };
+    var SAME = { "layla-brimstone": "gun-witch", "imperial-satrap": "golden-army-warlord", "belligerent-knight-master": "belligerent-knight", warband: "wardevil", "void-drift-devils": "unbound-devil", "thorn-knight-captain": "6-juggernaut-star", "thorn-outrider": "6-juggernaut-star", "thorn-lance": "6-juggernaut-star",
+      // and the arena's bosses, until they have their own
+      "an-undying-lord": "shades", "the-god-of-the-lake": "basilisk-of-sanctum", "the-lady-of-itching-snow": "petal-knight-assassin", "lucky-felicia": "mathra", monkey: "saar", "ferlinto-queziz": "gilded-devil-broker",
+      "giant-for-hire": "crimson-lamb-mercenaries", "demi-imp": "wardevil", "rootless-wanderer": "peregrine-knight" };
+    // who is bigger or smaller than the model they borrow
+    var BUILD = { "giant-for-hire": 1.4, "demi-imp": 0.6 };
     [2, 3, 4, 5, 6].forEach(function (T) { SAME["ring-solomon-" + T] = "solomon-david"; }); // the arena's last bout
     Object.keys(FOES).forEach(function (k) { var o = FOES[k].ragged; if (o) SAME[k] = SAME[o] || o; }); // a ragged one looks like the usual one
     // the picture of the model someone wears in 3D when nobody has picked one, or "": by their name, then what they are
@@ -19349,8 +19354,10 @@
       var pair = /^Blue Bellied (Meng)\b/.exec(who), l = [pair ? pair[1].toLowerCase() : String(who).toLowerCase().split(/[\s\d]/)[0], key, SAME[key]].filter(function (m) { return m && m !== "plain" && find(m); });
       return l.length ? src(l[0]) : "";
     }
-    return { ALL: ALL, base: at.replace(/play\.js.*$/, ""), SAME: SAME, worn: worn, clean: clean, pic: pic, name: name, html: html };
+    return { ALL: ALL, base: at.replace(/play\.js.*$/, ""), SAME: SAME, BUILD: BUILD, worn: worn, clean: clean, pic: pic, name: name, html: html };
   })();
+  // what they're dressed as, or the size they are in the model they borrow
+  function sizedOf(u) { return dressOf(u) || { m: "", z: LOOKS.BUILD[u && u.key] || 1 }; }
   function dressOf(u) { return u && (u.dress || G && G.enc && G.enc.looks && u.side === "foe" && has(G.enc.looks, u.key) && G.enc.looks[u.key] || u.def && u.def.dress) || null; }
   root.addEventListener("click", function (ev) {
     var b = ev.target.closest("[data-look]"); if (!b || b.disabled) return;
@@ -19388,7 +19395,7 @@
     return self;
   })();
   // standing figures on the flat map (play-figures.js), in the app only
-  var FIG = APP && window.KSBDFigures ? window.KSBDFigures({ esc: esc, base: LOOKS.base, dress: dressOf, wears: function (u) { return D3.wears(u); },
+  var FIG = APP && window.KSBDFigures ? window.KSBDFigures({ esc: esc, base: LOOKS.base, dress: sizedOf, wears: function (u) { return D3.wears(u); },
     known: function (k) { return LOOKS.ALL.some(function (a) { return a[0] === k; }); }, crest: function (u) { return GAME.icon ? GAME.icon(GAME.crest(u)) : esc(initials(u.name)); },
     changed: function () { zoom.enc = null; UI.followed = null; } }) : { on: false, row: function () { return ""; } };
   var D3 = (function () {
@@ -19479,7 +19486,7 @@
     self.wears = function (u) { var m = (dressOf(u) || { m: "" }).m; return m === "plain" ? [m] : [m, lent(u) || twin(u) || first(u), u.tpl || u.key || u.def && u.def.key || "", LOOKS.SAME[u.tpl || u.key] || ""]; };
     function unit3(u) {
       var c = u.side === "pc" ? DICE.color(u) : "#7d3226", tok = root.querySelector('.kp-board .kp-tok[data-unit="' + u.id + '"]'), has = function (n) { return tok && tok.classList.contains(n); };
-      var dr = dressOf(u) || { m: "", z: 1 }, as = u.kind === "mob" ? "crowd of foes" : u.side === "pc" ? "hero" : "foe";
+      var dr = sizedOf(u), as = u.kind === "mob" ? "crowd of foes" : u.side === "pc" ? "hero" : "foe";
       return { id: u.id, zone: u.pos, side: u.side, up: alt(u), color: c, size: dr.z * (u.kind === "Legend" ? 1.45 : u.kind === "elite" || lent(u) === "jagganoth" ? 1.2 : u.crew ? 0.85 : 1), bodies: u.kind === "mob" ? Math.max(1, u.bodies) : 0, down: !!u.down,
         looks: dr.m === "plain" ? [as] : self.wears(u).concat(as),
         ring: has("kp-askhot") ? "#fff0b0" : has("kp-tgtable") ? u.side === "pc" ? "#58e0cc" : "#ff6a48" : has("kp-act") ? "#ffd77e" : has("kp-sel") ? "#e0523c" : has("kp-ready") ? "#58e0cc" : "" };

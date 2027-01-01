@@ -48,7 +48,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   A.deepEqual(await p.evaluate(() => { const X = KSBDPlay.campaigns.arena, o = { trophies: [], friends: {}, gates: [], heroes: {} }; return [30, 0, -1].map(n => /Doom (\d+)%/.exec(X.guestReady(Object.assign({ doom: n }, o))) || []).map(m => m[1] || ''); }), ['30', '0', '']);
   // every Tier has elites to send, all of that Tier
   const kinds = await p.evaluate(() => { const C = KSBDPlay.campaigns, a = C.run().arena, F = KSBDPlay.foes || {}, out = {}; a.n = 7; const k = C.arena.standing()[0], h = KSBDPlay.heroes[k], was = h.T; for (let T = 1; T < 6; T++) { h.T = T; out[T] = {}; for (let i = 0; i < 60; i++) { a.wave = -1; a.hunt = null; C.arena.ready(); a.doom = 100; C.begin(); out[T][a.hunt.key] = (F[a.hunt.key] || {}).T; } } h.T = was; return out; });
-  if (process.env.V) console.log(JSON.stringify(kinds)); Object.keys(kinds).forEach(T => { const l = Object.keys(kinds[T]); A(l.length > 1 && !l.includes(''), 'Tier ' + T); Object.values(kinds[T]).forEach(t => A.equal(t, Math.max(2, +T))); }); // there are no Tier I elites
+  if (process.env.V) console.log(JSON.stringify(kinds)); Object.keys(kinds).forEach(T => { const l = Object.keys(kinds[T]); A(l.length > 1 && !l.includes(''), 'Tier ' + T); Object.values(kinds[T]).forEach(t => A.equal(t, +T)); });
 
   // the words as a battle starts, and a phone
   const q = await open({ ...devices['iPhone 13'], defaultBrowserType: undefined }, { monk: 'me', cutter: 'ai' }, 'party'); await doom(q, 25); await q.locator('.kpar-doom').waitFor(); A.equal(await q.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false); await q.locator('.kpar-doom').scrollIntoViewIfNeeded(); await shot('doom-phone', q);

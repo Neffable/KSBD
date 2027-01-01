@@ -117,6 +117,14 @@ window.KSBDSpeech = (function () {
     "Jagganoth": ["All things *end.* I am how.", "*More!*"],
     "Gog-Agog": ["It's your *pal!*", "Ooh! Got any more like *that?*"],
     "Thorn Knight captain": ["Lay down your arms. I'll wait.", "So be it."],
+    "Giant for hire": ["Sorry. They paid for the whole *day.*", "Oh no. Oh no, I'm *tipping*."],
+    "Demi-imp": ["Down *here,* you great lump!", "I used to be *HUGE!*"],
+    "Rootless wanderer": ["You have it. I don't know *what.* But you have it.", "Not this one. Not *yet.*"],
+    "Lucky Felicia": ["Nothing in my contract about a *fair* fight.", "Right. Where's the *window?*"],
+    "Monkey": ["Is anybody from the Knights *watching?*", "Tell them about *this* bit!"],
+    "Ferlinto Queziz": ["I've already written how you *lose.*", "*Stop the press!*"],
+    "An Undying Lord": ["We were *kings.* All of us.", "Court is in *session.*"],
+    "The Lady of Itching Snow": ["Sit. Be *still.*", "You are disturbing the *snow.*"],
     "Guild thug": ["You picked the wrong *street.*", "Lucky shot!"]
   };
   function taunt(name, n) { var t = TAUNTS.hasOwnProperty(name) && TAUNTS[name]; return t ? t[n] : ""; }
