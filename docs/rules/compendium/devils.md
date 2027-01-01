@@ -54,6 +54,24 @@ Lore: [Peoples](../../lore/peoples.md#devils-identity-is-a-mask-power-is-losing-
 
 Lore: [Peoples](../../lore/peoples.md#devils-identity-is-a-mask-power-is-losing-names).
 
+### Demi-imp
+
+*Tier I elite, skirmisher.* Def 10, Guard 4, To hit +1, Damage +4, Armor 1, HP 16, Flame 1.
+
+**Attacks.** Claws (Unarmed, Bladed).
+
+- *Underfoot*: once a round, move one band for free before or after attacking.
+- *Sore Loser*: once a round, interrupt, after a foe misses it, Press that foe.
+- **Signature, I Used to Be Huge**: once a fight, when bloodied, it gains 3 Flame and makes a Strike with +1 boon.
+
+**Where and who.** Throne's alleys, looking for a pact. Masked devils.
+
+**Running it.** A red devil that went too long without a pact and shrank. It's on its way to becoming a blue one, and furious about it. It runs between people's legs and bites whoever misses.
+
+*The lore gives demi-imps no powers. Its moves are invented for play.*
+
+Lore: [Peoples](../../lore/peoples.md#devils-in-broken-worlds).
+
 ### Red war devil
 
 *Tier II standard, brute; Devil gang template.* Def 6, Guard 4, To hit +2, Damage +8, Armor 0, HP 33, Flame 1.

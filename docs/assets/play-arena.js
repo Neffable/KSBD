@@ -197,12 +197,13 @@ window.KSBDArena = function (api, camp) {
   // points to spend on foes: a small party gets a smaller share of the extra, but a Lone Hero's grows faster
   // (never less than LONE: room for two foes in the fourth battle)
   function budget(n, p) { return Math.max(p.n === 1 ? LONE[n % ROUND] : 1, p.n + ASK[n % ROUND] * (p.n < 3 ? 2 : p.n + 1) / 5 + (STEP * (roundOf(n) - 1) + LATE * Math.max(0, roundOf(n) - 7)) * (p.n === 1 ? 4 : p.n) / 4); }
-  // the boss: a Legend if the party is up to one, else an elite, else the best single foe there is
+  // the boss: a Legend if the party is up to one, else an elite, else the best single foe there is.
+  // A lone hero can always be sent an elite of their own Tier, which their first two bosses' points don't reach
   function boss(B, p, used) {
     function ok(kinds, loose) {
       return FIGHTS.catalogue().filter(function (k) {
         var f = FOES[k], c = FIGHTS.cost(k, p);
-        return !f.own && !f.pairOf && k !== "face-door" && kinds.indexOf(f.kind) >= 0 && c <= B && f.T >= p.T && f.T <= p.T + 1 && (loose || used.indexOf(k) < 0);
+        return !f.own && !f.pairOf && k !== "face-door" && kinds.indexOf(f.kind) >= 0 && (c <= B || p.n === 1 && f.kind === "elite" && f.T === p.T) && f.T >= p.T && f.T <= p.T + 1 && (loose || used.indexOf(k) < 0);
       });
     }
     var l = [["Legend"], ["elite"], ["Legend", "elite"], ["standard"]].reduce(function (got, k, i) { return got.length ? got : ok(k, i === 2); }, []);

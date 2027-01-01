@@ -157,7 +157,7 @@ window.KSBDIcons = {
    "battle-axe"
   ],
   [
-   "canallan|flinderfish",
+   "canallan|flinderfish|the god of the lake",
    "fish-monster"
   ],
   [
@@ -165,7 +165,7 @@ window.KSBDIcons = {
    "meat-cleaver"
   ],
   [
-   "bound shades|puppeted|hollowed",
+   "bound shades|puppeted|hollowed|an undying lord",
    "shadow-grasp"
   ],
   [
@@ -189,7 +189,7 @@ window.KSBDIcons = {
    "croc-jaws"
   ],
   [
-   "oscar|omun|praman",
+   "oscar|omun|praman|ferlinto",
    "coins"
   ],
   [
@@ -201,7 +201,7 @@ window.KSBDIcons = {
    "crossed-chains"
   ],
   [
-   "silver spike|gun witch|godship|krismayana",
+   "silver spike|gun witch|godship|krismayana|lucky felicia",
    "musket"
   ],
   [
