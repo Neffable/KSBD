@@ -60,5 +60,17 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   p = await open({ ...devices['iPhone 13'], defaultBrowserType: undefined }); await ring(p, { cutter: 'me', monk: 'ai' }, 'party'); await blood(p); await p.locator('.kp-mblood').waitFor(); await shot('offer-phone', p);
   A.equal(await p.locator('.kp-mblood').evaluate(e => e.getBoundingClientRect().bottom <= innerHeight + 1 && e.scrollWidth <= e.clientWidth + 1), true, 'the offer fits a phone'); await pick(p, 'Accept'); await p.waitForFunction(() => KSBDPlay.state().over === 'win'); await p.locator('[data-cmd=setup]').last().click(); await shot('sentence-phone', p);
 
+  // two players: each is asked in turn, and one each is settled by a coin
+  const H = await open({ viewport: { width: 1200, height: 800 } });
+  await H.evaluate(async () => { const K = KSBDPlay, A = K.campaigns.arena; Object.assign(K.ui.setup, { party: { cutter: 'me', monk: 'me' }, mode: 'party', speed: 0, ask: false }); K.ui.screen = 'setup'; await A.start(); });
+  await H.locator('[data-game=tab][data-k=friends]').first().click(); await H.locator('[data-net=open]').first().click(); const url = await H.locator('[data-net=copy]').getAttribute('data-url');
+  const G = await H.context().newPage(); G.setDefaultTimeout(15000); await G.goto(url); await G.locator('.kp-netname').fill('Kay'); await G.locator('[data-net=join]').first().click(); await G.waitForTimeout(800); await G.locator('[data-net=sit]').first().click(); await H.waitForTimeout(600);
+  await H.evaluate(() => { const K = KSBDPlay, C = K.campaigns, a = C.arena.run().arena; a.n = 25; a.wave = 25; a.votes = {}; a.vote = null; a.gates = [{ foes: [['ring-solomon', 1]], hard: false, prize: '', relics: [] }]; a.gate = 0; C.run().scenes[0].fb.foes = [['ring-solomon', 1]]; K.ui.setup.tab = 'fight'; K.render(); });
+  await H.locator('[data-game=tab][data-k=fight]').first().click(); await H.locator('[data-cmd=start]').first().click(); await H.waitForFunction(() => KSBDPlay.state() && KSBDPlay.state().waiting); await G.waitForFunction(() => KSBDPlay.state() && !KSBDPlay.state().over);
+  await blood(H); const pages = [H, G], order = []; let words = ['Accept', 'Refuse'];
+  for (const w of words) { let who; for (let i = 0; i < 100 && !who; i++) { for (const q of pages) if (!order.includes(q) && await q.locator('.kp-mblood .kp-mopt:not([disabled])', { hasText: w }).count()) who = q; if (!who) await H.waitForTimeout(100); } A(who, 'somebody is asked'); order.push(who); await pick(who, w); await H.waitForTimeout(400); }
+  await H.waitForFunction(() => KSBDPlay.state().blood); A.equal(new Set(order).size, 2, 'both were asked');
+  A.match(await H.evaluate(() => KSBDPlay.state().log.map(l => l.html).join('\n')), /1 to accept, 1 to refuse\. It's a tie, and a coin is flipped/);
+
   A.deepEqual(errs, []); console.log('all Solomon David checks passed'); await b.close(); srv.close(); process.exit(0);
 })().catch(e => { console.error(e); process.exit(1); });
