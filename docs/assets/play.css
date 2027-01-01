@@ -1256,6 +1256,10 @@ html.kp-arlock, html.kp-arlock body { overflow: hidden; }
 #ksbd-play .kpar-flag > .kp-btn { align-items: center; width: 100%; min-height: 2.6rem; justify-content: center; justify-items: center; text-align: center; white-space: normal; }
 /* the gates */
 #ksbd-play .kpar-gatesh { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0.2rem 0.8rem; text-align: center; }
+#ksbd-play .kpar-floor { display: inline-flex; align-items: center; gap: 0.7rem; flex: 1 0 100%; justify-content: center; text-align: left; font-size: 0.88rem; line-height: 1.35; }
+#ksbd-play .kpar-floor .kpm-thumb { flex: none; width: 7rem; height: 4.6rem; }
+#ksbd-play .kpar-floor b { color: #f7ecd8; }
+@container (min-width: 56rem) { #ksbd-play .kpar-gatesh { align-items: center; } #ksbd-play .kpar-floor { flex: 0 1 auto; } #ksbd-play .kpar-floor .kpm-thumb { width: 4.8rem; height: 2.8rem; } }
 #ksbd-play .kpar-gatesh h4 { margin: 0; font-size: 1.15rem; color: #f7ecd8; }
 #ksbd-play .kpar-words { flex-basis: 100%; }
 #ksbd-play .kpar-gates { flex: 1 0 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 1fr auto; gap: 0 1.6rem; width: 100%; max-width: 100rem; min-height: 22rem; margin: 0 auto; }
@@ -1278,6 +1282,8 @@ html.kp-arlock, html.kp-arlock body { overflow: hidden; }
 #ksbd-play .kpar-pic img { width: min(15rem, 125%, 27vh); max-width: none; margin: 0 -20%; aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 0.5rem 0.5rem rgba(0, 0, 0, 0.8)); }
 #ksbd-play .kpar-pic .kg-i { margin: 0.6rem 0 1.2rem; font-size: min(7.5rem, 14cqw, 15vh); filter: drop-shadow(0 0.4rem 0.4rem rgba(0, 0, 0, 0.8)); }
 #ksbd-play .kpar-many .kpar-pic .kg-i { font-size: min(5rem, 9cqw); }
+#ksbd-play .kpar-foes.kpar-many { padding-top: min(3.2rem, 3vh); }
+#ksbd-play .kpar-many .kpar-pic img { width: min(12rem, 125%, 16vh); }
 #ksbd-play .kpar-foe > b { line-height: 1.15; color: #fff3df; }
 #ksbd-play .kpar-foe > small { min-height: 1.35em; color: #e4d6c2; }
 #ksbd-play .kpar-ring { background-size: auto, cover; background-position: 0 0, 50% 12%; }

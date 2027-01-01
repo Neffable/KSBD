@@ -128,6 +128,10 @@
     cells(x + y * 0.3, y, 1.3); if (cd < 0.016 && noise(x, y, 0.7) > 0.5) { H -= 0.014; tint(0.12, 0.1, 0.1, 0.8); }
     cells(x, y + x * 0.2, 7); if (ci > 0.88 && cd > 0.4) { H += (cd - 0.4) * 0.07; tint(0.3, 0.28, 0.29, 0.9); }
   }
+  function slag(x, y) { // metal still running: bright where it moves, with a dark skin broken into plates
+    cells(x + (noise(x, y, 1.1) - 0.5) * 0.3, y * 1.3 + (noise(x + 7, y, 1.1) - 0.5) * 0.3, 3.4); var skin = sm(0.1, 0.24, cd) * sm(0.25, 0.5, ci + noise(x, y, 0.9) * 0.4), k = 0.7 + noise(x, y, 5) * 0.5;
+    set(-0.05 + skin * 0.02, mix(1.9, 0.2 * k, skin), mix(0.72, 0.09 * k, skin), mix(0.12, 0.07 * k, skin)); E = (1 - skin) * 0.55;
+  }
   function water(x, y) {
     var a = noise(x, y, 0.9), w = Math.sin((y * 1.0 + (noise(x, y, 1.1) - 0.5) * 0.7 + x * 0.12) * 30), d = noise(x + 30, y + 8, 0.4);
     set(WET, 0.05 + d * 0.05, 0.14 + d * 0.09, 0.17 + d * 0.09); H += w * 0.004;
@@ -147,7 +151,7 @@
   function mist(x, y) { clouds(x, y, [0.25, 0.245, 0.28], [0.5, 0.48, 0.49]); }
   var SELF = 1 / 8192; // marks a point that needs no light (a power of two, so it survives being stored)
   var WET = -0.1, DEEP = -0.42;
-  var GROUND = { straw: straw, stone: stone, cobble: cobble, plank: plankG, tile: tileG, blood: bloodG, mud: mud, ash: ash, water: water, roof: roofG, void: sky, mist: mist };
+  var GROUND = { straw: straw, stone: stone, cobble: cobble, plank: plankG, tile: tileG, blood: bloodG, mud: mud, ash: ash, slag: slag, water: water, roof: roofG, void: sky, mist: mist };
   function isLow(t) { return t === "water" || t === "void" || t === "mist"; }
   // the ground of a zone, on this map
   function groundOf(job, z) {
@@ -469,6 +473,13 @@
   function hand(x, y) { // a dead god's fingers
     return { x: x, y: y, w: 0.76, tall: 0.7, face: function (u, v) { for (var i = 0; i < 4; i++) { var c = -0.25 + i * 0.165 + v * (i - 1.5) * 0.05, h = [0.5, 0.66, 0.62, 0.46][i], q = Math.abs(u - c), w = 0.07; if (v > h - w) { var e = v - h + w; if (q * q + e * e > w * w) continue; } else if (q > w) continue; var k = (u - c < -0.01 ? 1.15 : 0.72) + (noise(u, v, 4) - 0.5) * 0.3, j = Math.abs((v / h * 3) % 1 - 0.5); if (j > 0.46 && v < h * 0.9) k = 0.3; set(0, 0.5 * k, 0.45 * k, 0.42 * k); return true; } return false; } };
   }
+  function finger(x, y) { // one of them, as wide as a tower
+    return { x: x, y: y, w: 0.5, tall: 0.95, face: function (u, v) {
+      u -= Math.sin(v * 2.2) * 0.07; var w = 0.17 - v * 0.03 + 0.014 * Math.sin(v * 15), top = 0.92 - w, e = v - top, a = Math.abs(u); if (e > 0 ? u * u + e * e > w * w : a > w) return false;
+      var k = (u < -0.02 ? 1.15 : 0.85) * (0.85 + noise(u * 2 + x, v + y, 5) * 0.35), nail = u * u / 0.0062 + (v - 0.77) * (v - 0.77) / 0.011; rock(k);
+      if (nail < 1) rock(k * 1.35); else if (nail < 1.3 || [0.25, 0.28, 0.53, 0.56].some(function (q) { return Math.abs(v - q - u * u * 1.5) < 0.006; })) rock(0.3); return true;
+    } };
+  }
   function shrine(x, y) {
     return { x: x, y: y, w: 0.6, tall: 0.6, lit: 0.25, face: function (u, v) {
       var a = Math.abs(u); if (v < 0.09) { rock(v > 0.045 ? 1.1 : 0.8); return a < (v > 0.045 ? 0.24 : 0.29); } if (v < 0.36) { if (a > 0.15 && a < 0.19) { set(0, 0.6, 0.1, 0.06); return true; } if (a < 0.055 && v < 0.24) { set(0, 0.75, 0.55, 0.2); return true; } if (a < 0.15) { set(0, 0.08, 0.05, 0.06); return true; } return false; }
@@ -478,6 +489,14 @@
   function tent(x, y, seed) {
     var c = [[0.55, 0.42, 0.27], [0.42, 0.2, 0.14], [0.3, 0.33, 0.3]][seed % 3];
     return { x: x, y: y, w: 0.6, tall: 0.42, face: function (u, v) { var a = Math.abs(u), w = 0.28 * (1 - v / 0.36) + 0.012; if (v > 0.36) { wood(0.6); return a < 0.008; } if (a > w) return false; if (a < w * 0.3 && v < 0.26) { set(0, 0.06, 0.04, 0.04); return true; } var k = u < 0 ? 1.12 : 0.7; if (noise(u * 0.5 + seed, v * 0.6, 6) > 0.62) k *= 0.7; set(0, c[0] * k, c[1] * k, c[2] * k); return true; } };
+  }
+  function banner(x, y, seed) { // a pole with a long cloth on it
+    var c = ROBES[[0, 2, 4, 3][seed % 4]], c2 = [0.62, 0.43, 0.16];
+    return { x: x, y: y, w: 0.24, tall: 0.62, face: function (u, v) {
+      if (Math.abs(u + 0.085) < 0.012) { wood(0.8); return true; } if (v > 0.57 && v < 0.59 && u > -0.11 && u < 0.11) { wood(0.9); return true; }
+      if (u < -0.07 || u > 0.1 || v > 0.57 || v < 0.17 + Math.abs(u - 0.015) * 0.7) return false;
+      var e = Math.min(u + 0.07, 0.1 - u), k = 1.25 + Math.sin(u * 40 + v * 9 + seed) * 0.2, q = e < 0.016 || Math.abs(Math.hypot(u - 0.015, v - 0.42) - 0.035) < 0.011 ? c2 : c; set(0, q[0] * k, q[1] * k, q[2] * k); return true;
+    } };
   }
   // a rough triangle of shade behind a standing thing, so it sits on the ground
   function shade(x, y, r) { return decal(x + r * 0.5, y + r * 0.35, r * 1.2, function (dx, dy) { var d = dx * dx / (r * r) + dy * dy / (r * r * 0.22); if (d < 1) { var k = 0.42 + 0.5 * sm(0.6, 1, d); R *= k; V *= k; B *= k; } }); }
@@ -514,6 +533,7 @@
       else if (p === "tree") { stand(tree(x - 0.24, y + 0.16, seed), 0.14); stand(tree(x + 0.25, y + 0.27, seed + 5), 0.14); }
       else if (p === "tent") { stand(tent(x + 0.21, y + 0.27, seed), 0.24); stand(tent(x - 0.29, y + 0.12, seed + 1), 0.22); }
       else if (p === "shrine") stand(shrine(x + 0.2, y + 0.28), 0.24);
+      else if (p === "hand" && /finger/i.test(n)) stand(finger(x + 0.05, y - 0.02), 0.24);
       else if (p === "hand") stand(hand(x + 0.06, y + 0.05), 0.3);
       else if (p === "face") add(pillar(z, x + 0.24, y + 0.2, 0.12, 0.5));
       else if (p === "edge") { if (out0) { var e0 = Math.abs(out0[0]) > Math.abs(out0[1]) ? [out0[0] > 0 ? 1 : -1, 0] : [0, out0[1] > 0 ? 1 : -1]; for (var q = -1; q < 2; q++) add([barrel(x + e0[0] * 0.38 - e0[1] * q * 0.3, y + e0[1] * 0.38 + e0[0] * q * 0.26, 0.035, 0.15)]); } }
@@ -524,7 +544,8 @@
       // cover and rough ground with no drawing of its own
       if (cov) {
         if (/fountain/i.test(n)) add(fountain(x + 0.17, y + 0.2, 0.25));
-        else if (/hand|palm|wrist/i.test(n)) add([boulder(x + 0.22, y + 0.2, 0.19, seed, [0.5, 0.45, 0.42]), boulder(x - 0.28, y + 0.2, 0.13, seed + 4, [0.5, 0.45, 0.42])]);
+        else if (/banner/i.test(n)) [[-0.3, 0.16], [0.02, 0.27], [0.32, 0.18]].forEach(function (q, k) { stand(banner(x + q[0], y + q[1], seed + k), 0.09); });
+        else if (/hand|palm|wrist|knuckle/i.test(n)) add([boulder(x + 0.22, y + 0.2, 0.19, seed, [0.5, 0.45, 0.42]), boulder(x - 0.28, y + 0.2, 0.13, seed + 4, [0.5, 0.45, 0.42])]);
         else if (/wall/i.test(n)) add([block(x + 0.02, y + 0.27, 0.8, 0.1, 0.22, 0, function (u, v) { slabs(u + x, v * 0.5 + y, 0.16, 0.2); H = 0; return -0.1 * noise(u + x, 1, 2.4); })]);
         else if (cov.grade === "heavy" || /rack|counter|bench/i.test(n)) add([block(x, y + 0.29, 0.62, 0.13, 0.27, 0, function (u, v, e) { wood(e < 0.02 ? 1.2 : 0.7); if (e > 0.02) { cells(u + x, v + y, 12); set(0, 0.12 + ci * 0.25, 0.14 + ci * 0.1, 0.1); return cd * 0.05; } }), crate(x - 0.35, y + 0.1, 0.14, 0.2, seed)]);
         else if (z.t === "plank") add([block(x - 0.3, y + 0.16, 0.16, 0.26, 0.14, 0, function (u, v, e) { set(0, 0.5, 0.09, 0.08); if (e < 0.02) wood(1); }), block(x + 0.3, y + 0.16, 0.16, 0.26, 0.14, 0, function (u, v, e) { set(0, 0.5, 0.09, 0.08); if (e < 0.02) wood(1); })]);
@@ -559,6 +580,7 @@
     var out = [];
     job.zones.forEach(function (z) {
       if (burning(z)) out.push({ x: z.x, y: z.y + 0.06, z: 0.3, r: 1, g: 0.47, b: 0.14, s: 1.05 });
+      if (z.t === "slag") out.push({ x: z.x, y: z.y, z: 0.25, r: 1, g: 0.45, b: 0.12, s: 0.7 });
       if (z.prop === "lamp") out.push({ x: z.x + 0.33, y: z.y + 0.2, z: 0.42, r: 1, g: 0.68, b: 0.3, s: 0.8 });
       if (z.prop === "door" && alone(job, z)) out.push({ x: z.x + 0.24, y: z.y + 0.2, z: 0.3, r: 1, g: 0.72, b: 0.32, s: 0.6 });
     });
