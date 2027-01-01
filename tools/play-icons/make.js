@@ -32,9 +32,9 @@ const HUE = {
 };
 // foes: the first pattern found at the start of a word in the name, then their role
 const FOE = [
-  ['king\\b|satrap|emperor|solomon', 'crown'], ['axe gang', 'battle-axe'], ['canallan|flinderfish', 'fish-monster'], ['butchers?|flayer', 'meat-cleaver'], ['bound shades|puppeted|hollowed', 'shadow-grasp'], ['gutternight|gutlicker', 'poison-bottle'],
-  ['gossip dog|old dewclaw', 'hound'], ['sweetie|incubus', 'imp-laugh'], ['bruiser|kill boss|badstar|devil|imp\\b|pit champion|blue bellied', 'devil-mask'], ['rog\\b', 'croc-jaws'], ['oscar|omun|praman', 'coins'], ['market cutpurses|prison of air', 'robber-mask'],
-  ['chain-blade|void-drift', 'crossed-chains'], ['silver spike|gun witch|godship|krismayana', 'musket'], ['black cat|androsphinx', 'lion'], ['white crest|tarry|peregrine|verdant', 'eagle-head'], ['skull-elephant|pale beast', 'elephant-head'],
+  ['king\\b|satrap|emperor|solomon', 'crown'], ['axe gang', 'battle-axe'], ['canallan|flinderfish|the god of the lake', 'fish-monster'], ['butchers?|flayer', 'meat-cleaver'], ['bound shades|puppeted|hollowed|an undying lord', 'shadow-grasp'], ['gutternight|gutlicker', 'poison-bottle'],
+  ['gossip dog|old dewclaw', 'hound'], ['sweetie|incubus', 'imp-laugh'], ['bruiser|kill boss|badstar|devil|imp\\b|pit champion|blue bellied', 'devil-mask'], ['rog\\b', 'croc-jaws'], ['oscar|omun|praman|ferlinto', 'coins'], ['market cutpurses|prison of air', 'robber-mask'],
+  ['chain-blade|void-drift', 'crossed-chains'], ['silver spike|gun witch|godship|krismayana|lucky felicia', 'musket'], ['black cat|androsphinx', 'lion'], ['white crest|tarry|peregrine|verdant', 'eagle-head'], ['skull-elephant|pale beast', 'elephant-head'],
   ['bone worms|swallower|puppet wasp', 'sand-snake'], ['halitoad', 'frog'], ['the widow|infinite mother', 'spider-mask'], ['gossilob|gog-agog|mimic|face door|kiine', 'duality-mask'], ['basilisk|ssyleth', 'snake'], ['monkey', 'monkey'],
   ['judge|concordant', 'scales'], ['root|petal|thorn|23 liminal', 'thorny-vine'], ['guild attack angel|10 vigilant|6 juggernaut|2 michael|herald|celestial|dragon knight|000001', 'angel-wings'], ['inquisitor|eye\\b|mind jacker', 'all-seeing-eye'], ['gun witch|blade witch|elemvy|eris', 'pointy-hat'],
   ['low-number|priest|twenty five', 'monk-face'], ['city of knives|sword|duelist', 'sword-clash'], ['mottom|incubus', 'crowned-heart'], ['mammon|clerk|hunger ledger', 'coins'], ['jagganoth|yemmod', 'horned-skull'], ['imperial|golden army|clerk|belligerent|ring of', 'visored-helm'],
