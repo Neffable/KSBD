@@ -13,7 +13,10 @@ const EMOJI = {
   '💨': 'wind-slap', '🌙': 'crescent-blade', '🔪': 'sword-brandish', '🧘': 'meditation', '➰': 'bowen-knot', '🦵': 'bleeding-wound', '🌫': 'fog', '👤': 'cloak-dagger', '👥': 'two-shadows',
   '🏃': 'sprint', '⏩': 'wingfoot', '🔰': 'vibrating-shield', '⏳': 'hourglass', '🕯': 'candle-flame', '🏹': 'bow-arrow', '🤝': 'shaking-hands', '💧': 'droplets', '⛓': 'breaking-chain', '🌟': 'justice-star',
   '🔓': 'drop-weapon', '🪝': 'meat-hook', '🔼': 'feathered-wing', '🔽': 'feather', '🧲': 'magnet', '🪨': 'rock', '🪞': 'mirror-mirror', '🤲': 'healing', '📜': 'scroll-quill', '💎': 'gems', '💰': 'open-treasure-chest', '🔄': 'yin-yang', '🕊': 'dove', '🤚': 'hand',
-  '🌬': 'fluffy-wing', '🩸': 'drop', '🎲': 'perspective-dice-six-faces-random', '✚': 'healing-shield', '👣': 'footsteps', '⚙': 'cog', '⏱': 'hourglass', '✨': 'sparkles', '🔊': 'speaker', '🔇': 'speaker-off'
+  '🌬': 'fluffy-wing', '🩸': 'drop', '🎲': 'perspective-dice-six-faces-random', '✚': 'healing-shield', '👣': 'footsteps', '⚙': 'cog', '⏱': 'hourglass', '✨': 'sparkles', '🔊': 'speaker', '🔇': 'speaker-off',
+  // what's in a bag, and the one-use items (ICON in play-items.js)
+  '🎒': 'knapsack', '🔫': 'musket', '🦺': 'breastplate', '🧪': 'poison-bottle', '🍵': 'teapot-leaves', '🎇': 'powder', '💣': 'unlit-bomb', '🍶': 'sake-bottle', '🦪': 'oyster-pearl', '🎎': 'paper-crane', '🧂': 'powder-bag', '🏯': 'guarded-tower', '🩹': 'bandage-roll',
+  '🏺': 'fire-bottle', '🕸': 'fishing-net', '🥚': 'big-egg', '📌': 'nails', '🍪': 'cookie', '🤬': 'folded-paper', '🔮': 'marbles', '🤐': 'bottled-shadow', '👉': 'pointing', '🪢': 'knot', '🪙': 'two-coins', '🥛': 'round-bottom-flask', '🍷': 'wine-glass', '🥃': 'brandy-bottle'
 };
 // scene features, swapped only inside their own chips
 const FEAT = { '▄': 'kg-low-wall', '▣': 'stone-wall', '■': 'defensive-wall', '▲': 'mountaintop', '≈': 'swamp', '✕': 'spikes', '◐': 'fog', '✸': 'fire', '⤓': 'falling', '≋': 'big-wave' };

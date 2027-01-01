@@ -88,6 +88,18 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   A.equal(await others(0, 4), 2); A.equal(await others(4, 5), 4); A.equal(await others(4, 3), 3);
   await c.evaluate(s => { localStorage['ksbd-creator-v1'] = s; }, sheet0); await c.close(); await p.bringToFront();
 
+  // ---- the bag's three places for the next fight: a fourth item waits, and there's no Bring button until one is left behind
+  const three0 = await p.evaluate(() => { const P = KSBDPlay.ui.setup.packs, was = JSON.stringify(P); P.cutter = { items: ['Blade poison', 'Thunder egg', 'Fire dust', 'Bottled silence', "Pilgrim's wraps"].map((of, i) => ({ id: 'iu' + i, k: 'use', of, n: '' })) }; KSBDPlay.ui.bag = 'cutter'; KSBDPlay._t.render(); return was; });
+  const going = () => p.evaluate(() => [...document.querySelectorAll('.kpb-going > *')].map(x => x.matches('.kpb-empty') ? '' : x.querySelector('b').textContent)), says = i => p.evaluate(i => { const e = document.querySelector('.kpb-acts [data-bag=stay][data-id="iu' + i + '"]'); return e && e.textContent; }, i);
+  A.deepEqual(await going(), ['Blade poison', 'Thunder egg', 'Fire dust']); A.equal(await says(3), null); A.equal(await says(0), 'Leave in the bag'); A.equal(await says(4), null);
+  await tap('[data-bag=stay][data-id=iu0]'); A.deepEqual(await going(), ['Thunder egg', 'Fire dust', 'Bottled silence']); A.equal(await says(0), null); await tap('[data-bag=stay][data-id=iu3]'); A.deepEqual(await going(), ['Thunder egg', 'Fire dust', '']); A.equal(await says(0), 'Bring to the fight');
+  await tap('[data-bag=stay][data-id=iu0]'); A.deepEqual(await going(), ['Blade poison', 'Thunder egg', 'Fire dust']); await shot('places');
+  await tap('[data-bag=drop][data-id=iu1]'); A.equal((await pack('cutter')).items.length, 5); await tap('[data-bag=drop][data-id=iu1]'); A.equal((await pack('cutter')).items.length, 4); // thrown away at the second tap
+  // the arena has no party's list, so nothing can be given to it there
+  const list = () => p.evaluate(() => [...document.querySelectorAll('.kpb-give option')].some(o => o.value === 'party')), camp = c => p.evaluate(c => { const X = KSBDPlay, was = X.ui.setup.camp; X.ui.setup.camp = c; const h = X.bag.html(); X.ui.setup.camp = was; return /value="party"/.test(h); }, c);
+  A.equal(await list(), false); A.equal(await camp({ bag: [] }), true); A.equal(await camp({ bag: [], arena: { heroes: {} } }), false);
+  await p.evaluate(w => { KSBDPlay.ui.setup.packs = JSON.parse(w); KSBDPlay.ui.bag = null; KSBDPlay.bag.regear(); KSBDPlay._t.saveSetup(); KSBDPlay._t.render(); }, three0);
+
   // ---- into a fight: the relic is on, its power has a tile or works by itself, and the items have tiles
   for (const it of ['Blade poison', 'Smoke pellet', 'Wine of Lam', 'Black powder charge']) await op({ op: 'award', what: 'item', to: 'cutter', item: 'use:' + it });
   A.equal(await p.evaluate(() => KSBDPlay.bag.packOf('cutter').items.filter(x => x.k === 'use').length), 4);

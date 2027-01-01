@@ -386,7 +386,7 @@ window.KSBDItems = function (api) {
   }
 
   // ------------------------------------------------------------ changing things
-  function camp() { return NET.guest ? !!far.camp : !!UI.setup.camp; }
+  function camp() { return NET.guest ? !!far.camp : !!UI.setup.camp && !UI.setup.camp.arena; } // is there a party's list? The arena has nowhere to show one
   function inFight() { var G = api.state(); return !!(G && !G.over && UI.screen === "play" && !TUT.on); }
   function team() { return Object.keys(UI.setup.party).filter(function (k) { return UI.setup.party[k] && UI.setup.party[k] !== "off" && HEROES[k]; }); }
   // a lost fight can be played again from before it: what changes now has to change there too
@@ -878,15 +878,28 @@ window.KSBDItems = function (api) {
   // the button beside a hero
   function pill(k) { var n = count(k), x = left(k); return b('data-bag="open" data-k="' + esc(k) + '" aria-label="' + esc(BASE[k].name) + "'s bag" + '"', "Bag" + (n ? " (" + n + ")" : "") + (x > 0 ? " · " + x + " XP" : ""), "kpb-open"); }
   function awardBtn() { return b('data-bag="award"', "Award XP or an item"); }
-  function itemRow(k, p, it, mates) {
-    var id = 'data-k="' + esc(k) + '" data-id="' + it.id + '"', worn = p.on.indexOf(it.id) >= 0, s = slotOf(it), r = it.k === "relic" && entry(it), nm = esc(nameOf(it)), go = brought(k, p).some(function (x) { return x.id === it.id; });
-    var verb = it.k === "relic" ? ["Attune", "End attunement"] : s === "weapon" ? ["Wield", "Put away"] : ["Wear", "Take off"];
-    var text = it.k === "use" ? entry(it).text : it.k === "relic" ? r.item.charAt(0).toUpperCase() + r.item.slice(1) : it.k === "wonder" ? wonderText(it) : gearText(gearOf(it));
-    var out = '<div class="kp-tool kpb-item"><div><b>' + nm + "</b>" + (it.n && it.k !== "thing" ? ' <span class="kp-hint">' + esc(it.k === "armour" ? it.of + " armour" : it.of) + "</span>" : "") + (worn ? ' <span class="kp-pill kp-good">' + (it.k === "relic" ? "Attuned" + (s === "weapon" ? p.off === it.id ? ", other hand" : ", main weapon" : "") : "In use") + "</span>" : it.k === "use" && go ? ' <span class="kp-pill kp-good">In hand</span>' : "") + "</div>" + (text ? '<p class="kp-hint">' + esc(text) + (/[.!?]$/.test(text) ? "" : ".") + "</p>" : "");
-    if (it.spell) out += '<label class="kpb-lab">Its spell <select data-bagin="spell" ' + id + ">" + SPELLS.map(function (x) { return opt(x.name, x.name, x.name === it.spell); }).join("") + "</select></label>";
-    out += '<div class="kp-row">' + (drinkable(it) ? b('data-bag="take" ' + id, swallowed(it.of) ? "Take it" : "Use it") : "") + (it.k === "use" && !entry(it).out ? b('data-bag="stay" ' + id, p.stay.indexOf(it.id) >= 0 ? "Bring it" : "Leave it behind") : "") +
-      (s && it.k !== "shield" ? b('data-bag="' + (worn ? "off" : "on") + '" ' + id, verb[worn ? 1 : 0], worn ? "" : "kp-main") + (sideArm(it) ? worn && p.off === it.id ? b('data-bag="on" ' + id, "Make it the main weapon") : b('data-bag="hand" ' + id, "Hold in the other hand") : "") : "") +
-      ((mates.length ? '<select class="kpb-give" data-bagin="give" ' + id + ' aria-label="Give ' + nm + ' to">' + opt("", "Give to…", true) + opts(mates) + "</select>" : "") + b('data-bag="drop" ' + id + ' aria-label="Throw away ' + nm + '"', UI.bagSure === it.id ? "Throw it away?" : "✕", UI.bagSure === it.id ? "kpf-sure" : "")) + "</div>";
+  // a picture for a thing: the app draws its own icon in place of each of these (tools/play-icons/make.js)
+  function armPic(g) { return (g.kinds || []).indexOf("Unarmed") >= 0 ? "✊" : g.tags.indexOf("Gun") >= 0 ? "🔫" : g.ranged ? "🏹" : "🗡"; }
+  function picOf(it) { var g = gearOf(it); return it.k === "use" ? ICON[it.of] || "🎒" : it.k === "wonder" ? "✨" : !g ? "🎒" : g.slot === "weapon" ? armPic(g) : g.slot === "armour" ? "🦺" : g.slot === "shield" ? "🛡" : "💎"; }
+  function pic(e) { return '<span class="kpb-pic" aria-hidden="true">' + e + "</span>"; }
+  function tag(t, on) { return '<span class="kp-pill' + (on ? " kp-good" : "") + '">' + esc(t) + "</span>"; }
+  function stop(t) { return t + (/[.!?]$/.test(t) ? "" : "."); }
+  // one thing in the bag. full: all three places in the next fight are taken
+  function itemRow(k, p, it, mates, full) {
+    var id = 'data-k="' + esc(k) + '" data-id="' + it.id + '"', worn = p.on.indexOf(it.id) >= 0, s = slotOf(it), r = it.k === "relic" && entry(it), nm = esc(nameOf(it)), go = brought(k, p).some(function (x) { return x.id === it.id; }), fights = it.k === "use" && !entry(it).out;
+    var h = HEROES[k], off = (h.off || {}).id === it.id, verb = it.k === "relic" ? ["Attune", "End attunement"] : s === "weapon" ? ["Wield", "Put away"] : ["Wear", "Take off"];
+    var text = it.k === "use" ? entry(it).text : it.k === "relic" ? r.item.charAt(0).toUpperCase() + r.item.slice(1) : it.k === "wonder" ? wonderText(it) : s === "armour" && !it.n ? "" : gearText(gearOf(it)), tags = [];
+    if (worn && it.k === "relic") tags.push("Attuned");
+    if (off && s) tags.push("In the other hand"); else if (worn && s !== "held") tags.push(s === "weapon" ? "Main weapon" : "Wearing it");
+    var does = (drinkable(it) ? b('data-bag="take" ' + id, swallowed(it.of) ? "Take it now" : "Use it now") : "") +
+      (fights ? go ? b('data-bag="stay" ' + id, "Leave in the bag") : full ? "" : b('data-bag="stay" ' + id, "Bring to the fight", "kp-main") : "") +
+      (s && it.k !== "shield" && !(off && it.k === "weapon") ? b('data-bag="' + (worn ? "off" : "on") + '" ' + id, verb[worn ? 1 : 0], worn ? "" : "kp-main") : "") +
+      (sideArm(it) ? worn && p.off === it.id ? b('data-bag="on" ' + id, "Make it the main weapon") : b('data-bag="hand" ' + id, "Hold in the other hand")
+        : off && it.k === "weapon" ? b('data-bag="on" ' + id, "Make it the main weapon") : !off && s && h.off.k !== "full" && (h.offs || []).some(function (o) { return o.id === it.id; }) ? b('data-bag="hand" ' + id, "Hold in the other hand") : "");
+    var out = '<div class="kpb-item' + (go || tags.length ? " kpb-in" : "") + '">' + pic(picOf(it)) + '<div class="kpb-what"><b>' + nm + "</b>" + (it.n && it.k !== "thing" ? ' <span class="kp-hint">' + esc(it.k === "armour" ? it.of + " armour" : it.of) + "</span>" : "") + tags.map(function (t) { return " " + tag(t, true); }).join("") + (text ? '<p class="kp-hint">' + esc(stop(text)) + "</p>" : "") +
+      (it.spell ? '<label class="kpb-lab">Its spell <select data-bagin="spell" ' + id + ">" + SPELLS.map(function (x) { return opt(x.name, x.name, x.name === it.spell); }).join("") + "</select></label>" : "") + "</div>";
+    out += '<div class="kp-row kpb-acts">' + does + (mates.length ? '<select class="kpb-give" data-bagin="give" ' + id + ' aria-label="Give ' + nm + ' to">' + opt("", "Give to…", true) + opts(mates) + "</select>" : "") +
+      b('data-bag="drop" ' + id + ' aria-label="Throw away ' + nm + (UI.bagSure === it.id ? " for good" : "") + '"', UI.bagSure === it.id ? "Throw away for good?" : "Throw away", UI.bagSure === it.id ? "kpf-sure" : "kpb-toss") + "</div>";
     if (r && worn) out += relicHtml(k, p, it, r, id);
     return out + "</div>";
   }
@@ -894,26 +907,55 @@ window.KSBDItems = function (api) {
     var h = BASE[k], names = p.woke[it.id] || [], live = awake(h, r, names), res = resonance(h, r), m = D.materials[r.material], gift = giftOf(r, names);
     return '<div class="kpb-relic"><p class="kp-hint">' + esc(r.material) + (m ? ": " + esc(m.trait) + "." : ".") + (res === "yes" ? " It knows " + esc(h.name) + ", so its Resonant lines work." : res === "no" ? " It fights " + esc(h.name) + ": no power above Tier II." : "") + (gift ? "" : " <b>One Tier I power is free.</b>") + "</p>" +
       r.powers.map(function (q) {
+        if (q.tier > (h.T || 1) && names.indexOf(q.name) < 0) return "";
         var on = names.indexOf(q.name) >= 0, why = on ? "" : lock(k, r, names, q), c = on ? 0 : worth(r, names.concat(q.name)) - worth(r, names), lv = api.level(idOf(r, q.name));
         return '<div class="kpb-pow' + (on ? " kp-on" : "") + '"><div><b>' + esc(q.name) + '</b> <span class="kp-hint">Tier ' + ROMAN[q.tier] + " " + esc(q.type) + (q.slot && q.slot !== "Interrupt" ? " · " + esc(q.slot) : "") + (q.cost ? " · " + q.cost + " Flame" : "") + (lv ? "" : " · by hand") + '</span></div><p class="kp-hint">' + esc(q.text) + "</p>" +
           (on ? b('data-bag="sleep" ' + id + ' data-n="' + esc(q.name) + '"', q.name === gift ? "Awake (free). Put back" : "Awake. Put back for " + price(q) + " XP") + (live.indexOf(q.name) < 0 ? ' <span class="kp-bad">Not working at this Tier</span>' : "")
             : why ? '<span class="kp-hint"><b>' + esc(why) + ".</b></span>" : b('data-bag="wake" ' + id + ' data-n="' + esc(q.name) + '"', c ? "Awaken for " + c + " XP" : "Awaken for free", "kp-main")) + "</div>";
-      }).join("") + "</div>";
+      }).join("") + laterHtml(r.powers.filter(function (q) { return q.tier > (h.T || 1) && names.indexOf(q.name) < 0; })) + "</div>";
+  }
+  // the powers their Tier is too low for, folded away
+  function laterHtml(l) {
+    return !l.length ? "" : '<details class="kpb-later"><summary class="kpb-sum">' + many(l.length, "more power") + " at a higher Tier</summary>" + l.map(function (q) { return "<p><b>" + esc(q.name) + '</b> <span class="kp-hint">Tier ' + ROMAN[q.tier] + " " + esc(q.type) + "<br>" + esc(q.text) + "</span></p>"; }).join("") + "</details>";
+  }
+  // who it belongs to: their face, and the XP they could spend
+  function headHtml(k, h) {
+    var x = left(k), face = api.look(h.name, h.base || k, h.model), crest = api.crestOf(h, k), hue = (window.KSBDIcons || {}).hue || {};
+    var how = BASE[k].arena ? "Spend it on the arena's screen, or on a relic's powers here." : h.custom ? "Spend it in the " + (NET.guest || BASE[k].net ? "character creator" : '<a href="' + esc(api.creator) + '">character creator</a>') + ", or on a relic's powers here." : "Spend it on a relic's powers.";
+    return '<header class="kpb-head"><span class="kpb-face"' + (hue[h.disc] ? ' style="--d:' + hue[h.disc] + '"' : "") + ' aria-hidden="true">' + (face ? '<img src="' + esc(face) + '" alt="">' : crest || esc(h.name.charAt(0))) + "</span><div><h3>" + esc(h.name) + "'s bag</h3>" + '<p class="kp-hint"><b class="kpb-xp">' + x + " XP to spend</b>" + (x > 0 ? " " + how : "") + "</p></div></header>";
+  }
+  // what's in each hand and what they wear, then the numbers that come of it
+  function wornHtml(k, p, h) {
+    var w = handed(h), arm = p.on.map(function (id) { return byId(p, id); }).filter(function (it) { return slotOf(it) === "armour"; })[0], o = gripped(h).off, rest = w ? w.rest : "";
+    var hold = (h.offs || []).map(function (q) { return [q.id, q.k === "empty" ? "Nothing" : q.k === "full" ? "Your Two-handed weapon" : offText(q)]; }), pick = hold.length > 1 && o.k !== "full";
+    function tile(e, where, name, more, none) { return '<div class="kpb-slot' + (none ? " kpb-none" : "") + '">' + pic(e) + "<div><small>" + where + "</small><b>" + name + "</b>" + (more ? '<span class="kp-hint">' + esc(more) + "</span>" : "") + "</div></div>"; }
+    if (w) rest = (arm ? rest.replace(nameOf(arm) + " (" + gearOf(arm).weight.toLowerCase() + " armour)", "") : rest.replace(ARM, "")).replace(/^[\s,.;]+/, "").trim();
+    var free = o.k === "empty" ? "One-use items don't cost your free move" : o.k === "shield" ? "+1 Defense" : o.k === "relic" ? "Its powers work while you hold it" : "";
+    return '<section class="kpb-worn"><h4>In hand and worn</h4><div class="kpb-slots">' +
+      (w ? tile(armPic({ kinds: h.kinds || (/^(fists|bare hands)/i.test(w.name) ? ["Unarmed"] : []), tags: w.tags, ranged: w.ranged }), "Main weapon", esc(w.name), [w.size + (w.ranged ? ", ranged" : "")].concat(w.tags).join(", ")) : tile("🗡", "Gear", esc(h.gear || "Nothing"), "")) +
+      (o.k === "full" ? tile("🤲", "Other hand", "On the weapon too", "It takes both hands") : tile(o.k === "empty" ? "🤚" : o.k === "shield" ? "🛡" : o.k === "relic" ? "💎" : armPic({ kinds: o.kinds, tags: o.tags, ranged: w && w.ranged }), "Other hand", pick ? '<select data-bagin="hand" data-k="' + esc(k) + '" aria-label="In the other hand">' + opts(hold, o.id) + "</select>" : esc(offText(o) || "Empty"), free, o.k === "empty")) +
+      (w ? tile("🦺", "Armour", esc(arm ? nameOf(arm) : w.weight === "None" ? "None" : w.weight + " armour"), arm && nameOf(arm) !== w.weight + " armour" ? w.weight + " armour" : "", !arm && w.weight === "None") : "") + "</div>" +
+      (rest ? '<p class="kp-hint">' + esc(stop(rest)) + "</p>" : "") +
+      '<dl class="kpb-nums">' + [["HP", h.HP], ["Defense", h.Def], ["Guard", h.guard], ["Armor", h.armor], ["Damage bonus", "+" + h.edge], ["Flame at start", h.F]].map(function (n) { return "<div><dt>" + n[0] + "</dt><dd>" + n[1] + "</dd></div>"; }).join("") + "</dl>" +
+      (h.slow ? '<p class="kp-hint">Too many relics: no Flame on the first turn.</p>' : "") + "</section>";
   }
   function bagHtml(k) {
-    var p = packOf(k), h = HEROES[k], x = left(k), other = (gripped(h).offs || []).map(function (o) { return [o.id, o.k === "empty" ? "Nothing (items are free to use)" : o.k === "full" ? "Your Two-handed weapon" : offText(o)]; }), list = p.items, mates = (NET.guest ? far.team || [] : team().map(function (q) { return [q, HEROES[q].name]; })).filter(function (q) { return q[0] !== k; }).concat(camp() ? [["party", "The party's list"]] : []);
-    function rows(fn) { return list.filter(fn).map(function (it) { return itemRow(k, p, it, mates); }).join(""); }
-    var gear = rows(slotOf), things = rows(function (it) { return it.k === "thing" || it.k === "wonder"; }), uses = useItems(p).map(function (it) { return itemRow(k, p, it, mates); }).join(""), n = brought(k, p).length;
-    return "<h3>" + esc(h.name) + "'s bag</h3>" + (said ? '<p class="kpf-warn" role="status">' + esc(said) + "</p>" : "") +
-      "<p><b>" + x + " XP to spend.</b> " + (h.custom ? "XP from the game master goes onto their sheet in the " + (NET.guest || BASE[k].net ? "character creator" : '<a href="' + esc(api.creator) + '">character creator</a>') + ". A relic's powers can be paid for here." : "A quick-start hero can spend it on a relic's powers.") + "</p>" +
-      '<p class="kp-hint">' + esc(gearSays(h)) + "<br>Damage bonus +" + h.edge + ", Guard " + h.guard + ", Defense " + h.Def + ", Armor " + h.armor + ", HP " + h.HP + ", starting Flame " + h.F + (h.slow ? " and none on the first turn (too many relics)" : "") + ".</p>" +
+    var p = packOf(k), h = HEROES[k], list = p.items, mates = (NET.guest ? far.team || [] : team().map(function (q) { return [q, HEROES[q].name]; })).filter(function (q) { return q[0] !== k; }).concat(camp() ? [["party", "The party's list"]] : []);
+    var go = brought(k, p), full = go.length >= BRING, uses = useItems(p), none = "";
+    function rows(l) { return l.map(function (it) { return itemRow(k, p, it, mates, full); }).join(""); }
+    function group(title, l, hint) { return l.length ? "<h4>" + title + "</h4>" + (hint ? '<p class="kp-hint">' + hint + "</p>" : "") + '<div class="kpb-list">' + rows(l) + "</div>" : ""; }
+    for (var i = go.length; i < BRING; i++) none += '<div class="kpb-empty">Empty</div>';
+    var gear = list.filter(slotOf), stay = uses.filter(function (it) { return !entry(it).out && go.indexOf(it) < 0; });
+    return headHtml(k, h) + (said ? '<p class="kpf-warn kpb-told" role="status">' + esc(said) + "</p>" : "") + wornHtml(k, p, h) +
       (h.could && (h.over || p.aside.length) ? "<h4>Abilities to bring</h4><p class=\"kp-hint\">" + (h.over ? "They know " + many(h.over, "ability").replace("abilitys", "abilities") + " too many. Six fit into a fight: untick what stays behind, or the last ones do." : "Six fit into a fight.") + "</p>" + h.could.map(function (a) { return '<label class="kp-chk"><input type="checkbox" data-bag="aside" data-k="' + esc(k) + '" data-n="' + esc(a) + '"' + (p.aside.indexOf(a) < 0 ? " checked" : "") + "> " + esc(a) + "</label>"; }).join("") : "") +
-      "<h4>Weapons, armour and relics</h4>" + (other.length > 1 && h.off.k !== "full" ? '<label class="kpb-lab">In the other hand <select data-bagin="hand" data-k="' + esc(k) + '">' + opts(other, h.off.id) + "</select></label>" : "") + (gear || '<p class="kp-hint">Nothing found yet.</p>') + (list.some(function (it) { return it.k === "relic"; }) ? '<p class="kp-hint">Attuned to ' + attuned(k, p) + " of " + ATTUNED + ' relics. The first is free. Each one more costs 1 starting Flame.</p>' : "") +
-      "<h4>One-use items</h4>" + (uses ? '<p class="kp-hint">Up to three go into a fight. In hand now: ' + n + ".</p>" + uses : '<p class="kp-hint">None.</p>') + (things ? "<h4>Other things</h4>" + things : "") + kissHtml(k, p, uses) +
+      '<h4>Going into the next fight <span class="kpb-n">' + go.length + " of " + BRING + '</span></h4><p class="kp-hint">' + (uses.length ? "One-use items. Each works once, then it's gone." : "Three places for one-use items. They don't have any yet.") + '</p><div class="kpb-going">' + rows(go) + none + "</div>" +
+      group("Staying in the bag", stay, full ? "To bring one of these, leave one of the three above in the bag." : "") + group("For between fights", uses.filter(function (it) { return entry(it).out; })) +
+      group("Weapons, armour and relics", gear, gear.some(function (it) { return it.k === "relic"; }) ? "Attuned to " + attuned(k, p) + " of " + ATTUNED + " relics. The first is free. Each one more costs 1 starting Flame." : "") +
+      group("Other things", list.filter(function (it) { return it.k === "thing" || it.k === "wonder"; })) + kissHtml(k, p, uses.some(function (it) { return /liquor/i.test(it.of); })) +
       '<div class="kp-row kp-toolend"><button type="button" class="kp-btn kp-main" data-bag="close">Done</button></div>';
   }
   function kissHtml(k, p, uses) {
-    if (!p.marks && !p.growths && !/liquor/i.test(uses)) return "";
+    if (!p.marks && !p.growths && !uses) return "";
     function pm(op, what) { return b('data-bag="' + op + '" data-k="' + esc(k) + '" data-n="-1" aria-label="One ' + what + ' fewer"', "−") + " " + b('data-bag="' + op + '" data-k="' + esc(k) + '" data-n="1" aria-label="One ' + what + ' more"', "+"); }
     return "<h4>The Devil's Kiss</h4><p class=\"kp-hint\">Each cup of devil liquor leaves a mark. More marks than their Resolve run together into a growth. Downtime clears marks, not growths." + owned(p) + "</p>" +
       '<div class="kp-row"><span>Marks <b>' + p.marks + "</b> of " + limit(k) + "</span> " + pm("mark", "mark") + '</div><div class="kp-row"><span>Growths <b>' + p.growths + "</b> of 3</span> " + pm("growth", "growth") + "</div>";
@@ -945,7 +987,7 @@ window.KSBDItems = function (api) {
     var award = UI.bag === "award";
     if (!award && (!HEROES[UI.bag] || !BASE[UI.bag] || inFight() || NET.guest && !(far.mine || []).some(function (k) { return k === UI.bag; }))) { UI.bag = null; return ""; }
     if (award && NET.guest && !far.gm) { UI.bag = null; return ""; }
-    return '<div class="kp-modal kp-tools kpb" role="dialog" aria-modal="true" aria-label="' + (award ? "Award XP or an item" : "Bag") + '"><div class="kp-mbox">' + (award ? awardHtml() : bagHtml(UI.bag)) + "</div></div>";
+    return '<div class="kp-modal kp-tools kpb' + (award ? "" : " kpb-bag") + '" role="dialog" aria-modal="true" aria-label="' + (award ? "Award XP or an item" : "Bag") + '"><div class="kp-mbox">' + (award ? awardHtml() : bagHtml(UI.bag)) + "</div></div>";
   }
   // over a screen that isn't the fight (the fight draws it with its other pop-ups)
   function over(el) { var h = html(); if (h) (el || root.firstChild || root).insertAdjacentHTML("beforeend", h); }

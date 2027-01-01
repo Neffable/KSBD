@@ -21414,7 +21414,7 @@
     attacks: function (k) { return foeAttacks(k).text; }, buildMap: buildMap, gatherField: gatherField, saveSetup: saveSetup, render: render });
 
   // XP, bags and loot
-  BAG = window.KSBDItems({ esc: esc, UI: UI, root: root, HEROES: HEROES, BASE: BASE, ROMAN: ROMAN, NET: NET, TUT: TUT, afx: afx, isCustom: isCustom, armWhy: armWhy, scarsFor: scarsFor, newScar: newScar, scarInfo: scarInfo,
+  BAG = window.KSBDItems({ esc: esc, UI: UI, root: root, HEROES: HEROES, BASE: BASE, ROMAN: ROMAN, NET: NET, TUT: TUT, afx: afx, look: LOOKS.worn, crestOf: function (h, k) { return GAME.icon && GAME.crestOf ? GAME.icon(GAME.crestOf(h, k)) : ""; }, isCustom: isCustom, armWhy: armWhy, scarsFor: scarsFor, newScar: newScar, scarInfo: scarInfo,
     resolve: function (h) { return (h.attrs || {}).Resolve || 2; }, creator: CREATOR,
     state: function () { return G; }, saveSetup: saveSetup, render: render, log: log, usable: function (n) { return genUsable(afx(n)); }, level: function (n) { var s = afx(n); return playLevel(n) || s && s.s === "story"; }, dup: function (src, n) { return !!AFX[src + "::" + n]; },
     fight: { handFree: handFree, ACTIONS: ACTIONS, TEXT: TEXT, SLOTS: SLOTS, ICONS: ICONS, nm: nm, byId: byId, alive: alive, dist: dist, band: band, reachOf: reachOf, guardOf: guardOf, areaArmor: areaArmor, damage: damage, diceOne: diceOne, sip: sip, addFlame: addFlame, setStatus: setStatus, clearStatus: clearStatus, bad: bad, sideOf: sideOf, zones: ZS, gv: gv,
