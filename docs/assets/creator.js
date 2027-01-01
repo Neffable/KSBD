@@ -107,7 +107,7 @@
       relic: { sample: "", material: "", powers: [], custom: [], held: false },
       key: { has: false, name: "", voices: "", domain: "" },
       loadout: [], notes: "", override: false,
-      portrait: "", appearance: "", background: "", adv: null, play: null
+      portrait: "", appearance: "", background: "", model: "", adv: null, play: null
     };
   }
 
@@ -245,7 +245,7 @@
     function items(list) { return list.filter(function (x) { return !x.ref; }).map(function (x) { return { name: x.name, sub: x.sub, text: x.text, slot: x.slot }; }); }
     return {
       id: playId(),
-      name: S.name, tier: S.tier, path: S.path, disc: S.discipline, origin: S.origin,
+      name: S.name, tier: S.tier, path: S.path, disc: S.discipline, origin: S.origin, model: S.model,
       species: origin(S).species ? speciesName() : "", // a Servant's
       title: (origin(S).species ? speciesName() : S.origin) || S.discipline,
       Def: st.def, HP: st.hp, armor: st.armor, guard: st.guard, edge: st.edge, hit: st.hit || 0, F: st.flameStart, halo: st.haloStart,
@@ -998,6 +998,7 @@
     if (isObj(S.weapon) && S.weapon.name === "Blunderbuss" && S.weapon.ranged && Array.isArray(S.weapon.tags)) S.weapon.tags = S.weapon.tags.map(function (t) { return t === "Point-Blank" ? "Scattershot" : t; });
     // Reach was a weapon tag until 31 December 2026
     if (isObj(S.weapon) && Array.isArray(S.weapon.tags)) S.weapon.tags = S.weapon.tags.filter(function (t) { return t !== "Reach"; });
+    if (!modelOf(S.model)) S.model = "";
     if (!Array.isArray(S.words)) S.words = [];
     if (!Array.isArray(S.deep)) S.deep = [];
     if (!Array.isArray(S.workings)) S.workings = [];
@@ -2532,13 +2533,34 @@
     return h;
   }
 
+  // The figure they are in play mode's fights, out of the models play.js has (D.models: [key, name]).
+  // "" is the usual one, which play mode picks.
+  var modelsOpen = false;
+  function modelOf(k) { return D.models.filter(function (m) { return m[0] === k; })[0]; }
+  function modelPic(k) { return k ? '<img src="../../assets/models/' + esc(k) + '.webp" alt="" loading="lazy" draggable="false">' : '<i aria-hidden="true">?</i>'; }
+  function modelNow() { return modelPic(S.model) + "<span><b>Model: " + esc(modelOf(S.model)[1]) + "</b><small>" + (S.model ? "Who you are in every fight and in the arena." : "Play mode picks one that suits your character.") + "</small></span>"; }
+  function modelPanel() {
+    return '<details class="kc-models"' + (modelsOpen ? " open" : "") + "><summary>" + modelNow() + '</summary><div class="kc-modelgrid" role="group" aria-label="Model">' + D.models.map(function (m) {
+      var on = m[0] === S.model;
+      return '<button type="button" class="kc-model' + (on ? " on" : "") + '" aria-pressed="' + on + '"' + attrs("model", m[0]) + ">" + modelPic(m[0]) + "<span>" + esc(m[1]) + "</span></button>";
+    }).join("") + '</div><p class="kc-hint">It only changes how you look: a 3D figure on the 3D map, a paper cut-out on the flat one. The game master can still change it during a fight.</p></details>';
+  }
+  // changed in place, so the list stays where it was scrolled to
+  function pickModel(k) {
+    S.model = k;
+    root.querySelector(".kc-models > summary").innerHTML = modelNow();
+    root.querySelectorAll(".kc-model").forEach(function (b) { var on = b.getAttribute("data-v") === k; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    soft();
+  }
+  root.addEventListener("toggle", function (e) { if (e.target.classList.contains("kc-models")) modelsOpen = e.target.open; }, true);
+
   function lookPanel() {
     var pic = S.portrait ? '<img class="kc-portrait" src="' + esc(S.portrait) + '" alt="Portrait">' : '<div class="kc-portrait kc-empty">No portrait</div>';
     return '<div class="kc-look">' + '<div class="kc-look-pic">' + pic + '<label class="kc-btn kc-small">' + (S.portrait ? "Change" : "Add portrait") +
       '<input type="file" accept="image/*" data-act="portrait" hidden></label>' + (S.portrait ? '<button type="button" class="kc-btn kc-small"' + attrs("noportrait") + ">Remove</button>" : "") + "</div>" +
       '<div class="kc-look-text"><label class="kc-field"><span>Appearance</span><input data-k="appearance" value="' + esc(S.appearance) + '" placeholder="Scarred, tall, a red mask, a broken sword on the back…"></label>' +
       '<label class="kc-field"><span>Background</span><textarea data-k="background" rows="3" placeholder="Where they come from, who they lost, what they want.">' + esc(S.background) + "</textarea></label>" +
-      '<p class="kc-hint">The portrait stays in this browser and in downloaded build files. It isn\'t uploaded anywhere and isn\'t included in share links.</p></div></div>';
+      '<p class="kc-hint">The portrait stays in this browser and in downloaded build files. It isn\'t uploaded anywhere and isn\'t included in share links.</p></div></div>' + modelPanel();
   }
 
   function abilityRules() {
@@ -3843,6 +3865,7 @@
         randomCharacter(); S.pid = again; render(); rolled = asRolled(); break;
       }
       case "noportrait": S.portrait = ""; break;
+      case "model": pickModel(v); return;
       case "arenaspend": arenaSpend(); break;
       case "arenadone": ARENA.close(); return;
       case "advstart": S.xpEarned = xp().budget; S.adv = { base: snapshot(), log: [] }; S.tab = S.tab === "sheet" ? "trees" : S.tab; break;
