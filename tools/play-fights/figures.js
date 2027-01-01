@@ -32,6 +32,10 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
     await shot(p, 'phone-sprint'); await p.locator('[data-cancel]').first().click(); A.deepEqual(await names(p), []);
     const far = await p.evaluate(() => { const v = document.querySelector('.kpa-map').getBoundingClientRect(); for (const h of document.querySelectorAll('.kp-dz:not(.kp-reach) .kp-hexp')) { if (h.closest('.kp-dz').querySelector('.kp-tok')) continue; const r = h.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height * 0.6; if (x > v.left && x < v.right && y > v.top && y < v.bottom && document.elementFromPoint(x, y) === h) return { x, y, n: h.closest('.kp-dz').querySelector('.kp-zn').textContent }; } });
     await p.touchscreen.tap(far.x, far.y); await p.waitForTimeout(300); A.deepEqual(await names(p), [far.n]); await shot(p, 'phone-tapped');
+    // a Boss's crew are Gang Brawlers, and a hero with no model of their own goes by the Form they were made with
+    await p.evaluate(() => { const h = KSBDPlay.heroes.white; h.was = [h.name, h.form]; h.name = 'Nobody'; h.form = 'Beneath My Feet'; }); await start(p, 'bridge', { cutter: 'me', boss: 'me', white: 'me' });
+    A.deepEqual(await p.evaluate(() => KSBDPlay.state().units.filter(u => u.side === 'pc').map(u => KSBDPlay.figures.of(u))), ['mathra', 'vorga', 'gang-brawler', 'leisure-kick-monk']);
+    await p.evaluate(() => { const h = KSBDPlay.heroes.white; [h.name, h.form] = h.was; });
     // a tap on the figure itself, above its base, picks who it is
     await start(p, 'bridge'); await p.evaluate(() => { KSBDPlay.ui.sel = null; KSBDPlay._t.render(); });
     const king = await p.locator('.kp-tok.kp-foe .kp-cf').first().boundingBox(); await p.touchscreen.tap(king.x + king.width / 2, king.y + king.height * 0.4);
