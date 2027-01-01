@@ -220,7 +220,7 @@ A relic is a weapon, piece of armour or object with a name, a history and power 
 
 ## Consumables
 
-One-use items are bought with **Resources** (a fitting purchase is just made; something rare is a roll or a story). Carry up to three into a fight; anything marked *Outside a fight* doesn't count.
+A new character starts with none. You find one-use items in play, or buy them with **Resources** (a fitting purchase is just made; something rare is a roll or a story). Carry up to three into a fight; anything marked *Outside a fight* doesn't count.
 
 **Using one costs your free move, or an action if you've already moved. With an [empty hand](#what-you-hold) it costs nothing. You can use one a turn.** Two kinds cost something else, empty hand or not:
 

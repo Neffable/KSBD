@@ -1,5 +1,5 @@
 // Devil liquor and medicine (play-items.js): cups in a fight, marks and growths, what's taken from
-// the bag between fights, downtime, a lost campaign fight's Wounds, and the creator's list.
+// the bag between fights, downtime, and a lost campaign fight's Wounds.
 // usage: mkdocs build -q -d /tmp/site && node tools/play-fights/liquor.js /tmp/site [screenshot folder]
 const { chromium, devices } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), A = require('assert');
 const R = process.argv[2], SHOTS = process.argv[3];
@@ -68,10 +68,5 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   await p.evaluate(() => { KSBDPlay.ui.setup.wounds = { cutter: 2 }; KSBDPlay._t.saveSetup(); }); await p.locator('[data-cmd=start]').first().tap(); await waits(); await end('lose'); await p.locator('.kpa-sheet [data-cmd=setup]').first().tap();
   A.equal(await op({ op: 'award', what: 'item', to: 'cutter', item: 'use:Pale liquor' }), ''); const id = (await pack('cutter')).items[0].id; A.match(await op({ op: 'take', k: 'cutter', id }), /Wound closes/);
   await p.locator('[data-game=tab][data-k=fight]').first().tap(); await p.locator('[data-cmd=start]').first().tap(); await waits(); A.equal(await p.evaluate(() => KSBDPlay.state().units.find(x => x.key === 'cutter').wounds), 1); A.equal((await pack('cutter')).items.length, 0);
-
-  // ---- the creator: what can be bought, and outside-only cups don't use up the three
-  const q = await ctx.newPage(); q.on('pageerror', e => errs.push(e.stack)); await q.goto(U + '/rules/creator/'); await q.locator('[data-act=template]').first().waitFor({ state: 'attached' });
-  await q.evaluate(() => { const o = JSON.parse(localStorage['ksbd-creator-v1']); Object.assign(o, { name: 'Vo Ten', consumables: ['Herbal brew', 'Fire dust', 'Red liquor', 'Smoke pellet', 'Blue liquor'], step: 'gear' }); localStorage['ksbd-creator-v1'] = JSON.stringify(o); }); await q.reload(); await q.locator('[data-act=template]').first().waitFor({ state: 'attached' });
-  A.deepEqual(await q.evaluate(() => Object.values(JSON.parse(localStorage['ksbd-play-roster-v1']))[0].kit), ['Herbal brew', 'Fire dust', 'Red liquor', 'Blue liquor']);
-  A.deepEqual(errs, []); console.log('ok: cups in a fight, gold, marks and growths, medicine, downtime, a retried fight, the creator'); await b.close(); srv.close();
+  A.deepEqual(errs, []); console.log('ok: cups in a fight, gold, marks and growths, medicine, downtime, a retried fight'); await b.close(); srv.close();
 })().catch(e => { console.error(e); process.exit(1); });

@@ -1,7 +1,8 @@
 /* KSBD play mode: the tutorial fights.
  *
- * Two lessons, each with one hero (Mathra). "Learn to fight" has one foe;
- * "Fight smarter" adds a second, with range, cover, a status, gambits and Halo.
+ * Three lessons, each with one hero (Mathra). "Learn to fight" has one foe;
+ * "Fight smarter" adds a second, with range, cover, a status, gambits and Halo;
+ * "What you hold" gives her borrowed gear: two weapons, a shield, and one to throw.
  * A coach card says what to tap and why; the first turns go step by step with
  * set dice, and the rest is a normal fight. It runs on play.js through the hooks
  * in its TUT object, uses its own copy of the setup, and saves nothing but
@@ -10,6 +11,7 @@
  *
  * Check it with: node tools/play-fights/tutorial.js <built site>
  *           and: node tools/play-fights/smarter.js <built site>
+ *           and: node tools/play-fights/hands-lesson.js <built site>
  */
 (function () {
   "use strict";
@@ -27,6 +29,9 @@
   A.foes.tutcoat = Object.assign({}, THUG, { armor: 1, HP: 18 });
   A.foes.tutbow = { name: "Guild crossbowman", T: 1, kind: "standard", role: "artillery", Def: 7, guard: 3, hit: 1, edge: 1, armor: 0, HP: 8, F: 0, reach: 2, fx: { rooted: true }, atk: { text: "A crossbow (Bow), out to Medium", tags: ["Bow"] },
     moves: "No special moves: it holds its spot, and Presses and Strikes from a distance." };
+
+  // the third lesson's: near enough to throw at, and it won't come down to her
+  A.foes.tutstep = Object.assign({}, A.foes.tutbow, { HP: 30 });
 
   // ------------------------------------------------------------ what the steps read
   var L = null, STEPS = [], FREE = 0; // the lesson that's on, its steps, and the last of them
@@ -60,9 +65,12 @@
   // foes' turns: its Next button comes once the fight has stopped there (TUT.beat), and
   // `early` ones say their piece before that. The fight stops after each thing a foe
   // does; `skip` lets that many go by first, and `when` lets them all go by until it's
-  // true. A step with none of those has a Next button.
+  // true. `pick` is the one answer (its label) an action's question may get. A step
+  // with none of those has a Next button. A lesson's `wear` is what Mathra has on and
+  // carries, as play-items.js dresses a hero: `off` is what's in her other hand.
   var LESSONS = {
     fight: {
+      name: "Learn to fight", about: "Learn Press, Strike, Flame and Guard in one short fight: one hero, one foe, about three rounds.",
       key: "ksbd-play-tutorial-v1", hash: "#tutorial", solo: { hp: 7, flame: 0 }, shows: ["Press", "Strike"],
       enc: { id: "tutorial", name: "Tutorial: a purse in an alley", level: "Tutorial", text: "A Butchers' Guild thug steps out of a doorway in Throne and asks for your purse.",
         foes: [["tutthug", 1]], field: [],
@@ -163,6 +171,7 @@
 
     // Halo starts at 2, still warm from the first lesson's fight, so a Feint lights it
     smart: {
+      name: "Fight smarter", about: "Two foes, with range, cover, gambits and Halo.",
       key: "ksbd-play-smarter-v1", hash: "#tutorial-2", solo: { hp: 7, flame: 4 }, halo: 2, shows: ["Press", "Strike", "Guard Up"],
       enc: { id: "tutorial-2", name: "Tutorial: the thug's friend", level: "Tutorial", text: "The guild wants its purse back, and this time it brought a crossbow.",
         foes: [["tutcoat", 1], ["tutbow", 1]], field: [],
@@ -177,7 +186,8 @@
           pcs: ["gate"], foes: ["stall", "steps"] } },
       nat: function (a) { return { "pc 1": 4, "foe 1": -3, "pc 2": 4 }[a.side + " " + G().round]; },
       reacts: function () { return false; },
-      won: "<b>Two against one, and you're still standing.</b> Use the ground, open them up with a gambit, and let your Halo build. Next, take a hero of your own into a real fight.",
+      won: "<b>Two against one, and you're still standing.</b> Use the ground, open them up with a gambit, and let your Halo build. Next comes what's in your hands.",
+      next: "hands",
       steps: [
         { text: function () { return "Mathra again, and her <b>Halo</b> is still warm from the last fight. This time there are two of them. Going one at a time still works, but where you stand and what you do before you Strike now matter."; }, next: "Start" },
 
@@ -232,12 +242,82 @@
             return u.F < g ? "Guard " + g + ", and you have " + flame(u.F) + ". Press, or Feint and Strike with whatever's left." : "Guard " + g + ", and you have " + flame(u.F) + ". You can Strike.";
           } }
       ]
+    },
+
+    hands: {
+      name: "What you hold", about: "Two weapons, a shield, and a hatchet to throw.",
+      key: "ksbd-play-hands-v1", hash: "#tutorial-3", solo: { hp: 7, flame: 4 }, shows: ["Press", "Strike"],
+      wear: { cutter: { g: [{ k: "weapon", of: "Hatchet", n: "", i: "i1" }], aside: [], more: [{ k: "weapon", of: "Hook sword", n: "", i: "i2" }, { k: "shield", of: "Shield", n: "", i: "i3" }], off: "i2" } },
+      enc: { id: "tutorial-3", name: "Tutorial: borrowed steel", level: "Tutorial", text: "Mathra's sword is at the smith's. The guild's crossbowman picks today to settle up.",
+        foes: [["tutstep", 1]], field: [],
+        map: { bg: "roof", grid: [3, 2], zones: [
+          { id: "smith", name: "Smithy door", t: "cobble", h: [0, 0], prop: "door" },
+          { id: "steps", name: "Temple steps", t: "stone", h: [1, 0], prop: "stair" },
+          { id: "row", name: "Market row", t: "cobble", h: [2, 0], prop: "stall" },
+          { id: "lane", name: "Side lane", t: "cobble", h: [0, 1], prop: "rubbish" },
+          { id: "lamp", name: "Lamp post", t: "cobble", h: [1, 1], prop: "lamp" }],
+          pcs: ["smith"], foes: ["steps"] } },
+      // the foe's Strike falls one short: the shield's +1 is what stops it
+      nat: function (a) { return { "pc 1": 4, "foe 1": -1 }[a.side + " " + G().round]; },
+      reacts: function () { return false; },
+      won: "<b>Borrowed steel did the job.</b> Your main weapon does the work, a shield always helps, and a thrown weapon is gone until you fetch it. Next, take a hero of your own into a real fight.",
+      steps: [
+        { text: function () { return "Mathra's sword is at the smith's, so she has borrowed a <b>hatchet</b>, a <b>hook sword</b> and a <b>shield</b>. That's one thing too many for two hands. This lesson is about what to hold, and when to change it."; }, next: "Start" },
+
+        { text: function () { return "<b>You have two hands.</b> The hatchet is in one. It's your <b>main weapon</b>: every attack uses its damage, its reach and its tags. The hook sword is in the other. A second weapon adds nothing, unless it's <b>Paired</b>. This one is, so your attacks are <b>Hooked</b> too."; } },
+
+        { act: "Swap hands", pick: "Shield", text: function () {
+            return UI.modal ? "Pick the <b>shield</b>."
+              : pend("Swap hands") ? "It costs your free move, so you can't walk this turn as well."
+              : "That crossbow is about to shoot, and two blades won't stop a bolt. Use your free move to put the hook sword away and take up the shield: tap <b>Swap hands</b>.";
+          }, hi: ["[data-go]", TILE("Swap hands")], enter: function () { mem.def = A.defense(me(), foe()); }, done: function () { return me().off.k === "shield" && myTurn(1); } },
+
+        { text: function () { return "<b>A shield gives +1 Defense</b>, so yours went from " + mem.def + " to <b>" + A.defense(me(), foe()) + "</b>. It works whichever weapon you use. There are two other choices: an <b>empty hand</b> lets you use an item without spending your free move, and a <b>Two-handed</b> weapon fills both hands and hits for 1 more."; } },
+
+        { act: "Strike", text: function () {
+            return pend("Strike") ? "The card says the hatchet will be thrown. Pick a wager, then tap the crossbowman."
+              : "<b>Throw it.</b> The crossbowman is at Short, and a hatchet in your hand only reaches Close. But it has the <b>Thrown</b> tag, so a Press or a Strike can send it to Short. You have " + flame(me().F) + " and their Guard is " + A.guardOf(foe(), me()) + ": tap <b>Strike</b>.";
+          }, hi: [AIM + ", .kp-wset", TILE("Strike")], enter: function () { mem.hp = foe().HP; }, done: function () { return struck(1); } },
+
+        { text: function () { return "<b>" + (mem.hp - foe().HP) + " damage.</b> A throw hits as hard as a swing. The price is the hatchet: hit or miss, it lies where your target stood, and a small mark on the map shows the spot. Until you get it back you fight with bare hands, and they only reach Close."; } },
+
+        { act: "Gather", text: function () { return pend("Gather") ? "No target needed." : "Nobody is in reach of your fists, so use your last action to <b>Gather</b>. It gives you 1 Flame."; }, hi: ["[data-go]", TILE("Gather")],
+          done: function () { return G().turn && G().turn.used.Gather && myTurn(1); } },
+
+        { end: true, text: function () { return "Now let them shoot, and see what the shield is worth. End your turn."; }, hi: END, done: function () { return !G().waiting; } },
+
+        { beat: true, early: true, skip: 1, text: function () {
+            if (!hold) return "The crossbowman's turn. They Press first, to build Flame.";
+            var d = A.defense(me(), foe());
+            return "<b>Your shield stopped it.</b> The Strike came to " + (d - 1) + ", and your Defense is " + d + ". Without the shield it's " + (d - 1) + ", and that bolt hits.";
+          } },
+
+        { move: true, text: function () { return "<b>Round 2. Go and get your hatchet.</b> You pick it up for nothing by being at Close to it on your turn. Tap the crossbowman's hex."; }, done: function () { return A.band(me(), foe()) === 0 && myTurn(2); } },
+
+        { text: function () { return "<b>The hatchet is back in your hand.</b> You got a Strike in from Short, and fetching it cost you a walk. You're also at Close now, where a crossbow can't shoot. The dice are real from here."; } },
+
+        { free: true, text: function () {
+            var u = me(), f = foe(), t = G().turn;
+            if (UI.modal) return UI.modal.title === "Swap hands" ? "Pick what goes in your other hand. The hook sword makes your attacks Hooked, and the shield gives +1 Defense." : clashSays("A Strike is coming. ");
+            if (!myTurn()) return "Their turn. With you this close, they have to put the crossbow down and use their fists.";
+            if (!t.acts) return "Both actions used. End your turn.";
+            var g = A.guardOf(f, u), can = "Guard " + g + ", and you have " + flame(u.F) + ". " + (u.F >= g ? "You can Strike." : t.pressed ? "Not enough to Strike yet: <b>Gather</b> gives 1 more." : "Press to close the gap.");
+            if (A.band(u, f) > 0) return "You're not at Close. You could throw the hatchet again, or walk over and keep it in your hand.";
+            if (t.struck) return "You've used your Strike. <b>Guard Up</b> or <b>Gather</b> is a good use of what's left, then end your turn.";
+            if (!t.moved && !t.pressed && u.off.k === "shield") return can + " Your free move is unspent, so you could <b>Swap hands</b> back to the hook sword. Hooked lets you <b>Disarm</b> a foe, or <b>Hook</b> one to hold it in place.";
+            if (!t.moved && !t.pressed && u.off.k === "weapon" && !u.lead) return can + " With two weapons in hand, you can also <b>Change main weapon</b> for free, but only at the start of your turn.";
+            return can;
+          } }
+      ]
     }
   };
-  Object.keys(LESSONS).forEach(function (k) { A.buildMap(LESSONS[k].enc); });
+  var ORDER = Object.keys(LESSONS);
+  ORDER.forEach(function (k) { A.buildMap(LESSONS[k].enc); });
   function thug() { return foe("tutcoat"); }
   function bow() { return foe("tutbow"); }
   function done(k) { try { return !!localStorage.getItem(LESSONS[k].key); } catch (e) { return false; } }
+  // the question an action asks, when the step has one right answer to it
+  function asking() { return guided() && !!step().pick && !!UI.modal; }
   function step() { return STEPS[at]; }
   function guided() { return at < FREE; }
   function goal() { return step().move === true ? foe().pos : L.enc.zid[step().move]; }
@@ -305,7 +385,7 @@
   function card() {
     // while an action plays out, the line that asked for it stays put
     var s = step(), wait = s.act || s.tries || s.move || s.end || s.free || s.beat && !hold;
-    var t = mem.line = (s.act && !myTurn() && !UI.pushPick || s.beat && !hold && !s.early) && mem.line || s.text();
+    var t = mem.line = (s.act && !myTurn() && !UI.pushPick && !asking() || s.beat && !hold && !s.early) && mem.line || s.text();
     if (!t) return "";
     return "<p>" + t + "</p>" + (s.free ? "" : '<div class="kp-coachb">' + (wait ? "" : '<button type="button" class="kp-btn kp-main kp-sm" data-coach="next">' + (s.next || "Next") + "</button>") +
       "<small>" + (at + 1) + " of " + FREE + '</small><span class="kp-sp"></span>' + (UI.modal || !myTurn() && !hold ? "" : '<button type="button" class="kp-coachx" data-coach="skip">Skip the lesson</button>') + "</div>");
@@ -313,13 +393,13 @@
   function endCard() {
     var win = game.over === "win";
     return "<p>" + (win ? L.won : "<b>Mathra is down.</b> The dice were real at the end, and that happens. Nothing from this fight is kept: no Wound, no Scar.") + "</p>" +
-      '<div class="kp-coachb">' + (L.next && win ? '<button type="button" class="kp-btn kp-sm kp-main" data-coach="start" data-lesson="' + L.next + '">Next: Fight smarter</button>' : "") +
+      '<div class="kp-coachb">' + (L.next && win ? '<button type="button" class="kp-btn kp-sm kp-main" data-coach="start" data-lesson="' + L.next + '">Next: ' + LESSONS[L.next].name + "</button>" : "") +
       '<button type="button" class="kp-btn kp-sm' + (win && !L.next ? " kp-main" : "") + '" data-cmd="setup">Pick a real fight</button><button type="button" class="kp-btn kp-sm' + (win ? "" : " kp-main") + '" data-cmd="again">Play it again</button></div>';
   }
   function light() {
     if (game.over || !guided()) return;
     var s = step(), els = [];
-    if (UI.modal) return;
+    if (UI.modal) { if (s.pick) root.querySelectorAll("[data-mopt]").forEach(function (b) { if (UI.modal.opts[+b.dataset.mopt].label === s.pick) b.classList.add("kp-tut-hi"); }); return; }
     function hex(c) { return root.querySelector('.kp-col[data-col="' + c + '"]'); }
     if (UI.pushPick) { if (s.push) els = Array.prototype.slice.call(root.querySelectorAll('[data-col="' + L.enc.zid[s.push] + '"], [data-pushto="' + L.enc.zid[s.push] + '"]')); }
     else if (s.move && myTurn()) els = [hex(goal())];
@@ -338,7 +418,7 @@
   // ------------------------------------------------------------ starting and leaving
   function start(k) {
     var s = UI.setup;
-    L = LESSONS[k] || LESSONS.fight; STEPS = L.steps; FREE = STEPS.length - 1; TUT.enc = L.enc;
+    L = LESSONS[k] || LESSONS.fight; STEPS = L.steps; FREE = STEPS.length - 1; TUT.enc = L.enc; TUT.wear = L.wear || null;
     if (!TUT.on) real = s;
     TUT.on = true;
     UI.setup = Object.assign({}, s, { party: { cutter: "me" }, mode: "solo", tier: 0, wounds: {}, halo: L.halo ? { cutter: L.halo } : {}, soul: {}, scars: {}, scarred: {}, seen: {}, ask: true, confirm: true,
@@ -352,7 +432,7 @@
   function leave() {
     if (real) real.sound = UI.setup.sound;
     UI.setup = real || UI.setup;
-    TUT.on = false; real = null; game = null; at = 0; hold = null;
+    TUT.on = false; if (TUT.wear) { TUT.wear = null; A.regear(); } real = null; game = null; at = 0; hold = null;
     // a speed picked in the lesson's menu is meant for every fight
     if (speed !== null) { UI.setup.speed = speed; speed = null; A.saveSetup(); }
   }
@@ -361,11 +441,12 @@
   function invite() {
     var box = root.querySelector(".kp-setup");
     if (!box) return;
-    var c = document.createElement("div"), old = done("fight"), two = old && !done("smart");
-    c.className = "kp-resume kp-invite" + (old && !two ? " kp-invite-old" : "");
-    c.innerHTML = (two ? "<span><b>Ready for more?</b> Fight smarter: two foes, with range, cover, gambits and Halo.</span>" : old ? "<span>Need a refresher?</span>" : "<span><b>New here?</b> Learn Press, Strike, Flame and Guard in one short fight: one hero, one foe, about three rounds.</span>") +
-      ' <button type="button" class="kp-btn kp-sm' + (old && !two ? "" : " kp-main") + '" data-coach="start" data-lesson="' + (two ? "smart" : "fight") + '">' + (two ? "Play the second tutorial" : old ? "Replay the tutorial" : "Play the tutorial") + "</button>" +
-      (old ? ' <button type="button" class="kp-btn kp-sm" data-coach="start" data-lesson="' + (two ? "fight" : "smart") + '">' + (two ? "Replay the first" : "Replay the second") + "</button>" : "");
+    var c = document.createElement("div"), todo = ORDER.filter(function (k) { return !done(k); })[0], first = todo === "fight";
+    function play(k, main, text) { return ' <button type="button" class="kp-btn kp-sm' + (main ? " kp-main" : "") + '" data-coach="start" data-lesson="' + k + '">' + text + "</button>"; }
+    c.className = "kp-resume kp-invite" + (todo ? "" : " kp-invite-old");
+    c.innerHTML = "<span>" + (!todo ? "Need a refresher?" : "<b>" + (first ? "New here?" : "Ready for more?") + "</b> " + (first ? "" : LESSONS[todo].name + ". ") + LESSONS[todo].about) + "</span>" +
+      (todo ? play(todo, true, first ? "Play the tutorial" : "Play the next tutorial") : "") +
+      (first ? "" : ORDER.filter(done).map(function (k) { return play(k, false, "Replay “" + LESSONS[k].name + "”"); }).join(""));
     var res = box.querySelector(".kp-resume");
     box.insertBefore(c, res ? res.nextSibling : box.firstChild);
   }
@@ -385,7 +466,12 @@
       else if (TUT.on && (myTurn() || hold)) { UI.pending = null; go(b.dataset.coach === "skip" ? FREE : at + 1); letGo(); A.render(); }
       return;
     }
-    if (!TUT.on || !guided() || UI.modal) return;
+    if (!TUT.on || !guided()) return;
+    if (asking()) {
+      var m = ev.target.closest("[data-mopt]");
+      if (m && UI.modal.opts[+m.dataset.mopt].label !== step().pick) { ev.stopPropagation(); ev.preventDefault(); nudge(); }
+    }
+    if (UI.modal) return;
     var s = step(), col = ev.target.closest(".kp-board .kp-col");
     // anywhere in the lit hex is a move: its name and the foe's token too
     var to = UI.pushPick && s.push && ev.target.closest("[data-col], [data-pushto]"); // a hex, or its button under the map

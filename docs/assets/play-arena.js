@@ -539,7 +539,8 @@ window.KSBDArena = function (api, camp) {
   }
   function choice(b, k) { return JSON.stringify(sorted(k === "abilities" ? [Object.keys(b[k] || {}).sort(), talents(b)] : b[k])); }
   // the same choices, whatever a newer creator has added since
-  function same(old, now) { return Object.keys(old).every(function (k) { return KEEPS.indexOf(k) >= 0 || XP.indexOf(k) >= 0 || choice(old, k) === choice(now, k); }); }
+  // and the one-use items sheets had until January 2027
+  function same(old, now) { return Object.keys(old).every(function (k) { return k === "consumables" || KEEPS.indexOf(k) >= 0 || XP.indexOf(k) >= 0 || choice(old, k) === choice(now, k); }); }
   // XP changed by hand on the sheet. XP a game master gave since doesn't count: it's still in the list
   // in play-items.js, so the creator adds it again to whatever build it finds.
   function xpSame(h, id, b) {
@@ -575,7 +576,7 @@ window.KSBDArena = function (api, camp) {
     if (s.tier > o.snap.tier) g.lines.push("Tier " + ROMAN[o.snap.tier] + " to Tier " + ROMAN[s.tier]);
     if (xp) g.lines.push("+" + xp + " XP earned, with " + Math.max(0, BAG.left(k) + BAG.sunk(k)) + " left to spend");
     [["New: ", fresh(s.abil, o.snap.abil).concat(fresh(b.words, was.words), fresh(b.workings, was.workings))], ["New talents: ", fresh(talents(b), talents(was))], ["Deepened: ", fresh(b.deep, was.deep)], ["Raised: ", raised(b.attributes, was.attributes).concat(raised(b.actions, was.actions), raised(b.merits, was.merits))], ["Mastery: ", fresh([b.mastery].concat(b.masteries || []), [was.mastery].concat(was.masteries || [])).filter(Boolean)]].forEach(function (x) { if (x[1].length) g.lines.push(x[0] + x[1].join(", ")); });
-    if (["loadout", "form", "weapon", "armour", "armourTag", "consumables"].some(function (f) { return b[f] !== undefined && was[f] !== undefined && JSON.stringify(sorted(b[f])) !== JSON.stringify(sorted(was[f])); })) g.lines.push("The Form, loadout and gear on the copy's sheet");
+    if (["loadout", "form", "weapon", "armour", "armourTag"].some(function (f) { return b[f] !== undefined && was[f] !== undefined && JSON.stringify(sorted(b[f])) !== JSON.stringify(sorted(was[f])); })) g.lines.push("The Form, loadout and gear on the copy's sheet");
     return g.lines.length ? g : null;
   }
   function unsaved() { return climbing() ? [] : keys().filter(gains); }
@@ -678,7 +679,7 @@ window.KSBDArena = function (api, camp) {
     keys().forEach(function (k) { delete a.heroes[k].build.adv; }); // what was bought before this battle is locked now
     if (last.boss) {
       api.restUp(false); UI.setup.hp = {}; UI.setup.scars = {}; keys().forEach(api.clearScars); UI.setup.seen = {};
-      Object.keys(UI.setup.packs || {}).forEach(function (k) { if (isObj(UI.setup.packs[k])) { UI.setup.packs[k].gone = []; UI.setup.packs[k].paled = false; } });
+      Object.keys(UI.setup.packs || {}).forEach(function (k) { if (isObj(UI.setup.packs[k])) { UI.setup.packs[k].paled = false; } });
     } else shortRest();
     if (ITEMS.indexOf(p) >= 0) { standing().forEach(function (k) { BAG.prize(k, PRIZES[p]); }); last.got = PRIZES[p] + (standing().length > 1 ? " for each hero" : "") + ", in the bag."; }
     else if (PURSE[p]) last.got = PURSE[p] + " guilders" + (standing().length > 1 ? " for each hero." : ".");

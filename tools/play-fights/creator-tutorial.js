@@ -22,7 +22,8 @@ const srv = http.createServer((q, s) => {
     return p;
   };
   const coach = (p, a) => p.locator('.kc-coach [data-coach="' + a + '"]');
-  const saved = p => p.evaluate(() => localStorage.getItem('ksbd-creator-v1') + '|' + String(localStorage.getItem('ksbd-play-roster-v1')).replace(/"saved":\d+/g, '')); // opening the builder stamps the time again
+  // opening the builder stamps the time again, and drops a tree with nothing in it
+  const saved = p => p.evaluate(() => (localStorage.getItem('ksbd-creator-v1') + '|' + localStorage.getItem('ksbd-play-roster-v1')).replace(/"saved":\d+/g, '').replace(/,"Where Styles Meet":\[\]/g, ''));
 
   // ---------------------------------------------- from the title screen, by hand, on three screens
   const run = async (tag, opts) => {
@@ -36,7 +37,7 @@ const srv = http.createServer((q, s) => {
     await p.goto(U + '/app/'); await p.waitForTimeout(500);
     await p.locator('.kg-item', { hasText: 'Tutorial' }).click();
     await p.locator('[data-intro=skip]').click(); // past the introduction, to the list of lessons
-    A.deepEqual(await p.locator('.ki-card .kg-item b').allInnerTexts(), ['Introduction', 'Learn to fight', 'Fight smarter', 'Make a character']); await shot('choice');
+    A.deepEqual(await p.locator('.ki-card .kg-item b').allInnerTexts(), ['Introduction', 'Learn to fight', 'Fight smarter', 'What you hold', 'Make a character']); await shot('choice');
     await p.locator('.ki-card [data-game=learn]').click(); A(await p.locator('.kg-item', { hasText: 'Arena' }).count(), 'Main menu goes back');
     await p.locator('.kg-item', { hasText: 'Tutorial' }).click();
     await p.locator('.kg-item', { hasText: 'Make a character' }).click(); await p.waitForURL(/creator\/#tutorial/);
@@ -75,7 +76,7 @@ const srv = http.createServer((q, s) => {
       A(!await coach(p, 'next').getAttribute('aria-disabled'), 'done with ' + t.slice(0, 30));
       await coach(p, 'next').click();
     }
-    A(names.some(x => /^Relic/.test(x)), 'a relic gets its own step');
+    A(names.some(x => /^Relic/.test(x)), 'a relic gets its own step'); A(names.some(x => /^Other hand/.test(x)), 'so does the other hand');
     const last = names[names.length - 1].match(/(\d+) of (\d+)/); A.equal(last[1], last[2], 'the count adds up: ' + names.join(' | '));
     A.match(await p.locator('.kc-coach p').innerText(), /Meet Ama Vantablack.*Old Friend can still fight/s); await shot('done');
     if (tag !== 'phone') { const [d] = await Promise.all([p.waitForEvent('download'), coach(p, 'save').click()]); A.equal(d.suggestedFilename(), 'Old-Friend.json'); A.equal(JSON.parse(fs.readFileSync(await d.path())).name, 'Old Friend'); }
