@@ -120,7 +120,7 @@ OWN_WORDS = {
     "Flying Snow": r"\blight\b|\bDrift\b|\bcrash\b",
     "Shivering Arrow": r"\b[Dd]raw\b|\b[Dd]rawn\b|\bHold \d|\bfoes? you(?:'ve)? judged?\b|\bjudged foes\b",
     "Sword Souls": r"\borbit damage\b|\bcommands? your weapons\b|\bstops your weapons\b",
-    "Diamond Soul": r"\bGem Skin\b",
+    "Diamond Soul": r"\bGem Skin\b|\bthe skin\b",
     "Pilgrim Fist": r"\bMiles?\b|\bLessons?\b|\bRoad Stance\b",
     "Murderous Blade": r"\bHunger\b|\bweapon would drink\b",
     "Vertigo Bullet": r"\bVertigo\b",
@@ -129,7 +129,7 @@ OWN_WORDS = {
     "Twenty Five Purities Path": r"\bClarity\b|\bthe eye\b|\bclear moment\b|\bStill Water\b",
 }
 # ...and these, which name such a thing but do something without it too
-OWN_NOT = {"Thirty Thousand Years", "The Font Within", "Kettle Body", "High Ground Always", "Fingertip Push", "Nowhere to Hide", "Pin", "Tyrant's Bane", "Seeking Flight", "Between You and the Blade", "Quick Whistle", "Spin Step", "Past Your Ear", "Will in the Bullet"}
+OWN_NOT = {"The Font Within", "Kettle Body", "High Ground Always", "Fingertip Push", "Nowhere to Hide", "Pin", "Tyrant's Bane", "Seeking Flight", "Between You and the Blade", "Quick Whistle", "Spin Step", "Past Your Ear", "Will in the Bullet"}
 
 
 def own_form(tree, form, node):

@@ -673,8 +673,8 @@
     "Fold Aside": "Spell (Turn + Space), interrupt. When you or an ally within Short is attacked, spend your Will to add it to their Defense; once the attack is done, teleport them one band.",
     "Like Water": "Spell (Turn + Self), interrupt. When you're attacked, spend your Will to add it to your Defense. If it misses, move one band.",
     "Mending Press": "Healing Press. Press an ally at Close: they regain vigor equal to your Tier + 1. Or press your own points: you regain vigor equal to your Tier. Like any Press, it gives you 2 Flame.",
-    "Gem form": "Gem Skin. Turn the skin off, or back on, free, once a turn, before you attack: +3 Armor while it's on, but your Strikes deal half damage. You stay in the same Form. Changing to or from another Form costs an action.",
-    "Lent skin": "The gem skin an ally lent you. Harden or let go, free, once a turn, before you attack: +3 Armor while you're hard, but your Strikes deal half damage.",
+    "Gem form": "Gem Skin. Turn the skin off, or back on, free, once a turn, before you attack: +1 Armor while it's on (more with Hardness and Adamant), but your Strikes deal half damage. You stay in the same Form. Changing to or from another Form costs an action.",
+    "Lent skin": "The gem skin an ally lent you. Harden or let go, free, once a turn, before you attack: while you're hard you have the Armor their own skin gives them, but your Strikes deal half damage.",
     "Yebn Bal Pura's Last Purity": "Free, once a story. For the rest of the fight your Clarity is 5, the eye can't hurt you, and you're immune to every status.",
     "The Worldstone Whole": "Once a story: for the rest of the fight, nothing below your Tier can hurt you or any ally within Short, and everything else deals half damage to you. Any foe whose Strike hits you takes damage equal to your Tier, ignoring Armor. Your Strikes deal no damage until the fight is over.",
     "Wings on the Breath": "Free, once a fight. Wings open from your back for this turn and your next: you can fly, your Strikes reach Short, and once a turn a Strike that hits deals extra damage equal to three times your Tier. Miss a Strike, or lose Total Concentration, and they fold and you take twice your Tier.",
@@ -2323,13 +2323,13 @@
     return n;
   }
   function armorOf(t) {
-    var hard = gtag(t, "adamant"); // Adamant: in Gem Skin nothing lowers it
+    var hard = gtag(t, "adamant"); // No Weak Point: in Gem Skin nothing lowers it
     if ((t.stripBy || t.bodiless) && !hard) return 0;
     var a = t.armor + t.armorBonus - (hard ? 0 : t.sunder || 0) - (G.red && G.red.length ? metalArmor(t) : 0);
     if (t.gp) a += gsum(t, "armor", null, null, { preview: true }).n;
     if (t.side === "pc") {
       if (fedByWounds(t)) a += Math.min(4, foesAtClose(t).length);
-      if (skinHard(t)) a += 3;
+      if (skinHard(t)) a += t.lent.a || 1;
     }
     return Math.max(0, a);
   }
@@ -4103,12 +4103,12 @@
     if (c.uses && (p.gonce["n:" + c.src] || 0) >= gv(c.uses, p)) return false;
     return onceFree(p, c);
   }
-  // what it costs to answer a: Turn the Word asks more for a stronger maker (not with Longer Throw)
+  // what it costs to answer a: Turn the Word asks more for a stronger maker
   function gIntCost(p, c, a) {
     if (gtag(p, "postFree")) return 0; // Sworn Ground, mastered
     if (c.least) return Math.max(c.cost, p.needN || 0); // Coil Away: as much as turns the roll
     if (!c.cost || !c.tierCost) return c.cost || 0;
-    return Math.max(0, c.cost + (a && !gtag(p, "wordFlat") ? Math.max(0, a.T - p.T) : 0));
+    return Math.max(0, c.cost + (a ? Math.max(0, a.T - p.T) : 0));
   }
   // an upgrade that spends another interrupt's own use (Outside the Moment, with Coil Away)
   function gIntWith(p, c) { return p.gints.filter(function (x) { return x.src === c.with && onceFree(p, x); })[0]; }
@@ -4145,6 +4145,7 @@
     if (c.tag === "melee" && band(a, t) > 0) return false;
     var sorc = sorceryBy(a, kind, o);
     if (sorc && !onSorcery(c)) return false;
+    if (gIntHas(c, "chip") && !chips(a)) return false;
     if (c.tag === "ranged" && band(a, t) < 1 && !(sorc && c.sorc)) return false; // Cut the Arrow, Talent B, and Turn It Back
     if (c.tag === "weapon" && o.art) return false;
     if (c.tag === "area" && !o.area) return false;
@@ -4257,7 +4258,7 @@
         case "curseNext": return "its next attack takes a curse";
         case "healTgt": return (t ? t.name : "they") + " regains " + gv(x.n, p) + " HP";
         case "startFlame": return "your Flame returns to " + (p.F0 || 0);
-        case "disarm": return "it's Disarmed";
+        case "disarm": case "chip": return "it's Disarmed";
         case "vigor2": return (p.gonce["i:" + c.src] || 0) >= 1 ? "+" + gv(x.n, p) + " vigor" : "";
         case "hook": return "Hook it, at no Flame cost";
         case "lackey": return "a lackey takes it instead";
@@ -4473,6 +4474,7 @@
         case "def": v += r ? est : est * Math.min(1, 0.05 * gIntDefN(p, e, a, t) / Math.max(0.05, gHitP(a, t, kind, o || {}))); break; // offered only when it turns the hit
         case "miss": v += c.chance ? est * (7 - c.chance) / 6 : c.tierCost && kind === "gambit" ? 4 : est; break;
         case "soldier": v += est; break;
+        case "chip": v += Math.min(4, a.edge || 2); break; // its weapon is gone until it spends an action
         case "skin": var sv = Math.min(est, skinSaves(p, t, o)); if (sv >= 2) v += sv + 1; break; // two points of Armor are worth the Flame
         case "stSrc": case "clearSelf": v += 0.7; break;
         case "reroll": v += est * 0.5; break;
@@ -4784,13 +4786,26 @@
   }
   // ---- Diamond Soul, the gem skin (styles.md#the-gem-skin)
   // Gem Skin is a stance: its Form is on (u.form) or put away (u.formOff).
-  // x.lent: a skin someone lent x: {by, hard, n (which came first), round (One Stone's, until by's next turn)}.
+  // x.lent: a skin someone lent x: {by, hard, a (its Armor), n (which came first), round (One Stone's, until by's next turn)}.
   // u.ward: Nothing Gets Past. u.whole: The Worldstone Whole. u.oneStone: One Stone, until u's next turn.
-  // u.gonce["layer:" + id]: who has had Lend the Skin's vigor this fight.
+  // what Gem Skin itself gives u, and whoever wears u's skin
+  function gemArmor(u) { return 1 + (u.has.Hardness ? 1 : 0) + (u.has.Adamant ? 1 : 0); }
   function gemSet(u, on) {
     if (on === (u.form === "Gem Skin")) return;
     if (on) { u.form = "Gem Skin"; u.formOff = null; } else { u.formOff = u.form; u.form = null; }
-    log("pc", nm(u) + (on ? " turns to gem: +3 Armor, and Strikes deal half damage (Gem Skin)." : " lets the gem skin go."));
+    log("pc", nm(u) + (on ? " turns to gem: +" + gemArmor(u) + " Armor, and Strikes deal half damage (Gem Skin)." : " lets the gem skin go."));
+  }
+  // u lets go of its own skin on its turn: Out of the Stone (letGo), Patience of Stone, Shed the Skin
+  function shedHits(u) { return foesAtClose(u).map(function (f) { return { f: f, n: Math.max(0, u.T - armorOf(f)) }; }).filter(function (x) { return x.n > 0; }); }
+  function slipSkin(u) {
+    if (u.form !== "Gem Skin") return;
+    gemSet(u, false);
+    T().letGo = true;
+    if (gtag(u, "patience")) { T().strikeBoon = "Patience of Stone"; log("pc", nm(u) + "'s next Strike this turn gets +1 boon (Patience of Stone)."); }
+    if (gtag(u, "shed") && foesAtClose(u).length) {
+      log("pc", "The skin flies off in splinters, at every foe at Close (Shed the Skin).");
+      shedHits(u).forEach(function (x) { if (alive(x.f)) damage(x.f, x.n, u); });
+    }
   }
   function beforeAttack() { return T().struck || T().pressed ? "only before you attack" : ""; }
 
@@ -4826,15 +4841,11 @@
     var left = function (x) { return gtag(x, "adamant") ? armorOf(x) : o && o.ignoreArmor ? 0 : Math.max(0, armorOf(x) - ((o && o.pierce) || 0)); };
     return p === t ? left(p) : Math.max(0, left(p) - left(t));
   }
-  // Shatter the Blade
-  function chipBlade(p, a) {
-    var c = gtagRec(p, "chip");
-    if (!c || !alive(a) || !(a.atags || []).length || !armed(a) || isSorcery(a, "strike", {})) return;
-    onceUse(p, c); log("pc", "The weapon chips on the stone (Shatter the Blade)."); disarm(a, p);
-  }
+  // Shatter the Blade needs a weapon to chip
+  function chips(a) { return alive(a) && !!(a.atags || []).length && armed(a) && !isSorcery(a, "strike", {}); }
   // Nothing Gets Past, for whoever holds it and allies within Short
   function warded(x) { return x.side === "pc" && sideOf("pc").some(function (p) { return p.ward && alive(p) && band(p, x) <= 1; }); }
-  // Turn the Word against an Area: one person, or with Longer Throw everyone in reach
+  // Turn the Word against an Area: one person, or with Break the Storm everyone in reach
   function turnOpts(f, list, what) {
     var out = [], o = { move: what };
     if (!isSorcery(f, "strike", o)) return out;
@@ -4868,17 +4879,12 @@
   function lendReach(u) { return gtag(u, "lendFar") ? 1 : 0; }
   // allies in reach with no gem skin yet, their own or someone else's
   function canWear(u, r) { return allies(u).filter(function (x) { return !x.crew && band(x, u) <= r && !x.lent && x.form !== "Gem Skin" && x.formOff !== "Gem Skin"; }); }
-  // who Lend the Skin can be used on: canWear, and u for a fresh layer, once a fight
-  function canLend(u) { return canWear(u, lendReach(u)).concat(u.form === "Gem Skin" && !u.gonce["layer:" + u.id] && u.vig < u.vigmax ? [u] : []); }
-  function freshLayer(u, x) {
-    if (u.gonce["layer:" + x.id]) return;
-    u.gonce["layer:" + x.id] = true;
-    var n = Math.min(Math.ceil(u.T / 2), Math.max(0, (x.vigmax || 0) - x.vig));
-    if (n > 0) { x.vig += n; log("pc", nm(x) + " gains " + n + " vigor from the fresh layer of gem (Lend the Skin)."); }
-  }
-  // One Stone and The Worldstone Whole: a's Strike has hit t
+  // who Lend the Skin can be used on
+  function canLend(u) { return canWear(u, lendReach(u)); }
+  // Splinters, One Stone and The Worldstone Whole: a's Strike has hit t
   function stoneBites(t, a) {
     if (!alive(a) || a.side === t.side) return;
+    if (gtag(t, "splint") && band(a, t) === 0 && armorOf(t) > armorOf(a)) { log("pc", "Splinters of gem fly back at " + nm(a) + " (Splinters)."); damage(a, armorOf(t) - armorOf(a), t); if (!alive(a)) return; }
     var by = t.form === "Gem Skin" && t.oneStone ? t : t.lent && t.lent.hard && t.lent.round ? byId(t.lent.by) : null;
     if (by && by.oneStone) { log("pc", nm(a) + " breaks their hand on the stone (One Stone)."); damage(a, by.T, t); }
     if (t.whole && alive(a)) { log("pc", nm(a) + "'s blow breaks on the Worldstone (The Worldstone Whole)."); damage(a, t.T, t); }
@@ -4910,26 +4916,24 @@
     if (S(u, x.s)) log("pc", nm(u) + "'s skin takes it instead: " + x.s + ".");
   }
   function endLoan(x, why) { x.lent = null; log("pc", nm(x) + " has no lent gem skin any more: " + why + "."); }
-  function wearSkin(u, x, round) { G.loans = (G.loans || 0) + 1; x.lent = { by: u.id, hard: true, n: G.loans, round: round }; }
+  function wearSkin(u, x, round) { G.loans = (G.loans || 0) + 1; x.lent = { by: u.id, hard: true, a: gemArmor(u), n: G.loans, round: round }; }
   async function lendSkin(u, x) {
-    if (x === u) { if (canLend(u).indexOf(u) >= 0) freshLayer(u, u); return; }
     if (canWear(u, lendReach(u)).indexOf(x) < 0) { log("info", (x ? nm(x) : "No one") + " can wear it."); return; }
     // only someone willing: a player's hero is asked before the computer lends to them
-    if (x.ctrl === "me" && u.ctrl !== "me" && asks() && !await askModal(x, "Lend the Skin", nm(u) + " offers you a gem skin: +3 Armor, but your Strikes deal half damage. You can harden or let go for free, once on each of your turns, before you attack.", [{ label: "Take it", v: true }, { label: "No, thank you", v: false }])) {
+    if (x.ctrl === "me" && u.ctrl !== "me" && asks() && !await askModal(x, "Lend the Skin", nm(u) + " offers you a gem skin: +" + gemArmor(u) + " Armor, but your Strikes deal half damage. You can harden or let go for free, once on each of your turns, before you attack.", [{ label: "Take it", v: true }, { label: "No, thank you", v: false }])) {
       (u.refused = u.refused || {})[x.id] = 1; u.F += gCost(u, "Lend the Skin");
       log("pc", nm(x) + " would rather go without."); return;
     }
     var old = lentOut(u).sort(function (a, b) { return a.lent.n - b.lent.n; });
     if (old.length >= 1) endLoan(old[0], nm(u) + " lends it to someone else");
     wearSkin(u, x, false);
-    log("pc", nm(u) + " lays a hand on " + nm(x) + ", and the gem spreads: +3 Armor, and Strikes deal half damage, until the fight ends (Lend the Skin).");
-    freshLayer(u, x);
+    log("pc", nm(u) + " lays a hand on " + nm(x) + ", and the gem spreads: +" + gemArmor(u) + " Armor, and Strikes deal half damage, until the fight ends (Lend the Skin).");
   }
   function oneStone(u) {
     var who = canWear(u, 1);
     u.oneStone = true;
     who.forEach(function (x) { wearSkin(u, x, true); });
-    if (who.length) log("pc", nm(u) + " and " + who.map(nm).join(", ") + " are one stone: +3 Armor, and Strikes deal half damage, until " + nm(u) + "'s next turn (One Stone).");
+    if (who.length) log("pc", nm(u) + " and " + who.map(nm).join(", ") + " are one stone: +" + gemArmor(u) + " Armor, and Strikes deal half damage, until " + nm(u) + "'s next turn (One Stone).");
     log("pc", "Until then, whoever hits " + (who.length ? "one of them" : nm(u)) + " with a Strike takes " + u.T + " damage (One Stone).");
   }
   // the computer: hard, unless letting go drops a foe that a half-strength Strike wouldn't.
@@ -4937,6 +4941,11 @@
   async function aiGem(u, t) {
     var now = u.form || u.formOff, can = u.F >= Math.max(1, guardOf(t, u)) && band(u, t) <= Math.max(reachOf(u), 1), full = can ? gEstDmg(u, t, u.F, {}, null) * (skinHard(u) || u.form === "Gem Skin" ? 2 : 1) : 0;
     var drops = t.kind !== "mob" && full >= gLeft(t) && Math.ceil(full / 2) < gLeft(t);
+    // or the splinters are worth it: they drop someone, or there are several to hit, and it can Strike too
+    if (!drops && u.form === "Gem Skin" && gtag(u, "shed") && u.HP > u.maxHP * 0.35) {
+      var sh = shedHits(u);
+      drops = sh.some(function (x) { return x.f.kind !== "mob" && x.n >= gLeft(x.f); }) || can && sh.reduce(function (n, x) { return n + Math.min(x.n, x.f.kind === "mob" ? x.n : gLeft(x.f)); }, 0) >= 2 * u.T;
+    }
     if (now === "Gem Skin" && drops === (u.form === now)) await aiDo(u, "Gem form", t);
     if (u.lent && (drops || can && u.HP > u.maxHP * 0.3) === u.lent.hard) await aiDo(u, "Lent skin", t);
     if (u.form !== "Gem Skin") return;
@@ -4944,9 +4953,8 @@
     var knows = function (n) { return (u.gacts || []).indexOf(n) >= 0; };
     if (knows("Steady Hand") && steadyBest(u)) await aiDo(u, ownId("Steady Hand"), t);
     if (knows("One Stone") && foesAtClose(u).length > 1 && u.F >= gCost(u, "One Stone", t) + Math.max(1, guardOf(t, u))) await aiDo(u, ownId("One Stone"), t);
+    if (knows("Grow a Layer") && u.HP <= u.maxHP * 0.75 && u.vigmax - u.vig >= 2) await aiDo(u, ownId("Grow a Layer"), t);
     if (!knows("Lend the Skin")) return;
-    // a fresh layer for itself, when it's hurt
-    if (canLend(u).indexOf(u) >= 0 && u.HP <= u.maxHP * (allies(u).some(function (x) { return !x.crew; }) ? 0.5 : 0.75) && await aiDo(u, ownId("Lend the Skin"), t, { ally: u.id })) return;
     if (lentOut(u).length >= 1) return;
     var pal = canWear(u, lendReach(u)).filter(function (x) { return armorOf(x) < 2 && !(u.refused || {})[x.id]; }).sort(function (a, b) { return a.HP / a.maxHP - b.HP / b.maxHP; })[0];
     if (pal) await aiDo(u, ownId("Lend the Skin"), t, { ally: pal.id });
@@ -5034,7 +5042,10 @@
         case "skin":
           hx.skin = p;
           log("pc", nm(p) + (p === t ? " throws the gem skin out to meet the blow: their Armor counts twice, " + 2 * armorOf(p) + "." : " throws the gem skin over " + nm(t) + ": the blow meets Armor " + armorOf(p) + "."));
-          chipBlade(p, a);
+          break;
+        case "chip":
+          log("pc", "The weapon chips on the stone (" + esc(c.src) + ").");
+          hx.after.push(function () { if (alive(a)) disarm(a, p); });
           break;
         case "miss":
           if (c.tierCost) { hx.miss = true; log("pc", "The sorcery breaks on " + nm(p) + "'s hardness, and does nothing to " + nm(t) + "."); }
@@ -5307,8 +5318,6 @@
         log("pc", nm(lend) + " adds " + short.n + " Flame to " + nm(short.u) + "'s total (Shared Wager).");
       }
     }
-    var calm = dt > at && a.side === "pc" && gtagRec(a, "facet");
-    if (calm) { onceUse(a, calm); at = dt + 1; log("pc", nm(a) + " simply doesn't lose it (Thirty Thousand Years)."); }
     var old = at === dt ? [a, t].filter(function (x) { return gtag(x, "tieWins"); }) : [];
     if (old.length === 1) { if (old[0] === a) at++; else dt++; log("pc", nm(old[0]) + " wins the tie (Thirty Thousand Years)."); }
     if (dt > at && t.gp) gtrig(t, "clashWin", a, { wager: cw });
@@ -5534,7 +5543,7 @@
         if (ppu.n && alive(t) && !gpushImmune(t)) await gPush(t, a, ppu.n);
       }
       await headOff(a, t, o);
-      if (o.gHit) await gApply(a, t, { st: o.gHit.st, push: o.gHit.push, pullIn: o.gHit.pullIn, hatred: o.gHit.hatred, drain: o.gHit.drain, pressDry: o.gHit.pressDry, curseVs: o.gHit.curseVs, untilAct: o.gHit.untilAct, stTurns: o.gHit.stTurns, nearSt: o.gHit.nearSt, crash: o.gHit.crash, follow: o.gHit.follow, crashFoe: o.gHit.crashFoe, disarm: o.gHit.disarm, hexIn: o.gHit.hexIn, hexTill: o.gHit.hexTill, curseNext: o.gHit.curseNext, allyBoon: o.gHit.allyBoon, label: o.gHit.label, stOnce: o.gHit.stOnce, stFirst: o.gHit.stFirst, shake: o.gHit.shake, loseInt: o.gHit.loseInt, last: o.gHit.last, strip: o.gHit.strip, sunderAll: o.gHit.sunderAll, bend: o.gHit.bend, brk: o.gHit.brk, vert: o.gHit.vert, turnRound: o.gHit.turnRound });
+      if (o.gHit) await gApply(a, t, { st: o.gHit.st, push: o.gHit.push, pullIn: o.gHit.pullIn, hatred: o.gHit.hatred, drain: o.gHit.drain, pressDry: o.gHit.pressDry, curseVs: o.gHit.curseVs, untilAct: o.gHit.untilAct, stTurns: o.gHit.stTurns, nearSt: o.gHit.nearSt, crash: o.gHit.crash, follow: o.gHit.follow, crashFoe: o.gHit.crashFoe, disarm: o.gHit.disarm, hexIn: o.gHit.hexIn, hexTill: o.gHit.hexTill, curseNext: o.gHit.curseNext, allyBoon: o.gHit.allyBoon, label: o.gHit.label, stOnce: o.gHit.stOnce, stFirst: o.gHit.stFirst, shake: o.gHit.shake, loseInt: o.gHit.loseInt, last: o.gHit.last, strip: o.gHit.strip, sunderAll: o.gHit.sunderAll, bend: o.gHit.bend, brk: o.gHit.brk, vert: o.gHit.vert, turnRound: o.gHit.turnRound, shoulder: o.gHit.shoulder });
       if (letGo) await sealAnswer(a, t, letGo);
     } else {
       if (!o.noGain) addFlame(a, 1);
@@ -6050,7 +6059,7 @@
     if (divine) { ignore = true; notes.push("divine"); }
     var ar0 = o.area && t.side === "pc" ? areaArmor(t) : armorOf(t), cover = o.skin && byId(o.skin);
     if (cover && skinSaves(cover, t, { ignoreArmor: ignore, pierce: pen }) > 0) { ar0 = cover === t ? 2 * ar0 : armorOf(cover); notes.push(cover === t ? "Thrown Skin: Armor ×2" : cover.name + "'s gem skin"); } else cover = null;
-    // Adamant: Armor nothing gets around
+    // No Weak Point: Armor nothing gets around
     if ((ignore || pen > 0) && ar0 > 0 && gtag(cover || t, "adamant")) { ignore = false; pen = 0; notes.push(t.name + "'s Armor can't be ignored"); }
     var ax = !ignore && ar0 > 0 && t.gp && t.gp.length ? gmatch(t, "armorX", null, a, { crit: !!r.crit })[0] : null;
     if (ax) { onceUse(t, ax, a); ar0 *= ax.n; notes.push(ax.src + ": Armor ×" + ax.n); }
@@ -9792,10 +9801,10 @@
     // ---- Diamond Soul: hard or free, chosen before you attack
     { id: "Gem form", group: "free", label: "Gem Skin on or off", show: function (u) { return !!u.custom && (u.form === "Gem Skin" || u.formOff === "Gem Skin"); },
       avail: function () { return first(usedName("Gem form"), beforeAttack()); },
-      run: async function (u) { T().used["Gem form"] = true; gemSet(u, u.form !== "Gem Skin"); } },
+      run: async function (u) { T().used["Gem form"] = true; if (u.form === "Gem Skin") slipSkin(u); else gemSet(u, true); } },
     { id: "Lent skin", group: "free", label: "Lent gem skin on or off", show: function (u) { return !!u.lent; },
       avail: function () { return first(usedName("Lent skin"), beforeAttack()); },
-      run: async function (u) { T().used["Lent skin"] = true; u.lent.hard = !u.lent.hard; log("pc", nm(u) + (u.lent.hard ? " hardens the lent skin: +3 Armor, and Strikes deal half damage." : " lets the lent skin go for now.")); } },
+      run: async function (u) { T().used["Lent skin"] = true; u.lent.hard = !u.lent.hard; log("pc", nm(u) + (u.lent.hard ? " hardens the lent skin: +" + (u.lent.a || 1) + " Armor, and Strikes deal half damage." : " lets the lent skin go for now.")); } },
     { id: "The Worldstone Whole", group: "abil", show: function (u) { return !!u.has["The Worldstone Whole"]; },
       avail: function (u) { return first(needAct(), u.once.whole ? "once a story" : ""); },
       run: async function (u) {
@@ -10541,6 +10550,7 @@
       case "hT": return Math.ceil(T / 2);
       case "hD": return halfDepth(u);
       case "E": return u.edge;
+      case "2armor": return 2 * armorOf(u); // Cast the Stone
       case "T+shown": return T + formCount(u); // The Wing Closes
       case "shown": return formCount(u); // stages of the true form
       case "H": return u.halo || 0;
@@ -10600,7 +10610,7 @@
       case "moreFlame": return ctx.theirs > ctx.mine; // in a clash of wills, before either wager is spent
       case "noArmor": return !!t && t.armor + t.armorBonus - (t.sunder || 0) <= 0;
       case "still": return !u.movedTurn;
-      case "noLoan": return !G.units.some(function (x) { return x.lent && x.lent.by === u.id; });
+      case "letGo": return !!(G.turn && G.turn.u === u && G.turn.letGo); // Out of the Stone
       case "swung": return !!u.swung;
       case "forbade": return !!(u.gonce && u.gonce.forbade); // No Going Back
       case "openTurn": return !u.opened && !!(G.turn && G.turn.u === u);
@@ -10906,7 +10916,7 @@
   function gtagRec(u, k) { return u && u.gp && u.gp.length ? gmatch(u, "tag", null, null, {}).filter(function (c) { return c.k === k; })[0] : undefined; }
   function gimmune(u, s, by) {
     if (u.last25 && eyeForm(u) && bad(s) || u.mind && u.mind === s) return true;
-    if ((s === "Dazed" || s === "Pacified" || s === "Weakened" || s === "push") && skinHard(u) && byId(u.lent.by).has["Cut From One Stone"]) return true;
+    if ((s === "Dazed" || s === "Pacified") && skinHard(u) && byId(u.lent.by).has["Cut From One Stone"]) return true;
     if (gmatch(u, "immune", null, by || null, {}).some(function (c) { return c.aura === undefined && c.st.indexOf(s) >= 0; })) return true;
     // "Allies at Close to you can't be knocked Prone"
     return u.side === "pc" && G.units.some(function (a) {
@@ -11293,7 +11303,7 @@
     if (at.declIf && o.t && at.declIf.every(function (k) { return gcond(k, u, o.t, {}); })) { x.declared = true; x.softMiss = name; }
     if (at.boonIf && o.t && at.boonIf.every(function (k) { return gcond(k, u, o.t, {}); })) x.boons = (x.boons || 0) + 1;
     if (at.choice || at.devilSt || at.disarm || at.curseNext || at.loseInt || at.fear || at.haloDrain || at.term || at.knot || at.hexIn || at.allyBoon || at.allyVig || at.drain || at.deep || at.sunderAll) x.gHit = Object.assign({ label: name }, at);
-    if (at.st || at.stFirst || at.stPay || at.push || at.ram || at.hatred || at.critSt || at.dispel || at.unbind || at.breakFeat || at.untilAct || at.curseVs || at.pressDry || at.crash || at.heart) x.gHit = Object.assign({ label: name }, at);
+    if (at.st || at.stFirst || at.stPay || at.push || at.ram || at.hatred || at.critSt || at.dispel || at.unbind || at.breakFeat || at.untilAct || at.curseVs || at.pressDry || at.crash || at.heart || at.shoulder) x.gHit = Object.assign({ label: name }, at);
     if (x.gHit && x.gHit.push === "shown") x.gHit.push = formCount(u); // Six Wings
     return x;
   }
@@ -11337,6 +11347,7 @@
     if (at.disarm) disarm(t, u);
     if (at.openMine) openMine(u, t);
     if (at.cripple) palmCripple(u, t);
+    if (at.shoulder && firstSt(u, t, at.label, ["hurt"]).length && armorOf(u) > armorOf(t)) { log("pc", nm(u) + "'s shoulder is stone, and " + nm(t) + " finds out (" + esc(at.label) + ")."); damage(t, armorOf(u) - armorOf(t), u); if (!alive(t)) return; }
     if (at.loseInt) { t.intReady = false; log("pc", nm(t) + " loses its interrupt until its next turn."); }
     if (at.fear) { t.fear = (t.fear || []).concat([u.id]); log("pc", nm(t) + " is too afraid to come closer to " + nm(u) + " until the end of its next turn."); }
     if (at.curseNext && (!at.curseIf || at.curseIf.every(function (k) { return gcond(k, u, t, {}); }))) { t.nextCurse = (t.nextCurse || 0) + 1; log("pc", nm(t) + " takes a curse on its next attack."); }
@@ -12405,6 +12416,8 @@
         else if (x.what === "ward") { u.ward = true; log("pc", nm(u) + "'s hardness stands out past the skin: until their next turn, sorcery does nothing to them or to allies within Short (" + esc(name) + ")."); }
         else if (x.what === "onestone") oneStone(u);
         else if (x.what === "steady") await steadyHand(u);
+        else if (x.what === "letgo") { slipSkin(u); T().used["Gem form"] = true; }
+        else if (x.what === "layer") { var ly = Math.min(armorOf(u), Math.max(0, u.vigmax - u.vig)); u.vig += ly; log("pc", nm(u) + " grows another layer of gem: " + ly + " vigor (" + esc(name) + ")."); }
         else if (x.what === "undying") { u.undying = true; log("pc", nm(u) + " can't be defeated until this fight ends (" + esc(name) + ")."); }
         else if (x.what === "cursed") { u.nextCurse = (u.nextCurse || 0) + 1; log("pc", nm(u) + " takes a curse on their next attack (" + esc(name) + ")."); }
         else if (x.what === "vanish") { u.vanishTill = true; log("pc", nm(u) + " is gone: until their next turn nothing can target or harm them (" + esc(name) + ")."); }
@@ -13104,6 +13117,7 @@
     if (burnOf(u, name)) { var noBurn = burnWhy(u, burnOf(u, name)); if (noBurn) return noBurn; }
     if ((at.halo6 || name === "Shut the Gate" || (s.src === "The Shadow Arts" || s.src === "Flying Snow") && s.key && s.once === "fight") && !haloLit(u, 6)) return "needs Halo 6";
     var dn0 = duoNeed(u, t, name); if (dn0) return dn0;
+    if ((at.shoulder || name === "Cast the Stone") && u.form !== "Gem Skin") return "only in Gem Skin";
     if (at.eachFoe && t && u.gonce["ef:" + name + t.id]) return "once a fight against each foe";
     if (at.seen && t && !((u.lessons || {})[t.id] >= 1)) return nm(t) + " hasn't hit you with a Strike";
     if (at.kind === "rush") return first(foeTarget(t), pressSlot(), moveGone() ? "uses your free move, already spent" : "", canMove(u), !at.slip && slowU(u) ? "can't charge out of Difficult ground" : "", t && band(u, t) === 0 ? "already at Close" : t && band(u, t) > Math.max(gReach(u, at), rushBands(u)) ? "too far: it moves " + (gReach(u, at) > 1 ? ["", "", "two", "three", "four"][gReach(u, at)] + " bands" : "one band") : "", featU(u, "difficult") && !at.slip && slowU(u) ? "can't charge out of Difficult ground" : "", gNeedWhy(u, t, at));
@@ -13127,10 +13141,11 @@
       if (fx.some(function (x) { return x.x === "self" && x.what === "plant"; }) && u.planted) return "already planted";
       if (fx.some(function (x) { return x.x === "self" && x.what === "wound"; }) && S(u, "Bleeding")) return "already Bleeding";
       if (name === "Laughing All the Way" && !isLight(u)) return u.solid ? "you're solid until your next turn" : "only in Light Body";
-      if (u.form !== "Gem Skin" && fx.some(function (x) { return x.what === "ward" || x.what === "onestone" || x.what === "skin" || x.what === "steady"; })) return "only in Gem Skin";
+      if (u.form !== "Gem Skin" && fx.some(function (x) { return x.what === "ward" || x.what === "onestone" || x.what === "skin" || x.what === "steady" || x.what === "letgo" || x.what === "layer"; })) return "only in Gem Skin";
+      if (fx.some(function (x) { return x.what === "layer"; }) && u.vig >= u.vigmax) return "you can't hold any more vigor";
       if (fx.some(function (x) { return x.what === "bellows"; }) && bellowsWhy(u)) return bellowsWhy(u);
       if (fx.some(function (x) { return x.what === "steady"; }) && !steadyOpts(u).length) return "no status to clear, on you or an ally at Close";
-      if (fx.some(function (x) { return x.what === "skin"; }) && !canLend(u).length) return "no ally in reach without a gem skin, and you've had your own fresh layer";
+      if (fx.some(function (x) { return x.what === "skin"; }) && !canLend(u).length) return "no ally in reach without a gem skin";
       if (fx.some(function (x) { return x.x === "scatter"; }) && !enemies(u).some(function (f) { return band(f, u) <= 2; })) return "no foe within Medium";
       if (fx.some(function (x) { return x.x === "lend"; }) && !pressAlliesAny(u)) return "no ally to teach";
       if (fx.some(function (x) { return x.x === "self" && x.what === "move" && x.tp; })) {
@@ -13230,6 +13245,7 @@
       if (name === "Tsunami" && !tideFull(u)) continue; // keep it for a crowd
       if (at.bleed && !canBleed(u, at)) continue;
       if (name === "Close and Pin" && t && S(t, "Immobile")) continue; // it's stuck already: a plain Press costs nothing
+      if (name === "Cast the Stone" && t && (t.kind === "mob" || u.HP <= u.maxHP * 0.4 || 2 * armorOf(u) - armorOf(t) < Math.min(8, gLeft(t)))) continue; // it leaves the skin off until the next turn
       if (at.leapIn) continue; // descendNow has its moment
       if (at.unleash && (u.thirst || 0) < 2) continue; // keep the Hunger until it's worth spending
       if (phase === "strike" && at.area === "sweep" && gCost(u, name, t) && foesAtClose(u).length < 2) continue; // Wrecking Ball: a plain Strike does for one foe
@@ -17585,7 +17601,7 @@
     if (u.eyeDue) out.push('<span class="kp-st" title="Pain put off (I Already Knew). It comes due at the end of their next turn, or half of it if they hit with a Strike first">Pain due: ' + (u.eyeDue.half ? Math.floor(u.eyeDue.n / 2) : u.eyeDue.n) + "</span>");
     if (usesMark(u)) out.push('<span class="kp-st kp-st-form" title="' + (u.eyeHit ? "A foe has taken HP from them. Marked until the end of their next turn" : "No foe has taken HP from them lately") + '">' + (u.eyeHit ? "Marked" : "Unmarked") + "</span>");
     if (u.openFor) Object.keys(u.openFor).forEach(function (id) { var by = byId(id); if (by && alive(by)) out.push('<span class="kp-st" title="Exposed to ' + esc(by.name) + ' alone: their Strikes ignore its Guard and Scale. Ends when they hit it, or at the end of their next turn">Exposed to ' + esc(by.name) + "</span>"); });
-    if (u.lent) out.push('<span class="kp-st kp-st-form" title="A gem skin lent by ' + esc(byId(u.lent.by).name) + ': +3 Armor and half damage from Strikes while hard">' + (u.lent.hard ? "Lent gem skin" : "Lent skin (off)") + "</span>");
+    if (u.lent) out.push('<span class="kp-st kp-st-form" title="A gem skin lent by ' + esc(byId(u.lent.by).name) + ': +' + (u.lent.a || 1) + ' Armor and half damage from Strikes while hard">' + (u.lent.hard ? "Lent gem skin" : "Lent skin (off)") + "</span>");
     if (u.ward) out.push('<span class="kp-st kp-st-form" title="Until their next turn, sorcery does nothing to them or to allies within Short">Nothing Gets Past</span>');
     if (u.whole) out.push('<span class="kp-st kp-st-form" title="' + esc(TEXT["The Worldstone Whole"]) + '">The Worldstone Whole</span>');
     if (u.heap) out.push('<span class="kp-st kp-st-road" title="Dead Men and Horses: heavy cover, and a foe must spend an extra action to come to Close">Propped cover</span>');

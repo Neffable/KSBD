@@ -289,16 +289,17 @@ const srv = http.createServer((q, s) => {
   old = await oldSave({ [SS]: ['root'] }, SS, [], { rain: undefined }); A.equal(old.newRain, false);
   old = await oldSave({ [SS]: FALL }, SS); A.deepEqual(old.nodes[SS], FALL); A.equal(old.newRain, false); // two great swords open the capstone
   A.deepEqual((await oldSave({ [SS]: ['root', 'Death Poetry', 'Red God', 'Many Edges'] }, SS)).nodes[SS], ['root', 'Death Poetry']); // not below it
-  // Diamond Soul as one stone (31 December 2026): the same, and a facet opens those it touches, beside it too
-  const DS = 'Diamond Soul', UPWARD = ['root', 'Facets', 'Hardness', 'Thirty Thousand Years', 'Cut From One Stone', 'Unbreakable', 'One Stone', 'cap'];
+  // Diamond Soul as one stone (31 December 2026, and with 32 abilities from 1 January 2027): the same, and a facet opens those it touches, beside it too
+  const DS = 'Diamond Soul', UPWARD = ['root', 'Hardness', 'Clear Stone', 'Thirty Thousand Years', 'A Wall of Gems', 'Cast the Stone', 'Unbreakable', 'One Stone', 'cap'];
   old = await oldSave({ [DS]: ['root', 'Facets', 'Hardness', 'Thrown Skin', 'Lend the Skin', 'Wide Wall'] }, DS, ['t:' + DS + ':Lend the Skin'], { shard: undefined });
   A.deepEqual(old.nodes[DS], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newShard, true); A.equal(old.play.form, 'Gem Skin');
   old = await oldSave({ [DS]: ['root', 'Facets', 'Thrown Skin'], [JN]: ['root', 'Take It on the Brow', 'Gem Studs'] }, JN, [], { shard: undefined, wall: undefined });
   A.deepEqual(old.nodes[DS], ['root']); A.deepEqual(old.nodes[JN], ['root']); A.equal(old.newShard, true); // Gem Studs needed Facets until the wall
+  old = await oldSave({ [DS]: ['root', 'Facets', 'Hardness', 'Thirty Thousand Years'] }, DS, [], { shard: 1 }); A.deepEqual(old.nodes[DS], ['root']); A.equal(old.newShard, true); // the 19 facets it was for a day
   old = await oldSave({ [DS]: ['root'] }, DS, [], { shard: undefined }); A.equal(old.newShard, false);
   old = await oldSave({ [DS]: UPWARD }, DS); A.deepEqual(old.nodes[DS], UPWARD); A.equal(old.newShard, false); // up, sideways twice, and two keystones open the capstone
-  A.deepEqual((await oldSave({ [DS]: ['root', 'Turn the Word', 'Hardness', 'Thirty Thousand Years', 'Adamant'] }, DS)).nodes[DS], ['root', 'Turn the Word']); // three that only touch each other
-  A.deepEqual((await oldSave({ [DS]: ['root', 'Thrown Skin', 'Shatter the Blade', 'Weight of the World'] }, DS)).nodes[DS], ['root', 'Thrown Skin', 'Shatter the Blade', 'Weight of the World']);
+  A.deepEqual((await oldSave({ [DS]: ['root', 'Turn the Word', 'Heavy as Stone', 'Thirty Thousand Years', 'Adamant'] }, DS)).nodes[DS], ['root', 'Turn the Word']); // three that only touch each other
+  A.deepEqual((await oldSave({ [DS]: ['root', 'Thrown Skin', 'Glittering Guard', 'Grow a Layer', 'Your Skin for Theirs', 'Cut From One Stone'] }, DS)).nodes[DS], ['root', 'Thrown Skin', 'Glittering Guard', 'Grow a Layer', 'Your Skin for Theirs']); // a label needs the facet it sits on
   // Pattram Sword Hand's oak (the same day): the Form stays. Murderous Blade needed First Blood until it became a heart, so both start over
   const PS = 'Pattram Sword Hand', LIMBS = ['root', 'First Blood', 'A Few Serious Blows', 'Kill to Rest', 'Terrible Sight', 'Train Until You Vomit', 'Last Strength', 'Three Monks', 'Two Blows, One Breath', 'cap'];
   old = await oldSave({ [PS]: ['root', 'First Blood', 'Blood Before Breakfast', 'Part Flesh', 'Disarming Chop'] }, PS, ['t:' + PS + ':Disarming Chop'], { oak: undefined });

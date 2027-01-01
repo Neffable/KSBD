@@ -275,7 +275,7 @@ TRIG_WHAT = {"heap", "contempt", "flame", "halo", "haloTo", "vig", "hp", "drain"
              "clearSt", "ask", "theirFlame", "nextBoon", "strikeUp", "pushSrc",
              "wise", "points", "readFoe", "sheathe", "doom", "def", "freeRush", "store", "perch", "bell", "orbit", "unhide", "sate", "starve", "calm", "bargain", "miles", "steps", "win", "drift", "hide", "bite", "hurtNear", "poem", "passVertigo", "eyeClear"}
 GIVE = {"nextBoon", "vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "armor", "zero", "fetch", "skin", "step", "hymn"}
-SELF = {"act", "clear", "steady", "ward", "onestone", "flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "stepCut", "bloom",
+SELF = {"act", "clear", "steady", "ward", "onestone", "letgo", "layer", "flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "stepCut", "bloom",
         "plant", "beg", "shut", "calm", "contempt", "drift", "undying", "cursed", "vanish", "feed", "mount", "snatch", "hide", "burn", "bellows", "nextHit", "nextDmg", "strikeBoon", "wound"}
 ATK_OK = {"weight", "leapIn", "fist", "blast", "flat", "halo6", "take", "kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
           "reach", "push", "mult", "wagerMult", "adv", "noClash", "auto", "steal", "st", "edgeFrom", "declared", "guardDrop", "turnDmg",
@@ -303,7 +303,8 @@ ATK_OK = {"weight", "leapIn", "fist", "blast", "flat", "halo6", "take", "kind", 
           "bonusOnly",  # Wrecking Ball
           "hide", "useUp",  # Black Lotus
           "breaths", "breathBack", "same",  # Sever Rock, Thirty Places, Terrible Sight
-          "seen"}  # Seen That Before
+          "seen",  # Seen That Before
+          "shoulder"}  # Stone Shoulder
 FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "hateGuard", "dmg", "need", "hazDmg", "noInt", "at", "rng", "pierce", "curse", "hazx2", "opt",
           "turns", "drain", "if", "pre", "law", "learn", "contest", "brk", "term", "out", "sunder", "dust", "cow", "unbind",
           "turncoat", "puppet", "noHit", "clearDebt", "path", "perFoe", "hold"}
@@ -312,7 +313,7 @@ COND_OK = {"declared", "scorn", "tMissedMe", "overhead", "bloodied", "tBloodied"
            "tSt", "first", "firstRound", "devil", "tHatesMe", "light", "round<=3", "tag", "area", "aHatred", "aPet",
            "aExposedByMe", "tExposedByMe", "aClose", "allyBloodied", "crowd", "noStrike", "form", "angel", "living", "near", "noStrikeNow",
            "swung", "forbade", "openTurn", "dropFresh", "tBled", "hating",  # Sword Law
-           "noLoan",  # Diamond Soul
+           "letGo",  # Diamond Soul
            "noAttackNow", "art", "tAlone", "tMarked", "tFresh", "tHeld", "drawn", "holding",
            "tNew", "firstTurn", "tRound", "tPressed", "crit", "wager", "by", "extraTurn", "headMove", "tUnbutted", "below", "bigger", "legend", "tHolds", "movedLast",
            "sorcery", "bands", "dropped", "aTag", "pressedNow", "onFeature", "usedInt", "fallen", "tier", "lesson", "own", "did",
@@ -1193,11 +1194,9 @@ LINKS = [
     (r"an ally at Close you Press \(no roll\) regains vigor equal to your Tier \+ 1", P("healPress", n="T+1")),
     (r"The ally also regains HP equal to your Tier", irider("Last Press", do=[dict(e="healTgt", n="T")])),
     # Diamond Soul
-    (r"\+3 Armor while active, but your Strikes deal half damage", [P("armor", n=3, **iff("form:Gem Skin")), P("halfOut", n=1, on="strike", **iff("form:Gem Skin"))]),
+    (r"\+1 Armor while active, but your Strikes deal half damage", [P("armor", n=1, **iff("form:Gem Skin")), P("halfOut", n=1, on="strike", **iff("form:Gem Skin"))]),
     (r"Turning the skin off, or back on, is free, once on each of your turns, before you attack", tag("gemToggle")),
     (r"Changing to Gem Skin from another Form, or away from it, still costs an action", "note"),
-    (r"You can't be pushed while in Gem Skin", P("immune", st=["push"], **iff("form:Gem Skin"))),
-    (r"If you win a clash of wills while in Gem Skin, your wager costs 2 less Flame", P("trig", on="clashWin", what="keep", n=2, **iff("form:Gem Skin"))),
     # Pilgrim Fist and songs
     (r"Regain HP equal to your Tier at the end of each fight|Heal on the Road heals your Tier x 2", STORY_LINE),
     (r"Marching Song reaches allies within Medium", frider("Marching Song", on="give", set={"r": 2})),
@@ -1507,7 +1506,7 @@ INT_ON = {"attacked", "hit", "missed", "defeat", "bloodied", "foeLeaves", "foeMo
 INT_DO = {"hurlBack", "bladeCut", "throwSrc", "def", "curse", "worse", "miss", "cancel", "redirect", "half", "zero", "cut", "move", "conceal", "flame",
           "pushSrc", "stSrc", "noIntSrc", "drainSrc", "strike", "press", "follow", "reroll", "reflect", "stay1", "heal",
           "selfSt", "eyeClear", "kettle", "moveTgt", "overbear", "after", "hurtSrc", "clashWin", "stop", "halt", "turn", "act", "takeHalf",
-          "shadePress", "hammer", "boonVs", "hold", "curseNext", "healTgt", "startFlame", "disarm", "skin", "debt",
+          "shadePress", "hammer", "boonVs", "hold", "curseNext", "healTgt", "startFlame", "disarm", "skin", "chip", "debt",
           "vigor2", "hook", "lackey", "soldier", "clearSelf", "flameTgt", "haloWager", "vigor", "nextStrike", "noAtk", "reflectHalf", "clashFor", "absorb", "outMiss", "shout", "vertSrc", "vertHit", "mount", "speed", "seal", "drift", "focus", "brow", "with", "bridle"}
 INT_IF = {"solid", "blade", "sorcery", "cutSpell", "form", "lesson", "adrift", "aVert", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "aPet", "devil", "aBreached", "tDebt", "mounted", "seal", "focused", "seen", "tJudged", "shown"}
 

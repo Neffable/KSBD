@@ -92,7 +92,7 @@
       bow: 1, newBow: false, // Shivering Arrow as a bow, and whether to say so (see newBow)
       eight: 1, newEight: false, // Rider of the Endless Path as a road like an 8, and whether to say so (see newEight)
       chains: 1, oldFist: false, // Fierce Horse Soul as three chains, and whether they opened the Fist the old way (see newChains)
-      shard: 1, newShard: false, // Diamond Soul as a shard, and whether to say so (see newShard)
+      shard: 2, newShard: false, // Diamond Soul as one stone (2: with 32 abilities), and whether to say so (see newShard)
       palms: 3, newPalms: false, // Empty Palms as an open hand, and whether to say so (see newPalms)
       stairs: 2, newStairs: false, // Leisure Kicks as a staircase, and whether to say so (see newStairs)
       oak: 1, newOak: false, // Pattram Sword Hand as an oak, and whether to say so (see newOak)
@@ -162,7 +162,7 @@
     if (s.bow !== 1) b.bow = 0; // and an archer theirs (newBow)
     if (s.eight !== 1) b.eight = 0; // and a rider theirs (newEight)
     if (s.chains !== 1) b.chains = 0; // a hunter keeps everything (newChains)
-    if (s.shard !== 1) b.shard = 0; // and a Diamond Soul theirs (newShard)
+    if (s.shard !== 2) b.shard = 0; // and a Diamond Soul theirs (newShard)
     if (s.palms !== 3) b.palms = s.palms === 2 ? 2 : 0; // and an Empty Palms student theirs (newPalms)
     if (s.stairs !== 2) b.stairs = 0; // and a Leisure Kicks fighter theirs (newStairs)
     if (s.oak !== 1) b.oak = 0; // and a Pattram killer theirs (newOak)
@@ -252,7 +252,7 @@
       vigmax: st.vigor, reach: reach, ranged: ranged, will: st.will !== "—", implement: S.implement, keyed: keyRank() > 0, feintCost: st.feint,
       smashing: hasTag("Smashing"), pierce: hasTag("Piercing") ? 1 : 0, atags: attackTags(),
       gear: (S.weapon.name || sz.name + " weapon") + " (" + sz.name + (ranged ? ", ranged" : "") + (S.weapon.tags.length ? "; " + S.weapon.tags.join(", ") : "") + "), " + (aw.name === "None" ? "no armour." : aw.name.toLowerCase() + " armour."),
-      words: knownWords(), // of the Art: Hardness asks for Stone
+      words: knownWords(), // of the Art
       forms: Object.keys(S.nodes).filter(function (t) { return tree(t) && !isSide(t) && has(t, "root"); }).map(function (t) { return tree(t).form.name; }), debtMax: st.debt,
       form: form ? form.name : "", formText: form ? form.text : "", formMore: form ? formMore(S.form) : [], alts: formSnapshots(), none: formless(),
       abil: names, loadout: S.loadout.map(function (id) { var c = cands.filter(function (q) { return q.id === id; })[0]; return c ? c.name : null; }).filter(Boolean),
@@ -794,10 +794,10 @@
     });
   }
 
-  // And Diamond Soul became a shard. What another tree needs is Clear Stone.
+  // And Diamond Soul became one stone, and on 1 January 2027 its 19 abilities became 32 (shard: 2). What another style needs is Facets.
   function newShard() {
-    if (S.shard === 1) return;
-    S.shard = 1;
+    if (S.shard === 2) return;
+    S.shard = 2;
     S.newShard = onlyNeeded(DIAMOND);
   }
 
@@ -2666,7 +2666,7 @@
     if (t.name === ARROW && S.newBow) v += '<div class="kc-needs kc-respread"><b>Shivering Arrow is a bow now</b><p>Start at the bow and pull the string down. One ability with each hand opens the next Tier. This character can choose again: they keep Drawn Breath and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newbow", "", "Got it") + "</div>";
     if (t.name === RIDERS && S.newEight) v += '<div class="kc-needs kc-respread"><b>Rider of the Endless Path is a road like an 8 now</b><p>Start where it crosses and ride out any of the four ways: the rider\u2019s loop is above, and the mount\u2019s is below. This character can choose their road again: they keep Two Bodies, One Road and their mount, and the XP they spent on the rest is back.</p>' + chip(false, "neweight", "", "Got it") + "</div>";
     if (t.name === SWORDS && S.newRain) v += '<div class="kc-needs kc-respread"><b>Sword Souls is a rain of swords now</b><p>Start with the one sword at the top, and each sword opens the two just below it. This character can choose their way down again: they keep Answering Blade and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newrain", "", "Got it") + "</div>";
-    if (t.name === DIAMOND && S.newShard) v += '<div class="kc-needs kc-respread"><b>Diamond Soul is a diamond now</b><p>Start at the top, and each facet opens every facet it touches. This character can choose their facets again: they keep Gem Skin and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newshard", "", "Got it") + "</div>";
+    if (t.name === DIAMOND && S.newShard) v += '<div class="kc-needs kc-respread"><b>Diamond Soul has 32 abilities now</b><p>Each one does one thing. Gem Skin gives +1 Armor, and Hardness, Glittering Guard and Adamant each add 1 more. Start at the top, and each facet opens every facet it touches. This character can choose their facets again: they keep Gem Skin and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newshard", "", "Got it") + "</div>";
     if (t.name === PURITIES && S.newEyes) v += '<div class="kc-needs kc-respread"><b>Twenty Five Purities is an eye inside an eye now</b><p>Any two purities in an eye open the one inside it, and each time you look deeper you give up something human. This reader can choose their way in again: they keep First Purity and anything another style needs, and the XP they spent on the rest is back. What they gave up counts for as deep as they look.</p>' + chip(false, "neweyes", "", "Got it") + "</div>";
     if (t.name === LAW && S.newSwings) v += '<div class="kc-needs kc-respread"><b>Sword Law is six swings now</b><p>Each ability does one thing. Start anywhere on the first swing. After that, step forward along the arrows or follow a swing the way it points. This character can choose their way forward again: they keep Law of Shape and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newswings", "", "Got it") + "</div>";
     if (t.name === DOCTOR && S.newPlant) v += '<div class="kc-needs kc-respread"><b>Medicine Palm is one plant now</b><p>Start at the ground. Grow up to heal and to stop a fight quietly, or dig down to the Forbidden Points. This doctor can choose their way again: they keep Healing Press and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newplant", "", "Got it") + "</div>";
@@ -2888,7 +2888,7 @@
     if (n.any) needs = '<span class="kc-node-n">' + esc(anyLabel(t.name, n)) + "</span>" + (needs && " + " + needs); // an upgrade needs what it improves too
     if (n.touch) needs = '<span class="kc-node-n">' + ["an ability that touches it"].concat(n.needs.slice(1).map(function (g) { return esc(needLabel(g[0])); })).join(" + ") + "</span>";
     // in some trees you can reach an upgrade before what it improves
-    var base = t.name === DIAMOND ? { "Shatter the Blade": ["Thrown Skin"], "Longer Throw": ["Thrown Skin", "Turn the Word"] }[id] : t.name === DOCTOR ? { "Bare the Nerve": ["Blood Runs Backward"] }[id] : null;
+    var base = t.name === DIAMOND ? { "Longer Throw": ["Turn the Word", "Your Skin for Theirs"], "Break the Storm": ["Turn the Word"] }[id] : t.name === DOCTOR ? { "Bare the Nerve": ["Blood Runs Backward"] }[id] : null;
     if (base && !base.some(function (b) { return has(t.name, b); })) needs += '<span class="kc-node-u">Does nothing until you know ' + base.map(esc).join(" or ") + ".</span>";
     var state = own ? "own" + (lock ? " fixed" : "") : gate ? "locked" : "open";
     var foot = own ? (lock ? n.free ? "Came with the circle" : id === clanTrick() && t.name === SHADOW ? "Your clan's own" : "Learned earlier" : S.adv ? "Learned now" : "Learned") : gate ? (/XP and you have/.test(gate) ? "Not enough XP (" + cost + ")" : /^Needs (?!Tier|two|three)/.test(gate) && needs ? "Missing a prerequisite" : gate) : cost === 0 ? (free[t.name] || "Free") : "+" + cost + " XP";
