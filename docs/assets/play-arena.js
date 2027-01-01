@@ -141,12 +141,16 @@ window.KSBDArena = function (api, camp) {
       row.split("").forEach(function (c, x) {
         var id = "h" + x + "_" + y, z = Object.assign({ id: id, h: [x, y] }, copy(HEX[c]));
         z.name += " " + "ABCDEFG"[x] + (y + 1); m.zones.push(z);
-        if (c === "g") m[x ? "foes" : "pcs"].push(id);
       });
     });
-    [1, 3].forEach(function (y) { m.foes.push("h" + (W - 2) + "_" + y); m.pcs.push("h1_" + y); });
-    // nobody starts in the spikes
-    ["pcs", "foes"].forEach(function (k) { m[k] = m[k].filter(function (id) { return !m.zones.some(function (z) { return z.id === id && (z.feats || []).some(function (q) { return q.type === "hazard"; }); }); }); });
+    // The foes start in their gates and one hex out of them, the heroes one and two hexes out of theirs, so a lone
+    // hero starts at Long from the first foe (Extreme on the wider floor). Nobody starts in spikes, fire or rubble:
+    // the hex by the wall that's used instead is just as far from every foe.
+    [1, 3].forEach(function (y) { m.foes.push("h" + (W - 1) + "_" + y); m.pcs.push("h1_" + y); });
+    [1, 3].forEach(function (y) {
+      var rough = m.zones.some(function (z) { return z.id === "h2_" + y && (z.feats || []).some(function (q) { return q.type === "hazard" || q.type === "difficult"; }); });
+      m.foes.push("h" + (W - 2) + "_" + y); m.pcs.push(rough ? "h3_" + (y === 1 ? 0 : 4) : "h2_" + y);
+    });
     return MAPS.clean(m);
   }
 
