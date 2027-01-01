@@ -261,9 +261,9 @@ const srv = http.createServer((q, s) => {
   old = await oldSave({ [JN]: ['root'] }, JN, [], { wall: undefined }); A.equal(old.newWall, false);
   old = await oldSave({ [JN]: CRACKS }, JN); A.deepEqual(old.nodes[JN], CRACKS); A.equal(old.newWall, false); // two keystones open the capstone
   A.deepEqual((await oldSave({ [JN]: ['root', 'Headbutt', 'Callused Scalp', 'Skull Charge', 'Flat Against the Studs'] }, JN)).nodes[JN], ['root', 'Headbutt', 'Skull Charge']); // no crack between them
-  // Demon Flips the Cart as a climbing fire (31 December 2026): the same
+  // Demon Flips the Cart as a climbing fire (31 December 2026, and with 31 abilities from 1 January 2027): the same
   const DF = 'Demon Flips the Cart', BLAZE = ['root', 'By the Belt', 'Eat Like Three', 'Ox in the Arms', 'Man Into Men', 'Dead Men and Horses', 'Throw the Ship', 'Shoulder It', 'cap'];
-  old = await oldSave({ [DF]: ['root', 'One Finger', 'Pick Up the Wall', 'House-Sized Boulder', 'Burning Sweat'] }, DF, ['t:' + DF + ':Burning Sweat'], { fire: undefined });
+  old = await oldSave({ [DF]: ['root', 'One Finger', 'Pick Up the Wall', 'House-Sized Boulder', 'Burning Sweat'] }, DF, ['t:' + DF + ':Burning Sweat'], { fire: 1 });
   A.deepEqual(old.nodes[DF], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newFire, true); A.equal(old.play.form, 'Kindled Flesh');
   old = await oldSave({ [DF]: ['root'] }, DF, [], { fire: undefined }); A.equal(old.newFire, false);
   old = await oldSave({ [DF]: BLAZE }, DF); A.deepEqual(old.nodes[DF], BLAZE); A.equal(old.newFire, false); // two keystones open the capstone

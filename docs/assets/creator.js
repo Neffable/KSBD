@@ -79,7 +79,7 @@
       sea: 1, newSea: false, // Crashing Wave as currents, and whether to say so (see newSea)
       point: 2, newPoint: false, // Ki Rata as a point (2: with 30 abilities), and whether to say so (see newPoint)
       wings: 1, newWings: false, // Krayu Mat as a way out, and whether to say so (see newWings)
-      fire: 1, newFire: false, // Demon Flips the Cart as one climbing fire, and whether to say so (see newFire)
+      fire: 2, newFire: false, // Demon Flips the Cart as one climbing fire (2: with 31 abilities), and whether to say so (see newFire)
       wall: 2, newWall: false, // Head of John as a cracking wall (2: with 31 abilities), and whether to say so (see newWall)
       heart: 1, newHeart: false, // Murderous Blade as a heart, and whether to say so (see newHeart)
       moon: 1, newMoon: false, // Howl of the Cursed as a moon, and whether to say so (see newMoon)
@@ -137,7 +137,7 @@
     if (s.sea !== 1) b.sea = 0; // and a beggar of the Crashing Wave theirs (newSea)
     if (s.point !== 2) b.point = 0; // and a Ki Rata fighter theirs (newPoint)
     if (s.wings !== 1) b.wings = 0; // and an angel of Krayu Mat theirs (newWings)
-    if (s.fire !== 1) b.fire = 0; // and a Demon Flips the Cart theirs (newFire)
+    if (s.fire !== 2) b.fire = 0; // and a Demon Flips the Cart theirs (newFire)
     if (s.wall !== 2) b.wall = 0; // and a Head of John theirs (newWall)
     if (s.heart !== 1) b.heart = 0; // and whoever carries a Murderous Blade theirs (newHeart)
     if (s.moon !== 1) b.moon = 0; // and a beast theirs (newMoon)
@@ -681,10 +681,10 @@
     S.heart = 1; S.newHeart = onlyNeeded(BLADE);
   }
 
-  // Demon Flips the Cart's three branches became one fire. The same again
+  // Demon Flips the Cart's three branches became one fire, and on 1 January 2027 its 20 abilities became 31 (fire: 2). The same again
   function newFire() {
-    if (S.fire === 1) return;
-    S.fire = 1; S.newFire = onlyNeeded(CARTS);
+    if (S.fire === 2) return;
+    S.fire = 2; S.newFire = onlyNeeded(CARTS);
   }
 
   // Head of John's three branches became cracks in a wall, and on 1 January 2027 its 19 abilities became 31 (wall: 2). The same again
@@ -2695,7 +2695,7 @@
     if (t.name === CRASHING && S.newSea) v += '<div class="kc-needs kc-respread"><b>Crashing Wave has currents now</b><p>Each ability opens the ones it flows into, and in a fight it works once your Depth is as low as its Tier. This character can choose their way down again: they keep Rising Tide, and the XP they spent on the rest is back.</p>' + chip(false, "newsea", "", "Got it") + "</div>";
     if (t.name === KIRATA && S.newPoint) v += '<div class="kc-needs kc-respread"><b>Ki Rata has grown</b><p>Some abilities have been split in two and some are new. Start anywhere on the top row, and any two abilities side by side open the one between them. This character can choose their way down again: they keep Single Point, and the XP they spent on the rest is back.</p>' + chip(false, "newpoint", "", "Got it") + "</div>";
     if (t.name === KRAYU && S.newWings) v += '<div class="kc-needs kc-respread"><b>Krayu Mat is a way out of the armour now</b><p>Climb the middle, one stage at a time, and each stage opens the two wings beside it. Aguray Mat goes the other way, down into your own soul. This angel can choose their way again: they keep Resplendent Soul and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newwings", "", "Got it") + "</div>";
-    if (t.name === CARTS && S.newFire) v += '<div class="kc-needs kc-respread"><b>Demon Flips the Cart is one climbing fire now</b><p>Start with any of the five flames at the bottom, and each one lights the flames its tips touch. This character can choose their way up again: they keep Kindled Flesh, and the XP they spent on the rest is back.</p>' + chip(false, "newfire", "", "Got it") + "</div>";
+    if (t.name === CARTS && S.newFire) v += '<div class="kc-needs kc-respread"><b>Demon Flips the Cart has 31 abilities now</b><p>Each one does one thing. Start with any of the eight flames at the bottom, and each one lights the flames its tips touch. This character can choose their way up again: they keep Kindled Flesh and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newfire", "", "Got it") + "</div>";
     if (t.name === JOHN && S.newWall) v += '<div class="kc-needs kc-respread"><b>Head of John has 31 abilities now</b><p>Each one does one thing. Your head stays hard in every stance, and Unbreakable Head stops crits. Start a crack from any of the three studs, and each ability opens the ones its cracks run on to. This character can choose their way up again: they keep Studded Skull and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newwall", "", "Got it") + "</div>";
     if (t.name === BLADE && S.newHeart) v += '<div class="kc-needs kc-respread"><b>Murderous Blade is a heart now</b><p>Pay the weapon or starve it on the left, and it feeds you on the right. Each ability opens the ones its veins reach on the other side of the blade. This character can choose their way down again: they keep Drinking Edge, and the XP they spent on the rest is back.</p>' + chip(false, "newheart", "", "Got it") + "</div>";
     if (t.name === HOWL && S.newMoon) v += '<div class="kc-needs kc-respread"><b>Howl of the Cursed is a moon now</b><p>Start anywhere in the crescent, and each ability opens the ones it\'s joined to. This character can choose their way across again: they keep Cursed Flesh, and the XP they spent on the rest is back.</p>' + chip(false, "newmoon", "", "Got it") + "</div>";

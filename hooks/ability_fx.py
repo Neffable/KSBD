@@ -276,7 +276,7 @@ TRIG_WHAT = {"heap", "contempt", "flame", "halo", "haloTo", "vig", "hp", "drain"
              "wise", "points", "readFoe", "sheathe", "doom", "def", "freeRush", "store", "perch", "bell", "orbit", "unhide", "sate", "starve", "calm", "bargain", "miles", "steps", "win", "drift", "hide", "bite", "hurtNear", "poem", "passVertigo", "eyeClear"}
 GIVE = {"nextBoon", "vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "armor", "zero", "fetch", "skin", "step", "hymn"}
 SELF = {"act", "clear", "steady", "ward", "onestone", "flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "stepCut", "bloom",
-        "plant", "beg", "shut", "calm", "contempt", "drift", "undying", "cursed", "vanish", "feed", "mount", "snatch", "hide", "burn", "nextHit", "nextDmg", "strikeBoon", "wound"}
+        "plant", "beg", "shut", "calm", "contempt", "drift", "undying", "cursed", "vanish", "feed", "mount", "snatch", "hide", "burn", "bellows", "nextHit", "nextDmg", "strikeBoon", "wound"}
 ATK_OK = {"weight", "leapIn", "fist", "blast", "flat", "halo6", "take", "kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
           "reach", "push", "mult", "wagerMult", "adv", "noClash", "auto", "steal", "st", "edgeFrom", "declared", "guardDrop", "turnDmg",
           "after", "area", "half", "mainFull", "sunder", "hatred", "drain", "gain", "noInt", "move", "slay",
@@ -1170,8 +1170,6 @@ LINKS = [
     (r"While the fire is lit, a foe that Presses you from Close takes damage equal to half your Tier \(rounded up\), minus Armor",
      P("trig", on="pressed", what="hurtSrc", n="hT", arm=1, **iff("close", "lit"))),
     (r"Foes can't move past you at Close without your leave", P("gate", n=1)),
-    (r"While you're burning empty, \+1 to hit", P("hit", n=1, on="attack", **iff("noFuel"))),
-    (r"While you're burning empty, your Strikes can't be clashed", P("cantClash", n=1, on="strike", **iff("noFuel"))),
     # Flying Snow
     (r"[Dd]ifficult features never slow you, and you can stand on water, branches, banners or falling debris", P("nodiff", n=1)),
     (r"You can have three traps set at once, counting both kinds|A fourth replaces the oldest", NOTE),  # setTrap in play.js
@@ -1255,7 +1253,7 @@ CODED = {
     # Head of John
     "Good Thread", "The Elder's Neck",
     # Demon Flips the Cart
-    "By the Belt", "Eat Like Three", "Ox in the Arms",
+    "By the Belt", "Eat Like Three", "Mouth Full", "Ox in the Arms", "Straight Up", "Crimson Flush",
     # Shivering Arrow
     "Whiskers Blown Off", "Blown Aside", "Over the Horizon", "Say It Aloud", "Peregrine's Eye",
     # Leisure Kicks
@@ -1508,12 +1506,12 @@ def _trig_effects(rest, ev, c, once):
 # foe moves), clash (your Strike is clashed), crewHit (a hit on your lackeys, its damage known),
 # hurt (a Strike has damaged you).
 INT_ON = {"attacked", "hit", "missed", "defeat", "bloodied", "foeLeaves", "foeMove", "clash", "allyTurnEnd", "foeTurn", "pushed", "area", "signature", "crewHit", "focus", "hurt"}
-INT_DO = {"def", "curse", "worse", "miss", "cancel", "redirect", "half", "zero", "cut", "move", "conceal", "flame",
+INT_DO = {"hurlBack", "throwSrc", "def", "curse", "worse", "miss", "cancel", "redirect", "half", "zero", "cut", "move", "conceal", "flame",
           "pushSrc", "stSrc", "noIntSrc", "drainSrc", "strike", "press", "follow", "reroll", "reflect", "stay1", "heal",
           "selfSt", "eyeClear", "kettle", "moveTgt", "overbear", "after", "hurtSrc", "clashWin", "stop", "halt", "turn", "act", "takeHalf",
           "shadePress", "hammer", "boonVs", "hold", "curseNext", "healTgt", "startFlame", "disarm", "skin", "debt",
           "vigor2", "hook", "lackey", "soldier", "clearSelf", "flameTgt", "haloWager", "vigor", "nextStrike", "noAtk", "reflectHalf", "clashFor", "absorb", "outMiss", "shout", "vertSrc", "vertHit", "mount", "speed", "seal", "drift", "focus", "brow", "with", "bridle"}
-INT_IF = {"sorcery", "cutSpell", "form", "lesson", "adrift", "aVert", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "aPet", "devil", "aBreached", "tDebt", "mounted", "seal", "focused", "seen", "tJudged", "shown"}
+INT_IF = {"solid", "sorcery", "cutSpell", "form", "lesson", "adrift", "aVert", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "aPet", "devil", "aBreached", "tDebt", "mounted", "seal", "focused", "seen", "tJudged", "shown"}
 
 # (pattern, what it says about the moment)
 INT_TRIG = [

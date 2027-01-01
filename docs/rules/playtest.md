@@ -4316,6 +4316,8 @@ How much each keystone's fighter gains over one with no style, over all Tiers:
 
 ## Demon Flips the Cart as a climbing fire
 
+(The tree has changed since: see [Demon Flips the Cart with thirty-one abilities](#demon-flips-the-cart-with-thirty-one-abilities)).
+
 On 31 December 2026 [Demon Flips the Cart](styles.md#demon-flips-the-cart) became one fire, where each flame lights the ones above that its tips touch. Of its 37 abilities 18 are left: 14 went into others and five are gone. That gives more for the same XP, so the test compares fighters with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form.
 
 Wins in 100, in the fights of *Demon Flips the Cart, tidied up*. Each figure comes from 800 fights, which is good to about 3 points.
@@ -4335,10 +4337,37 @@ Wins in 100, in the fights of *Demon Flips the Cart, tidied up*. Each figure com
 - **In a party every way up is within 4 of the branch it came from.**
 - **Alone, the middle gains 5 to 7 from Tier II to IV,** because *Steaming Body* and *Hot to Touch* now do what used to take four abilities. If that's too much at the table, take the burn for a foe that misses you out of *Hot to Touch* first.
 - **The right is 4 or 5 lower at Tier II,** because the fire spreads to your foes only from *Fire in the Belly* at Tier III. After that it's level or ahead.
-- **The quickest way to the capstone is 46 XP** with the Form, and it was 53.
+- **The quickest way to the capstone is 43 XP** with the Form. An earlier count here said 46, because the script counted the Form twice.
 - **Not played by the script:** *Steam Cloud*, *Last Meal*'s explosion and the capstone.
 
 `python3 tools/combat-sim/demon_fire.py 800` runs the table for both trees. `demon.py` still plays the old branches one by one.
+
+## Demon Flips the Cart with thirty-one abilities
+
+On 1 January 2027 the fire of [Demon Flips the Cart](styles.md#demon-flips-the-cart) went from 20 abilities to 31. Abilities that did two or three things were split, so each does one, and there are more things to do with the strength. The Form and the capstone are as they were. The test compares fighters with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form.
+
+Wins in 100, in the same fights. Each fighter fought 1,400 times in each kind of fight, which is good to about 3 points.
+
+| Fighter | Party I | II | III | IV | V | Alone I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Left first | 86 | 78 | 85 | 84 | 89 | 85 | 81 | 88 | 85 | 87 |
+| Middle first | 87 | 82 | 88 | 88 | 92 | 85 | 87 | 89 | 92 | 92 |
+| Right first, starving | 86 | 79 | 85 | 83 | 88 | 84 | 79 | 81 | 86 | 90 |
+| Right first, fed, with *Bellows* | 86 | 83 | 88 | 86 | 90 | 85 | 83 | 88 | 90 | 92 |
+| Throwing and holding | 86 | 81 | 89 | 88 | 91 | 85 | 84 | 92 | 91 | 93 |
+| Left first, before | 86 | 81 | 89 | 88 | 92 | 85 | 84 | 91 | 86 | 90 |
+| Middle first, before | 87 | 82 | 89 | 87 | 90 | 85 | 87 | 90 | 92 | 91 |
+| Right first, before | 87 | 83 | 88 | 84 | 90 | 86 | 85 | 88 | 88 | 89 |
+| Throwing and holding, before | 86 | 81 | 89 | 86 | 90 | 85 | 84 | 92 | 90 | 91 |
+| No style | 82 | 77 | 81 | 79 | 83 | 74 | 69 | 73 | 73 | 79 |
+
+- **Mixing two sides is as good as before or a little better.** So is the middle on its own.
+- **Only throwing costs 2 to 4 at Tiers II to IV.** *Ox in the Arms* is the strongest ability at Tier II, and a thrower who skips it feels that.
+- **Starving alone is the weakest way up at Tier III,** 81 where it was 88. Strikes can be clashed again while you're burning empty, and the bonus to hit is gone. Feeding the fire with *Bellows* instead stays level with the old tree.
+- **The quickest way to the capstone is 43 XP** with the Form, the same as before. The whole tree is 148.
+- **Not played by the script:** *Flip the Cart*, *Steam Cloud*, *Last Meal*'s explosion, cover, the immunities and the capstone.
+
+`python3 tools/combat-sim/demon_thirty.py 1400` runs the table for both trees.
 
 ## Head of John as a cracking wall
 

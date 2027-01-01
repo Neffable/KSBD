@@ -582,7 +582,7 @@
     "Shield of Meat": "While you hold a foe, other foes take a curse on attacks against you.",
     "Nothing Is Too Big": "A foe you hold can only attack you, there's no limit on what you can stake against its Strikes, and other foes take a curse on attacks against you.",
     "The Beetle and the Lion": "Once a fight, at Halo 6, turn a Strike from Close without staking anything, however big it is. It goes back with all the foe's Flame + its damage bonus + your Tier, doubled, and ignores Armor.",
-    "Eat": "An action, once a turn: a whole meal, and 3 more Fuel (4 with Eat Like Three, and then the first one each fight is free). You carry three into each fight.",
+    "Eat": "An action, once a turn: a whole meal, and 3 more Fuel (4 with Eat Like Three). With Mouth Full, the first one each fight is free. You carry three into each fight.",
     "Light the fire": "Free, once a turn, before you attack. While it's lit your fists and what you throw get +3 damage, and the fire burns 1 Fuel at the end of each of your turns. With no Fuel it takes HP equal to twice your Tier. It stays lit if you change to another Form.",
     "Put the fire out": "Free, once a turn, before you attack, and only in Kindled Flesh. You lose the strength, and stop burning food.",
     "Beneath My Feet": "You Press and Strike with kicks. Contempt: +1 each time a kick hits a foe or a foe misses you, up to half your Tier (rounded up) + 2. Each point is +1 to hit with kicks and +1 Defense. A foe's Strike that costs you HP costs you 2 Contempt. The killing blow: take your hands out against a bloodied foe at Close.",
@@ -1002,7 +1002,7 @@
     "Return to the Scabbard": ["Twice a fight, sheathe your blade mid-fight", "Once a fight, sheathe your blade mid-fight"],
     "Second Breath": ["+1 HP per Tier. Also gain 1 Flame the first time you're bloodied each fight", "+1 HP per Tier. Start each fight with +1 Flame"],
     "Every Palm Lands": ["When every palm of a flurry hits, gain 1 Flame", "When every palm of a flurry hits, the last one deals 1 more damage", "When every palm of a flurry hits, throw one more", "Once a turn, when every palm of a flurry hits, throw one extra palm"],
-    "Fire in the Belly": ["If you're burning empty at the start of your turn, gain 1 Flame", "While you're burning empty, your Strikes deal +2 damage", "Empty Belly's extra damage is your Tier, not 2"],
+    "Fire in the Belly": ["If you're burning empty at the start of your turn, gain 1 Flame", "While you're burning empty, your Strikes deal +2 damage", "Empty Belly's extra damage is your Tier, not 2", "Empty Belly's extra damage is 5, not 3"],
     "Through the Guard": ["Once against each foe, Strike at its Guard − 2 with +2 damage", "Strike one foe. For this Strike, treat its Guard as 3 lower and deal +2 damage. You can use this once per fight on each foe", "Strike one foe. For this Strike, treat its Guard as 2 lower and deal +2 damage. You can use this once per fight on each foe"],
     "Unhurried Feet": ["Every move you make ignores difficult features: your free move, a Sprint, a Rush, Half-Step and Afterimage alike", "Every move you make ignores difficult features: your free move, a Sprint, a Rush, *Half-Step* and *Afterimage* alike", "Once a fight, ignore difficult features on all your moves for one turn"],
     "Imperceptible": ["No interrupts can be used against you during your turn", "No interrupts can be used against you during your turn, except for a clash of wills"],
@@ -2453,8 +2453,8 @@
   function corona(u) { return u.has && u.has["Inner Sun"] && haloLit(u, 3) ? 1 : 0; }
   // damage waiting for their next Strike: from a trigger, from Blessing (once, however often they bless themselves) and from Lesson by Pain, which lasts for this turn only
   function lessonDmg(u) { return G && G.turn && G.turn.u === u && G.turn.lessonDmg || 0; }
-  function nextDmgDone(u) { u.blessDmg = 0; if (lessonDmg(u)) G.turn.lessonDmg = 0; } // hit or miss
-  function nextDmg(u) { return (u.nextEdge || 0) + (u.blessDmg || 0) + lessonDmg(u); }
+  function nextDmgDone(u) { u.blessDmg = 0; if (lessonDmg(u)) G.turn.lessonDmg = 0; if (bellowsDmg(u)) G.turn.bellows = 0; } // hit or miss
+  function nextDmg(u) { return (u.nextEdge || 0) + (u.blessDmg || 0) + lessonDmg(u) + bellowsDmg(u); }
   // called each time Flame is spent
   function gainHalo(u) {
     if (u.lieut && bossOf(u)) u = bossOf(u); // it was the Boss's Flame
@@ -4250,6 +4250,7 @@
         case "mounted": return riding(p);
         case "focused": return !p.unfocused;
         case "sorcery": return isSorcery(a, kind, o);
+        case "solid": return !isSorcery(a, kind, o); // something you could catch
         case "cutSpell": return kind === "gambit" ? isSorcery(a, kind, o) || o.move === "Born Liar" : kind === "strike" && (isSorcery(a, kind, o) && pastClash(a, p, kind, o) || p !== t && (band(a, t) >= 1 || isSorcery(a, kind, o)));
         case "lesson": return knowsLesson(p, a);
         case "adrift": return isLight(p);
@@ -4317,6 +4318,8 @@
         case "conceal": return "become Concealed";
         case "flame": return "+" + x.n + " Flame";
         case "pushSrc": return "push it one band";
+        case "hurlBack": return "hurl it back for " + Math.max(0, bonusNow(p, a) - armorOf(a)) + " damage";
+        case "throwSrc": return band(p, a) === 0 ? (p === t ? "" : "then ") + "throw the attacker one band" : "";
         case "bridle": return "throw it up to two bands";
         case "stSrc": return "it's " + x.st.join(" and ");
         case "noIntSrc": return "it loses its interrupt";
@@ -4573,6 +4576,7 @@
         case "move": v += band(p, a) === 0 && bloodied(p) ? 1 : 0.3; break;
         case "conceal": v += 1; break;
         case "pushSrc": v += 0.5; break;
+        case "throwSrc": if (band(p, a) === 0 && goodThrow(p, a)) v += 3; break;
         case "flame": v += e.n; break;
         case "stay1": v += 12; break;
         case "bladeIn": v += a.kind === "mob" ? 1 : 2.5; break;
@@ -4852,6 +4856,12 @@
       case "drainSrc": if (alive(a)) { var ds = Math.min(a.F, x.n); a.F -= ds; log("pc", nm(a) + " loses " + ds + " Flame (" + esc(c.src) + ")."); } break;
       case "stSrc": after.push(function () { gIntSt(a, x.st, p, c); }); break;
       case "pushSrc": if (alive(a)) moveAway(a, p, x.n || 1, true, true); break;
+      case "hurlBack": if (alive(a)) { log("pc", nm(p) + " catches it and hurls it back at " + nm(a) + " (" + esc(c.src) + ")."); damage(a, Math.max(0, bonusNow(p, a) - armorOf(a)), p); } break;
+      case "throwSrc": if (after) after.push(function () { // once the blow has landed
+        if (!alive(p) || !alive(a) || band(p, a) > 0 || gpushImmune(a, p)) return;
+        log("pc", nm(p) + " throws " + nm(a) + " (" + esc(c.src) + ").");
+        return throwing(p, function () { return moveAway(a, p, 1, true, true); });
+      }); break;
       case "healTgt": after.push(function () { if (alive(t)) { var n = given(t, p, palmHalf(p, gv(x.n, p))); heal(t, n); log("pc", nm(t) + " regains " + n + " HP (" + esc(c.src) + ")."); palmGift(p, t, "hp"); } }); break;
     }
   }
@@ -5174,7 +5184,7 @@
     if (!opts.length) return;
     var ch = await gIntChoose(opts, "Reaction", nm(a) + " misses " + nm(t) + ".", function (x) {
       var p = x.who, v = 0;
-      x.c.do.forEach(function (e) { if (e.e === "move") v += band(p, a) === 0 ? (bloodied(p) ? 2 : 1) : 0.2; if (e.e === "press" || e.e === "shadePress") v += 2.5; if (e.e === "vertSrc") v += 0.6; if (e.e === "stSrc" && a.kind !== "mob" && e.st.some(function (s) { return !S(a, s); })) v += 1.6; if (e.e === "vertHit" && !(e.least && (a.vertigo || 0) < e.least - 1)) v += 2; });
+      x.c.do.forEach(function (e) { if (e.e === "hurlBack") v += Math.max(0, bonusNow(p, a) - armorOf(a)); if (e.e === "move") v += band(p, a) === 0 ? (bloodied(p) ? 2 : 1) : 0.2; if (e.e === "press" || e.e === "shadePress") v += 2.5; if (e.e === "vertSrc") v += 0.6; if (e.e === "stSrc" && a.kind !== "mob" && e.st.some(function (s) { return !S(a, s); })) v += 1.6; if (e.e === "vertHit" && !(e.least && (a.vertigo || 0) < e.least - 1)) v += 2; });
       return v;
     });
     if (!ch) return;
@@ -5396,6 +5406,12 @@
     await pause(500);
     a.stopped = dt >= at;
     if (dt >= at && o.clashHurt && alive(t)) { log("pc", nm(a) + "'s blow goes through anyway (" + esc(o.label || "Drive Into the Sea") + ")."); damage(t, gv(o.clashHurt, a), a); await settleScars(); }
+    if (dt >= at && !spell && a.has && a.has["Crimson Flush"] && noFuel(a) && alive(t)) { // Demon Flips the Cart: too hot to stop
+      var cfl = Math.max(0, bonusNow(a, t) - armorOf(t));
+      log("pc", nm(a) + "'s blow burns " + nm(t) + " anyway" + (cfl ? "" : ", but not through the Armor") + " (Crimson Flush).");
+      if (cfl) { damage(t, cfl, a); await settleScars(); }
+      if (!alive(t)) { spend(); return; }
+    }
     if (dt > at) gIntClashWon(t, a);
     if (dt === at && !TEST.oldClash) {
       spend();
@@ -8102,7 +8118,7 @@
   function fireKnown(u) { return furnaceOn(u) || !!u.lit || u.fuel !== undefined; }
   function lifts(u) { return ["a man in armour", "an ox cart, and the ox", "a boulder the size of a house", "a ship"][Math.min(u.T, 4) - 1]; }
   function noFuel(u) { return !!u && !!u.lit && larder(u).fuel <= 0; }
-  function fireBite(u) { return Math.max(0, 2 * u.T - (furnaceOn(u) && gtag(u, "emptyBelly") ? 2 : 0)); } // what it takes when there's no food
+  function fireBite(u) { return furnaceOn(u) && u.has["Skin and Bone"] ? u.T : 2 * u.T; } // what it takes when there's no food
   // if nobody has said what they ate today, they ate well
   function larder(u) {
     if (u.fuel === undefined) { u.fuel = 4; u.meals = 3; }
@@ -8142,7 +8158,7 @@
     if (larder(u).fuel > 0) { u.fuel--; if (!u.fuel) log("info", nm(u) + " has burned the last of the food: no Fuel left."); return; }
     log("dmg", "There's nothing left to burn, so the fire eats " + nm(u) + ".");
     damage(u, fireBite(u), null, { past: true });
-    if (furnaceOn(u) && u.has["Fire in the Belly"]) singe(u, foesAtClose(u), u.T, "Fire in the Belly");
+    if (furnaceOn(u) && u.has["Let It Out"]) singe(u, foesAtClose(u), u.T, "Let It Out");
     await goUp(u, tok);
   }
   // Combustion, if the fire has just taken their last HP
@@ -8157,12 +8173,43 @@
   function singe(u, who, n, why) {
     who.forEach(function (x) { var d = Math.max(0, n - armorOf(x)); if (alive(x) && d) { log("dmg", nm(x) + " is burned (" + why + ")."); damage(x, d, x.side === u.side ? null : u); } });
   }
-  function quickMeal(u) { return furnaceOn(u) && !!u.has["Eat Like Three"] && !u.once.quickMeal; }
+  function quickMeal(u) { return furnaceOn(u) && !!u.has["Mouth Full"] && !u.once.quickMeal; }
   async function eatMeal(u) {
     var quick = quickMeal(u), n = Math.min(6 - u.fuel, furnaceOn(u) && u.has["Eat Like Three"] ? 4 : 3);
     if (quick) u.once.quickMeal = true; else T().acts--;
     T().used.Eat = true; u.meals--; u.fuel += n;
-    log("pc", nm(u) + " eats a whole meal in the middle of the fight: +" + n + " Fuel (" + u.fuel + "), " + (u.meals || "no") + " meal" + (u.meals === 1 ? "" : "s") + " left" + (quick ? ". Free, with Eat Like Three" : "") + ".");
+    log("pc", nm(u) + " eats a whole meal in the middle of the fight: +" + n + " Fuel (" + u.fuel + "), " + (u.meals || "no") + " meal" + (u.meals === 1 ? "" : "s") + " left" + (quick ? ". Free, with Mouth Full" : "") + ".");
+  }
+  // Bellows: once a turn, 1 Fuel for a harder Strike this turn
+  function bellowsWhy(u) { return !u.lit ? "the fire isn't lit" : larder(u).fuel < 1 ? "no Fuel to burn" : T().bellowed ? "once a turn" : T().struck ? "before your Strike" : ""; }
+  function bellowsDmg(u) { return G && G.turn && G.turn.u === u && G.turn.bellows || 0; }
+  function pumpBellows(u) {
+    u.fuel--; T().bellowed = true; T().bellows = u.T;
+    log("pc", nm(u) + " feeds the fire 1 Fuel (" + (u.fuel || "none") + " left): their next Strike this turn deals +" + u.T + " damage (Bellows).");
+  }
+  // the computer does it before a Strike when there's Fuel or a meal to follow, or when it means to burn empty
+  async function aiBellows(u, t) {
+    if (!u.has || !u.has["Bellows"] || !u.lit || bellowsWhy(u) || !(u.fuel > 1 || u.meals || gtag(u, "emptyBelly"))) return;
+    await aiDo(u, ownId("Bellows"), t);
+  }
+  // would throwing it a band hurt more than its feelings? Over an edge, into something nasty or into another foe
+  function goodThrow(a, t) {
+    var c = gpushImmune(t, a) || S(t, "Immobile") ? null : awayCell(t, a, true), was = a.throwing;
+    if (!c) return false;
+    a.throwing = true;
+    try { return !!feat(c.c, c.r, "hazard", t) || gmatch(a, "pushCrash", null, t, {}).length > 0 && enemies(a).some(function (x) { return x !== t && x.pos === c.c && alt(x) === alt(t); }); }
+    finally { a.throwing = was; }
+  }
+  // Straight Up: the first time each foe is hurled in a fight, it can come back down where it was
+  async function straightUp(a, t) {
+    if (!a.has || !a.has["Straight Up"] || a.gonce["up" + t.id] || S(t, "Immobile")) return false;
+    a.gonce["up" + t.id] = 1;
+    var go = a.ctrl === "me" && asks() ? await askModal(a, "Straight Up", "Which way do you throw " + nm(t) + "?", [{ label: "Straight up", text: "It takes 6 damage and lands Prone", v: 1 }, { label: "Away", text: "Three bands", v: 0 }]) : !goodThrow(a, t);
+    if (!go) return false;
+    log("pc", nm(a) + " throws " + nm(t) + " straight up. It comes back down (Straight Up).");
+    damage(t, 6, a);
+    if (alive(t)) { setStatus(t, "Prone", 1, a); if (S(t, "Prone")) log("pc", nm(t) + " lands Prone."); }
+    return true;
   }
   // By the Belt: the foe you hit at Close goes a band
   async function byTheBelt(a, t) {
@@ -10556,7 +10603,7 @@
       case "eyeCrit": return 20 - seenOf(u);
       case "sore": return 2 * (u.sore || 0);
       case "fireEdge": return furnaceOn(u) ? FIRE_EDGE : 0; // Demon Flips the Cart
-      case "emptyBelly": return u.has["Fire in the Belly"] ? T : 2;
+      case "emptyBelly": return u.has["Fire in the Belly"] ? 5 : 3;
       case "blade": return hungerDmg(u); // Murderous Blade's Hunger
       case "2blade": return 2 * (u.thirst || 0);
       case "beastEdge": return u.moon === "win" ? 3 : 1; // Howl of the Cursed's extra damage
@@ -11391,7 +11438,7 @@
     if (at.slay && t.T <= u.T - at.slay) { log("pc", nm(t) + " is struck down outright."); defeat(t, u); }
     if (at.push && alive(t) && !gpushImmune(t)) {
       var at0 = t.pos;
-      if (at.anyDir) await drivePrey(u, t, at.push); else if (at.label === "Hurl a Man") await throwing(u, function () { return gPush(t, u, at.push); }); else await gPush(t, u, at.push);
+      if (at.anyDir) await drivePrey(u, t, at.push); else if (at.label === "Hurl a Man" && await straightUp(u, t)) await settleScars(); else if (at.label === "Hurl a Man" && alive(t)) await throwing(u, function () { return gPush(t, u, at.push); }); else await gPush(t, u, at.push);
       // shoved into a hazard or another foe, both are hurt (Cart Over the Cliff, Man Into Men)
       if (at.crash && t.pos !== at0) {
         var into = at.crashHaz ? null : G.units.filter(function (x) { return x !== t && x.side === t.side && alive(x) && x.pos === t.pos; })[0];
@@ -12424,6 +12471,7 @@
         else if (x.what === "drift") addDrift(u, n2, name);
         else if (x.what === "bloom") { u.bloomOn = true; log("pc", "Until " + nm(u) + "'s next turn, any foe that comes into the flower burns (" + esc(name) + ")."); }
         else if (x.what === "extraTurn") { G.extraTurn = u.id; u.extraBy = name; if (name === "Stop Time") u.holdT = true; log("pc", nm(u) + " will take a full extra turn after this one (" + esc(name) + ")."); }
+        else if (x.what === "bellows") pumpBellows(u);
         else if (x.what === "nextDmg") { u.blessDmg = n2; log("pc", nm(u) + "'s next Strike deals +" + n2 + " damage (" + esc(name) + ")."); }
         else if (x.what === "nextHit") { T().nextHit = 1; log("pc", nm(u) + "'s next Strike this turn deals +" + gv(x.n, u) + " damage (" + esc(name) + ")."); }
         else if (x.what === "act") haste(u, name);
@@ -13123,6 +13171,7 @@
       if (fx.some(function (x) { return x.x === "self" && x.what === "wound"; }) && S(u, "Bleeding")) return "already Bleeding";
       if (name === "Laughing All the Way" && !isLight(u)) return u.solid ? "you're solid until your next turn" : "only in Light Body";
       if (u.form !== "Gem Skin" && fx.some(function (x) { return x.what === "ward" || x.what === "onestone" || x.what === "skin" || x.what === "steady"; })) return "only in Gem Skin";
+      if (fx.some(function (x) { return x.what === "bellows"; }) && bellowsWhy(u)) return bellowsWhy(u);
       if (fx.some(function (x) { return x.what === "steady"; }) && !steadyOpts(u).length) return "no status to clear, on you or an ally at Close";
       if (fx.some(function (x) { return x.what === "skin"; }) && !canLend(u).length) return "no ally in reach without a gem skin, and you've had your own fresh layer";
       if (fx.some(function (x) { return x.x === "scatter"; }) && !enemies(u).some(function (f) { return band(f, u) <= 2; })) return "no foe within Medium";
@@ -15383,6 +15432,7 @@
     if (!a || (a.show && !a.show(u)) || !lieutCan(u, a) || a.avail(u, t)) return false;
     if (a.group !== "free" && id !== "Bind wound" && bledDry(u)) return false;
     if (o && typeof o.wager === "number") o.wager = aiFlame(u, t, o.wager);
+    if (t && (id === "Strike" || (gatk(u, id, t) || {}).kind === "strike")) await aiBellows(u, t);
     await named(u, actName(u, a), function () { return secondOne(function () { return a.run(u, t, o || {}); }); }, targets(a, u) && t);
     await duelDue();
     if (u.beast) await claws(u);
