@@ -515,49 +515,47 @@ SAID = {
 
     # ---- Krayu Mat
     "Once a turn, when you drop a foe, Rush another foe for free": [trig("drop", "freeRush", once="turn")],
-    # Law in the Bones, Petal Shield and Stiff Sadness are in play.js (nameBreaker, stiffen and an action of
+    # Law in the Bones and Petal Shield are in play.js (nameBreaker and an action of
     # its own), by the name of the node. What an upgrade once did is part of its technique now, some of it from
     # a later Tier. play.js keeps what a technique in your loadout gives all the time (lasts() there)
     "Your Strikes also count as divine against the dead, anything raised or bound by the Art, and anything bigger than you or of a higher Tier": [tag("divineDead")],
     "Divine Strikes deal +Tier damage and ignore Scale": [tag("divineDeep"), P("ignScale", n=1, on="strike", **iff("higher"))],
     "Once a round, while your Wings show, when a foe at Short or closer hits you, fold a wing in front of you":
         [dict(x="int", on="hit", who="self", k="strike", once="round", do=[dict(e="cut", n="T+shown")], **{"if": ["shown:1", "aWithin:1"]})],
-    "Take less damage, equal to your Tier plus the number of stages showing": NOTE,
-    "Your next Strike this fight also counts as Declared, and a miss loses only 1 Flame": [tag("griefFire")],
-    "Once a fight, when an ally at Close is defeated or you're first bloodied, the next ability that would lower your maximum HP doesn't": [tag("stiff")],
+    "Take less damage, equal to your Tier plus the number of stages showing (three at most)": NOTE,
     "Once a round, when a foe hits you or an ally at Close, lower your maximum HP by your Tier to halve the damage":
-        [dict(x="int", on="hit", who="any", r=0, k="strike", once="round", burn="T", do=[dict(e="half"), dict(e="hurtSrc", n="hT", r=1, late=1)])],
-    "If that foe is within Short, it takes holy fire equal to half your Tier (round up), ignoring Armor": NOTE,
-    "Once a fight, a Strike in a Wave out to Medium that deals full damage to every foe in it, and pushes each foe it hits one band for each stage showing":
+        [dict(x="int", on="hit", who="any", r=0, k="strike", once="round", burn="T", do=[dict(e="half")])],
+    "Once a fight, a Strike in a Wave out to Medium that deals full damage to every foe in it, and pushes each foe it hits one band for each stage showing (three at most)":
         [P("atk", atk={"kind": "strike", "area": "wave", "reach": 2, "full": 1, "push": "shown"})],
     "You know when someone in sight breaks a vow, and you can't be ambushed": NOTE,
     "At the start of each fight, name one foe as an oathbreaker: your first Strike against it each turn gets +1 boon": [tag("breaker")],
-    "Push every foe at Close one band for each stage showing": [P("foes", r=0, push="shown")],
+    "Push every foe at Close one band for each stage showing (three at most)": [P("foes", r=0, push="shown")],
     "Halve one hit's damage from a hazard or the Art": [tag("hazHalf")],
 
     # the true form and the burned soul themselves are in play.js (showForm, burnSoul)
     "Once a fight, you can show your Wings without spending an action, and move one band for free as you do, ignoring Withdraw": [tag("featherStep", once="fight")],
-    "While your Wings show, your first Strike each turn after you move a band gets +1 to hit and +1 damage for each stage showing":
+    "While your Wings show, your first Strike each turn after you move a band gets +1 to hit and +1 damage for each stage showing (three at most)":
         [P("hit", n=1, on="strike", **iff("shown:1", "movedNow", "firstTurn")), P("edge", n="shown", on="strike", **iff("shown:1", "movedNow", "firstTurn"))],
-    "Once your Burning Crown shows, foes can't be Concealed from you": [tag("seeHidden", **iff("shown:2"))],
-    "In your Whole Form, your Presses and Strikes reach Medium": [P("reach", n=2, on="press", **iff("shown:3")), P("reach", n=2, on="strike", **iff("shown:3"))],
+    "Once your Eyes show, foes can't be Concealed from you": [tag("seeHidden", **iff("shown:2"))],
+    "In your Whole Form, they reach Medium": [P("reach", n=2, on="press", **iff("shown:5")), P("reach", n=2, on="strike", **iff("shown:5"))],
     "While your Wings show, your attacks ignore cover": [P("ignCover", n=1, on="attack", **iff("shown:1"))],
-    "While your Wings show, your Presses reach Short too": [P("reach", n=1, on="press", **iff("shown:1"))],
+    "While your Wings show, your Presses and Strikes reach Short": [P("reach", n=1, on="press", **iff("shown:1")), P("reach", n=1, on="strike", **iff("shown:1"))],
     "While your Wings show, you can't be made Immobile": [P("immune", st=["Immobile"], **iff("shown:1"))],
-    "Once your Burning Crown shows, you can't be knocked Prone either": [P("immune", st=["Prone"], **iff("shown:2"))],
+    "Once your Crown shows, you can't be knocked Prone either": [P("immune", st=["Prone"], **iff("shown:3"))],
     "Each action you spend can show two stages of your true form instead of one": [tag("burstSeams")],
-    "When your soul strikes a foe from your Whole Form, that foe also loses 1 Guard, as if you'd hit it with a Press": [tag("bothSides")],
+    "When your Soul hits a foe, that foe also loses 1 Guard, as if you'd hit it with a Press": [tag("bothSides")],
     "Once a turn, when your Strike hits, you can lower your maximum HP by your Tier + 1 to deal +3 damage per Tier": [tag("tinder")],
     "Lower your maximum HP by your Tier + 3: every foe within Short takes damage equal to your Tier x 2, ignoring Armor":
         [me("burn", "T+3"), P("foes", r=1, dmg="2T", pierce=1)],
-    "Once a fight, lower your maximum HP by three times your Tier: a great wall of holy fire opens like a flower around everyone at Short or closer":
-        [me("burn", "3T")],
-    "Every foe inside takes damage equal to your Tier x 2, ignoring Armor": [P("foes", r=1, dmg="2T", pierce=1)],
+    "Once a fight, when you or an ally at Close would be defeated, lower your maximum HP by three times your Tier":
+        [dict(x="int", on="defeat", who="any", r=0, once="fight", burn="3T", do=[dict(e="stay1")])],
+    "They're left at 1 HP instead": NOTE,
+    "Once a fight, lower your maximum HP by three times your Tier": [me("burn", "3T")],
     # what the flower does while it's open is in play.js (inBloom, zoneEnter, holdBloom)
-    "You and your allies in it take no damage": [give("zero", 1, "team", 1), me("bloom")],
-    "So does any foe that comes in later, once a turn": NOTE,
-    "It stays open until the start of your next turn": NOTE,
-    "You can then hold it open for another round: lower your maximum HP by your Tier, stay seated and do nothing else that turn": NOTE,
+    "Until your next turn, holy fire fills everything within Short": NOTE,
+    "You and allies inside take no damage": [give("zero", 1, "team", 1), me("bloom")],
+    "Foes inside, or who enter, take twice your Tier, ignoring Armor": [P("foes", r=1, dmg="2T", pierce=1)],
+    "To hold it another round, spend your whole turn and lower your maximum HP by your Tier": NOTE,
 
     # ---- Pattram Sword Hand, Leisure Kicks
     "Your Strikes ignore the Armor of objects and features": NOTE,

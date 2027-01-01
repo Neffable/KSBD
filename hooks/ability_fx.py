@@ -1129,7 +1129,6 @@ LINKS = [
     (r"Made for Monsters adds your Tier in damage instead of 2", P("dmg", n="T-2", on="strike", **iff("bigger", "form:Aligned Meridians"))),
     (r"Your clan's obsession takes its (second|third) step", NOTE),  # clanStep in play.js
     # Krayu Mat
-    (r"When the flower closes, every foe within Short burns again for your Tier, ignoring Armor", tag("bloomShuts")),
     # Twenty Five Purities / Pattram and others
     # what a breath is, and what "winded" means: play.js, breathe() and winded()
     (r"your Unarmed attacks are also Bladed, unless they're Blunt", [tag("alsoBladed"), tag("wind")]),

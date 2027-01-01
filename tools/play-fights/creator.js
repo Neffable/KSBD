@@ -159,7 +159,7 @@ const srv = http.createServer((q, s) => {
   const FLY = ['root', 'First Feather', 'Twin Soul Form', 'Burst the Seams', 'Descend Like Judgment', 'Long Feathers', 'The Wing Closes', 'Eyes in the Wings', 'Soul for Tinder', 'Petal Shield', 'Pyre', 'The Holy Plum Blossom', 'cap'];
   old = await oldSave({ [KM]: FLY }, KM, [], ANGEL); A.deepEqual(old.nodes[KM], FLY); A.equal(old.newWings, false); // four wings and the flower open the capstone
   // two of its upgrades went on 1 January 2027: everything else stays, and their XP comes back
-  { const was = await oldSave({ [KM]: FLY.concat('Both Souls Strike', 'Nothing Left but Fire') }, KM, [], ANGEL); A.deepEqual(was.nodes[KM], FLY); A.equal(was.xpLeft, old.xpLeft); A(Number.isFinite(was.xpLeft)); }
+  { const was = await oldSave({ [KM]: FLY.concat('Both Souls Strike', 'Nothing Left but Fire', 'Stiff Sadness') }, KM, [], ANGEL); A.deepEqual(was.nodes[KM], FLY); A.equal(was.xpLeft, old.xpLeft); A(Number.isFinite(was.xpLeft)); }
   old = await oldSave({ [KM]: FLY.filter(n => n !== 'Pyre') }, KM, [], ANGEL); A(!old.nodes[KM].includes('The Holy Plum Blossom') && !old.nodes[KM].includes('cap'), 'two petals open no flower, and four wings no capstone: ' + old.nodes[KM]);
   old = await oldSave({ [KM]: ['root', 'Descend Like Judgment', 'Burst the Seams', 'Six Wings'] }, KM, [], ANGEL); A.deepEqual(old.nodes[KM], ['root']); // no stage can be skipped
   // Leisure Kicks as a staircase of thirty (1 January 2027): the Form stays and the rest comes back once

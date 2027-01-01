@@ -674,6 +674,8 @@ The numbers are how much more often a switcher won than someone who stayed in th
 - **Switching is for the fight in front of you.** The script always meets the same kind of foe, so it doesn't show what a second Form is good for: a foe out of reach, a devil, a crowd, or an ally who needs healing.
 - **What the script leaves out.** It has no bands, few interrupts and no clashes. It doesn't pair up the styles with a mount, a beast, Miles or an oath.
 
+- **Krayu Mat's stages last in another Form** since 1 January 2027, and fade by one at the end of each turn there. An angel who opens all the way and then changes was tried with each of ten other styles, at Tiers III and V, with six plans and 1,000 fights in each cell. No pair clearly beat its better half. The closest had every node of both styles at Tier V: Sword Souls after Krayu Mat won 60%, and Krayu Mat alone 60%, over 6,000 fights. `python3 tools/combat-sim/builds.py angels 1000` prints it.
+
 `python3 tools/combat-sim/builds.py changers` prints the tables.
 
 ## Always on
@@ -4223,6 +4225,27 @@ Wins in 100, in the same fights. One angel takes each of the eight Iron and Brea
 - **Not played by the script:** the capstone, height, hiding and ambushes.
 
 `python3 tools/combat-sim/krayu_wings.py 2560` runs the table for both trees, with keystones that add nothing to their Form. `krayu.py` still plays the old branches one by one.
+
+### Five small stages
+
+Later on 1 January 2027 the true form went from three stages to five smaller ones, and Wings stopped giving your Strikes reach. *Petal Shield* got a price and gives more vigor, *Light Before the Dark* lost its fire, *Not While I Burn* took the place of *Stiff Sadness*, and *The Holy Plum Blossom* no longer burns as it closes. The fights are the same kind as above, 2,560 in each cell, and the angel spends one action a turn on opening up.
+
+| Angel | Party I | II | III | IV | V | Alone I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| No style | 82 | 78 | 82 | 79 | 81 | 70 | 67 | 67 | 63 | 72 |
+| The falling wing first, before | 90 | 86 | 94 | 90 | 93 | 84 | 90 | 98 | 97 | 96 |
+| The falling wing first, now | 85 | 80 | 91 | 87 | 90 | 77 | 82 | 94 | 90 | 93 |
+| Big foes first, before | 90 | 84 | 92 | 89 | 92 | 81 | 87 | 98 | 96 | 95 |
+| Big foes first, now | 84 | 78 | 90 | 86 | 90 | 73 | 78 | 92 | 89 | 92 |
+| Aguray Mat first, before | 83 | 85 | 93 | 94 | 91 | 72 | 87 | 93 | 94 | 94 |
+| Aguray Mat first, now | 83 | 85 | 91 | 91 | 88 | 72 | 86 | 89 | 91 | 92 |
+
+- **The climbers lost 2 to 6 in a party and 3 to 9 alone,** most of it at Tiers I and II. At Tier II a climber in a party is only 0 to 3 ahead of having no style. Aguray Mat lost up to 3 in a party and up to 4 alone.
+- **The last two stages are barely worth it in a party.** An angel who stops at the Crown wins 1 more in 100 than one who goes on, because of the −2 Defense. Without that price, going all the way wins about 1 more than it does now. That was 1,920 fights in each cell.
+- **Opening up faster helps early.** With two actions a turn spent on it, climbers win about 2 more at Tiers I and II in a party, and 5 to 6 more alone. Later in a party it makes no difference.
+- ***Petal Shield*'s vigor fits.** Twice your Tier is under everyone's vigor limit up to Tier III. Later a fighter with no vigor left has room for 7 or 8 of the 8 at Tier IV, and 8 or 9 of the 10 at Tier V.
+
+`python3 tools/combat-sim/krayu_five.py 2560` prints the table.
 
 ## Howl of the Cursed as a moon
 

@@ -30,7 +30,7 @@ ORDER = {
              'Ten Thousand Places', 'Holy Fire Burns Deep', 'From Both Sides', 'First Feather', 'Descend Like Judgment', 'Fold Back In', 'Long Feathers'],
     'aguray': ['Soul for Tinder', 'Petal Shield', 'Falling Petals', 'Pyre', 'Stiff Sadness', "What's Left Burns Hotter", 'Light Before the Dark', 'Burn Brighter',
                'The Holy Plum Blossom', 'Blinding Bloom', 'Second Petal', 'Primal Movement', 'Grief Becomes Fire', 'Twin Soul Form', 'Soul Leads']}
-K = dict(primal=1, near=1, cap=3, rush=1, hop=0, spare=0, dive='grow', law=1, halve=1, petal=1, second=1, hands='big', wind='grow', fire=0, blow=2, defn=1, keys=1, hold=1, hold_when='hurt', open=2)  # hold: Tiers of soul to keep the flower open another round (0: never); keys=0: a keystone gives its Form nothing, as since 30 December 2026
+K = dict(five=0, shut=1, tithe=0, primal=1, near=1, cap=3, rush=1, hop=0, spare=0, dive='grow', law=1, halve=1, petal=1, second=1, hands='big', wind='grow', fire=0, blow=2, defn=1, keys=1, hold=1, hold_when='hurt', open=2)  # hold: Tiers of soul to keep the flower open another round (0: never); tithe=1: Petal Shield costs your Tier in soul and gives twice your Tier, as since 1 January 2027; keys=0: a keystone gives its Form nothing, as since 30 December 2026
 TOUGH = {'party': 1, 'solo': 1.25}  # foes' HP, so that the angel doesn't win nearly every fight alone
 BOUND = re.compile(r'undead|corpse|skeleton|risen|ghost|golem|construct|summon|bound by', re.I)
 HUGE = re.compile(r'\b(giant|huge|enormous|towering|colossal|house-sized|immense|gigantic)\b', re.I)
@@ -73,13 +73,15 @@ class Fight(table.Fight):
     def show(self, u, n):
         u.Def += u.cost
         u.shown = n
-        u.cost = max(0, (n - 1 - (self.n('Six Wings') and u.k['keys'])) * u.k['defn'])
+        u.cost = max(0, (n - 1 - (self.n('Six Wings') and u.k['keys'])) * u.k['defn']) if not u.k['five'] else 2 * u.k['defn'] * (n >= 4)
         u.Def -= u.cost
         self.set_reach(u)
 
     def set_reach(self, u):
         r = 0
-        if u.shown:
+        if u.k['five']:
+            r = (1 + (u.shown == 5)) * bool(u.shown and self.n('Long Feathers'))
+        elif u.shown:
             es = [f for f in self.foes if f.alive()]
             long = self.n('Long Feathers')
             r = 1 if long or any(u.F >= self.guard_vs(u, f) for f in es if band(u, f) <= 1) else 0
@@ -144,7 +146,7 @@ class Fight(table.Fight):
             u.once['bloom_due'] = int(self.n('Blinding Bloom') and self.new())
         elif u.once['bloom_due']:
             u.once['bloom_due'] = 0
-            for f in self.close(1):
+            for f in self.close(1) if u.k['shut'] else []:
                 self.damage(f, u.T, u)
         if acts and self.pyre_worth(3):
             self.pyre(u)
@@ -160,7 +162,7 @@ class Fight(table.Fight):
         return acts
 
     def stage(self, u):
-        self.show(u, min(3, u.shown + 1 + self.n('Burst the Seams')))
+        self.show(u, min(5 if u.k['five'] else 3, u.shown + 1 + self.n('Burst the Seams')))
 
     def held(self, u):
         return False if u is self.me and u.nodes and u.shown else super().held(u)
@@ -204,14 +206,20 @@ class Fight(table.Fight):
             self.pyre(u)
             return True
         near = [p for p in self.pcs if p.alive() and band(p, u) <= int(self.n('Second Petal')) and p.vig < p.vigmax]
-        if self.n('Petal Shield') and (u in near or len(near) > 1):
+        if u.k['tithe'] and self.n('Petal Shield'):
+            room = sum(min(2 * u.T, p.vigmax - p.vig) for p in near)
+            if room >= (3 if len([p for p in self.pcs if p.alive()]) > 1 else 2) * u.T and self.burn(u.T):
+                for p in near:
+                    p.vig = min(p.vigmax, p.vig + 2 * u.T)
+                return True
+        elif self.n('Petal Shield') and (u in near or len(near) > 1):
             n = u.T + ((u.T + 1) // 2 if self.new() and self.n('Second Petal') and u.k['second'] else 0)
             for p in near:
                 p.vig = min(p.vigmax, p.vig + n)
             return True
         if self.n('Wind Off the Wings') and any(f.reach == 0 for f in self.close()) and (u.shown >= 2 or not self.new()):
             for f in self.close():
-                self.push(u, f, max(1, u.shown) if self.new() and u.k['wind'] == 'grow' else 1)
+                self.push(u, f, max(1, min(3, u.shown)) if self.new() and u.k['wind'] == 'grow' else 1)
             return True
         if u.shown < u.k['cap'] and u.HP * 3 > u.maxHP:
             self.stage(u)
@@ -226,8 +234,7 @@ class Fight(table.Fight):
         a.once['first', self.turn_id] = 1
         if self.n('Descend Like Judgment') and a.shown and a.moved_n:
             if self.new() and a.k['dive'] == 'grow':
-                a.dive = a.shown
-                a.dive_hit = a.shown
+                a.dive = a.dive_hit = min(3, a.shown)
             elif self.new() and a.k['dive'] == 'dmg':  # a boon, and damage for each stage after the first
                 kw['boons'] = kw.get('boons', 0) + 1
                 a.dive = a.shown - 1
@@ -246,6 +253,8 @@ class Fight(table.Fight):
 
     def strike(self, a, t, wager=None, label='Strike', **kw):
         me = self.me
+        if a is me and me.nodes and a.k['five'] and a.shown >= 2:  # the Eyes
+            kw['bonus_hit'] = kw.get('bonus_hit', 0) + 1
         if a is not me or not me.nodes or label in table.EXTRA_STRIKES:
             return super().strike(a, t, wager, label, **kw)
         self.extra(a, t, kw)
@@ -286,20 +295,20 @@ class Fight(table.Fight):
                     best = max(best or 0, r)
                     if self.n('Nowhere Is Far') and f.alive() and not f.mob:
                         if self.new():
-                            self.push(a, f, max(1, a.shown))
+                            self.push(a, f, max(1, min(3, a.shown)))
                         else:
                             self.status(f, 'Prone', src=a)
         a.F = 0 if best is not None else max(0, a.F - 1)
         return best
 
     def soul(self, a):
-        if a.shown < 3 or a.once['soul', self.turn_id] or not a.alive() or not getattr(a, 'cur_turn', False):
+        if a.shown < (4 if a.k['five'] else 3) or a.once['soul', self.turn_id] or not a.alive() or not getattr(a, 'cur_turn', False):
             return
         a.once['soul', self.turn_id] = 1
         es = self.close(1)
         if es:
             f = min(es, key=lambda f: (f.mob, f.HP if not f.mob else 0))
-            self.damage(f, max(0, 2 * a.T + a.k['blow'] - f.armor()), a)
+            self.damage(f, max(0, 2 * a.T + a.k['blow'] * (not a.k['five']) - f.armor()), a)
             if self.n('From Both Sides') and f.alive() and not f.mob:
                 f.press += 1
 
@@ -313,7 +322,7 @@ class Fight(table.Fight):
         if divine:
             pen = 9
             d += a.T * self.n('Holy Fire Burns Deep')
-        if a.shown >= 2 and (g or t.ftags.get('devil')):
+        if a.shown == 5 if a.k['five'] else a.shown >= 2 and (g or t.ftags.get('devil')):
             d += 2
         d += getattr(a, 'dive', 0)
         a.dive = 0
@@ -343,18 +352,18 @@ class Fight(table.Fight):
 
     def end_turn(self, u):
         super().end_turn(u)
-        if u is self.me and u.nodes and u.alive() and u.shown >= 2:
+        if u is self.me and u.nodes and u.alive() and u.shown >= 2 + u.k['five']:
             for f in self.close():
                 self.damage(f, max(0, (u.T if u.k['fire'] else (u.T + 1) // 2) - f.armor()), u)
 
     # being hit
     def status(self, t, s, dur=1, src=None):
-        if t is self.me and self.n('Nothing to Hold') and t.shown and (s == 'Immobile' or s == 'Prone' and self.new() and t.shown >= 2):
+        if t is self.me and self.n('Nothing to Hold') and t.shown and (s == 'Immobile' or s == 'Prone' and self.new() and t.shown >= 2 + t.k['five']):
             return
         super().status(t, s, dur, src)
 
     def push(self, a, t, n=1, label='push'):
-        if t is self.me and t.nodes and (t.shown == 3 or t.shown and self.n('Nothing to Hold') and not self.new()):
+        if t is self.me and t.nodes and (t.shown == 3 + 2 * t.k['five'] or t.shown and self.n('Nothing to Hold') and not self.new()):
             return False
         return super().push(a, t, n, label)
 
@@ -369,7 +378,7 @@ class Fight(table.Fight):
                 super().damage(src, (me.T + 1) // 2, me)
         if ours and t is me and me.shown and self.n('The Wing Closes') and band(src, me) <= 1 and d >= 3 and self.interrupt_free(me):
             self.spend_interrupt(me)
-            d = max(0, d - me.T - me.shown)
+            d = max(0, d - me.T - min(3, me.shown))
         was = me.bloodied()
         out = super().damage(t, d, src, **kw)
         if ours and me.k['petal'] and self.n('Falling Petals') and out and src.alive() and me.once['petals'] != self.round and band(src, me) <= 1:
@@ -388,6 +397,15 @@ class Fight(table.Fight):
 
     def defeat(self, t, src):
         me = self.me
+        if t.side == 'pc' and self.n('Not While I Burn') and not me.once['not while'] and (t is me or me.alive() and at_close(t, me)) and not me.down and self.interrupt_free(me) \
+                and (me.whole - me.ashes - 3 * me.T) * 2 >= me.whole:
+            me.once['not while'] = 1
+            self.spend_interrupt(me)
+            if t is me:
+                me.HP = 1
+            self.burn(3 * me.T)
+            t.HP = 1
+            return
         if t.side == 'pc' and t is not me and me.nodes and at_close(t, me) and me.alive():
             if self.new():
                 self.sad()
@@ -395,7 +413,7 @@ class Fight(table.Fight):
                 self.add_flame(me, 3)
                 self.gain_halo(me, 2)
                 me.grief = self.n('Grief Becomes Fire')
-        near = [x for x in self.close() + [p for p in self.pcs if p is not me and p.alive() and at_close(p, me)]] if t is me and me.nodes and me.shown == 3 else []
+        near = [x for x in self.close() + [p for p in self.pcs if p is not me and p.alive() and at_close(p, me)]] if t is me and me.nodes and me.shown == 3 + 2 * me.k['five'] else []
         super().defeat(t, src)
         for x in near:
             self.damage(x, max(0, 2 * me.T - x.armor()), me)

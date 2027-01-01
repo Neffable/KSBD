@@ -71,7 +71,7 @@ A Form you get for free, such as an heirloom style, has no extra cost.
 - **What changes.** The Form's effect and its upgrades: the new ones work at once, and the old ones stop. Everything else you own [stays on](#always-on). Your loadout stays as you packed it, and its techniques work in any Form.
 - **Your armour has to allow it.** Each style says how heavy that can be (see [Armour in a Form](#armour-in-a-form)).
 - **Nothing starts over.** Whatever you've used up this fight, round or turn stays used up, even if you come back to a Form. Anything a Form or its upgrades give you at the start of a fight comes only from the Form you started in. Start-of-fight gifts from passives always come.
-- **What a Form has stored waits in it.** Miles, Hunger, a drawn bow and the like stay as you left them, and do nothing until you're back in that Form. The one exception is the fire of [Demon Flips the Cart](styles/demon-flips-the-cart.md#the-furnace), which keeps burning whatever Form you're in.
+- **What a Form has stored waits in it.** Miles, Hunger, a drawn bow and the like stay as you left them, and do nothing until you're back in that Form. There are two exceptions. The fire of [Demon Flips the Cart](styles/demon-flips-the-cart.md#the-furnace) keeps burning whatever Form you're in, and the [true form](styles/krayu-mat.md#the-true-form) of Krayu Mat fades by one stage a turn.
 - **Your HP.** If the new Form has a higher max HP, you don't regain any HP. If it has a lower one, you lose only what's over it.
 - **You don't get your breath back.** If you're winded when you leave [Sword Hand](#pattram-sword-hand), you stay winded, with the curse and the one action a turn, until you drop a foe.
 - **Leaving Ki Rata breaks Total Concentration.** Until the start of your next turn you're Exposed to the next Strike against you.
@@ -518,31 +518,33 @@ An open hand, moving gently, thirty paces from you. Then a palm of air that nobo
 
 *Internal, angelic arts.* Lore: [Krayu Mat](../lore/martial-arts/krayu-mat.md).
 
-The oldest martial art in existence. An angel is a flame wearing a suit of armour, and Krayu Mat lets the flame out: first the wings, then a burning crown, then the whole of what's inside. It's terrible to face, but the more of you there is outside the armour, the less there is in it. Aguray Mat is the art within the art, where you burn your own soul to make holy fire.
+The oldest martial art in existence. An angel is a flame wearing a suit of armour, and Krayu Mat lets the flame out: first the wings, then the eyes, a burning crown and the soul itself, until the whole of it is outside. It's terrible to face, but the more of you there is outside the armour, the less there is in it. Aguray Mat is the art within the art, where you burn your own soul to make holy fire.
 
 **Needs:** **Angels only.** A weak soul flame would be torn apart by it.
 
-**Form:** **Resplendent Soul**: on your turn, you can spend an action to show one more stage of your true form, and you can do it more than once in the same turn. Folding away as many stages as you like is free. Your Strikes also count as divine (ignore Armor) against devils and anything of black flame.
+**Form:** **Resplendent Soul**: spend an action to reveal the next stage of your true form. You can do this more than once a turn, and hide stages for free. Your Strikes also count as divine (ignore Armor) against devils and anything of black flame.
 
-**The true form.** It comes out in three stages, in order. Each one adds to the ones before it.
+**The true form.** It comes out in five stages, in order. Each one adds to the ones before it. The stages keep working in any Form, but at the end of each of your turns outside *Resplendent Soul*, you lose one.
 { #the-true-form }
 
-- **1. Wings.** You can [fly](combat.md#height), and leave Close without a Withdraw. Your Strikes reach Short.
-- **2. Burning Crown.** Your Strikes get +2 damage against devils, Legends and anything bigger than you or of a higher Tier. At the end of each of your turns, every foe at Close takes fire damage equal to half your Tier (round up), minus Armor. You have −1 Defense.
-- **3. Whole Form.** You can't be pushed, and you have −2 Defense in all. Once on each of your turns, when you Strike, hit or miss, your soul strikes one foe within Short for your Tier x 2, plus 2, minus Armor.
+- **1. Wings.** You can [fly](combat.md#height).
+- **2. Eyes.** You get +1 to hit.
+- **3. Crown.** At the end of each of your turns, foes at Close take fire damage equal to half your Tier (round up).
+- **4. Soul.** Once on each of your turns, when you Strike, your soul also hits one foe within Short for twice your Tier. You have −2 Defense.
+- **5. Whole Form.** Your Strikes deal +2 damage, and you can't be pushed.
 
 ??? note "Design note"
 
     The lore says angels moved this way when they fought lesser gods, and that Aguray Mat is a shield of holy fire shaped like a blossoming flower. The comic also gives that flower the name Holy Plum Blossom, and shows its price: the angel who opens it burns away his own soul. The stages of the true form, paying that price in maximum HP, and the smaller petals are this game's own reading. Holding the flower open comes from the comic too: he sits still and burns for as long as it stands.
 
-**The way out.** Your Form is the ring of eyes. Climb out from it, one stage at a time, and each stage opens the two wings at its ends. Aguray Mat is the flower inside the ring, and its petals open in any order. The two crossed wings at the bottom need only the Form, and they don't count toward the capstone's five. You don't need any of this to show your true form in a fight.
+**The way out.** Your Form is the ring of eyes. Climb out from it, one step at a time, and each step opens the two wings at its ends. Aguray Mat is the flower inside the ring, and its petals open in any order. The two crossed wings at the bottom need only the Form, and they don't count toward the capstone's five. You don't need any of this to show your true form in a fight.
 { #the-way-out }
 
 ???+ info "Tree diagram"
 
     ![Krayu Mat tree diagram](tree-diagrams/krayu-mat.svg){ loading=lazy .ktree }
 
-**Path: Out of the shell** (what you know in the stone, then the three stages).
+**Path: Out of the shell** (what you know in the stone, then the three steps up).
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -552,19 +554,19 @@ The oldest martial art in existence. An angel is a flame wearing a suit of armou
 | II | **Twin Soul Form** | Active · Strike | First Feather | Body and soul strike at once: a Strike that rolls twice and keeps the better. |
 | III | **Burst the Seams** | Upgrade of *Resplendent Soul* | Twin Soul Form | Each action you spend can show two stages of your true form instead of one. |
 
-**Path: The six wings** (two beside each stage). Keystones at Tier IV.
+**Path: The six wings** (two beside each step). Keystones at Tier IV.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Descend Like Judgment** | Passive | First Feather | While your Wings show, your first Strike each turn after you move a band gets +1 to hit and +1 damage for each stage showing. |
+| I | **Descend Like Judgment** | Passive | First Feather | While your Wings show, your first Strike each turn after you move a band gets +1 to hit and +1 damage for each stage showing (three at most). |
 | II | **One Down, Next** | Passive | Descend Like Judgment | Once a turn, when you drop a foe, Rush another foe for free. |
-| II | **Long Feathers** | Upgrade of *Resplendent Soul* | First Feather | While your Wings show, your Presses reach Short too. In your Whole Form, your Presses and Strikes reach Medium. |
-| III | **Wind Off the Wings** | Active · Action | Long Feathers | Push every foe at Close one band for each stage showing. |
-| II | **The Wing Closes** | Interrupt | Twin Soul Form | Once a round, while your Wings show, when a foe at Short or closer hits you, fold a wing in front of you. Take less damage, equal to your Tier plus the number of stages showing. |
-| III | **Nothing to Hold** | Passive | The Wing Closes | While your Wings show, you can't be made Immobile. Once your Burning Crown shows, you can't be knocked Prone either. |
-| II | **Eyes in the Wings** | Passive | Twin Soul Form | While your Wings show, your attacks ignore cover. Once your Burning Crown shows, foes can't be Concealed from you. When your soul strikes a foe from your Whole Form, that foe also loses 1 Guard, as if you'd hit it with a Press. |
+| II | **Long Feathers** | Upgrade of *Resplendent Soul* | First Feather | While your Wings show, your Presses and Strikes reach Short. In your Whole Form, they reach Medium. |
+| III | **Wind Off the Wings** | Active · Action | Long Feathers | Push every foe at Close one band for each stage showing (three at most). |
+| II | **The Wing Closes** | Interrupt | Twin Soul Form | Once a round, while your Wings show, when a foe at Short or closer hits you, fold a wing in front of you. Take less damage, equal to your Tier plus the number of stages showing (three at most). |
+| III | **Nothing to Hold** | Passive | The Wing Closes | While your Wings show, you can't be made Immobile. Once your Crown shows, you can't be knocked Prone either. |
+| II | **Eyes in the Wings** | Passive | Twin Soul Form | While your Wings show, your attacks ignore cover. Once your Eyes show, foes can't be Concealed from you. When your Soul hits a foe, that foe also loses 1 Guard, as if you'd hit it with a Press. |
 | III | **Holy Fire Burns Deep** | Upgrade of *Resplendent Soul* | Eyes in the Wings | Your Strikes also count as divine against the dead, anything raised or bound by the Art, and anything bigger than you or of a higher Tier. Divine Strikes deal +Tier damage and ignore Scale. |
-| IV | **Six Wings** | Active · Strike | Burst the Seams | Once a fight, a Strike in a Wave out to Medium that deals full damage to every foe in it, and pushes each foe it hits one band for each stage showing. |
+| IV | **Six Wings** | Active · Strike | Burst the Seams | Once a fight, a Strike in a Wave out to Medium that deals full damage to every foe in it, and pushes each foe it hits one band for each stage showing (three at most). |
 | IV | **Ten Thousand Places** | Active · Strike | Burst the Seams | Once a fight, a Strike that deals your full damage to the target and half to every foe at Close to it. |
 
 **Path: Aguray Mat** (burning your own soul: the five petals, and the flower). Keystone **The Holy Plum Blossom**.
@@ -572,21 +574,22 @@ The oldest martial art in existence. An angel is a flame wearing a suit of armou
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Soul for Tinder** | Active · Free | Form | Once a turn, when your Strike hits, you can lower your maximum HP by your Tier + 1 to deal +3 damage per Tier. |
-| I | **Petal Shield** | Active · Action | Form | You and allies at Close gain vigor equal to your Tier. |
+| I | **Petal Shield** | Active · Action | Form | Lower your maximum HP by your Tier. You and allies at Close gain vigor equal to twice your Tier. |
 | II | **Pyre** | Active · Action | Form | Lower your maximum HP by your Tier + 3: every foe within Short takes damage equal to your Tier x 2, ignoring Armor. |
-| II | **Light Before the Dark** | Interrupt | Form | Once a round, when a foe hits you or an ally at Close, lower your maximum HP by your Tier to halve the damage. If that foe is within Short, it takes holy fire equal to half your Tier (round up), ignoring Armor. |
-| III | **Stiff Sadness** | Passive | Form | Once a fight, when an ally at Close is defeated or you're first bloodied, the next ability that would lower your maximum HP doesn't. Your next Strike this fight also counts as Declared, and a miss loses only 1 Flame. |
-| IV | **The Holy Plum Blossom** | Active · Action | Any three petals | Once a fight, lower your maximum HP by three times your Tier: a great wall of holy fire opens like a flower around everyone at Short or closer. Every foe inside takes damage equal to your Tier x 2, ignoring Armor. So does any foe that comes in later, once a turn. You and your allies in it take no damage. It stays open until the start of your next turn. You can then hold it open for another round: lower your maximum HP by your Tier, stay seated and do nothing else that turn. When the flower closes, every foe within Short burns again for your Tier, ignoring Armor. |
+| II | **Light Before the Dark** | Interrupt | Form | Once a round, when a foe hits you or an ally at Close, lower your maximum HP by your Tier to halve the damage. |
+| III | **Not While I Burn** | Interrupt | Form | Once a fight, when you or an ally at Close would be defeated, lower your maximum HP by three times your Tier. They're left at 1 HP instead. |
+| IV | **The Holy Plum Blossom** | Active · Action | Any three petals | Once a fight, lower your maximum HP by three times your Tier. Until your next turn, holy fire fills everything within Short. You and allies inside take no damage. Foes inside, or who enter, take twice your Tier, ignoring Armor. To hold it another round, spend your whole turn and lower your maximum HP by your Tier. |
 
-**Capstone (Tier V, needs Burst the Seams and any five wings):** **The Ancient Form** · Free: for a moment you are what angels were when they fought lesser gods. Once a fight, on your turn, show your Whole Form at once. Until the end of your next turn it costs you no Defense, your soul strikes every foe within Short instead of one, and your Strikes deal double damage to devils, Legends and anything bigger than you or of a higher Tier. Afterwards you take a [Burden](beyond-combat.md#burdens).
+**Capstone (Tier V, needs Burst the Seams and any five wings):** **The Ancient Form** · Free: for a moment you are what angels were when they fought lesser gods. Once a fight, on your turn, show your Whole Form at once. Until the end of your next turn it costs you no Defense, your soul hits every foe within Short instead of one, and your Strikes deal double damage to devils, Legends and anything bigger than you or of a higher Tier. Afterwards you take a [Burden](beyond-combat.md#burdens).
 
 ??? note "Fine print"
 
-    - **In the shell.** You start every fight with nothing showing. If you change to another Form, or the fight ends, every stage folds away. Your own shell is your body, so it never counts as armour.
+    - **In the shell.** You start every fight with nothing showing, and every stage folds away when the fight ends. You can hide stages in any Form, but you can only reveal them in *Resplendent Soul*. Standing in no Form counts as being outside it. Your own shell is your body, so it never counts as armour.
     - **Wings** also cross gaps, water and Difficult ground freely.
+    - **Crown and Soul.** Armor counts against both. Your soul hits whether your Strike hits or misses.
     - **The shell bursts.** If you're defeated in your Whole Form, everyone at Close, friend or foe, takes damage equal to your Tier x 2, minus Armor.
     - **Lowering your maximum HP** isn't damage, so nothing can reduce it. You lose any HP above your new maximum. You can't go below half of your normal maximum, a Wound counts toward that half, and if you can't pay the whole price, you can't use the ability.
-    - **Holding the flower.** You can hold it round after round, for as long as you can pay. You can't while you're Stunned.
+    - **The flower.** A foe who comes in burns once a turn at most. You can hold it round after round, for as long as you can pay. You can't while you're Stunned.
     - **Growing back.** Healing never brings lost maximum HP back. A long rest returns your Tier, and downtime returns all of it.
     - **Whose fire it is.** Holy fire burns only your enemies, and so does the Burning Crown's.
 

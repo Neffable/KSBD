@@ -855,20 +855,20 @@ def _point(t, tall, host):
 
 # ------------------------------------------------------------ Krayu Mat: a flower in a ring of eyes, with eight wings
 
-# The stages, from the ring outward, and the two wings on the ends of each: [name of the wing, its abilities from the first one up].
+# The steps, from the ring outward, and the two wings on the ends of each: [name of the wing, its abilities from the first one up].
 # Names are broken into lines. The two wings crossed under the ring are what you know before you start to climb
-CLIMB = [("First Feather", "Wings", ["The falling wing", "Descend Like|Judgment", "One Down,|Next"], ["The striking wing", "Long|Feathers", "Wind Off|the Wings"]),
-         ("Twin Soul Form", "Burning Crown", ["The folded wing", "The Wing|Closes", "Nothing|to Hold"], ["The watching wing", "Eyes in|the Wings", "Holy Fire|Burns Deep"]),
-         ("Burst the Seams", "Whole Form", ["The great wing", "Six|Wings"], ["The thousand fists", "Ten Thousand|Places"])]
+CLIMB = [("First Feather", ["The falling wing", "Descend Like|Judgment", "One Down,|Next"], ["The striking wing", "Long|Feathers", "Wind Off|the Wings"]),
+         ("Twin Soul Form", ["The folded wing", "The Wing|Closes", "Nothing|to Hold"], ["The watching wing", "Eyes in|the Wings", "Holy Fire|Burns Deep"]),
+         ("Burst the Seams", ["The great wing", "Six|Wings"], ["The thousand fists", "Ten Thousand|Places"])]
 SHELL = ("Primal|Movement", "Law in|the Bones")
-PETAL_AT = {"Soul for|Tinder": -126, "Petal|Shield": -54, "Light Before|the Dark": 18, "Stiff|Sadness": 90, "Pyre": 162}  # and which way each petal points
+PETAL_AT = {"Soul for|Tinder": -126, "Petal|Shield": -54, "Light Before|the Dark": 18, "Not While|I Burn": 90, "Pyre": 162}  # and which way each petal points
 FLOWER = "The Holy|Plum|Blossom"
 _name = lambda s: s.replace("|", " ")
-ANGEL_NODES = dict.fromkeys([c[0] for c in CLIMB] + [_name(n) for c in CLIMB for side in c[2:] for n in side[1:]] + [_name(n) for n in (*SHELL, *PETAL_AT, FLOWER)])
+ANGEL_NODES = dict.fromkeys([c[0] for c in CLIMB] + [_name(n) for c in CLIMB for side in c[1:] for n in side[1:]] + [_name(n) for n in (*SHELL, *PETAL_AT, FLOWER)])
 
 # The right-hand wings (the left ones are their mirror), measured from the middle of the flower: the bone they hang from, as a curve, then
 # [how far along it, which way the feathers point there (0 right, 90 down), how long they are], how many feathers, how far down them the
-# first ability reaches, where the names go, and the colour. The crossed wings first, then one for each stage
+# first ability reaches, where the names go, and the colour. The crossed wings first, then one for each step
 WINGS = [([(214, 268), (330, 200), (450, 280), (396, 400)], [(0, 110, 90), (.4, 127, 430), (.7, 134, 580), (1, 139, 590)], 14, 1, [(300, 366)], "#565c67"),
          ([(366, 46), (450, 112), (470, -30), (556, -46)], [(0, 104, 150), (.4, 92, 290), (1, 79, 300)], 11, .53, [(432, 92), (462, 228)], "#24508f"),
          ([(350, -286), (430, -226), (452, -372), (556, -424)], [(0, 104, 130), (.4, 92, 262), (1, 77, 262)], 11, .55, [(420, -246), (452, -128)], "#6b2f86"),
@@ -906,11 +906,11 @@ def _feathers(move, bone, fan, n, first):
 def _angel(t, tall, host):
     if tall:
         w, h, cx, cy, k, R0, R1, form, cap = 366, 1020, 183, 622, .42, 139, 164, (150, 30), (122, 62)
-        fs, small, tier, big, pet, thin, arcs = 10.6, 8.6, 8.4, 14, 10.4, .7, [(-222, 168, 192, 25), (-334, 168, 205, 25), (-446, 168, 192, 25)]
+        fs, tier, big, pet, thin, arcs = 10.6, 8.4, 14, 10.4, .7, [(-222, 168, 192, 25), (-334, 168, 205, 25), (-446, 168, 192, 25)]
     else:
         w, h, cx, cy, k, R0, R1, form, cap = 1240, 1790, 620, 944, .75, 250, 312, (300, 62), (344, 100)
-        fs, small, tier, big, pet, thin, arcs = 22, 17, 18, 27, 20, 1.6, [(-381, 327, 381, 99), (-478, 396, 478, 49), (-547, 493, 547, 30)]
-    # a stage is [how far above the flower's middle its top is, its two radii, how far round it goes on each side]
+        fs, tier, big, pet, thin, arcs = 22, 18, 27, 20, 1.6, [(-381, 327, 381, 99), (-478, 396, 478, 49), (-547, 493, 547, 30)]
+    # a step is [how far above the flower's middle its top is, its two radii, how far round it goes on each side]
     u = "agt" if tall else "agw"
     nodes, boxes, wedges, over, ways = _nodes(t), {}, {}, "", []
     PETAL, FORM = "#8f1f60", "#0d0a16"
@@ -934,7 +934,7 @@ def _angel(t, tall, host):
     roots = {}
     for i, (bone, fan, n, first, names, fill) in enumerate(WINGS):
         sx, sy, down, names = WINGS_TALL[i] if tall else (1, 1, 0, names)
-        titles = (["", SHELL[0]], ["", SHELL[1]]) if not i else CLIMB[i - 1][2:]
+        titles = (["", SHELL[0]], ["", SHELL[1]]) if not i else CLIMB[i - 1][1:]
         for side, (title, *keys) in zip((-1, 1), titles):
             move = lambda x, y: (cx + side * ((x - 274) * sx + 76 if tall and i else x * sx), cy + down + y * sy)
             bands = _feathers(move, bone, fan, round(n * .75) if tall else n, first)
@@ -956,17 +956,12 @@ def _angel(t, tall, host):
         a = math.degrees(math.atan2(x - cx, cy - y))
         ways.append(("root", key, False, _Line(*rim(R1 - 4, a)).to(x, y)))
     below, last = "root", cy - R1
-    for i, ((stage, says, *_), (up, r0, r1, a)) in enumerate(zip(CLIMB, arcs)):
+    for i, ((stage, *_), (up, r0, r1, a)) in enumerate(zip(CLIMB, arcs)):
         mid = cy + up + r1  # the middle of its circle
         d = f"M{_d(*rim(r0, -a, mid))}A{r0} {r0} 0 {int(a > 90)} 1 {_d(*rim(r0, a, mid))}L{_d(*rim(r1, a, mid))}A{r1} {r1} 0 {int(a > 90)} 0 {_d(*rim(r1, -a, mid))}Z"
         y = cy + up + (18 if tall else 33)
         put(stage, cx + (7 if tall else 13), y, [stage], fs, d, WINGS[i + 1][5])
         over += say(boxes[stage]["x"] - (6 if tall else 13), y + tier * .36, [ROMAN[nodes[stage]["tier"]]], tier, "#ffe9b0", weight=800)
-        if not tall:
-            for side in (-1, 1):
-                b = side * (25, 24, 20.5)[i]
-                x, y = rim((r0 + r1) / 2 - 6, b, mid)
-                over += _text(x, y, says, small, "#ffe9b0", extra=f' transform="rotate({b} {_d(x, y)})"')
         ways.append((below, stage, False, _Line(cx, last).to(cx, cy + up)))
         below, last = stage, cy + up + r1 - r0
         for side in (-1, 1):
@@ -996,7 +991,7 @@ def _angel(t, tall, host):
         if not gold and nodes[b]["needs"] != [[{"t": None, "n": a}]]:
             raise ValueError(f"Krayu Mat: {b} must need {a} and nothing else, as it's drawn (hooks/tree_shapes.py)")
     for stage in CLIMB:
-        for title, one, *two in stage[2:]:
+        for title, one, *two in stage[1:]:
             if two and nodes[_name(two[0])]["needs"] != [[{"t": None, "n": _name(one)}]]:
                 raise ValueError(f"Krayu Mat: {_name(two[0])} must need {_name(one)}, the ability above it on its wing (hooks/tree_shapes.py)")
 
