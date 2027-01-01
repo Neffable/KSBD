@@ -142,6 +142,15 @@ It saves as you type, and you can move, add and delete scenes even while you're 
 - **Leave whenever you like**, even in the middle of a battle: the arena keeps your place. It also keeps your ten best runs.
 - **With friends**, open a room on the *Friends* step once the run has started. They can play the heroes already in it, but can't bring their own. You and each friend who plays a hero vote on the gate, and a coin settles a tie. The fight can't start until everyone has voted or you count the votes. Each friend spends the XP and guilders of the heroes they play, on their own screen, and taps *I'm ready*. You see who's ready, and you open the gate.
 
+**The Classic Arena.** At the top of the arena's *Party* step, switch from *Open* to *Classic*. The run is the same, but everyone starts from nothing: only a legal new Tier I character can go in.
+
+- **Pick a character or build one there.** *Build a new character* opens the character builder inside the arena, with every step open. Whoever you make joins your characters for good. You can also pick one you already have, or a quick-start hero.
+- **Every hero is checked**, in a party and in a friends' room too. They have to be what [making a character](characters.md#making-a-character) gives: Tier I, no more than 12 XP spent, nothing that needs a higher Tier or GM override, and no Key, Burdens or other relics from play. What a fight needs has to be picked: two Discipline abilities, the Attribute dots, a Form and, for a sorcerer, an implement.
+- **What isn't allowed is in red.** The card says what's wrong and where, and you can't start until it's fixed. Tap a line to open the builder on that step, where the step and the section are red too. *Take off what isn't allowed* clears whatever has only one answer, and leaves it to you where to save XP.
+- **Your own character never changes.** *Change a copy* makes a new character and leaves the old one alone.
+- **XP from play stays behind.** Everyone goes in with 12 XP, less what their choices cost. Anything more on a sheet waits there, and is still there if you save what the copy gained.
+- **Ideals, Merits, actions and specialties can wait.** The arena never uses them, so the check only mentions them, as it does unspent XP.
+
 How far runs get when the computer plays them is in [Simulated playtest](simulated-playtest.md#the-arena).
 
 **Build your own fight.** Choose *Build your own* on the setup screen, then pick a difficulty, foes and a map. All 129 foes in the [compendium](compendium/index.md) are there, with a search box and filters for Tier, kind and where they come from. The bar shows what your foes cost against the [budget](foes.md#building-a-fight) for your party, and says what the fight really is as picked. *Roll a random fight* spends the budget for you, on foes near your party's Tier who tend to belong together, and picks a map. Play on any set fight's map, with what happens there, or on one of your own. *Save this fight* keeps it in your browser.
