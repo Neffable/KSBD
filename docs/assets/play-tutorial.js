@@ -113,7 +113,7 @@
           hi: [".kpa-tgt", ".kp-tg.kp-on"] },
 
         { act: "Strike", text: function () {
-            return pend("Strike") ? "<b>Pick a wager, then tap the thug.</b> A bigger one hits harder. All your Flame makes it a <b>Declared</b> Strike: extra damage if it hits. For most heroes a Declared miss loses the lot, but Mathra is human, and humans keep it."
+            return pend("Strike") ? "<b>Pick a wager, then tap the thug.</b> A bigger one hits harder. All your Flame makes it a <b>Declared</b> Strike: extra damage if it hits. For most heroes a Declared miss loses the lot, but Mathra is human, and humans lose only half."
               : "Your <b>wager</b> is the Flame you put behind a Strike: at least their Guard, up to all you have. If it hits, you spend it all and it becomes damage. If it misses, you lose just 1. Tap <b>Strike</b>.";
           }, hi: [AIM + ", .kp-wset", TILE("Strike")], enter: function () { mem.hp = foe().HP; },
           done: function () { return struck(); } },

@@ -1595,7 +1595,7 @@
   // What a hero's Origin or Servant species gives (origins.md): a benefit in fights and, for all but humans, one outside them, always on.
   // The words here match the rules; tools/play-fights/races.js checks they do
   var RACES = {
-    "Try Again": "When your Strike misses, you keep all the Flame you wagered, even if you Declared it.",
+    "Try Again": "When your Strike misses, you lose no Flame. If you Declared it, you lose half (rounded up) instead of all.",
     "Black Flame": "When a foe at Close hits you with a Strike, it takes damage equal to half your Tier (rounded up). Armor doesn't help.",
     "Nothing Under the Mask": "You have no flesh, only the mask. You can't be Poisoned, Blinded or Bleeding, in a fight or out of one.",
     "Cracked Shell": "Each time you become bloodied, your fire bursts out. Everyone else at Close, friend or foe, takes damage equal to twice your Tier. Armor doesn't help.",
@@ -5870,8 +5870,9 @@
       var clock = !o.noPay && gtagRec(a, "clock");
       if (clock) { onceUse(a, clock); log("pc", nm(a) + " misses, and it costs them nothing (The Clock Forgets)."); }
       else if (o.noPay) { /* a second target of an area: the wager was paid once */ }
-      else if (race(a, "Try Again")) log("pc", nm(a) + " keeps all their Flame on the " + (declared ? "Declared " : "") + "miss (Try Again).");
+      else if (race(a, "Try Again") && (!declared || o.softMiss)) log("pc", nm(a) + " keeps all their Flame on the miss (Try Again).");
       else if (gtagRec(a, "noMissLoss")) { var nml = gtagRec(a, "noMissLoss"); onceUse(a, nml); log("pc", nm(a) + " loses no Flame on the miss (" + esc(nml.src) + ")."); }
+      else if (race(a, "Try Again")) { lostF = Math.ceil(a.F / 2); log("pc", nm(a) + " loses " + lostF + " Flame on the Declared miss, half instead of all (Try Again)."); stat(a, "wager", lostF); a.F -= lostF; }
       else if (declared && !o.softMiss) { log("info", nm(a) + " loses all their Flame on the Declared miss."); stat(a, "wager", a.F); lostF = a.F; a.F = 0; }
       else { lostF = Math.min(1, a.F); a.F = Math.max(0, a.F - 1); }
       if (!clock && !o.noPay && G.turn && G.turn.u === a && (G.turn.extra === "Stop Time" || a.airWings)) breakFocus(a, "thrown off by the miss");
@@ -9502,7 +9503,7 @@
       });
       var ov = overFlame(u, x);
       out.push({ dmg: dms[1], lo: dms[0], hi: dms[2], label: "Wager " + x + (gdec && all ? " (Declared: " + u.gdecl.why + ")" : all ? " (all in: Declared)" : ""), v: x,
-        text: (cnt > 2 && dms[0] < dms[2] ? "Rolls " + flameTxt(cnt) + ": " : "") + span2(dms[0], dms[2]) + flameMore(cnt, u) + " damage on a hit" + (dark && !o.ignoreArmor ? ", less its Armor" : "") + (palms && !great ? ", then " + palms + " more palm" + (palms > 1 ? "s" : "") + " for " + AIR_DMG + (palms > 1 ? " each" : "") : "") + (race(u, "Try Again") ? "; a miss costs you no Flame" : gdec ? "; a miss loses only 1 Flame" : all ? "; a miss loses all your Flame" : "") + (ov ? ov.spare ? "; Hidden Channel spares you" : "; costs you " + ov.n + " HP" : "") });
+        text: (cnt > 2 && dms[0] < dms[2] ? "Rolls " + flameTxt(cnt) + ": " : "") + span2(dms[0], dms[2]) + flameMore(cnt, u) + " damage on a hit" + (dark && !o.ignoreArmor ? ", less its Armor" : "") + (palms && !great ? ", then " + palms + " more palm" + (palms > 1 ? "s" : "") + " for " + AIR_DMG + (palms > 1 ? " each" : "") : "") + (race(u, "Try Again") ? all && !gdec ? "; a miss loses half your Flame" : "; a miss costs you no Flame" : gdec ? "; a miss loses only 1 Flame" : all ? "; a miss loses all your Flame" : "") + (ov ? ov.spare ? "; Hidden Channel spares you" : "; costs you " + ov.n + " HP" : "") });
     }
     if (ga.asDrawn) u.asHold = 0;
     return out;

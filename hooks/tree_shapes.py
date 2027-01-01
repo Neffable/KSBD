@@ -872,9 +872,10 @@ def _point(t, tall, host):
     return _result("point", w, h, boxes, chips, edges, art, over, look, wedges=wedges, min=0.8)
 
 
-# ------------------------------------------------------------ Krayu Mat: an angel coming out of its armour
+# ------------------------------------------------------------ Krayu Mat: a flower in a ring of eyes, with eight wings
 
-# The way up, and the wings beside each stage: [name of the wing, its abilities from the first one up]. Names are broken into lines
+# The stages, from the ring outward, and the two wings on the ends of each: [name of the wing, its abilities from the first one up].
+# Names are broken into lines. The two wings crossed under the ring are what you know before you start to climb
 CLIMB = [("First Feather", "Wings", ["The falling wing", "Descend Like|Judgment", "One Down,|Next"], ["The striking wing", "Long|Feathers", "Wind Off|the Wings"]),
          ("Twin Soul Form", "Burning Crown", ["The folded wing", "The Wing|Closes", "Nothing|to Hold"], ["The watching wing", "Eyes in|the Wings", "Holy Fire|Burns Deep"]),
          ("Burst the Seams", "Whole Form", ["The great wing", "Six|Wings"], ["The thousand fists", "Ten Thousand|Places"])]
@@ -884,164 +885,168 @@ FLOWER = "The Holy|Plum|Blossom"
 _name = lambda s: s.replace("|", " ")
 ANGEL_NODES = dict.fromkeys([c[0] for c in CLIMB] + [_name(n) for c in CLIMB for side in c[2:] for n in side[1:]] + [_name(n) for n in (*SHELL, *PETAL_AT, FLOWER)])
 
+# The right-hand wings (the left ones are their mirror), measured from the middle of the flower: the bone they hang from, as a curve, then
+# [how far along it, which way the feathers point there (0 right, 90 down), how long they are], how many feathers, how far down them the
+# first ability reaches, where the names go, and the colour. The crossed wings first, then one for each stage
+WINGS = [([(214, 268), (330, 200), (450, 280), (396, 400)], [(0, 110, 90), (.4, 127, 430), (.7, 134, 580), (1, 139, 590)], 14, 1, [(300, 366)], "#565c67"),
+         ([(366, 46), (450, 112), (470, -30), (556, -46)], [(0, 104, 150), (.4, 92, 290), (1, 79, 300)], 11, .53, [(432, 92), (462, 228)], "#24508f"),
+         ([(350, -286), (430, -226), (452, -372), (556, -424)], [(0, 104, 130), (.4, 92, 262), (1, 77, 262)], 11, .55, [(420, -246), (452, -128)], "#6b2f86"),
+         ([(274, -470), (420, -520), (150, -640), (250, -890)], [(0, 20, 130), (.45, -6, 240), (1, -50, 60)], 13, 1, [(374, -640)], "#a02f22")]
+# On a phone the same wings stand in rows: how much smaller, across and down, and how far each is moved down
+WINGS_TALL = [(.41, .41, 46, [(122, 208)]), (.3, .345, -222, [(131, -192), (130, -145)]), (.3, .41, -212, [(125, -314), (131, -266)]), (.4, .375, -264, [(129, -502)])]
+
+
+def _feathers(move, bone, fan, n, first):
+    """The outlines of a wing's one or two abilities, and the lines between the feathers of each."""
+    def at(s, v):
+        u = 1 - s
+        x, y = (sum(c * p[i] for c, p in zip((u ** 3, 3 * u * u * s, 3 * u * s * s, s ** 3), bone)) for i in (0, 1))
+        for (s0, a0, l0), (s1, a1, l1) in zip(fan, fan[1:]):
+            if s <= s1 or s1 == 1:
+                f = (s - s0) / (s1 - s0)
+                a, ln = math.radians(a0 + (a1 - a0) * f), l0 + (l1 - l0) * f
+                break
+        return move(x + v * ln * math.cos(a), y + v * ln * math.sin(a))
+    q = lambda s, v: _d(*at(s, v))
+    out = []
+    for v0, v1 in ([(0, first), (first - .12, 1)] if first < 1 else [(0, 1)]):
+        m = n if v1 == 1 else n + 3
+        d = "M" + " L".join(q(i / 24, v0) for i in range(25)) + f" L{q(1, v1 * .93)}"
+        for i in range(m, 0, -1):
+            d += f"C{q((i - .1) / m, v1 * 1.04)} {q((i - .9) / m, v1 * 1.04)} {q((i - 1) / m, v1 * .93)}"
+        lines = "".join(f"M{q(i / m, v0 + .14 if v0 else .2 * v1)}L{q(i / m, v1 * .93)}" for i in range(1, m))
+        if not v0:  # the small feathers along the bone
+            for r, j in ((.1, 2 * m), (.19, 2 * m - 3)):
+                lines += f"M{q(0, r * v1)}" + "".join(f"Q{q((i + .5) / j, r * v1 * 1.5)} {q((i + 1) / j, r * v1)}" for i in range(j))
+        out.append((d + "Z", lines))
+    return out
+
 
 def _angel(t, tall, host):
-    # drawn on a sheet 1200 wide and 2450 high, then fitted: kx across, ky down, k for what mustn't be stretched
     if tall:
-        w, h, kx, ky, k, top, bw, bh, up, mid, big = 366, 968, .305, .405, .42, -32, 113, 34, 41, 112, 46
-        fs, small, tier, form, cap = 10.6, 8.6, 8.4, (138, 42), (212, 58)
+        w, h, cx, cy, k, R0, R1, form, cap = 366, 1046, 183, 646, .42, 139, 164, (150, 36), (122, 78)
+        fs, small, tier, big, pet, thin, arcs = 10.6, 8.6, 8.4, 14, 10.4, .7, [(-222, 168, 192, 25), (-334, 168, 205, 25), (-446, 168, 192, 25)]
     else:
-        w, h, kx, ky, k, top, bw, bh, up, mid, big = 1000, 1980, .8333, .8333, .8333, -50, 280, 58, 80, 256, 90
-        fs, small, tier, form, cap = 21, 17, 18, (320, 92), (450, 118)
-    u, cx = "agt" if tall else "agw", w / 2
-    X, Y = (lambda x: x * kx), (lambda y: y * ky + top)
-    nodes, boxes, wedges, over, edges = _nodes(t), {}, {}, "", []
-    STEM, WING, GREAT, STONE, PETAL = "#8a5a08", "#7a2a12", "#1d3f8f", "#565c67", "#8f1f60"
+        w, h, cx, cy, k, R0, R1, form, cap = 1240, 1790, 620, 944, .75, 250, 312, (300, 78), (344, 124)
+        fs, small, tier, big, pet, thin, arcs = 22, 17, 18, 27, 20, 1.6, [(-381, 327, 381, 99), (-478, 396, 478, 49), (-547, 493, 547, 30)]
+    # a stage is [how far above the flower's middle its top is, its two radii, how far round it goes on each side]
+    u = "agt" if tall else "agw"
+    nodes, boxes, wedges, over, ways = _nodes(t), {}, {}, "", []
+    PETAL, FORM = "#8f1f60", "#0d0a16"
 
-    def plate(x, y, pw, ph, r):
-        a, b = x - pw / 2, y - ph / 2
-        return f"M{_d(a + r, b)}H{_n(a + pw - r)}Q{_d(a + pw, b, a + pw, b + r)}V{_n(b + ph - r)}Q{_d(a + pw, b + ph, a + pw - r, b + ph)}H{_n(a + r)}Q{_d(a, b + ph, a, b + ph - r)}V{_n(b + r)}Q{_d(a, b, a + r, b)}Z"
-
-    def put(key, x, y, lines, size, d, fill, label="", room=None):
+    def put(key, x, y, lines, size, d, fill, label="", room=None, fine=""):
         size = round(min(size, (room or 999) / max(sum(_WIDTHS.get(c, .9) for c in ln) for ln in lines)), 1)
         lw, lh = max(sum(_WIDTHS.get(c, .9) for c in ln) for ln in lines) * size + 4, size * 1.16 * len(lines) + 2
         boxes[key] = {"name": nodes[key]["name"], "label": label, "lines": lines, "tier": nodes[key]["tier"], "need": "", "x": x - lw / 2, "y": y - lh / 2, "w": lw, "h": lh, "chips": []}
-        wedges[key] = [d, size, lines, fill]
+        wedges[key] = [d, size, lines, fill] + (["", f'<g pointer-events="none">{_path(fine, INK, thin, more=' opacity=".42"')}</g>'] if fine else [])
 
     def say(x, y, lines, size, fill="#e8e4f5", anchor="middle", serif=False, weight=600, halo=INK):  # dark round the edge: what's learned turns gold under it
         return "".join(_text(x, y + i * size * 1.3, ln, size, fill, anchor=anchor, serif=serif, halo=halo, weight=weight) for i, ln in enumerate(lines))
 
-    def bar(name, x, y, pw, ph, fill, head=""):
-        """A box with its Tier on the left, and over its name what stage or wing it is."""
-        nonlocal over
-        key, lines = _name(name), name.split("|") if tall else [_name(name)]
-        ti = 17 if tall else 46
-        ny = y + (5.5 if tall and len(lines) == 1 else 6 if tall else 15) * bool(head)
-        put(key, x + ti / 2 - 1, ny, lines, fs, plate(x, y, pw, ph, 6 if tall else 13), fill, "Keystone" if nodes[key].get("keystone") else "", pw - ti - (6 if tall else 14))
-        over += say(x - pw / 2 + (10 if tall else 26), ny + tier * .36, [ROMAN[nodes[key]["tier"]]], tier, "#ffe9b0", weight=800)
-        if head:
-            over += say(x, y - ph / 2 + (12 if tall else 31), [head], small, "#ffe9b0", serif=True, weight=700)
+    def rim(r, a, y=cy):  # a place on a circle round the flower, a degrees from the top
+        return cx + r * math.sin(math.radians(a)), y - r * math.cos(math.radians(a))
 
-    # ---- what stands where
-    fy = Y(1600)
-    put("root", cx, fy + (6 if tall else 13), [nodes["root"]["name"]], 14 if tall else 27, plate(cx, fy, *form, 7 if tall else 14), "#0d0a16", "Form")
-    over += say(cx, fy - (7 if tall else 16), ["START HERE: THE FORM"], 8.2 if tall else 16, "#8fe3ff", weight=800)
-    sw = 100 if tall else 250
-    for side, name in zip((-1, 1), SHELL):
-        x = cx + side * (cx - sw / 2 - (4 if tall else 16))
-        bar(name, x, fy, sw, bh, STONE)
-        edges.append(("root", _name(name), False, False, _Line(cx + side * form[0] / 2, fy).to(x - side * sw / 2, fy)))
-    below = "root"
-    for (stage, says, *sides), y in zip(CLIMB, (Y(1290), Y(990), Y(690))):
-        bar(stage, cx, y, mid, big, STEM, says)
-        edges.append((below, stage, False, False, _Line(cx, fy - form[1] / 2 if below == "root" else last - big / 2).to(cx, y + big / 2)))
-        below, last = stage, y
-        for side, (title, *names) in zip((-1, 1), sides):
-            x = cx + side * (cx - bw / 2 - (4 if tall else 16))
-            if len(names) == 1:
-                bar(names[0], x, y, bw, big, GREAT, title)
-                edges.append((stage, _name(names[0]), False, False, _Line(cx + side * mid / 2, y).to(x - side * bw / 2, y)))
-                continue
-            for i, name in enumerate(names):
-                bar(name, x, y - i * up, bw, bh, WING)
-            edges.append((stage, _name(names[0]), False, False, _Line(cx + side * mid / 2, y).to(x - side * bw / 2, y)))
-            edges.append((_name(names[0]), _name(names[1]), False, False, _Line(x, y - bh / 2).to(x, y - up + bh / 2)))
-            ty = y - up - bh / 2 - (9 if tall else 20)
-            over += _rect(x - (54 if tall else 122), ty - (8 if tall else 17), 108 if tall else 244, 15 if tall else 34, "#0d0a16", f' rx="{7.5 if tall else 17}" opacity=".88"') + say(x, ty + small * .34, [title], small, "#fff0cf", serif=True, weight=700)
-    y = Y(517)
-    put("cap", cx, y - (6 if tall else 14), [nodes["cap"]["name"]], 17 if tall else 34, plate(cx, y, *cap, 10 if tall else 20), "#9a5f0a", "Capstone")
-    over += say(cx, y + (11 if tall else 20), ["Whole Form, and any five wings"], 9.4 if tall else 19, "#fff3cf") + say(cx, y + (23 if tall else 44), ["TIER V"], 7.6 if tall else 15, "#ffe08a", weight=800)
-    edges.append((below, "cap", False, True, _Line(cx, last - big / 2).to(cx, y + cap[1] / 2)))
-    # the flower: petals that need only the Form, round the one that needs any three of them
-    gx, gy = cx, Y(2040) + (14 if tall else 0)
+    def eye(x, y, r):
+        return _ink.moved(_path(f"M{_n(-r)} 0Q0 {_n(-r * 1.15)} {_n(r)} 0Q0 {_n(r * 1.15)} {_n(-r)} 0Z", INK, r * .12, "#fff4dc") + _circle(0, 0, r * .4, "#3d8fd0", f' stroke="{INK}" stroke-width="{_n(r * .12)}"') + _circle(0, 0, r * .16, INK), x, y)
+
+    # ---- the wings, under everything else
+    roots = {}
+    for i, (bone, fan, n, first, names, fill) in enumerate(WINGS):
+        sx, sy, down, names = WINGS_TALL[i] if tall else (1, 1, 0, names)
+        titles = (["", SHELL[0]], ["", SHELL[1]]) if not i else CLIMB[i - 1][2:]
+        for side, (title, *keys) in zip((-1, 1), titles):
+            move = lambda x, y: (cx + side * ((x - 274) * sx + 76 if tall and i else x * sx), cy + down + y * sy)
+            bands = _feathers(move, bone, fan, round(n * .75) if tall else n, first)
+            for key, (d, lines), (x, y) in list(zip(keys, bands, names))[::-1]:  # the long feathers go under
+                put(_name(key), cx + side * x, cy + y + (4 if tall else 8), key.split("|"), fs, d, fill, "Keystone" if nodes[_name(key)].get("keystone") else "", fine=lines)
+                over += say(cx + side * x, cy + y - (8.5 if tall else 20), [ROMAN[nodes[_name(key)]["tier"]]], tier, "#ffe9b0", weight=800)
+            roots[i, side] = move(*bone[0]), _name(keys[0])
+    # ---- the Form: a ring of eyes, with its name in a plate at the foot
+    pw, ph = form
+    a0 = math.degrees(math.asin(pw / 2 / R1))
+    foot = cy + R0 + (4 if tall else 8) + ph
+    d = f"M{_d(*rim(R1, 180 - a0))}A{R1} {R1} 0 1 0 {_d(*rim(R1, 180 + a0))}V{_n(foot)}H{_n(cx + pw / 2)}Z"
+    d += f"M{_d(cx, cy - R0)}A{R0} {R0} 0 1 1 {_d(cx, cy + R0)}A{R0} {R0} 0 1 1 {_d(cx, cy - R0)}Z"
+    put("root", cx, foot - ph * .32, [nodes["root"]["name"]], big, d, FORM, "Form")
+    over += say(cx, foot - ph * .66, ["START HERE: THE FORM"], 8 if tall else 15, "#8fe3ff", weight=800)
+    for i in range(-8, 9):
+        over += eye(*rim((R0 + R1) / 2, i * 17.4), 8 if tall else 20)
+    for i, side in ((0, -1), (0, 1)):
+        (x, y), key = roots[i, side]
+        a = math.degrees(math.atan2(x - cx, cy - y))
+        ways.append(("root", key, False, _Line(*rim(R1 - 4, a)).to(x, y)))
+    below, last = "root", cy - R1
+    for i, ((stage, says, *_), (up, r0, r1, a)) in enumerate(zip(CLIMB, arcs)):
+        mid = cy + up + r1  # the middle of its circle
+        d = f"M{_d(*rim(r0, -a, mid))}A{r0} {r0} 0 {int(a > 90)} 1 {_d(*rim(r0, a, mid))}L{_d(*rim(r1, a, mid))}A{r1} {r1} 0 {int(a > 90)} 0 {_d(*rim(r1, -a, mid))}Z"
+        y = cy + up + (18 if tall else 33)
+        put(stage, cx + (7 if tall else 13), y, [stage], fs, d, WINGS[i + 1][5])
+        over += say(boxes[stage]["x"] - (6 if tall else 13), y + tier * .36, [ROMAN[nodes[stage]["tier"]]], tier, "#ffe9b0", weight=800)
+        if not tall:
+            for side in (-1, 1):
+                b = side * (25, 24, 20.5)[i]
+                x, y = rim((r0 + r1) / 2 - 6, b, mid)
+                over += _text(x, y, says, small, "#ffe9b0", extra=f' transform="rotate({b} {_d(x, y)})"')
+        ways.append((below, stage, False, _Line(cx, last).to(cx, cy + up)))
+        below, last = stage, cy + up + r1 - r0
+        for side in (-1, 1):
+            (x, y), key = roots[i + 1, side]
+            ways.append((stage, key, False, _Line(*rim((r0 + r1) / 2, side * (a - 2), mid)).to(x + side * (3 if tall else 12), y + (4 if tall else 5))))
+        last = cy + up
+    y = last - (18 if tall else 70) - cap[1] / 2
+    put("cap", cx, y - (18 if tall else 24), ["The Ancient", "Form"] if tall else ["The Ancient Form"], 15 if tall else 34, _plate(cx, y, *cap, 10 if tall else 20), "#9a5f0a", "Capstone")
+    over += say(cx, y + (13 if tall else 14), ["And any five wings"] if tall else ["Burst the Seams, and any five wings"], 9.2 if tall else 18, "#fff3cf") + say(cx, y + (27 if tall else 44), ["TIER V"], 7.4 if tall else 15, "#ffe08a", weight=800)
+    ways.append((below, "cap", True, _Line(cx, last).to(cx, y + cap[1] / 2)))
+    # ---- the flower: petals that need only the Form, round the one that needs any three of them
     for name, a in PETAL_AT.items():
         r = math.radians(a + 90)
-        P = lambda px, py: (gx + k * (px * math.cos(r) - py * math.sin(r)), gy + k * (px * math.sin(r) + py * math.cos(r)))
+        P = lambda px, py: (cx + k * (px * math.cos(r) - py * math.sin(r)), cy + k * (px * math.sin(r) + py * math.cos(r)))
         q = lambda *p: " ".join(_d(*P(*xy)) for xy in p)
         d = f"M{q((0, -100))}C{q((-150, -140), (-150, -300), (-46, -322))}Q{q((-14, -326), (0, -300))}Q{q((14, -326), (46, -322))}C{q((150, -300), (150, -140), (0, -100))}Z"
-        px, py = P(0, -222)
-        put(_name(name), px, py + (5 if tall else 12), name.split("|"), 10.4 if tall else 21, d, PETAL, "", (82 if tall else 168))
-        over += say(px, py - (4 if tall else 12) - (6 if tall else 12) * (name.count("|")), [ROMAN[nodes[_name(name)]["tier"]]], tier, "#ffd6ea", weight=800)
+        x, y = P(0, -222)
+        put(_name(name), x, y + (5 if tall else 12), name.split("|"), pet, d, PETAL, "", 82 if tall else 160)
+        over += say(x, y - (4 if tall else 12) - (6 if tall else 12) * name.count("|"), [ROMAN[nodes[_name(name)]["tier"]]], tier, "#ffd6ea", weight=800)
+        ways.append(("root", _name(name), False, _Line(*P(0, -(R0 + 4) / k)).to(*P(0, -290))))
     R = 98 * k
-    put(_name(FLOWER), gx, gy - (3 if tall else 8), FLOWER.split("|"), 10.4 if tall else 20, f"M{_d(gx - R, gy)}A{_n(R)} {_n(R)} 0 1 1 {_d(gx + R, gy)}A{_n(R)} {_n(R)} 0 1 1 {_d(gx - R, gy)}Z", "#b8327c", "Keystone")
-    over += say(gx, gy + R * .78, ["IV"], tier, "#ffe9b0", weight=800)
+    put(_name(FLOWER), cx, cy - (3 if tall else 8), FLOWER.split("|"), 10.4 if tall else 19, f"M{_d(cx - R, cy)}A{_n(R)} {_n(R)} 0 1 1 {_d(cx + R, cy)}A{_n(R)} {_n(R)} 0 1 1 {_d(cx - R, cy)}Z", "#b8327c", "Keystone")
+    over += say(cx, cy + R * .78, ["IV"], tier, "#ffe9b0", weight=800)
 
     # the picture is its own list of needs, so it must say what the rules say
-    for a, b, *_ in edges:
-        if b != "cap" and nodes[b]["needs"] != [[{"t": None, "n": a}]]:
+    for a, b, gold, _ in ways:
+        if not gold and nodes[b]["needs"] != [[{"t": None, "n": a}]]:
             raise ValueError(f"Krayu Mat: {b} must need {a} and nothing else, as it's drawn (hooks/tree_shapes.py)")
-    for name in PETAL_AT:
-        if nodes[_name(name)]["needs"] != [[{"t": None, "n": "root"}]]:
-            raise ValueError(f"Krayu Mat: the petal {_name(name)} must need only the Form (hooks/tree_shapes.py)")
+    for stage in CLIMB:
+        for title, one, *two in stage[2:]:
+            if two and nodes[_name(two[0])]["needs"] != [[{"t": None, "n": _name(one)}]]:
+                raise ValueError(f"Krayu Mat: {_name(two[0])} must need {_name(one)}, the ability above it on its wing (hooks/tree_shapes.py)")
 
-    # ---- the picture behind
+    # ---- the light behind
     roll = _ink.rolls(5)
-
-    def eye(x, y, r, a=0):
-        return _ink.moved(_path(f"M{-r} 0Q0 {_n(-r * .95)} {r} 0Q0 {_n(r * .95)} {-r} 0Z", INK, 2.5, "#fff4dc") + _circle(0, 0, r * .42, "#c3202a") + _circle(0, 0, r * .17, INK), x, y, a)
-
-    def wing(side, y, a0, a1, long, n):
-        out = eyes = ""
-        for i in range(n):
-            f = i / (n - 1)
-            a, ln, wd = math.radians(a0 + (a1 - a0) * f), long * (1 - .28 * f ** 1.5), 38
-            ca, sa = math.cos(a), math.sin(a)
-            P = lambda v, s: (600 + side * 40 + side * (ln * v * ca - s * sa), y + ln * v * sa + s * ca)
-            q = lambda v, s: _d(*P(v, s))
-            out += _path(f"M{q(0, -10)}C{q(.4, -wd)} {q(.9, -wd)} {q(1, 0)}C{q(.9, wd)} {q(.4, wd)} {q(0, 10)}Z", INK, 3, f"url(#{u}F)") + _path(f"M{q(.1, 0)}L{q(.93, 0)}", INK, 1.5, more=' opacity=".5"')
-            if i % 2 == 0:
-                eyes += eye(*P(.9, 0), 17, math.degrees(math.atan2(sa, side * ca)))
-        return out + eyes
-
-    def flame(y1, half, n, fill):
-        left, right = [], []
-        for i in range(n):
-            f = i / (n - 1)
-            yy, ww, j = 1560 + (y1 - 1560) * f - 40 * (i % 2), half * (1 - .45 * f), 34 * (i % 2) * (1 - .3 * f)
-            left.append((600 - ww - j, yy))
-            right.append((600 + ww + j, yy))
-        return _ink.polygon(left + right[::-1], INK, 4, fill)
-
-    def grad(key, stops, more):
-        return f'<{more.split()[0]}Gradient id="{u}{key}" {more.split(" ", 1)[1]}>' + "".join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in stops) + f"</{more.split()[0]}Gradient>"
-
-    down = 'linear x1="0" y1="1" x2="0" y2="0"'
-    art = "<defs>" + grad("F", [(0, "#4aa8e0"), (.38, "#2f4fa8"), (.62, "#b52a2a"), (.85, "#ee7a26"), (1, "#ffc64a")], 'radial gradientUnits="userSpaceOnUse" cx="600" cy="900" r="640"')
-    art += grad("S", [(0, "#1f6fc4"), (.55, "#5a3aa8"), (1, "#c2263a")], down) + grad("T", [(0, "#c9f4ff"), (.5, "#5fb4f0"), (1, "#e2495a")], down)
-    art += grad("H", [(0, "#ff8a7a"), (.6, "#d1303f"), (1, "#7a1838")], "radial ") + grad("R", [(0, "#8b909b"), (1, "#3d414b")], 'linear x1="0" y1="0" x2="0" y2="1"')
-    art += grad("G", [(0, "#3b2a86"), (.6, "#2a1550"), (1, "#0d0a16")], "radial ") + grad("P", [(0, "#6b1846"), (1, "#0d0a16")], "radial ") + "</defs>"
-    art += _rect(0, 0, w, h, "#0d0a16") + f'<ellipse cx="{_n(cx)}" cy="{_n(Y(780))}" rx="{_n(X(560))}" ry="{_n(740 * ky)}" fill="url(#{u}G)"/>'
-    body = "".join(wing(side, *q) for q in ((1330, 14, -26, 600, 7), (1030, 2, -38, 610, 7), (740, -14, -62, 620, 7)) for side in (-1, 1))
-    body += flame(430, 190, 15, f"url(#{u}S)") + flame(520, 120, 13, f"url(#{u}T)")
-    art += f'<g opacity=".88"><g transform="translate(0 {top}) scale({kx} {ky})">{body}</g>'
-    # the second face, over the crown
-    head = _path("M600 150C566 200 520 180 500 235C470 215 450 250 462 300C440 320 446 390 480 430C500 500 555 540 600 545C645 540 700 500 720 430C754 390 760 320 738 300C750 250 730 215 700 235C680 180 634 200 600 150Z", INK, 5, f"url(#{u}H)")
-    head += "".join(eye(*q) for q in ((520, 262, 14), (680, 262, 14), (480, 290, 11), (720, 290, 11), (560, 205, 11), (640, 205, 11)))
-    head += _path("M512 338Q552 318 584 350Q548 366 512 338ZM688 338Q648 318 616 350Q652 366 688 338Z", INK, 4, "#fff") + _path("M508 312L586 334M692 312L614 334M596 352L588 396L608 400M556 424Q600 412 644 424", INK, 6, more=' stroke-linecap="round"')
-    for x, y1, r in ((600, 232, 30), (556, 252, 17), (644, 252, 17)):
-        s = r * .22
-        head += _path(f"M{x} {y1 - r}L{_d(x + s, y1 - s)}L{x + r} {y1}L{_d(x + s, y1 + s)}L{x} {y1 + r}L{_d(x - s, y1 + s)}L{x - r} {y1}L{_d(x - s, y1 - s)}Z", fill="#fff")
-    f = .4 if tall else k
-    art += f'<g transform="translate({_n(cx - 600 * f)} {_n(Y(517) - cap[1] / 2 - 436 * f)}) scale({f})">{head}</g></g>'
-    # the stone it was, split open round the Form
-    stone = _path("M150 1500L380 1470L470 1440L560 1500L590 1465L612 1520L650 1450L740 1440L830 1470L1050 1500L1120 1580L1090 1690L820 1720L640 1690L610 1740L585 1690L380 1720L110 1690L80 1580Z", INK, 6, f"url(#{u}R)", ' stroke-linejoin="round"')
-    art += f'<g transform="translate(0 {top}) scale({kx} {ky})">{stone}</g>'
-    art += f'<ellipse cx="{_n(gx)}" cy="{_n(gy)}" rx="{_n(430 * k)}" ry="{_n(350 * k)}" fill="url(#{u}P)"/>'
-    # the ways, dark round the edge so that they show on feathers
-    art += _path(" ".join(e[4].d for e in edges), INK, 8 if tall else 17) + _path(" ".join(e[4].d for e in edges[2:]), "#8a5a08", 3.4 if tall else 8)
-    way = f"M{_d(cx, fy + form[1] / 2)}L{_d(gx, gy - R)}"
-    art += _path(way, INK, 8 if tall else 17) + _path(way, "#ff9ccc", 4 if tall else 9)
-    edges = [{"from": a, "to": b, "dotted": dot, "gold": gold, "d": ln.d} for a, b, dot, gold, ln in edges]
-    edges += [{"from": "root", "to": _name(n), "dotted": False, "gold": False, "d": way} for n in list(PETAL_AT)[:1]]
+    art = _ink.gradient(u + "G", [(0, "#5b1a45"), (.28, "#35206e"), (.62, "#171034"), (1, "#0d0a16")], True, f'gradientUnits="userSpaceOnUse" cx="{cx}" cy="{cy}" r="{_n(h * .6)}"') + _rect(0, 0, w, h, f"url(#{u}G)")
+    for i in range(72):
+        a, far = i * 5 + 2 * next(roll), (.55 + .45 * next(roll)) * h * .62
+        art += _path(f"M{_d(*rim(R1, a))}L{_d(*rim(far, a))}", "#ffe2b0", thin, more=f' opacity="{.05 + .09 * next(roll):.2f}"')
+    way = lambda gold: " ".join(e[3].d for e in ways if e[2] == gold)
+    art += _path(way(False) + way(True), INK, 8 if tall else 17) + _path(way(False), "#ffe9b0", 3.4 if tall else 8) + _path(way(True), GOLD, 3.4 if tall else 8)
+    edges = [{"from": a, "to": b, "dotted": False, "gold": gold, "d": ln.d} for a, b, gold, ln in ways]
 
     # ---- how to read it
-    side = 8 if tall else 30
-    over += say(cx, 17 if tall else 40, ["Climb the middle. Each stage opens", "the two wings beside it."] if tall else ["Climb the middle. Each stage opens the two wings beside it."], 11 if tall else 21)
-    ty = fy + (52 if tall else 160)
-    over += say(side, ty, ["Aguray Mat"], 13.5 if tall else 32, "#ffb9da", "start", True, 700) + say(side, ty + (13 if tall else 34), ["Turn inward,", "and burn your", "own soul"] if tall else ["Turn inward, and", "burn your own soul"], 9 if tall else 20, "#ffe3f0", "start")
-    over += say(w - side, ty + (0 if tall else 4), ["Any three", "petals open", "the flower. It", "counts as", "a wing."] if tall else ["Any three petals", "open the flower.", "It counts as a wing."], 9 if tall else 20, "#ffe3f0", "end")
+    over += say(cx, cy + (192 if tall else 372), ["These two don't", "count toward", "the five"], 8.8 if tall else 18, "#cfd3dc")
+    if tall:
+        over += say(cx, 17, ["Climb out from the ring, one stage at a time.", "Each stage opens the wing at either end."], 10.6)
+        over += say(8, h - 66, ["Aguray Mat"], 13, "#ffb9da", "start", True, 700) + say(8, h - 53, ["Turn inward, and", "burn your own soul."], 9, "#ffe3f0", "start")
+        over += say(w - 8, h - 66, ["Any three petals", "open the flower. It", "counts as a wing."], 9, "#ffe3f0", "end")
+    else:
+        y = h - 250
+        over += say(26, y, ["Krayu Mat"], 30, "#ffe08a", "start", True, 700) + say(26, y + 36, ["Climb out from", "the ring, one stage", "at a time. Each", "stage opens the", "wing at either end."], 19, "#fff3cf", "start")
+        over += say(w - 26, y, ["Aguray Mat"], 30, "#ffb9da", "end", True, 700) + say(w - 26, y + 36, ["Turn inward, and", "burn your own soul.", "Any three petals open", "the flower. It counts", "as a wing."], 19, "#ffe3f0", "end")
     look = dict(ac="#ffe08a", ob="#ffd362", ot="#2a1604", pb="#1a1228", pl="#e9c6a0", ft="#ffffff", ln="#ffe9b0")
-    return _result("angel", w, h, boxes, {}, edges, art, over, look, wedges=wedges, min=0.75)
+    return _result("angel", w, h, boxes, {}, edges, art, f'<g pointer-events="none">{over}</g>', look, wedges=wedges, min=0.65)
+
+
+def _plate(x, y, pw, ph, r):
+    a, b = x - pw / 2, y - ph / 2
+    return f"M{_d(a + r, b)}H{_n(a + pw - r)}Q{_d(a + pw, b, a + pw, b + r)}V{_n(b + ph - r)}Q{_d(a + pw, b + ph, a + pw - r, b + ph)}H{_n(a + r)}Q{_d(a, b + ph, a, b + ph - r)}V{_n(b + r)}Q{_d(a, b, a + r, b)}Z"
 
 
 # ------------------------------------------------------------ Howl of the Cursed: one moon that fills
@@ -3381,7 +3386,8 @@ SHAPES = {
 
 # A small label beside what it improves, for an upgrade that has no place of its own in the picture:
 # (tree, node): ((dx, dy) on the wide picture, (dx, dy) on the tall one) from where it would go by itself
-PILL_NUDGE = {("Murderous Blade", "Blood Answers Blood"): ((0, 112), (0, 57))}  # under Cheap Blood, not between two abilities
+PILL_NUDGE = {("Krayu Mat", "Nothing Left but Fire"): ((-118, 14), (-50, 9)),  # in the gap between two petals, off the flower
+              ("Murderous Blade", "Blood Answers Blood"): ((0, 112), (0, 57))}  # under Cheap Blood, not between two abilities
 
 
 def _pills(L, t, extra):
