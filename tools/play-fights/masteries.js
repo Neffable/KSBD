@@ -19,7 +19,7 @@ async function open(b, seed, where) {
     const K = KSBDCreator, out = { nodes: {}, masteries: {} };
     ['Iron', 'Edge', 'Breath', 'Art'].forEach((pn, i) => {
       const d = K.pick(K.discsFor(pn)), t = K.pick(K.templates.filter(t => t.path === pn)), B = K.blank(), picks = [];
-      Object.assign(B, { name: pn + ' hero', tier: 5, xpEarned: 150, origin: t.origin, people: t.people || '', order: t.order || '', path: pn, discipline: d.name, armour: t.armour, creed: t.creed, clan: t.clan || '', attributes: Object.assign({}, t.attributes), words: (t.words || []).slice() });
+      Object.assign(B, { name: pn + ' hero', tier: 5, xpEarned: 150, origin: t.origin, people: t.people || '', order: t.order || '', path: pn, discipline: d.name, armour: t.armour, clan: t.clan || '', attributes: Object.assign({}, t.attributes), words: (t.words || []).slice() });
       B.weapon = Object.assign(K.blank().weapon, t.weapon, { tags: t.weapon.tags.slice(), kinds: (t.weapon.kinds || K.guessKinds(t.weapon)).slice() });
       Object.keys(t.nodes).forEach(n => { B.nodes[n] = t.nodes[n].slice(); });
       K.use(B); K.normalize();

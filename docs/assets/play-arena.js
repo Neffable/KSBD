@@ -93,8 +93,8 @@ window.KSBDArena = function (api, camp) {
     pearl: "Breath pearl", martyr: "Paper martyr",
     nail: "Grudge nail", biscuit: "Bell-metal biscuit", word: "Unforgivable word", marbles: "Widow's marbles", hush: "Bottled silence", tattle: "Tattletale powder", knot: "Hungry knot", refund: "Undertaker's refund"
   }, RARE = ["pearl", "martyr", "refund"], TEAM = ["word", "refund"], /* no use to a hero alone */ ITEMS = ["brew", "poison", "dust", "smoke", "wraps", "salts", "liar", "hook", "fort", "furnace", "net", "egg", "nail", "biscuit", "word", "marbles", "hush", "tattle", "knot"].concat(RARE);
-  // the creator's quick-start templates in order, with the Conviction trigger nearest each hero's own
-  var READY = { cutter: [0, "declared"], monk: [1, "avenge"], boss: [2, "fell"], angel: [3, "protect"], white: [4, "signature"], hunter: [5, "fell"] };
+  // the creator's quick-start templates in order
+  var READY = { cutter: 0, monk: 1, boss: 2, angel: 3, white: 4, hunter: 5 };
 
   function copy(x) { return JSON.parse(JSON.stringify(x)); }
   function isObj(o) { return !!o && typeof o === "object" && !Array.isArray(o); }
@@ -507,18 +507,17 @@ window.KSBDArena = function (api, camp) {
   }
   function lacking() { return team().filter(function (k) { return api.isCustom(k) && !buildOf(k); }); }
   function start() {
-    var ks = team().slice(0, UI.setup.mode === "solo" ? 1 : 4), was = copy(UI.setup.party), mode = UI.setup.mode, conv = UI.setup.convOn || {}, heroes = {}, seats = {}, on = {}, xp = {};
+    var ks = team().slice(0, UI.setup.mode === "solo" ? 1 : 4), was = copy(UI.setup.party), mode = UI.setup.mode, heroes = {}, seats = {}, xp = {};
     if (!ks.length || lacking().length) return Promise.resolve(false);
     return work("Opening the gates…", function (k) {
       ks.forEach(function (key) {
         var own = api.isCustom(key), t = own ? null : READY[HEROES[key].base || key], id = "c:ar-" + (own ? key.slice(2) : HEROES[key].base || key).replace(/[^\w-]/g, "").slice(0, 60), p;
         link().arms = armsOf((UI.setup.arenaArms || {})[key]) || "auto";
-        if (own) { xp[id] = BAG.entries(key); link().xp = xp[id]; p = k.load(buildOf(key)); on[id] = conv[key]; }
-        else { link().xp = []; p = k.template(t[0], BASE[key].name); on[id] = t[1]; }
+        if (own) { xp[id] = BAG.entries(key); link().xp = xp[id]; p = k.load(buildOf(key)); }
+        else { link().xp = []; p = k.template(t, BASE[key].name); }
         heroes[id] = { build: p.build, snap: p.snap, arms: armsOf(p.arms), up: false, left: p.todo }; if (own) Object.assign(heroes[id], { own: key.slice(2), from: bare(buildOf(key)), base: +p.build.xpEarned || 0 }); seats[id] = was[key];
       });
       camp.leave();
-      UI.setup.convOn = UI.setup.convOn || {}; Object.keys(on).forEach(function (id) { if (on[id]) UI.setup.convOn[id] = on[id]; else delete UI.setup.convOn[id]; });
       api.dropCamp(ID);
       camp.seat({ id: ID, v: 1, at: Date.now(), name: "The arena", about: "", scenes: [], i: 0, xp: 0, res: {}, trail: [], arena: { n: 0, wave: -1, heroes: heroes, used: [], floor: -1, last: null, over: false, won: false, gates: [], gate: 0, votes: {}, vote: null, trophy: [], purse: {}, doom: 0, hunt: null, at: Date.now() } }, { party: seats, mode: mode, xp: xp });
       regear(); ready(); UI.arenaPick = false; api.saveSetup();
@@ -947,10 +946,10 @@ window.KSBDArena = function (api, camp) {
   }
   function overHtml(how, small) { var l = run() && run().arena.last; return (how === "win" && !small && l && l.coin ? '<p class="kpar-paid">' + ic("coins") + " " + esc(coinWords(l)) + "</p>" : "") + '<button type="button" class="kp-btn kp-main' + (small ? " kp-sm" : "") + '" data-cmd="setup">' + (how === "win" ? "Rest and go on" : "The run is over") + "</button>"; }
   // the party step during a run: who plays them, and their bags
-  function partyHtml(convRow) {
+  function partyHtml() {
     return '<h3>1. Your party</h3><p class="kp-hint">These are copies for the arena. Your own characters stay as they were until you choose to save a copy\'s gains to them.</p><div class="kp-heroes">' + keys().filter(function (k) { return HEROES[k]; }).map(function (k) {
       var h = HEROES[k], v = UI.setup.party[k] || "ai";
-      return '<div class="kp-hero"><div><b>' + esc(h.name) + "</b>, " + esc(h.title) + ' <span class="kp-pill">Tier ' + ROMAN[h.T] + "</span>" + (wounds(k) ? ' <span class="kp-wound">' + (wounds(k) >= 4 ? "4 Wounds: out of the run" : many(wounds(k), "Wound")) + "</span>" : "") + "<br>" + barHtml(k) + '<p class="kp-hint">' + esc(h.disc) + " · " + esc(h.path) + " Path · " + esc(h.gear) + "</p><p>" + BAG.pill(k) + "</p>" + convRow(k) + "</div>" +
+      return '<div class="kp-hero"><div><b>' + esc(h.name) + "</b>, " + esc(h.title) + ' <span class="kp-pill">Tier ' + ROMAN[h.T] + "</span>" + (wounds(k) ? ' <span class="kp-wound">' + (wounds(k) >= 4 ? "4 Wounds: out of the run" : many(wounds(k), "Wound")) + "</span>" : "") + "<br>" + barHtml(k) + '<p class="kp-hint">' + esc(h.disc) + " · " + esc(h.path) + " Path · " + esc(h.gear) + "</p><p>" + BAG.pill(k) + "</p>" + "</div>" +
         '<div class="kp-seg">' + [["me", NET.host && v === "me" && NET.seat(k) !== NET.me ? NET.name(NET.seat(k)) : "You"], ["ai", "AI"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + (v === o[0] ? " kp-on" : "") + '" data-party="' + esc(k) + '" data-v="' + o[0] + '">' + esc(o[1]) + "</button>"; }).join("") + "</div></div>";
     }).join("") + "</div>";
   }

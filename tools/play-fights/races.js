@@ -59,9 +59,8 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   }, [race, f.toString(), arg])]);
   const both = async (race, f, want, plainly) => { const w = await fight(race, f), o = await fight('', f); A.deepEqual(w, want, race + ': ' + JSON.stringify(w)); A.deepEqual(o, plainly, 'without ' + race + ': ' + JSON.stringify(o)); };
 
-  // (going all in is Mathra's Conviction, so it pays her 1)
   await both('Try Again', async ({ u, f, T, quiet }) => { const o = []; f.Def = 90; u.F = 9; await T.strike(u, f, 4, quiet); o.push(u.F); u.F = 9; await T.strike(u, f, 9, quiet); o.push(u.F); u.F = 9; o.push(T.wagerChoices(u, f, 3, 9, {})[0].text.split('; ')[1]); return o; },
-    [9, 10, 'a miss costs you no Flame'], [8, 0, 'a miss loses all your Flame']);
+    [9, 9, 'a miss costs you no Flame'], [8, 0, 'a miss loses all your Flame']);
   await both('Black Flame', async ({ u, f, T, quiet }) => { const o = []; u.Def = -40; f.F = 9; await T.strike(f, u, 2, quiet); o.push(500 - f.HP); u.Def = 90; f.F = 9; await T.strike(f, u, 2, quiet); o.push(500 - f.HP); u.Def = -40; f.pos = (u.pos + 1) % 5; f.F = 9; f.reach = 4; await T.strike(f, u, 2, quiet); o.push(500 - f.HP); return o; }, [2, 2, 2], [0, 0, 0]);
   await both('Cracked Shell', ({ u, foes, T, f }) => { const o = [], hurt = () => foes.map(x => x.kind === 'mob' ? x.bodies < 90 : 500 - x.HP); foes[foes.length - 1].pos = u.pos ? 0 : 1; T.damage(u, 25, f); o.push(hurt().slice(0, -1).every(x => x === true || x === 6), hurt().pop() || 0); const was = JSON.stringify(hurt()); T.damage(u, 2, f); o.push(JSON.stringify(hurt()) === was); u.HP = 40; T.damage(u, 25, f); o.push(JSON.stringify(hurt()) !== was); return o; },
     [true, 0, true, true], [false, 0, true, false]);

@@ -4,15 +4,9 @@ title: Origins
 
 # Origins
 
-Your Origin is what you were born as. Origins are sorted by the flame each people was made from (see [Peoples](../lore/peoples.md)). Every Origin gives a benefit **in fights**, and all but humans have one **outside them** too. They are always on, from the start of every fight and whatever your Halo is, and never used up, so there's nothing to track. It also gives a **Nature** (the flaw that can take you over) and a rule for **what death means**. Every Origin works as a **foe template** too, so the GM can turn any stat block into a devil or an angel.
+Your Origin is what you were born as. Origins are sorted by the flame each people was made from (see [Peoples](../lore/peoples.md)). Every Origin gives a benefit **in fights**, and all but humans have one **outside them** too. They are always on, from the start of every fight and whatever your Halo is, and never used up, so there's nothing to track. It also gives a rule for **what death means**. Every Origin works as a **foe template** too, so the GM can turn any stat block into a devil or an angel.
 
 A Servant picks a **species** as well, and each species has its own two benefits. You can [make your own](#make-your-own-species).
-
-Any Origin can swap its Nature for [the Fated](disciplines.md#the-fated-a-nature-anyone-can-take).
-
-## How a Nature works
-
-A Nature is the worst side of your flame. It **takes over a scene** when you act against your Creed or a Major Conviction, or when its own trigger happens. You keep control of your character, but you play the Nature's version of them until the scene ends or its end condition is met. While it lasts, anyone trying to talk you out of it takes a curse. Letting the Nature take a scene earns 1 XP (see [Experience](trees.md#experience-growing-between-tiers)).
 
 ## Human (warm black flame)
 
@@ -21,8 +15,7 @@ Mortal, short-lived, fast-breeding and strong-willed. The people the gods made t
 **Plays like:** The one who doesn't stop. A miss costs you nothing, so you can wager big and swing again, but death is final.
 
 - **In fights, Try Again**: when your Strike misses, you keep all the Flame you wagered, even if you Declared it.
-- **Nature, Hubris**. Trigger: being told you can't, or seeing someone stronger. You overreach: your next Strike must wager all your Flame, so it's Declared (see [Combat](combat.md#declare)), and you refuse to retreat. Ends when you win or are defeated.
-- **Death**: final. Humans don't reincarnate. A human can only cheat death through the Fated Nature, a pact, or mastery of Royalty at Tier V (refuse death once, as a Signature-level event).
+- **Death**: final. Humans don't reincarnate. A human can only cheat death through a pact, or mastery of Royalty at Tier V (refuse death once, as a Signature-level event).
 - **As a foe template**: +1 boon on attacks against anyone who has hurt it this fight.
 
 ## Devil (hot black flame)
@@ -34,7 +27,6 @@ Formless chaos given identity by a **mask** and limited by its **names**. A devi
 - **In fights, Black Flame**: when a foe at Close hits you with a Strike, it takes damage equal to half your Tier (rounded up). Armor doesn't help.
 - **Outside fights, Nothing Under the Mask**: you have no flesh, only the mask. You can't be Poisoned, Blinded or Bleeding, in a fight or out of one.
 - **Many Names**: you start with several names. Your **mask colour tracks your Tier**: pale or white at I, blue at II, red at III, a rare high red or near-ebon at IV, **Ebon** (a single name) at V. To climb a Tier, a devil must also **shed a name**, usually by a deed in the story.
-- **Nature, Appetite**. Trigger: being offered something you want (a soul, a deal, a treasure), or going a session without payment. You take it, or bargain for it, whatever the cost to your friends. Ends when you're paid.
 - **Upkeep**: red devils and above need payment (offerings, contracts honoured); Ebon devils need sacrifice. Missing upkeep for a session gives a curse on every roll until it's paid.
 - **Death**: if your mask survives, you return after the party's next long rest or downtime, **one Tier lower**, with a name forced back on you. If the mask is shattered, you can be rebuilt over months by someone who cares to.
 - **Contracts**: a devil bound by contract who sees it broken is unbound from it at once (see [Debt and contracts](beyond-combat.md#debt-and-contracts)).
@@ -51,7 +43,6 @@ Rigid, lawful, reincarnating. Each angel's name is a verse of the Old Law, and t
 - **No Art**: angels can't use the Art (it's lying to the world), but you get one extra martial style Form for free.
 - **No Keys**: angels can't wield a [Key](keys.md).
 - **Order**: choose whose orders you follow: **Thorn** (you purge devils and lawbreakers), **Root** (you guard places and people) or **Petal** (you've left your duties and sell your services). This is part of your story and changes no numbers.
-- **Nature, Law**. Trigger: seeing the Old Law broken, or being ordered by a superior. You enforce or obey, rigidly, even against your friends. Ends when the law is satisfied.
 - **Death**: you reincarnate. Your number goes up by 1, your memory of the last life goes hazy, and you lose one tree node of your choice. Low numbers carry status among angels.
 - **As a foe template**: cannot be deceived by illusions; returns as a new incarnation in a later story.
 
@@ -62,7 +53,6 @@ Builders, porters, clerks and guards, each people made by Koss for one job. No t
 **Plays like:** Whatever your species was made for. Each has one **Body**, which works in fights, and one **Sense**, for outside them.
 
 - **Ageless**: you never die of age, and you can't catch mundane disease. (A Xixo Vong's body lasts only twenty or thirty years, but its clutch goes on.)
-- **Nature, Duty**. Trigger: your work, guild or master is threatened or slighted. You protect it before anything else. Ends when it's safe.
 - **Death**: you reincarnate within your people, keeping your skills but losing your ties: one Merit is lost.
 - **As a foe template**: comes in numbers; a servant foe is usually a mob or brings one.
 

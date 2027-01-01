@@ -450,64 +450,64 @@
   // equipment) for the six quick-start templates in the creator.
   var HEROES = {
     cutter: {
-      name: "Mathra", title: "Maya-style Cutter", path: "Edge", disc: "Cutter", origin: "Human", creed: "Royalty",
+      name: "Mathra", title: "Maya-style Cutter", path: "Edge", disc: "Cutter", origin: "Human",
       Def: 10, HP: 14, armor: 0, guard: 3, edge: 3, hit: 1, F: 0, halo: 0, vigmax: 3, reach: 0,
       attrs: { Might: 1, Grace: 3, Wits: 2, Presence: 2, Guile: 1, Resolve: 3 },
       gear: "Broken heirloom jian (Medium; Balanced, Piercing)", feintCost: 1, pierce: 1,
       form: "First Cut", abil: ["Draw and Cut", "Parting Cut", "One Cut", "Clean Line", "Edge of Intent", "Half-Step"],
       loadout: ["Draw and Cut"],
       halo3: "Hair-Fine Edge: your Strikes ignore 1 Armor.",
-      sig: "Final Slash", conv: "I will master the cut", convWhen: "she makes a Declared Strike", convOn: "declared"
+      sig: "Final Slash"
     },
     monk: {
-      name: "Gub", title: "Iron Monk brawler", path: "Breath", disc: "Iron Monk", origin: "Human", creed: "Dead Man",
+      name: "Gub", title: "Iron Monk brawler", path: "Breath", disc: "Iron Monk", origin: "Human",
       Def: 8, HP: 17, armor: 1, guard: 4, edge: 1, hit: 2, F: 0, halo: 1, vigmax: 4, reach: 0,
       attrs: { Might: 3, Grace: 2, Wits: 1, Presence: 3, Guile: 1, Resolve: 2 },
       gear: "Fists and a wine jug (Light). Iron Body: +1 Armor, +1 HP per Tier.",
       form: "The Circle", abil: ["Bottle to the Head", "Pankration Hold", "Anything Is a Weapon", "Planted Feet", "Round and Back"],
       loadout: ["Bottle to the Head", "Pankration Hold"],
       halo3: "Drunken Flow: every attack that misses you gives you +1 Defense until your next turn.",
-      sig: "Sparrow Pecks the Ox", conv: "Never strike first", convWhen: "he attacks a foe that has already attacked the party", convOn: "avenge"
+      sig: "Sparrow Pecks the Ox"
     },
     boss: {
-      name: "Vorga", title: "Devil gang boss", path: "Iron", disc: "The Boss", origin: "Devil", creed: "Knight Belligerent",
+      name: "Vorga", title: "Devil gang boss", path: "Iron", disc: "The Boss", origin: "Devil",
       Def: 6, HP: 20, armor: 2, guard: 3, edge: 1, hit: 2, F: 0, halo: 1, vigmax: 5, reach: 0,
       attrs: { Might: 3, Grace: 1, Wits: 2, Presence: 3, Guile: 2, Resolve: 1 },
       gear: "Iron-shod gauntlets (Light; Worn, Smashing), light armour. Comes with a crew of 4 + Tier lackeys.", smashing: true,
       form: "The Circle", abil: ["Get Him!", "Make an Example", "Pankration Hold", "Round and Back", "No Form at All", "Shove", "Smashing Sweep"],
       loadout: ["Get Him!", "Make an Example", "Pankration Hold"],
       halo3: "Loyalty: each lackey Press that hits gives you 1 Flame as well, except the Presses from Get Him!",
-      sig: "That's Our Boss!", conv: "My crew eats first", convWhen: "a lackey's Press hits", convOn: "crew"
+      sig: "That's Our Boss!"
     },
     angel: {
-      name: "Ithiel", title: "Angel of the Thorn", path: "Iron", disc: "Wall of Throne", origin: "Angel", creed: "Concordant",
+      name: "Ithiel", title: "Angel of the Thorn", path: "Iron", disc: "Wall of Throne", origin: "Angel",
       Def: 6, HP: 20, armor: 3, guard: 3, edge: 2, hit: 1, F: 0, halo: 0, vigmax: 5, reach: 0,
       attrs: { Might: 3, Grace: 1, Wits: 2, Presence: 2, Guile: 1, Resolve: 3 },
       gear: "Knight's spear (Medium; Piercing, Defensive), heavy armour.", pierce: 1,
       form: "Resplendent Soul", abil: ["Judgment", "Shield Wall", "Plant the Staff", "Petal Shield", "Tenets", "Law in the Bones"],
       loadout: ["Judgment", "Shield Wall", "Petal Shield"],
       halo3: "Shield of the Law: Once a round, when a Guilty foe at Close attacks you and misses, you Press it for free.",
-      sig: "Pillar of Basalt", conv: "Protect the innocent", convWhen: "she shields or rescues an ally (Shield Wall, Petal Shield, Rescue)", convOn: "protect"
+      sig: "Pillar of Basalt"
     },
     white: {
-      name: "Seo", title: "White Hand sorcerer", path: "Art", disc: "White Hand", origin: "Human", creed: "Atru Mystic",
+      name: "Seo", title: "White Hand sorcerer", path: "Art", disc: "White Hand", origin: "Human",
       Def: 9, HP: 16, armor: 0, guard: 3, edge: 1, hit: 2, F: 0, halo: 0, vigmax: 4, reach: 0, will: true,
       attrs: { Might: 1, Grace: 2, Wits: 3, Presence: 1, Guile: 3, Resolve: 2 },
       gear: "Knife (Light). Words: Space, Self; Cut, Bind, Turn.",
       form: "Divided Self", abil: ["Blink Strike", "Haste", "Fold Away", "Distance Cut", "Blade of the Self", "Shared Stillness", "Knot of Distance", "Fold Aside", "Like Water", "Imperceptible Speed", "Fold Space"],
       loadout: ["Blink Strike", "Haste", "Distance Cut", "Blade of the Self", "Shared Stillness", "Knot of Distance"],
       halo3: "Shade Left Behind: you leave shades of yourself behind. The first two attacks against you each round take a curse.",
-      sig: "Cut the Moment", conv: "Time is mine", convWhen: "he bends time (Haste, Imperceptible Speed, Cut the Moment)", convOn: "time"
+      sig: "Cut the Moment"
     },
     hunter: {
-      name: "Nix", title: "Goblin shadow hunter", path: "Edge", disc: "The Hunter", origin: "Servant", species: "Goblin", creed: "Royalty",
+      name: "Nix", title: "Goblin shadow hunter", path: "Edge", disc: "The Hunter", origin: "Servant", species: "Goblin",
       Def: 10, HP: 14, armor: 1, guard: 3, edge: 3, hit: 2, F: 0, halo: 0, vigmax: 3, reach: 0,
       attrs: { Might: 1, Grace: 3, Wits: 2, Presence: 1, Guile: 3, Resolve: 2 },
       gear: "Throwing knives (Light; Thrown), light armour. Centipede Grip: +1 damage.",
       form: "Clan Initiate", clan: "Lizard", abil: ["Bring It Down", "Trap", "Lizard Skin", "Centipede Grip", "Beetle's Back"],
       loadout: ["Bring It Down", "Trap", "Lizard Skin"],
       halo3: "Who Hunts Who?: foes at Close to your beast take a curse on Strikes against you.",
-      sig: "Nowhere Left", conv: "The contract is sacred", convWhen: "her beast Strikes a foe", convOn: "beast"
+      sig: "Nowhere Left"
     }
   };
 
@@ -613,7 +613,7 @@
     "Handprint in the Street": "When the great palm hits, the target is knocked Prone, and every other foe at Close to it takes damage equal to your Tier. Armor doesn't lessen it.",
     "Empty Palm Vanquishes the Wicked": "Free, once a fight, at Halo 6, right after a flurry in which three or more palms hit. The foe you Struck and every foe at Close to it take damage equal to your Tier and are Dazed.",
     "The First Palm": "Once a fight, at Halo 6: Strike every foe you can see, at full damage, for one wager.",
-    "Rising Tide": "The wave: once a turn, when your Strike hits a foe at Close, you throw it into the next foe at Close to it, and so on. It catches as many more as your Depth, with no roll, for 2 damage, then 3, then 4, minus Armor. Depth: 1, less your Burden, and 1 more for each cup, while you're bloodied, and while two foes or a mob are at Close.",
+    "Rising Tide": "The wave: once a turn, when your Strike hits a foe at Close, you throw it into the next foe at Close to it, and so on. It catches as many more as your Depth, with no roll, for 2 damage, then 3, then 4, minus Armor. Depth: 1, less your Baggage, and 1 more for each cup, while you're bloodied, and while two foes or a mob are at Close.",
     "Drink": "Free, once a turn, up to three a fight. A cup from your own jug: +1 Depth until the fight ends. The first only warms you up. Each one after it takes 1 off all your attack rolls.",
     "High Tide": "When your Press hits, the wave from your next Strike this turn catches one body more.",
     "Undertow": "After the wave, you can pull every foe it caught one band toward you. At Depth 3 or more, they're also Prone.",
@@ -1208,6 +1208,8 @@
       c.halo = at.Presence >= 3 ? Math.max(1, c.halo || 0) : c.halo;
       c.feintCost = /\bBalanced\b/.test(c.gear || "") ? 1 : 2;
     }
+    // saved while giving up Joy only cost Conviction Flame (until January 2027): it's 1 starting Flame now
+    if (!c.joy && names(c.gave, 8).indexOf("Joy") >= 0) c = Object.assign({}, c, { F: Math.max(0, (c.F || 0) - 1) });
     // saved while Already Burning started a fight at Halo 3 (29 December 2026). A Key of rank III still does, and gives 1 Guard
     if (c.perks === 1 && c.halo === 3 && dots(c.attrs).Presence >= 3 && c.guard + late <= 2 + T0 + (c.path === "Breath" ? 1 : 0)) c.halo = 1;
     // saved while Shield (with -1 damage) and Paired were weapon tags, and nothing else filled a hand (until 31 December 2026)
@@ -1226,12 +1228,12 @@
     var generic = !OWNSIG[sigNamed(c.sig)]; // SIGTEXT won't do: registering a hero twice finds its own entry there
     var net = HEROES[key] && HEROES[key].net;
     BASE[key] = HEROES[key] = {
-      name: c.name, title: c.title || c.disc, path: c.path, disc: c.disc, origin: c.origin, race: Array.isArray(c.race) ? names(c.race, 4) : null, species: c.species ? String(c.species) : c.build && c.origin === "Servant" ? c.build.people || "" : "", creed: c.creed, T: clamp(+c.tier || 1, 1, 5),
+      name: c.name, title: c.title || c.disc, path: c.path, disc: c.disc, origin: c.origin, race: Array.isArray(c.race) ? names(c.race, 4) : null, species: c.species ? String(c.species) : c.build && c.origin === "Servant" ? c.build.people || "" : "", T: clamp(+c.tier || 1, 1, 5),
       Def: c.Def + quick, HP: c.HP + tough, armor: Math.max(0, (c.armor || 0) - thick), guard: c.guard + late, edge: c.edge + sharp, hit: c.hit || 0, F: c.F || 0, halo: c.halo || 0,
       vigmax: c.vigmax || 0, reach: reachNow(c.gear, c.reach || 0), will: !!c.will, implement: String(c.implement || ""), keyed: !!c.keyed, feintCost: c.feintCost || 2, pierce: c.pierce || 0, smashing: !!c.smashing,
       gear: gearNow(c.gear), form: c.form || "", clan: CLANS.indexOf(c.clan) >= 0 ? c.clan : "", formText: talentNow(c.form, c.formText || ""), formMore: moreOf(c), abil: (c.abil || []).map(abNamed), loadout: (c.loadout || []).map(abNamed),
       halo3: (c.halo3 || "").replace(OLD_RIPOSTE, RIPOSTE), sig: sigNamed(c.sig), sigText: c.sigText || "", atags: (c.atags || []).slice(), sigGeneric: generic && c.sigSlot === "Strike",
-      alts: altForms(c).map(fix), none: fix(noneOf(c)), forms: (c.forms || []).slice(), words: names(c.words, 40), debtMax: c.debtMax || 0, conv: majorConv(c), convText: c.conv || "", plan: c.plan || null, custom: true, saved: c.saved,
+      alts: altForms(c).map(fix), none: fix(noneOf(c)), forms: (c.forms || []).slice(), words: names(c.words, 40), debtMax: c.debtMax || 0, ideals: String(c.ideals || c.conv || ""), plan: c.plan || null, custom: true, saved: c.saved,
       relic: c.relic || "", resonant: !!c.resonant, noKit: !!c.noKit || Array.isArray(c.kit), acts: dots(c.acts), attrs: dots(c.attrs), specs: (Array.isArray(c.specs) ? c.specs : []).slice(0, 12).map(String),
       // what play-items.js needs to change their gear and their XP
       relicPw: names(c.relicPw, 20), relicTrait: c.relicTrait ? String(c.relicTrait) : "", relicAt: /^(weapon|armour|worn|held|shield)$/.test(c.relicAt) ? c.relicAt : "", relicsOther: clamp(Math.round(+c.relicsOther) || 0, 0, 9),
@@ -1240,8 +1242,6 @@
     if (net) BASE[key].net = true;
     if (generic && c.sig) SIGTEXT[c.sig] = (c.sigText || "") + (c.sigSlot === "Strike" ? " (Play mode plays it as a Signature Strike: " + "wager any Flame; it ignores Guard and Armor and adds your Tier to the damage.)" : " (Play mode doesn't run this one yet.)");
   }
-  // the creator saves Convictions as "Major · Minor · Minor"; the first is the Major
-  function majorConv(c) { return String(c.conv || "").split(" · ")[0].trim(); }
   function forgetCustom(k) {
     var r = roster(); delete r[k.slice(2)];
     try { localStorage.setItem(ROSTER_KEY, JSON.stringify(r)); } catch (e) { /* private mode */ }
@@ -1719,22 +1719,6 @@
   function scarOf(k) { return (UI.setup.scars && UI.setup.scars[k]) || ""; }
   // Ki Rata gives the GM its Doom once a session, kept the same way
   function kiSeen(k) { return !!(UI.setup.seen && UI.setup.seen[k]); }
-  // Convictions: the computer can't read a Conviction a player wrote, so each
-  // of your own characters names the moment their Major Conviction fires.
-  var CONV_TRIGGERS = {
-    avenge: "you attack a foe that has already attacked the party",
-    protect: "you shield or rescue an ally (Shield Wall, Petal Shield, Plant the Staff, Rescue)",
-    declared: "you make a Declared Strike",
-    fell: "you drop a foe",
-    bloodied: "you attack while bloodied",
-    signature: "you use your Signature"
-  };
-  function convOnOf(k) {
-    var h = HEROES[k];
-    if (!h || !h.custom) return h ? h.convOn || "" : "";
-    var v = UI.setup.convOn && UI.setup.convOn[k];
-    return CONV_TRIGGERS[v] ? v : "avenge";
-  }
   function heroHas(u, h) {
     u.has = {}; h = forgets(h, u.forgot);
     h.abil.concat([h.form]).forEach(function (a) { u.has[a] = true; });
@@ -1749,14 +1733,15 @@
     if (h.custom && h.disc === "Iron Monk") u.has["Anything Is a Weapon"] = true;
     if (h.custom && h.disc === "The Master") u.has.Student = true;
   }
+  function declDmg(u) { return scarOn(u, "vow") ? Math.floor(u.T / 2) : u.T; } // what going all in adds to a hit
   function scarAim(u) { return (scarOn(u, "eye") ? 2 : 0) + (scarOn(u, "vow") ? 1 : 0); }
   function mkHero(key, ctrl) {
     var h = HEROES[key];
     var u = baseUnit({
       key: key, tpl: h.base || key, side: "pc", ctrl: ctrl, kind: "pc", name: h.name, title: h.title, T: h.T || 1, path: h.path, disc: h.disc,
-      origin: h.origin, creed: h.creed, Def: h.Def, maxHP: h.HP, HP: h.HP, armor: h.armor, guard: h.guard, edge: h.edge,
+      origin: h.origin, Def: h.Def, maxHP: h.HP, HP: h.HP, armor: h.armor, guard: h.guard, edge: h.edge,
       hit: h.hit, F: h.F, halo: Math.max(h.halo, haloCarried(key)), vigmax: h.vigmax, reach: h.reach, has: {}, loadout: h.loadout.slice(), form: h.form,
-      sig: h.sig, conv: h.conv, convOn: convOnOf(key), convWhen: h.custom ? CONV_TRIGGERS[convOnOf(key)] : h.convWhen, feintCost: h.custom && h.disc === "The Refined" ? Math.max(1, (h.feintCost || 2) - 1) : h.feintCost || 2, pierce: h.pierce || 0, smashing: !!h.smashing, firstStrike: true, firstAttack: true,
+      sig: h.sig, feintCost: h.custom && h.disc === "The Refined" ? Math.max(1, (h.feintCost || 2) - 1) : h.feintCost || 2, pierce: h.pierce || 0, smashing: !!h.smashing, firstStrike: true, firstAttack: true,
       school: h.school || "", custom: !!h.custom, sigGeneric: !!h.sigGeneric
     });
     u.scarred = carriedScars(key).map(function (e) { return Object.assign({}, e); });
@@ -2882,14 +2867,6 @@
       if (o.lead) a.newNat = natS;
       res = { nat: nat, total: total, def: def, hit: total >= def, crit: total >= cAt, why: bc.why };
     }
-    if (!res.hit && a.creed === "Atru Mystic" && !a.once.atru && !o.palm) {
-      a.once.atru = true;
-      var nat2 = d(20), bd2 = boonDie(bc.net), t2 = nat2 + mod + bd2.v;
-      thrown.push({ n: nat2, b: bd2 });
-      log("pc", nm(a) + " holds two outcomes at once (Atru Mystic) and rolls again: " + t2 + ".");
-      learnDef(t, t2, def);
-      if (t2 > total) { nat = nat2; bd = bd2; total = t2; res = { nat: nat, total: total, def: def, hit: total >= def, crit: total >= cAt, why: bc.why }; }
-    }
     // Hold Both, Heads and Heads: roll a miss again and keep either result
     if (!res.hit && a.side === "pc" && !o.palm && (!o.nat || o.lead) && (kind === "strike" || kind === "gambit")) {
       var rrBy = [a].concat(allies(a).filter(function (p) { return band(p, a) <= 1; })).map(function (p) { var c = p.gp && gmatch(p, "reroll", null, t, { kind: kind, label: o.gname || o.label }).filter(function (c) { return p === a || c.lend; })[0]; return c && { p: p, c: c }; }).filter(Boolean)[0];
@@ -3085,7 +3062,7 @@
     { id: "leg", name: "a maimed leg", cost: function () { return "\u22123 Defense."; }, clear: "A new leg, or a healer who can regrow it." },
     { id: "eye", name: "a maimed eye", cost: function () { return "\u22122 to hit."; }, clear: "A new eye, or a healer who can regrow it." },
     { id: "forget", name: "a forgotten technique", cost: function (T, e) { return e && e.of && e.of.length ? "You can't use " + e.of.join(" or ") + "." : "Roll for " + (T >= 4 ? "two" : "one") + " of your Discipline's abilities: you can't use " + (T >= 4 ? "them" : "it") + "."; }, clear: "Find a teacher, or relearn it in downtime." },
-    { id: "vow", name: "a broken vow", cost: function () { return "Your Convictions give no Flame, and \u22121 to hit."; }, clear: "Make peace with the vow, or swear a new one." },
+    { id: "vow", name: "a broken vow", cost: function () { return "Your word carries less weight: \u22121 to hit, and a Declared Strike adds only half your Tier (rounded down) to its damage."; }, clear: "Make peace with the vow, or swear a new one." },
     { id: "nerve", name: "a shaken nerve", cost: function () { return "The first time you're bloodied in each fight, you lose the actions on your next turn. You keep the free move."; }, clear: "Face whatever nearly killed you." },
     { id: "weak", name: "a known weakness", cost: function () { return "The first Strike against you in each fight can't miss."; }, clear: "Silence whoever is spreading it." }
   ];
@@ -3106,7 +3083,7 @@
   function scarsFor(k, list) {
     var h = HEROES[k], had = list || carriedScars(k);
     return SCARS.filter(function (s) {
-      return !had.some(function (e) { return e.id === s.id; }) && (s.id !== "vow" || !!h.conv && (h.gave || []).indexOf("Joy") < 0) && (s.id !== "forget" || canForget(h, []).length > 0);
+      return !had.some(function (e) { return e.id === s.id; }) && (s.id !== "forget" || canForget(h, []).length > 0);
     });
   }
   // a Scar as it's written down, with the abilities rolled for
@@ -3323,13 +3300,6 @@
         var heir = G.units.filter(function (x) { return x.def && x.def.promotion && alive(x) && x !== t; })[0];
         if (heir) { addFlame(heir, 2); log("foe", nm(heir) + " takes the fallen priest's number: +2 Flame (Promotion)."); }
       }
-      if (src && src.side === "pc") {
-        convIf(src, "fell");
-        if (src.creed === "Concordant") {
-          var ally = sideOf("pc").filter(function (x) { return Object.keys(x.st).some(bad); })[0];
-          if (ally) { var s = Object.keys(ally.st).filter(bad)[0]; clearStatus(ally, s); log("pc", nm(src) + "'s penance lifts " + s + " from " + nm(ally) + " (Concordant)."); }
-        }
-      }
       if (t.def && t.def.sisters) {
         var sis = G.units.filter(function (x) { return x.def && x.def.sisters && alive(x) && x !== t; })[0];
         if (sis) {
@@ -3360,27 +3330,13 @@
     }
   }
 
-  // Convictions: acting on one gives +1 Flame, once per character per round.
-  // The computer judges each quick-start hero's Major Conviction by one trigger.
-  function conviction(u) {
-    if (!u || !u.conv || u.side !== "pc" || u.crew || !alive(u) || u.roundFlags.conv) return;
-    u.roundFlags.conv = true;
-    if (scarOn(u, "vow")) { log("info", nm(u) + " does what they believe in, and it rings hollow (a broken vow): no Flame."); return; }
-    if (gaveUp(u, "Joy")) { log("info", nm(u) + " does what they believe in, and feels nothing: no Flame."); return; }
-    addFlame(u, 1);
-    log("pc", nm(u) + " acts on a Conviction, <i>" + esc(u.conv) + "</i>: +1 Flame.");
-  }
-  // each hero's Major Conviction fires on one trigger (convOn)
-  function convIf(u, on) { if (u && (u.convOn || (HEROES[u.key] && HEROES[u.key].convOn)) === on) conviction(u); }
-  var CONV_ACTS = { protect: ["Shield Wall", "Petal Shield", "Rescue"], time: ["Haste"] };
   function afterAction(u, id) {
     if (u.lieut) purse(u);
     G.units.forEach(function (x) { x.eyeNow = 0; });
     id = (actionById(id) || {}).gname || id;
     fallCheck();
     pickUp(u);
-    Object.keys(CONV_ACTS).forEach(function (on) { if (CONV_ACTS[on].indexOf(id) >= 0) convIf(u, on); });
-    if (id === "Signature") { moment(u.name + " used the Signature " + u.sig + "."); convIf(u, "signature"); if (u.sig === "Cut the Moment") convIf(u, "time"); }
+    if (id === "Signature") { moment(u.name + " used the Signature " + u.sig + "."); }
   }
   // Three Paths' mechanics (disciplines.md): once a round, 1 Flame when a foe's Strike
   // hits you (Iron), when a foe you can see misses anyone (Edge: opening, below) or when
@@ -3834,7 +3790,6 @@
         p.F -= 2; gainHalo(p);
         log("pc", nm(p) + " plants the staff and takes the blow at half damage.");
         out.half = true;
-        if (p.creed === "Dead Man") addFlame(p, 1);
         break;
       case "foldaway":
         p.F -= 2; gainHalo(p);
@@ -4499,7 +4454,7 @@
     if (a.gp) { var gx = gctx(a, t, "strike", Object.assign({}, o, { preview: true })); gx.preview = true; n += gsum(a, "edge", "strike", t, gx).n; }
     if (a.kind === "mob" && a.bodies >= 3) n += Math.floor(a.bodies / 3);
     if (r && r.crit && !race(t, "Crystal Heart")) n += a.T;
-    if (o.declared || (w > 0 && w >= a.F && !S(a, "Pacified"))) n += a.T;
+    if (o.declared || (w > 0 && w >= a.F && !S(a, "Pacified"))) n += declDmg(a);
     if (o.bonusOnly) n = a.edge + (o.mainDmg || 0);
     n -= o.ignoreArmor || metalOn(a, t) || payOn(a, t) && gtag(a, "payPierce") ? 0 : Math.max(0, armorOf(t) - (o.pierce || 0) - (a.pierce || 0));
     if (S(a, "Weakened")) n = Math.floor(n / 2);
@@ -5495,9 +5450,6 @@
     G.roundAttacked[t.id] = G.roundAttacked[t.id] || a.id;
     t.attackedBy[a.id] = true;
     if (a.side === "foe") a.hasAttacked = true;
-    if (t.hasAttacked) convIf(a, "avenge");
-    if (a.tpl === "hunter" && beastly(a, t)) convIf(a, "beast");
-    if (a.side === "pc" && countsBloodied(a)) convIf(a, "bloodied");
     if (S(a, "Concealed") && !a.keepHid && !stay && a.st.Concealed.keep) { a.st.Concealed.keep--; log("pc", nm(a) + " is still Concealed after that attack (" + esc(a.st.Concealed.why || "Mirage") + ")."); }
     else if (S(a, "Concealed") && !a.keepHid && !stay) {
       var sty = a.gp && gmatch(a, "stay", kind, t, gctx(a, t, kind, {})).filter(function (c) { return kind !== "press" || (c.if || []).indexOf("first") < 0; }).sort(function (x, y) { return (x.once ? 1 : 0) - (y.once ? 1 : 0); })[0];
@@ -5614,7 +5566,7 @@
       if (a.def && a.def.holyWater && !met) { setStatus(t, "Dazed", 1, a); log("foe", nm(t) + " is splashed with holy water: Dazed."); }
       struckBy(a, "press");
       if (a.def && a.def.fx) foePressed(a, t, !met);
-      if (bossOf(a)) { var boss = bossOf(a); if (boss && haloLit(boss, 3)) addFlame(boss, 1); if (boss) convIf(boss, "crew"); }
+      if (bossOf(a)) { var boss = bossOf(a); if (boss && haloLit(boss, 3)) addFlame(boss, 1); }
       if (o.onHit) o.onHit(t, r);
       if (kicks(a) && a.side !== t.side) {
         gainContempt(a, 1, "a kick lands");
@@ -5887,7 +5839,6 @@
     }
     stat(a, r.hit ? "hits" : "misses", 1);
     swung(a, t, r.hit, o, true);
-    if (declared) convIf(a, "declared");
     if (r.hit) {
       noteHit(a, t);
       a.strHits = a.strHits || {}; a.strHits[t.id] = (a.strHits[t.id] || 0) + 1;
@@ -6135,7 +6086,7 @@
     if (noCrit) { onceUse(t, noCrit); notes.push(noCrit.src + ": the crit lands as a normal hit"); }
     else if (r.crit) { dmg += a.T; notes.push("crit +" + a.T); }
     if (a.gnext && a.gnext.id === t.id) { dmg += a.gnext.n; notes.push(a.gnext.why + " +" + a.gnext.n); a.gnext = null; }
-    if (o.declared) { dmg += a.T; notes.push("Declared +" + a.T); }
+    if (o.declared) { dmg += declDmg(a); notes.push("Declared +" + declDmg(a) + (scarOn(a, "vow") ? " (a broken vow)" : "")); }
     if (oneCut(a) || o.label === "Final Slash") { dmg += 1; notes.push("One Cut +1"); }
     if (finishing(a, t)) { dmg += 2; notes.push("Finishing Blow +2"); }
     if (fedByWounds(a)) { dmg += fedByWounds(a); notes.push("Fed by Wounds +" + fedByWounds(a)); }
@@ -6143,7 +6094,6 @@
     if (a.borrowed) { dmg += a.borrowed.n; notes.push(a.borrowed.why + " +" + a.borrowed.n); a.borrowed = null; }
     if (a.def && a.def.kill) { dmg += 2; notes.push("Kill +2"); }
     if (o.bothDmg && o.both) { dmg += gv(o.bothDmg, a); notes.push("both rolls hit +" + gv(o.bothDmg, a)); }
-    if (a.creed === "Knight Belligerent" && t.T > a.T) { dmg += 1; notes.push("Knight Belligerent +1"); }
     if (o.will) { dmg += o.will; notes.push("Will +" + o.will); }
     if (a.def && a.def.knuckle) { dmg += 1; notes.push("knuckles +1"); }
     var fm = foeMods(a, t, o, r);
@@ -6257,7 +6207,6 @@
     if (o.share && alive(byId(o.share))) damage(byId(o.share), Math.max(0, dmg), a);
     struckBy(a, "strike");
     if (a.def && a.def.fx) await foeStruck(a, t, w, o, dealt);
-    if (o.declared && a.creed === "Royalty") { addFlame(a, 2); log("pc", nm(a) + " takes 2 Flame back from the Declared hit (Royalty)."); }
     if (alive(t)) {
       if (a.def && a.def.poison) setStatus(t, "Poisoned", 99, a);
       if (a.coated) { a.coated = false; setStatus(t, "Poisoned", 99, a); if (S(t, "Poisoned")) log("pc", "The coated blade leaves " + nm(t) + " <b>Poisoned</b>."); }
@@ -8918,14 +8867,14 @@
   }
 
   // ---- Invincible Heavy Crashing Wave, at your lowest (Rising Tide)
-  // u.drunk: cups this fight, u.jug: those from their own jug. Burden comes from the
+  // u.drunk: cups this fight, u.jug: those from their own jug. Baggage comes from the
   // creator (dots of Resources and Artifact) and the armour they have on.
   function lowForm(u) { return !!u && u.form === "Rising Tide"; }
   function burdenOf(u) { var h = HEROES[u.key]; return h ? h.burden || 0 : 0; }
   function longOdds(u) { var near = foesAtClose(u); return near.length > 1 || near.some(function (f) { return f.kind === "mob"; }); }
   // what their Depth is made of, as [number, why]; the bowl's alms come on top, past the limit
   function depthParts(u) {
-    return [[1, "to start"], [-burdenOf(u), "Burden"], [u.drunk || 0, "drink"], [countsBloodied(u) ? 1 : 0, "bloodied"], [longOdds(u) ? 1 : 0, "outnumbered"]].filter(function (p) { return p[0]; });
+    return [[1, "to start"], [-burdenOf(u), "Baggage"], [u.drunk || 0, "drink"], [countsBloodied(u) ? 1 : 0, "bloodied"], [longOdds(u) ? 1 : 0, "outnumbered"]].filter(function (p) { return p[0]; });
   }
   // (the limit is never under 3, so One Hundred Thirty is always deep enough to lift it)
   function depthMax(u) { return u.has["One Hundred Thirty"] ? 99 : Math.ceil(u.T / 2) + 2; }
@@ -10116,7 +10065,7 @@
         if (r.hit) T().pressHits++;
         if (!alive(t)) return;
         var slow = firstSt(u, t, "Slow Time", ["Dazed"]).length; if (slow) setStatus(t, "Dazed", 1, u);
-        t.intReady = false; log("pc", "Time thickens around " + nm(t) + ": " + (slow ? "Dazed, and " : "") + "no interrupts this round."); slowDown(t); conviction(u);
+        t.intReady = false; log("pc", "Time thickens around " + nm(t) + ": " + (slow ? "Dazed, and " : "") + "no interrupts this round."); slowDown(t);
       } },
     { id: "Space Cut", group: "abil", wager: true, show: function (u) { return inLoadout(u, "Space Cut"); },
       avail: function (u, t) { return first(foeTarget(t), needAct(), strikeSlot(), band(u, t) <= 2 ? "" : "beyond Medium", wagerOk(u, t)); },
@@ -15312,11 +15261,11 @@
       if (!speedNow()) return;
       var mine = G.turn; snapshot("Imperceptible Speed");
       seo.roundFlags.speed = true; G.turn = newTurnCtx(seo, 0); G.busy = true;
-      stepUnit(seo, { to: to }, "slip").then(function () { log("pc", nm(seo) + " moves with imperceptible speed."); conviction(seo); G.turn = mine; G.busy = false; render(); });
+      stepUnit(seo, { to: to }, "slip").then(function () { log("pc", nm(seo) + " moves with imperceptible speed."); G.turn = mine; G.busy = false; render(); });
       return;
     }
     seo.roundFlags.speed = true; G.turn = newTurnCtx(seo, 0);
-    stepUnit(seo, { to: to }, "slip").then(function () { log("pc", nm(seo) + " moves with imperceptible speed."); conviction(seo); G.turn = null; render(); });
+    stepUnit(seo, { to: to }, "slip").then(function () { log("pc", nm(seo) + " moves with imperceptible speed."); G.turn = null; render(); });
   }
   async function heroMove(u, dir) {
     if (NET.guest) { NET.act({ k: "move", to: dir.to, two: !!UI.moveTwo, sel: UI.sel }); return; }
@@ -17582,7 +17531,7 @@
     if (airForm(u) && u.has["Flurry of Palms"]) out.push('<span class="kp-st kp-st-road" title="' + esc(TEXT["Flurry of Palms"]) + '">' + (airPalms(u) ? greatOn(u) || u.onePalm && u.has["The Great Palm"] ? "The great palm" : airPalms(u) + 1 + " palms" : S(u, "Hatred") ? "One palm: angry" : "One palm") + "</span>");
     if (lowForm(u)) {
       out.push('<span class="kp-st kp-st-road" title="' + esc("Depth: " + depthWhy(u) + ". The wave from your Strike catches that many more bodies" + (tooDeep(u).length ? ". Still too deep for you: " + tooDeep(u).map(function (n) { return n + " (" + CURRENTS[n] + ")"; }).join(", ") : "")) + '">Depth ' + depthOf(u) + "</span>");
-      if (burdenOf(u)) out.push('<span class="kp-st" title="Burden: dots of Resources and Artifact. It comes off your Depth">Burden ' + burdenOf(u) + "</span>");
+      if (burdenOf(u)) out.push('<span class="kp-st" title="Baggage: dots of Resources and Artifact. It comes off your Depth">Baggage ' + burdenOf(u) + "</span>");
     }
     if (u.drunk) out.push('<span class="kp-st kp-st-road" title="Cups drunk this fight' + (aimLost(u) ? ": −" + aimLost(u) + " to all attack rolls" : "") + '">Cups ' + u.drunk + "</span>");
     if (u.bloomOn) out.push('<span class="kp-st kp-st-form" title="The Holy Plum Blossom is open: nobody on your side within Short of them takes damage, and foes that come in burn">Flower open</span>');
@@ -18456,7 +18405,6 @@
     function pips(n, of, cls) { var o = ""; for (var i = 0; i < of; i++) o += '<i class="' + (i < n ? cls : "kp-pip0") + '"></i>'; return o; }
     var once = [], sig = u.sig ? !sigRuns(u) ? "not in play mode yet" : u.sigDrop ? "in use" : u.halo >= 6 ? "ready" : "at 6 Halo" : "";
     if (u.has && u.has["Anything Is a Weapon"]) once.push(["Anything Is a Weapon", (u.once.anything || 0) >= anyUses(u) ? "used" : anyUses(u) > 1 ? (anyUses(u) - (u.once.anything || 0)) + " left" : "ready"]);
-    if (u.creed === "Atru Mystic") once.push(["Atru reroll", u.once.atru ? "used" : "ready"]);
     var hurtChip = countsBloodied(u) ? '<span class="kp-slot kp-bad"' + (bloodied(u) ? "" : ' title="Battle Trance: you count as bloodied while your Halo is active"') + ">Bloodied</span>" : "";
     return '<div class="kp-res">' +
       medalHtml(u, { sub: sub, left: Math.max(0, u.HP), of: u.maxHP, why: "Hit points. At 0 you go down." + (u.vig ? " Vigor (" + u.vig + ") soaks damage first." : ""),
@@ -18835,15 +18783,6 @@
       (t.kind === "mob" ? ", threshold " + t.thr + ", " + t.bodies + "/" + t.startBodies + " bodies" : ", HP " + Math.max(0, t.HP) + "/" + t.maxHP) + ", Flame " + t.F + ", +" + t.hit + " to hit.</p>" + attacksLine(t) + "<p>" + esc(f.moves) + "</p></div>";
   }
 
-  function convRow(k) {
-    var h = HEROES[k];
-    if (!h.conv) return h.custom ? '<p class="kp-hint">No Conviction yet: write a Major Conviction in the creator to earn +1 Flame in fights.</p>' : "";
-    if (!h.custom) return '<p class="kp-hint">Conviction: <i>' + esc(h.conv) + "</i> (+1 Flame once a round when " + esc(h.convWhen) + ")</p>";
-    var on = convOnOf(k);
-    return '<p class="kp-hint kp-conv">Conviction: <i>' + esc(h.conv) + '</i>. +1 Flame once a round when <select data-convon="' + esc(k) + '" aria-label="When ' + esc(h.name) + "'s Conviction gives Flame\">" +
-      Object.keys(CONV_TRIGGERS).map(function (t) { return '<option value="' + t + '"' + (t === on ? " selected" : "") + ">" + esc(CONV_TRIGGERS[t]) + "</option>"; }).join("") + "</select></p>";
-  }
-
   // the Scars a hero carries, what each costs, and a button for when the story clears it
   function scarsHtml(k, look) {
     var h = HEROES[k], l = carriedScars(k); if (!l.length) return "";
@@ -18862,9 +18801,9 @@
       return '<div class="kp-hero"><div><b>' + esc(h.name) + "</b>, " + esc(h.title) + (h.base ? ' <span class="kp-pill">Tier ' + ROMAN[h.T] + "</span>" : "") + (h.custom ? ' <span class="kp-pill">Tier ' + ROMAN[h.T] + '</span> <button type="button" class="kp-btn kp-sm kp-forget" data-forget="' + esc(k) + '" title="Remove from this list (the creator keeps the build)">Remove</button>' : "") + (wd && !CAMP.arena.picking() ? ' <span class="kp-wound">' + (wd >= 4 ? "4 Wounds: out of the story" : wd + " Wound" + (wd > 1 ? "s" : "") + ", max HP " + (h.HP - wd * Math.floor(h.HP / 4)) + "/" + h.HP) + "</span>" : "") +
         (sc && !CAMP.arena.picking() ? ' <span class="kp-pill" title="A Scar is once a session: this hero can\'t take another until a new one">Scar used</span>' : "") +
         (haloCarried(k) > h.halo ? ' <span class="kp-pill kp-halocarry" title="Halo cools by 2 after a fight; a long rest puts it out">✦ Halo ' + haloCarried(k) + " still lit</span>" : "") +
-        (debtOf(k) ? ' <span class="kp-pill" title="Debt stays between fights. At the limit every roll takes a curse.">Debt ' + debtOf(k) + " of " + (debtBase(h) + (h.abil.indexOf("Good Credit") >= 0 ? 2 : 0)) + kissSays(kissOf(k)) + "</span>" + (debtOf(k) > kissOf(k) ? ' <button type="button" class="kp-btn kp-sm" data-paydebt="' + esc(k) + '" title="A service, a treasure, a Conviction betrayed or a Scar pays off 1 Debt">Pay 1</button>' : "") +
-          (kissOf(k) ? ' <button type="button" class="kp-btn kp-sm" data-paydebt="' + esc(k) + '" data-devil="1" title="A treasure, a Conviction betrayed, a Scar or mending its mask pays off 1 Debt for the Black Flame. A service won\'t">Pay a devil</button>' : "") : "") +
-        '<p class="kp-hint">' + esc(h.disc) + " · " + esc(h.path) + " Path · " + esc(BAG.gearSays(BAG.ready(h))) + "</p>" + (v !== "off" ? "<p>" + BAG.pill(k) + "</p>" : "") + (CAMP.arena.picking() ? "" : scarsHtml(k)) + (h.buys ? '<p class="kp-hint">Since Tier I: ' + esc(h.buys) + "</p>" : "") + convRow(k) + "</div>" +
+        (debtOf(k) ? ' <span class="kp-pill" title="Debt stays between fights. At the limit every roll takes a curse.">Debt ' + debtOf(k) + " of " + (debtBase(h) + (h.abil.indexOf("Good Credit") >= 0 ? 2 : 0)) + kissSays(kissOf(k)) + "</span>" + (debtOf(k) > kissOf(k) ? ' <button type="button" class="kp-btn kp-sm" data-paydebt="' + esc(k) + '" title="A service, a treasure, a Burden or a Scar pays off 1 Debt">Pay 1</button>' : "") +
+          (kissOf(k) ? ' <button type="button" class="kp-btn kp-sm" data-paydebt="' + esc(k) + '" data-devil="1" title="A treasure, a Burden, a Scar or mending its mask pays off 1 Debt for the Black Flame. A service won\'t">Pay a devil</button>' : "") : "") +
+        '<p class="kp-hint">' + esc(h.disc) + " · " + esc(h.path) + " Path · " + esc(BAG.gearSays(BAG.ready(h))) + "</p>" + (v !== "off" ? "<p>" + BAG.pill(k) + "</p>" : "") + (CAMP.arena.picking() ? "" : scarsHtml(k)) + (h.buys ? '<p class="kp-hint">Since Tier I: ' + esc(h.buys) + "</p>" : "") + "</div>" +
         '<div class="kp-seg">' + [["off", "Out"], ["me", NET.host && v === "me" && NET.seat(k) !== NET.me ? NET.name(NET.seat(k)) : "You"], ["ai", "AI"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + (v === o[0] ? " kp-on" : "") + '" data-party="' + k + '" data-v="' + o[0] + '">' + esc(o[1]) + "</button>"; }).join("") + "</div></div>";
     };
     var qsT = CAMP.arena.picking() ? 1 : clamp(+s.qsTier || 1, 1, 3);
@@ -18894,7 +18833,7 @@
       (GAME.title || camp ? "" : '<p><button type="button" class="kp-btn kp-sm" data-camp="list">Campaigns</button> ' + (arena ? '<button type="button" class="kp-btn kp-sm" data-arena="cancel">Back to single fights</button>' : '<button type="button" class="kp-btn kp-sm" data-arena="open">Arena</button>') + ' <span class="kp-hint">Play a story in scenes, or build one. Or fight waves of foes until you fall.</span></p>') +
       (camp && !inArena ? '<p class="kp-hint">This party is for <b>' + esc(camp.name || "your campaign") + "</b>. It keeps its Wounds, Halo, Scars and Debt to itself.</p>" : "") +
       (svEnc ? '<div class="kp-resume"><b>A fight in progress:</b> ' + esc(svEnc.name) + ", round " + sv.round + '. <button type="button" class="kp-btn kp-main kp-sm" data-cmd="resume">Resume it</button> <button type="button" class="kp-btn kp-sm" data-cmd="discard">Discard</button></div>' : "") +
-      (inArena ? CAMP.arena.partyHtml(convRow) : '<h3>1. Your party</h3><div class="kp-row kp-mode"><span>Play</span>' + [["party", "A party (up to four)"], ["solo", "Solo (one hero)"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + ((solo ? "solo" : "party") === o[0] ? " kp-on" : "") + '" data-playmode="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div>" +
+      (inArena ? CAMP.arena.partyHtml() : '<h3>1. Your party</h3><div class="kp-row kp-mode"><span>Play</span>' + [["party", "A party (up to four)"], ["solo", "Solo (one hero)"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + ((solo ? "solo" : "party") === o[0] ? " kp-on" : "") + '" data-playmode="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div>" +
       (solo ? '<p class="kp-hint">Pick one hero. Fighting alone, they are a <b>Lone Hero</b>: +' + SOLO.hp + " max HP and +" + SOLO.flame + " starting Flame. The foes are the one-hero version of each fight, and an elite acts once a round instead of twice." :
         '<p class="kp-hint">Pick up to four heroes: the quick-start heroes' + (arena ? "" : " at Tier I, II or III") + ', or your own. Play them yourself, or let the computer play some of them. With just one hero you get the solo rules.') +
       (anyHalo ? ' Halo still burning from the last fight carries into the next one (it cools by 2 after each fight).' + (anyWounds ? "" : ' <button type="button" class="kp-btn kp-sm" data-cmd="rest">Long rest</button> puts it out.') : "") +
@@ -20806,12 +20745,11 @@
         ((pl.watch || []).length ? "<p><b>Interrupts:</b> " + list(pl.watch) + "</p>" : "") +
         (list((pl.always || []).concat(pl.opening || [], pl.once || [], pl.bloodied || [])) ? "<p><b>Always on:</b> " + list((pl.always || []).concat(pl.opening || [], pl.once || [], pl.bloodied || [])) + "</p>" : "") +
         "<p><b>Halo " + haloAt(h.halo3) + ":</b> " + esc(h.halo3) + (HALO3RUNS[h.disc] ? "" : ' <small class="kp-why">(not in play mode yet)</small>') + '</p><p><b>Signature (Halo 6):</b> ' + esc(h.sig) + ": " + esc(SIGTEXT[h.sig] || "") + "</p>" +
-        (h.convText ? "<p><b>Convictions:</b> <i>" + esc(h.convText) + "</i>" + (u && u.conv ? ". The Major gives +1 Flame once a round when " + esc(u.convWhen) + " (pick when on the setup screen)" : "") + "</p>" : "") + "</div>";
+        (h.ideals ? "<p><b>Ideals:</b> <i>" + esc(h.ideals) + "</i></p>" : "") + "</div>";
     } else if (h) {
       out += '<div class="kp-scab"><p><b>Form:</b> ' + esc(h.form) + ". <b>Gear:</b> " + esc(BAG.gearSays(BAG.ready(h))) + "</p>" +
         "<p><b>Abilities:</b> " + h.abil.map(function (a) { return '<span title="' + esc(TEXT[a] || "") + '">' + esc(a) + "</span>"; }).join(", ") + "</p>" +
-        "<p><b>Halo " + haloAt(h.halo3) + ":</b> " + esc(h.halo3) + "</p><p><b>Signature (Halo 6):</b> " + esc(h.sig) + ": " + esc(SIGTEXT[h.sig] || "") + "</p>" +
-        (u.conv ? "<p><b>Conviction:</b> <i>" + esc(u.conv) + "</i>: +1 Flame once a round when " + esc(u.convWhen) + ".</p>" : "") + "</div>";
+        "<p><b>Halo " + haloAt(h.halo3) + ":</b> " + esc(h.halo3) + "</p><p><b>Signature (Halo 6):</b> " + esc(h.sig) + ": " + esc(SIGTEXT[h.sig] || "") + "</p></div>";
     } else if (dark) {
       out += shownHtml(u);
     } else if (u.def && u.def.list && !u.def.hand) {
@@ -21160,7 +21098,6 @@
   // ------------------------------------------------------------ events
   root.addEventListener("change", function (ev) {
     var el = ev.target;
-    if (el.tagName === "SELECT" && el.dataset.convon) { UI.setup.convOn = UI.setup.convOn || {}; UI.setup.convOn[el.dataset.convon] = el.value; saveSetup(); }
   });
   function usePending() { var o = Object.assign({}, UI.pending); ["preview", "off", "note"].forEach(function (k) { delete o[k]; }); exec(UI.pending.id, o); }
   // A tap on a character with an action picked: uses it on them if it's open to them. A tap
@@ -21398,7 +21335,7 @@
   // a fight with friends: what play-together.js works with
   if (window.KSBDTogether) window.KSBDTogether(NET, { esc: esc, nm: nm, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, HEROES: HEROES, FOES: FOES, TUT: TUT, ROMAN: ROMAN,
     state: function () { return G; }, saved: savedFight, resume: resumeFight, setState: function (g) { G = g; }, render: render, fx: fx, byId: byId, alive: alive, dist: dist, mineU: mineU, pidOf: pidOf, myWait: myWait, askedMe: askedMe,
-    CAMP: CAMP, BAG: BAG, gmTool: gmTool, lend: MONS.lend, packFight: FIGHTS.pack, roster: function () { var r = roster(); Object.keys(r).forEach(function (k) { if (r[k]) delete r[k].build; }); return r; }, isCustom: isCustom, registerOne: registerOne, registerGen: registerGen, templateKeys: templateKeys, saveSetup: saveSetup, convOnOf: convOnOf,
+    CAMP: CAMP, BAG: BAG, gmTool: gmTool, lend: MONS.lend, packFight: FIGHTS.pack, roster: function () { var r = roster(); Object.keys(r).forEach(function (k) { if (r[k]) delete r[k].build; }); return r; }, isCustom: isCustom, registerOne: registerOne, registerGen: registerGen, templateKeys: templateKeys, saveSetup: saveSetup,
     encounter: function (id, ref, map, built) { return built ? FIGHTS.unpack(built) : MAPS.withMap(findEnc(id), ref, map); }, aimFirst: aimFirst, gmAim: gmAim, gmRuns: gmRuns, nextFoe: nextFoe, awayCell: awayCell, log: log, inTurnUndo: inTurnUndo, undoLabel: undoLabel,
     exec: exec, heroMove: heroMove, endMine: endMine, undo: undo, gangPick: gangPick, seoSpeed: seoSpeed, answer: answer, myPush: myPush, actionById: actionById });
 
@@ -21415,7 +21352,7 @@
       pairAt: pairAt, climbAway: climbAway, // The Shadow Arts
       stacksOn: stacksOn, airPalms: airPalms, droveBy: droveBy, // Where Styles Meet
       bonusNow: bonusNow, clubWith: clubWith, foeRushIn: foeRushIn, // Demon Flips the Cart
-      gmatch: gmatch, shameOn: shameOn, clashAdd: clashAdd, foeMayClash: foeMayClash, sorceryBy: sorceryBy, pastClash: pastClash, onSorcery: onSorcery, reactionOptions: reactionOptions, reactions: reactions, abNamed: abNamed, bleedNow: bleedNow, clashForBid: clashForBid, secondOne: secondOne, useInt: useInt, seesNear: seesNear, askModal: askModal, duelDue: duelDue, duelStart: duelStart, challenged: challenged, render: render, gPush: gPush, gEstDmg: gEstDmg, clearStatus: clearStatus, canAnswer: canAnswer, wagerRange: wagerRange, setFire: setFire, fuelWhy: fuelWhy, clanTurn: clanTurn, headsAct: headsAct, headMove: headMove, seesComing: seesComing, rescueCost: rescueCost, justHead: justHead, gcond: gcond, airPalms: airPalms, wagerChoices: wagerChoices, gIntCost: gIntCost, judge: judge, drawBow: drawBow, holdOn: holdOn, syncHatred: syncHatred, gIntSpend: gIntSpend, gctx: gctx, aiForm: aiForm, aiArcher: aiArcher, restUp: restUp, wounds: function () { return UI.setup.wounds || {}; }, clarityOf: clarityOf, canMove: canMove, openEye: openEye, given: given, conviction: conviction, contemptOf: contemptOf, aiPride: aiPride, preySeen: preySeen, takeable: takeable, breathIn: breathIn, aiTake: aiTake, takeTurn: takeTurn, burnFuel: burnFuel, aiFurnace: aiFurnace, depthOf: depthOf, burdenOf: burdenOf, armWhy: armWhy, aimLost: aimLost, hitChance: hitChance, isSorcery: isSorcery, lendSkin: lendSkin, foeAreaHit: foeAreaHit, aiGem: aiGem, soulEnd: soulEnd, gpushImmune: gpushImmune, isStill: isStill, turnWith: turnWith, turnStake: turnStake, circleWaits: circleWaits, changeForm: changeForm, heroNow: heroNow, elementsOf: elementsOf, breakSeal: breakSeal, gunEmpty: gunEmpty, loadGun: loadGun, giveVertigo: giveVertigo, spinSettle: spinSettle, withdrawCost: withdrawCost, mountHurt: mountHurt, mountKind: mountKind, gflag: gflag, slowU: slowU, restUp: restUp, gmTool: gmTool, aiFlame: aiFlame, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, previewArea: previewArea, undo: undo, canUndo: canUndo, rng: RNG,
+      gmatch: gmatch, shameOn: shameOn, clashAdd: clashAdd, foeMayClash: foeMayClash, sorceryBy: sorceryBy, pastClash: pastClash, onSorcery: onSorcery, reactionOptions: reactionOptions, reactions: reactions, abNamed: abNamed, bleedNow: bleedNow, clashForBid: clashForBid, secondOne: secondOne, useInt: useInt, seesNear: seesNear, askModal: askModal, duelDue: duelDue, duelStart: duelStart, challenged: challenged, render: render, gPush: gPush, gEstDmg: gEstDmg, clearStatus: clearStatus, canAnswer: canAnswer, wagerRange: wagerRange, setFire: setFire, fuelWhy: fuelWhy, clanTurn: clanTurn, headsAct: headsAct, headMove: headMove, seesComing: seesComing, rescueCost: rescueCost, justHead: justHead, gcond: gcond, airPalms: airPalms, wagerChoices: wagerChoices, gIntCost: gIntCost, judge: judge, drawBow: drawBow, holdOn: holdOn, syncHatred: syncHatred, gIntSpend: gIntSpend, gctx: gctx, aiForm: aiForm, aiArcher: aiArcher, restUp: restUp, wounds: function () { return UI.setup.wounds || {}; }, clarityOf: clarityOf, canMove: canMove, openEye: openEye, given: given, contemptOf: contemptOf, aiPride: aiPride, preySeen: preySeen, takeable: takeable, breathIn: breathIn, aiTake: aiTake, takeTurn: takeTurn, burnFuel: burnFuel, aiFurnace: aiFurnace, depthOf: depthOf, burdenOf: burdenOf, armWhy: armWhy, aimLost: aimLost, hitChance: hitChance, isSorcery: isSorcery, lendSkin: lendSkin, foeAreaHit: foeAreaHit, aiGem: aiGem, soulEnd: soulEnd, gpushImmune: gpushImmune, isStill: isStill, turnWith: turnWith, turnStake: turnStake, circleWaits: circleWaits, changeForm: changeForm, heroNow: heroNow, elementsOf: elementsOf, breakSeal: breakSeal, gunEmpty: gunEmpty, loadGun: loadGun, giveVertigo: giveVertigo, spinSettle: spinSettle, withdrawCost: withdrawCost, mountHurt: mountHurt, mountKind: mountKind, gflag: gflag, slowU: slowU, restUp: restUp, gmTool: gmTool, aiFlame: aiFlame, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, previewArea: previewArea, undo: undo, canUndo: canUndo, rng: RNG,
       talentNow: talentNow, rulesNow: rulesNow, aiDo: aiDo, beginTurn: beginTurn, breakFocus: breakFocus, focusBack: focusBack, gIntUsable: gIntUsable, gIntHit: gIntHit, disarm: disarm, spendWill: spendWill, usedColour: usedColour, plainWords: plainWords, breathOf: breathOf, aiFree: aiFree, dist: dist, bandName: bandName, farAim: farAim, alt: alt, flies: flies, liftInfo: liftInfo, lift: lift, fall: fall, fallCheck: fallCheck, aiLevel: aiLevel, toward: toward, hazHurt: hazHurt, blackFlame: blackFlame, goesFirst: goesFirst, takeTurn: takeTurn, gBefore: gBefore, askModal: askModal, checkOver: checkOver, gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, foeSignature: foeSignature, runGame: runGame, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, restUp: restUp, freeMove: freeMove, stepUnit: stepUnit, gmChoices: gmChoices, nextFoe: nextFoe, startTurn: startTurn, endTurn: endTurn, bladeThirst: bladeThirst, gIntMove: gIntMove, beastChange: beastChange, savage: savage, claws: claws, given: given, swung: swung, heal: heal, beastVigor: beastVigor, formsOf: formsOf, lastMoon: lastMoon, aiHeroTurn: aiHeroTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, feat: feat, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, gainHalo: gainHalo, payer: payer, purse: purse, lieutCan: lieutCan, answer: answer, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, payDebt: payDebt, kissOf: kissOf, setup: UI.setup, exec: exec, gmTool: gmTool, saveSetup: saveSetup }
   };
 

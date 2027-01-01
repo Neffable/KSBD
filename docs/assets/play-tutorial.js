@@ -115,17 +115,12 @@
         { act: "Strike", text: function () {
             return pend("Strike") ? "<b>Pick a wager, then tap the thug.</b> A bigger one hits harder. All your Flame makes it a <b>Declared</b> Strike: extra damage if it hits. For most heroes a Declared miss loses the lot, but Mathra is human, and humans keep it."
               : "Your <b>wager</b> is the Flame you put behind a Strike: at least their Guard, up to all you have. If it hits, you spend it all and it becomes damage. If it misses, you lose just 1. Tap <b>Strike</b>.";
-          }, hi: [AIM + ", .kp-wset", TILE("Strike")], enter: function () { mem.hp = foe().HP; mem.f0 = me().F; },
+          }, hi: [AIM + ", .kp-wset", TILE("Strike")], enter: function () { mem.hp = foe().HP; },
           done: function () { return struck(); } },
 
         { text: function () { return "<b>" + (mem.hp - foe().HP) + " damage</b>, and the thug has " + foe().HP + " of its " + foe().maxHP + " HP left. Every 3 Flame you wager rolls a <b>six-sided die</b>, and any left over adds 1 each. Then you add your <b>damage bonus</b> of " + me().edge + ", and Mathra's own tricks. Now the thug's Guard goes back to " + A.guardOf(foe(), me()) + "."; } },
 
-        // who she is pays her back: 2 for the Creed, 1 for the Conviction, only for going all in
-        { text: function () {
-            var back = me().F >= mem.f0;
-            return (back ? "You wagered it all, yet you have " + flame(me().F) + ". That's who Mathra is:" : "Your wager is spent, so you have " + flame(me().F) + " left. All in would have paid some back, because of who Mathra is:") +
-              " her <b>Creed</b>, the philosophy she lives by, gives 2 Flame when a Declared Strike hits. Her <b>Conviction</b>, a belief she fights for, is “I will master the cut”, and acting on it gives 1, once a round. Your hero will have their own.";
-          } },
+        { text: function () { return "Your wager is spent, so you have " + flame(me().F) + " left. That's the beat of every fight: <b>Press</b> to build Flame, <b>Strike</b> to spend it."; } },
 
         { end: true, text: function () { return "<b>Two actions a turn</b>, with one Press and one Strike at most. You've used both, so end your turn. Then the thug acts, by the same rules as you."; }, hi: END, enter: function () { mem.f1 = me().F; mem.mg = A.guardOf(me(), foe()); },
           done: function () { return !G().waiting; } },

@@ -1,7 +1,7 @@
 """Feed the character creator (rules/creator.md) with data read from the rules pages.
 
 The creator is a script that runs in the browser. Everything it offers
-(Origins, Paths, Disciplines, trees, Words of the Art, gear, Creeds...) is parsed here from the
+(Origins, Paths, Disciplines, trees, Words of the Art, gear...) is parsed here from the
 Markdown in docs/rules/ at build time, so editing a rules page also updates the
 creator. The data is written into the creator page as a JSON script block.
 
@@ -326,8 +326,6 @@ def parse_origins(docs):
                 o["fight"] = {"name": nm, "text": tx}
             elif label == "Outside fights":
                 o["outside"] = {"name": nm, "text": tx}
-            elif label == "Nature":
-                o["nature"] = {"name": nm, "text": tx}
             elif label == "Death":
                 o["death"] = tx
             elif label == "Order":
@@ -347,7 +345,6 @@ def parse_origins(docs):
             for sp in o["species"]:
                 for key, col in (("bodies", "body"), ("senses", "sense")):
                     _need(sp[col] in [x["name"] for x in o[key]], "origins.md", f"the {col} of {sp['name']}")
-        _need(o.get("nature"), "origins.md", f"the Nature of {name}")
         _need(o.get("species") or o.get("fight"), "origins.md", f"the benefit in fights of {name}")
         origins.append(o)
     _need(len(origins) >= 4, "origins.md", "the four Origins")
@@ -424,19 +421,8 @@ def parse_disciplines(docs):
         if d["path"] == "Art":
             _need(d["name"] in colours, "disciplines.md", f"the Art colour of {d['name']}")
             d["colour"] = colours[d["name"]].split(" (")[0]
-    fated = None
-    for head, body in sections(text, 2):
-        if head.startswith("The Fated"):
-            fated = []
-            for b in bullets(body):
-                m = re.match(r"\*(.+?)\*:\s*(.*)", b)
-                if m:
-                    fated.append({"name": plain(m.group(1)), "text": plain(m.group(2))})
-                else:
-                    fated.append({"name": "Cost", "text": plain(re.sub(r"^The cost[^:]*:\s*", "", b))})
     _need(len(discs) == 16, "disciplines.md", "all sixteen Disciplines")
-    _need(fated, "disciplines.md", "the Fated")
-    return discs, fated, plays
+    return discs, plays
 
 
 # ---------------------------------------------------------------- Trees
@@ -1095,19 +1081,14 @@ def parse_beyond(docs):
     rows = table(secs["Actions"])
     _need(rows and rows[0][:3] == ["Action", "Covers", "Usual Attribute"], "beyond-combat.md", "the action table")
     actions = [{"name": plain(a), "text": plain(c), "attribute": plain(u)} for a, c, u in rows[1:]]
-    creeds = []
-    for c, belief, xp, fight in table(secs["Creeds"])[1:]:
-        cm = re.match(r"\*\*(.+?)\*\*\s*(?:\((.+)\))?", c)
-        creeds.append({"name": cm.group(1), "faith": plain(cm.group(2) or ""), "belief": plain(belief),
-                       "xp": plain(xp), "fight": plain(fight)})
     mm = re.search(r"outside resources: \*\*(.+?)\*\*, and \*\*(.+?)\*\* \((.+?)\)", secs["Merits"])
     _need(mm, "beyond-combat.md", "the Merit list")
     merits = [plain(x) for x in mm.group(1).split(",")] + [plain(mm.group(2))]
-    _need(len(actions) == 10 and creeds, "beyond-combat.md", "actions and Creeds")
+    _need(len(actions) == 10, "beyond-combat.md", "the ten actions")
     names = [a["name"] for a in parse_attributes(docs)]
     for a in actions:
         _need(a["attribute"] in names, "beyond-combat.md", f"a known usual Attribute for {a['name']}")
-    return actions, creeds, merits
+    return actions, merits
 
 
 def parse_scars(docs):
@@ -1196,11 +1177,11 @@ def parse_meet(docs, trees):
 
 
 def build(docs):
-    discs, fated, plays = parse_disciplines(docs)
+    discs, plays = parse_disciplines(docs)
     paths = parse_paths(docs)
     for p in paths:
         p["plays"] = plays.get(p["name"], "")
-    actions, creeds, merits = parse_beyond(docs)
+    actions, merits = parse_beyond(docs)
     styles = parse_trees(docs, "styles.md", "style")
     art = parse_art(docs)
     art["freeWords"] = art_discipline_rules(discs, art)
@@ -1217,7 +1198,6 @@ def build(docs):
         "paths": paths,
         "origins": parse_origins(docs),
         "disciplines": discs,
-        "fated": fated,
         "trees": styles,
         "meet": parse_meet(docs, styles),
         "art": art,
@@ -1227,7 +1207,6 @@ def build(docs):
         "attributes": parse_attributes(docs),
         "scars": parse_scars(docs),
         "actions": actions,
-        "creeds": creeds,
         "merits": merits,
         "xp": parse_xp(docs),
         "legacyNodes": _legacy(),

@@ -585,7 +585,7 @@ The oldest martial art in existence. An angel is a flame wearing a suit of armou
 | III | **Nothing Left but Fire** | Upgrade of *Soul for Tinder* | Soul for Tinder | Your Strikes get +2 damage while a quarter or more of your maximum HP is burned away. |
 | IV | **The Holy Plum Blossom** | Active · Action | Any three petals | Once a fight, burn your soul for three times your Tier: a great wall of holy fire opens like a flower around everyone at Short or closer. Every foe inside takes damage equal to your Tier x 2, ignoring Armor. So does any foe that comes in later, once a turn. You and your allies in it take no damage. It stays open until the start of your next turn. You can then hold it open for another round: burn your soul for your Tier, stay seated and do nothing else that turn. When the flower closes, every foe within Short burns again for your Tier, ignoring Armor. |
 
-**Capstone (Tier V, needs Burst the Seams and any five wings):** **The Ancient Form** · Free: for a moment you are what angels were when they fought lesser gods. Once a fight, on your turn, show your Whole Form at once. Until the end of your next turn it costs you no Defense, your soul strikes every foe within Short instead of one, and your Strikes deal double damage to devils, Legends and anything bigger than you or of a higher Tier. You take a Law Nature scene afterwards: you must enforce the Old Law on the nearest offender.
+**Capstone (Tier V, needs Burst the Seams and any five wings):** **The Ancient Form** · Free: for a moment you are what angels were when they fought lesser gods. Once a fight, on your turn, show your Whole Form at once. Until the end of your next turn it costs you no Defense, your soul strikes every foe within Short instead of one, and your Strikes deal double damage to devils, Legends and anything bigger than you or of a higher Tier. Afterwards you take a [Burden](beyond-combat.md#burdens).
 
 ??? note "Fine print"
 
@@ -1186,7 +1186,7 @@ Twenty-five ways to hone the soul, written down by a madman. Your skin turns bla
 - **Sleep.** You never sleep again, and a long rest doesn't clear a Wound for you. Downtime still does.
 - **Comfort.** When someone else gives you HP or vigor, you get half (round up).
 - **Fear.** You can't Guard Up, and you can't Withdraw.
-- **Joy.** Acting on a Conviction gives you no Flame.
+- **Joy.** You start every fight with 1 less Flame.
 - **Something else.** You and the GM can agree on another loss, as long as you'd miss it in a fight or at a rest.
 - **A piece of your body.** Only the capstone asks for this. Choose an eye, a hand, a foot or your voice. Your maximum HP is lower by your Tier for good, and you and the GM agree on one thing you can't do any more.
 
@@ -2055,8 +2055,8 @@ Power from humility. You throw the first foe into the second and those two into 
 **At your lowest.** An ability of this tree works only while your Depth is at least its Tier.
 { #at-your-lowest }
 
-- **Depth** is how low you've sunk. Start at 1 and take away your Burden. Then add 1 for each cup you've drunk this fight, 1 while you're bloodied, and 1 while two or more foes, or a mob, are at Close to you. It can't go above half your Tier (rounded up) + 2.
-- **Burden** is what you own: 1 for each dot of Resources or Artifact you have (see [Merits](beyond-combat.md#merits)).
+- **Depth** is how low you've sunk. Start at 1 and take away your Baggage. Then add 1 for each cup you've drunk this fight, 1 while you're bloodied, and 1 while two or more foes, or a mob, are at Close to you. It can't go above half your Tier (rounded up) + 2.
+- **Baggage** is what you own: 1 for each dot of Resources or Artifact you have (see [Merits](beyond-combat.md#merits)).
 - **Drink** · Free: once a turn, have a cup from your own jug, up to three in a fight. Each one after the first takes 1 off all your attack rolls until the fight ends.
 - **The wave.** Once a turn, when your Strike hits a foe at Close, you throw it into another foe at Close to it, then both of them into the next. The wave catches as many more bodies as your Depth, with no roll. The first takes 2 damage, the next 3, the next 4 and so on, minus Armor (at least 1).
 
@@ -2107,18 +2107,18 @@ Power from humility. You throw the first foe into the second and those two into 
 | III | **Nowhere Left to Fall** | Passive | Nothing to Cling To or Many Against One | Once a session, a hit that would defeat you leaves you at 1 HP instead. |
 | IV | **The First Step to Royalty** | Passive | One Hundred Thirty or Begging Bowl | Your Strikes ignore Scale, and your cups don't spoil your aim. |
 
-**Capstone (Tier V, one keystone):** **Weishu Haoyang's Wave** · Action: once a story, at Depth 5 or more and while you have no Burden, sweep every foe in the scene out of it, defeating every mob and Tier I foe and pushing the rest to Extreme.
+**Capstone (Tier V, one keystone):** **Weishu Haoyang's Wave** · Action: once a story, at Depth 5 or more and while you have no Baggage, sweep every foe in the scene out of it, defeating every mob and Tier I foe and pushing the rest to Extreme.
 
 ??? note "Fine print"
 
     - **Depth** is never below 0, and half your Depth rounds up. If it drops, an ability switches off until you sink that low again. A wave runs to its end at the Depth it started with.
-    - **Burden.** Anything made to drink from is free, even a relic. Only giving something away for good lowers it.
+    - **Baggage.** Anything made to drink from is free, even a relic. Only giving something away for good lowers it.
     - **Other drinks.** Wine of Lam and [devil liquor](equipment.md#devil-liquor) count as cups too, on top of what they do.
     - **Who the wave catches.** It catches each foe once, but a mob is as many bodies as it has left, and loses one each time. Foes pushed by the same wave don't hit each other.
 
 ??? note "Design note"
 
-    The comic gives this style one line, the day Weishu Haoyang threw Kin Kiran and all 130 of her students off a mountain. Everything else here is our own reading, built on what the lore says about its owners: the Mendicant Knights are penniless, drunk and the strongest of the four orders, and one of them taught that the power drawn from ultimate weakness is greater still. Ethan's idea was that owning wealth should weaken the style. The joke in its name is his too. Burden counts dots the sheet already has, so nobody has to keep a purse, and it means a master of this style gives up relics. Later the tree was [tidied up](playtest.md#crashing-wave-tidied-up): small gains of Flame and favours from friends made way for things that depend on how low you've sunk. Then its branches became [currents](playtest.md#crashing-wave-as-currents). Ethan wanted paths into the deep that meet and split the way real currents do. So the tree is a descent, and a fight takes you down it again each time. Against one lone foe there's nobody to throw it into, and that's its other price (see the [mock fights](playtest.md#at-your-lowest)). The drunk in [Pankrash](#pankrash-circle-fighting)'s *Lam Tavern Stance* sways and stays put; this one falls into people.
+    The comic gives this style one line, the day Weishu Haoyang threw Kin Kiran and all 130 of her students off a mountain. Everything else here is our own reading, built on what the lore says about its owners: the Mendicant Knights are penniless, drunk and the strongest of the four orders, and one of them taught that the power drawn from ultimate weakness is greater still. Ethan's idea was that owning wealth should weaken the style. The joke in its name is his too. Baggage counts dots the sheet already has, so nobody has to keep a purse, and it means a master of this style gives up relics. Later the tree was [tidied up](playtest.md#crashing-wave-tidied-up): small gains of Flame and favours from friends made way for things that depend on how low you've sunk. Then its branches became [currents](playtest.md#crashing-wave-as-currents). Ethan wanted paths into the deep that meet and split the way real currents do. So the tree is a descent, and a fight takes you down it again each time. Against one lone foe there's nobody to throw it into, and that's its other price (see the [mock fights](playtest.md#at-your-lowest)). The drunk in [Pankrash](#pankrash-circle-fighting)'s *Lam Tavern Stance* sways and stays put; this one falls into people.
 
 ## Five Elements Internal Technique
 

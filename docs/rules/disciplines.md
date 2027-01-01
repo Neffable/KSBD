@@ -405,13 +405,3 @@ Its page also has a card for each ability you can choose (eight for most). The c
     Flame is easiest to track when it only moves for something you chose to do. So a talent never adds a Flame gain to an ability that has none in its main text (December 2026). Some of those abilities now cost 1 Flame instead, and the talent makes them free.
 
     A status that stops a foe acting has to cost something, or work once (December 2026). Prone can come free. Immobile needs a cost or a limit, such as 1 Flame, a trap, or once a turn. Sealed, Dazed and Stunned always cost Flame or work once a fight on each foe. A wager isn't a cost, because you make it anyway, and a Press can't miss, so anything free on a Press lands every turn. The Art Disciplines follow it too, but the spells in [Words of the Art](art.md) haven't been checked against it yet.
-
-## The Fated: a Nature anyone can take
-
-The Fated doesn't fit one Path, so it becomes a **Nature** that any character can take instead of their Origin's usual one. It covers the hero of destiny, and the person a Key is waiting for.
-
-- *Destiny*: write "My destiny is to…". Once per session, a roll that serves it counts its boon die as a 6.
-- *Heirloom*: start with one free node in a named heirloom style. Someone powerful contests your claim to it.
-- *Vengeful Star*: the first time you're defeated in a fight, deal damage equal to your damage bonus to every foe at Close.
-- *Chosen*: once per story, the GM must give you a real chance to claim a Key or a relic tied to your destiny.
-- The cost (in place of Hubris, Appetite or Law): destiny draws enemies. The GM may add one Fated-specific foe or complication to any fight, and when you turn away from your destiny, take a curse on every roll until you turn back.

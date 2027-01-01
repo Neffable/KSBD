@@ -319,7 +319,7 @@ These are [Wonders](#relics): one-use, worth an Artifact dot each, and never for
 | Medicine | Effect |
 | --- | --- |
 | **Tiger and Wolf Killing Medicine** · Outside a fight | A small green pill in a twist of paper. One night of agony does the work of days: you wake with full HP and no Wounds, and your Halo is out. It burns five days off the end of your life. Below Tier III your heart nearly bursts, and you take a Scar. So does anyone who takes a second one in the same adventure |
-| **Ebon liquor** · Outside a fight | Mostly a legend. You become a devil on the spot, and your Origin changes to Devil. Roll your Resolve dots and read the highest die: on a 6 you're still yourself; on a 5 you are, but one Conviction is gone; on anything less, whoever is behind the mask isn't you, and belongs to the GM |
+| **Ebon liquor** · Outside a fight | Mostly a legend. You become a devil on the spot, and your Origin changes to Devil. Roll your Resolve dots and read the highest die: on a 6 you're still yourself; on a 5 you are, but one of your [Ideals](beyond-combat.md#ideals) is gone, and the GM writes the new one; on anything less, whoever is behind the mask isn't you, and belongs to the GM |
 
 - The pill leaves no marks, doesn't use up a long rest, and works even at four Wounds. You can do nothing else that night, and everyone nearby hears it.
 - An ordinary person who takes the pill dies at once: their heart explodes.
