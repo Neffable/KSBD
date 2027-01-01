@@ -1765,7 +1765,7 @@
     if (h.will) { u.will = 1; if (vatraNow(h)) u.will2 = 1; }
     u.wounds = woundsOf(key);
     if (scarOf(key)) u.once.scar = true;
-    u.debt = debtOf(key);
+    u.debt = debtOf(key); u.kiss = kissOf(key);
     if (h.slow) u.noFirstFlame = true; // more relics than their Flame can feed
     if (u.wounds) { u.woundHP = u.wounds * Math.floor(h.HP / 4); u.maxHP = u.HP = h.HP - (u.lostHP || 0) - u.woundHP; }
     // weapon tags that give gambits (combat.md): Hooked (Disarm, Hook), Flexible (Hook), Pulling (Pull)
@@ -3113,12 +3113,12 @@
     all[k] = carriedScars(k).concat(e.of ? { id: e.id, of: e.of } : { id: e.id });
     if (e.id === "debt") { UI.setup.debt = UI.setup.debt || {}; UI.setup.debt[k] = debtOf(k) + 1; }
   }
-  // one clears, and a devil's debt is paid with it
+  // one clears, and its Debt is paid with it. That one bought no power, so it's never one of the Kiss's
   function clearScar(k, id) {
     var l = carriedScars(k), left = l.filter(function (e) { return e.id !== id; });
     if (left.length === l.length) return;
     if (left.length) UI.setup.scarred[k] = left; else delete UI.setup.scarred[k];
-    if (id === "debt" && debtOf(k)) UI.setup.debt[k] = debtOf(k) - 1;
+    if (id === "debt" && debtOf(k) > kissOf(k)) UI.setup.debt[k] = debtOf(k) - 1;
   }
   function clearScars(k) { carriedScars(k).forEach(function (e) { clearScar(k, e.id); }); }
   // Undo gave the units back as they were: what they carry follows
@@ -4820,7 +4820,7 @@
         if (alive(a) && knowsArt(p, "Collateral") && !p.gonce["called" + a.id]) { p.gonce["called" + a.id] = 1; a.calledIn = 1; log("pc", nm(p) + " calls the debt in: " + nm(a) + " spends the first action of its next turn on nothing (Collateral)."); }
         if (alive(a) && !(t.debt > 0) && knowsArt(p, "Collateral")) { gHold(p, a, [{ x: "curseSelf", n: 1, on: "attack" }], "fight", c.src); log("pc", nm(a) + " owes for that: a curse on its attacks until the end of the fight (" + esc(c.src) + ")."); break; }
         if (!alive(a) || !(t.debt > 0)) break;
-        t.debt--; (a.owes = a.owes || {}).other = (a.owes.other || 0) + 1;
+        t.debt--; t.kiss = Math.min(t.kiss || 0, t.debt); (a.owes = a.owes || {}).other = (a.owes.other || 0) + 1;
         gHold(p, a, [{ x: "curseSelf", n: 1, on: "attack" }], "fight", c.src);
         log("pc", "1 of " + nm(t) + "'s Debt is " + nm(a) + "'s now (" + nm(t) + " has " + t.debt + " left): it takes a curse on attacks until the end of the fight (" + esc(c.src) + ")."); break;
       case "bladeIn":
@@ -7287,7 +7287,8 @@
       UI.setup.soul = UI.setup.soul || {};
       heroes().forEach(function (u) { if (u.ashes) UI.setup.soul[u.key] = u.ashes; });
       UI.setup.debt = UI.setup.debt || {};
-      heroes().forEach(function (u) { UI.setup.debt[u.key] = u.debt || 0; });
+      UI.setup.kiss = UI.setup.kiss || {};
+      heroes().forEach(function (u) { UI.setup.debt[u.key] = u.debt || 0; UI.setup.kiss[u.key] = u.kiss || 0; });
       UI.setup.oath = UI.setup.oath || {};
       heroes().forEach(function (u) { if (u.oath && u.oath !== "kept") UI.setup.oath[u.key] = u.oath; });
       UI.setup.mounts = UI.setup.mounts || {};
@@ -9615,13 +9616,13 @@
           if (isDevil(x)) log("hand", "A bound devil whose contract is broken is unbound: " + nm(x) + " answers to no one now. What it does with that is up to the table.");
         });
       } },
-    { id: "Borrow", group: "other", show: function (u) { return u.ctrl === "me" && u.kind === "pc"; }, avail: function (u) { return u.F >= 10 && u.halo >= 10 ? "nothing to borrow" : ""; },
+    { id: "Borrow", group: "other", label: "Borrow from a devil", show: function (u) { return u.ctrl === "me" && u.kind === "pc"; }, avail: function (u) { return u.F >= 10 && u.halo >= 10 ? "nothing to borrow" : ""; },
       run: async function (u) {
         var after = (u.debt || 0) + 1, lim = debtLimit(u);
-        var v = await askModal(u, "Borrow", "Take 1 Debt: " + nm(u) + " will have " + after + " of " + lim + "." + (after >= lim ? " <b>That's too much</b>: every roll takes a curse until some is paid." : "") + " Note who it's owed to: a devil, the Bank, a patron, a guild or a crime boss.",
+        var v = await askModal(u, "Borrow from a devil", "Take 1 Debt: " + nm(u) + " will have " + after + " of " + lim + "." + (after >= lim ? " <b>That's too much</b>: every roll takes a curse until some is paid." : "") + " It carries the Devil's Kiss: if it's still unpaid at the end of the story, a part of their body turns devil. Note which devil it is.",
           [u.F < 10 && { label: "Refill Flame to 10", text: "You have " + u.F, v: "F" }, u.halo < 10 && { label: "Gain 3 Halo", text: "You have " + u.halo, v: "H" }, { label: "Back", v: null }].filter(Boolean));
         if (!v) return;
-        takeDebt(u, "borrowed");
+        takeDebt(u, "borrowed from a devil", true);
         if (v === "F") u.F = 10; else addHalo(u, 3);
         log("pc", nm(u) + (v === "F" ? "'s Flame is back to 10." : " gains 3 Halo (" + u.halo + ")."));
       } },
@@ -11566,7 +11567,7 @@
       await gEffects(u, t, gfx(u, name), name, o);
       return;
     }
-    if (at.debt && !(at.debt2 && (u.gonce["a:" + name] || 0) > 1)) takeDebt(u, name);
+    if (at.debt && !(at.debt2 && (u.gonce["a:" + name] || 0) > 1)) takeDebt(u, name, true); // only relics with a devil in them ask for it
     if (at.kind === "rush") { await gRush(u, t, at, name); return; }
     if (at.kind === "gambit") {
       T()[at.pressSlot ? "pressed" : "struck"] = true; T().acts--; var tz0 = t.pos;
@@ -11916,11 +11917,22 @@
   // Debt (beyond-combat.md, Debt and contracts). A hero's Debt is a number that stays with them
   // between fights; at their limit every roll takes a curse. A foe's is kept by who it's owed to.
   function debtOf(k) { return (UI.setup.debt && UI.setup.debt[k]) || 0; }
+  // how much of it is owed to a devil for power: that part carries the Devil's Kiss
+  function kissOf(k) { return Math.min(debtOf(k), (UI.setup.kiss && UI.setup.kiss[k]) || 0); }
+  function kissSays(n) { return n ? " (" + n + " to a devil)" : ""; }
+  // the story cleared one: a devil's, or anybody else's
+  function payDebt(k, devil) {
+    var n = debtOf(k), q = kissOf(k);
+    if (devil ? !q : n <= q) return;
+    UI.setup.debt[k] = n - 1; CAMP.paid(k, devil);
+    if (devil) UI.setup.kiss[k] = q - 1;
+    else if (n - 1 <= q) { clearScar(k, "debt"); CAMP.healed(k, "debt"); }
+  }
   function debtBase(h) { return 3 + (h.T || 1); }
   function debtLimit(u) { var h = HEROES[u.key]; return (h ? debtBase(h) : 3 + u.T) + (gtag(u, "credit") ? 2 : 0); }
   function inDebt(u) { return u.side === "pc" && !u.lieut && (u.debt || 0) > 0 && u.debt >= debtLimit(u); }
-  function takeDebt(u, why) {
-    var was = inDebt(u); u.debt = (u.debt || 0) + 1;
+  function takeDebt(u, why, devil) {
+    var was = inDebt(u); u.debt = (u.debt || 0) + 1; if (devil) u.kiss = (u.kiss || 0) + 1;
     log("pc", nm(u) + " takes on 1 Debt (" + esc(why) + "): " + u.debt + " of " + debtLimit(u) + "." + (inDebt(u) && !was ? " <b>That's too much</b>: every roll takes a curse until some is paid." : ""));
   }
   function owe(f, u, why) { f.owes = f.owes || {}; f.owes[u.id] = (f.owes[u.id] || 0) + 1; log("pc", nm(f) + " owes " + nm(u) + " " + f.owes[u.id] + " Debt" + (why ? " (" + esc(why) + ")" : "") + "."); }
@@ -18294,7 +18306,7 @@
           "This turn: two actions, a free move, one Press and one Strike (or gambit). The interrupt is for other people's turns.")) +
       clanRow(u) +
       (bowForm(u) ? '<div class="kp-r" title="' + esc(HOLD_TEXT[u.drawN || 0]) + '"><b>Hold</b>' + pips(u.drawN || 0, holdMax(u), "kp-pipa") + " " + (u.drawN || 0) + (theJudged(u).length ? " · for " + theJudged(u).map(function (f) { return esc(f.name); }).join(" and ") : " · no one judged") + "</div>" : "") +
-      (u.debt ? '<div class="kp-r" title="Debt: power borrowed against the future. At the limit every roll takes a curse. It stays between fights; pay it off on the setup screen."><b>Debt</b>' + u.debt + " of " + debtLimit(u) + (inDebt(u) ? ' <span class="kp-bad">too much: a curse on every roll</span>' : "") + "</div>" : "") +
+      (u.debt ? '<div class="kp-r" title="Debt: what you owe. At the limit every roll takes a curse. What you owe a devil for power carries the Devil\'s Kiss: unpaid at the end of the story, it becomes a growth. Debt stays between fights; pay it off on the setup screen."><b>Debt</b>' + u.debt + " of " + debtLimit(u) + kissSays(u.kiss) + (inDebt(u) ? ' <span class="kp-bad">too much: a curse on every roll</span>' : "") + "</div>" : "") +
       (once.length ? '<div class="kp-r"><b>Specials</b>' + once.map(function (o) { return '<span class="kp-slot' + (o[1] === "ready" ? " kp-ok" : "") + '">' + esc(o[0]) + ": " + o[1] + "</span>"; }).join("") + "</div>" : "") +
       chipsHtml(u, hurtChip) +
       "</div>";
@@ -18688,7 +18700,8 @@
       return '<div class="kp-hero"><div><b>' + esc(h.name) + "</b>, " + esc(h.title) + (h.base ? ' <span class="kp-pill">Tier ' + ROMAN[h.T] + "</span>" : "") + (h.custom ? ' <span class="kp-pill">Tier ' + ROMAN[h.T] + '</span> <button type="button" class="kp-btn kp-sm kp-forget" data-forget="' + esc(k) + '" title="Remove from this list (the creator keeps the build)">Remove</button>' : "") + (wd && !CAMP.arena.picking() ? ' <span class="kp-wound">' + (wd >= 4 ? "4 Wounds: out of the story" : wd + " Wound" + (wd > 1 ? "s" : "") + ", max HP " + (h.HP - wd * Math.floor(h.HP / 4)) + "/" + h.HP) + "</span>" : "") +
         (sc && !CAMP.arena.picking() ? ' <span class="kp-pill" title="A Scar is once a session: this hero can\'t take another until a new one">Scar used</span>' : "") +
         (haloCarried(k) > h.halo ? ' <span class="kp-pill kp-halocarry" title="Halo cools by 2 after a fight; a long rest puts it out">✦ Halo ' + haloCarried(k) + " still lit</span>" : "") +
-        (debtOf(k) ? ' <span class="kp-pill" title="Debt stays between fights. At the limit every roll takes a curse.">Debt ' + debtOf(k) + " of " + (debtBase(h) + (h.abil.indexOf("Good Credit") >= 0 ? 2 : 0)) + '</span> <button type="button" class="kp-btn kp-sm" data-paydebt="' + esc(k) + '" title="A service, a treasure, a Conviction betrayed or a Scar pays off 1 Debt">Pay 1</button>' : "") +
+        (debtOf(k) ? ' <span class="kp-pill" title="Debt stays between fights. At the limit every roll takes a curse.">Debt ' + debtOf(k) + " of " + (debtBase(h) + (h.abil.indexOf("Good Credit") >= 0 ? 2 : 0)) + kissSays(kissOf(k)) + "</span>" + (debtOf(k) > kissOf(k) ? ' <button type="button" class="kp-btn kp-sm" data-paydebt="' + esc(k) + '" title="A service, a treasure, a Conviction betrayed or a Scar pays off 1 Debt">Pay 1</button>' : "") +
+          (kissOf(k) ? ' <button type="button" class="kp-btn kp-sm" data-paydebt="' + esc(k) + '" data-devil="1" title="A treasure, a Conviction betrayed, a Scar or mending its mask pays off 1 Debt for the Black Flame. A service won\'t">Pay a devil</button>' : "") : "") +
         '<p class="kp-hint">' + esc(h.disc) + " · " + esc(h.path) + " Path · " + esc(BAG.gearSays(BAG.ready(h))) + "</p>" + (v !== "off" ? "<p>" + BAG.pill(k) + "</p>" : "") + (CAMP.arena.picking() ? "" : scarsHtml(k)) + (h.buys ? '<p class="kp-hint">Since Tier I: ' + esc(h.buys) + "</p>" : "") + convRow(k) + "</div>" +
         '<div class="kp-seg">' + [["off", "Out"], ["me", NET.host && v === "me" && NET.seat(k) !== NET.me ? NET.name(NET.seat(k)) : "You"], ["ai", "AI"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + (v === o[0] ? " kp-on" : "") + '" data-party="' + k + '" data-v="' + o[0] + '">' + esc(o[1]) + "</button>"; }).join("") + "</div></div>";
     };
@@ -20590,7 +20603,7 @@
     var out = '<div class="kp-sc kp-sc-' + u.side + '">';
     out += pc ? heroTop(u, sub, cells, frac, col) : foeTop(u, ref, sub, cells, frac, col);
     if (alt(u)) out += '<div class="kp-scres">In the air, <b>' + esc(altName(u)) + "</b>: that counts as range from the ground</div>";
-    var res = (!pc && buildsHalo(u) && !dark ? " · ✦ Halo " + u.halo : "") + (!pc && u.will && !dark ? " · ◆ Will " + willText(u) : "") + (u.wounds ? " · " + u.wounds + " Wound" + (u.wounds > 1 ? "s" : "") : "") + (u.debt ? " · Debt " + u.debt + " of " + debtLimit(u) + (inDebt(u) ? " (too much)" : "") : "");
+    var res = (!pc && buildsHalo(u) && !dark ? " · ✦ Halo " + u.halo : "") + (!pc && u.will && !dark ? " · ◆ Will " + willText(u) : "") + (u.wounds ? " · " + u.wounds + " Wound" + (u.wounds > 1 ? "s" : "") : "") + (u.debt ? " · Debt " + u.debt + " of " + debtLimit(u) + kissSays(u.kiss) + (inDebt(u) ? " (too much)" : "") : "");
     if (res) out += '<div class="kp-scres">' + res.slice(3) + "</div>";
     if (!pc) {
       var ow = Object.keys(u.owes || {}).filter(function (k) { return u.owes[k] > 0; }).map(function (k) { return u.owes[k] + " Debt to " + (byId(k) ? byId(k).name : "someone else's creditor"); });
@@ -21057,7 +21070,7 @@
     if (ds.tierset !== undefined) { UI.setup.tier = +ds.tierset; saveSetup(); render(); return; }
     if (ds.qstier) { UI.setup.qsTier = +ds.qstier; saveSetup(); render(); return; }
     if (ds.clearscar) { clearScar(ds.clearscar, ds.id); CAMP.healed(ds.clearscar, ds.id); saveSetup(); render(); return; }
-    if (ds.paydebt) { UI.setup.debt[ds.paydebt] = Math.max(0, debtOf(ds.paydebt) - 1); CAMP.paid(ds.paydebt); if (!debtOf(ds.paydebt)) { clearScar(ds.paydebt, "debt"); CAMP.healed(ds.paydebt, "debt"); } saveSetup(); render(); return; }
+    if (ds.paydebt) { payDebt(ds.paydebt, !!ds.devil); saveSetup(); render(); return; }
     if (ds.tidy) {
       if (ds.tidy === "open") tidyOpen(); else if (ds.tidy === "go") tidyGo(); else if (ds.tidy === "back") tidyBack(); else UI.tidy = null;
       saveSetup(); render(); return;
@@ -21211,7 +21224,7 @@
   registerRoster();
 
   // campaigns: the builder, and the one being played
-  CAMP = window.KSBDCampaigns({ esc: esc, vatra: vatraNow, SOLO: SOLO, look: LOOKS.worn, assets: LOOKS.base, restUp: restUp, scarsOf: carriedScars, clearScar: clearScar, clearScars: clearScars, scarsHtml: scarsHtml, scarInfo: scarInfo, debtMax: function (k) { var h = HEROES[k]; return debtBase(h) + (h.abil.indexOf("Good Credit") >= 0 ? 2 : 0); }, crest: GAME.crestOf ? function (k) { return GAME.icon(GAME.crestOf(HEROES[k], k), "kg-crest"); } : null, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, creator: CREATOR, BAG: BAG, HEROES: HEROES, BASE: BASE, isCustom: isCustom, roster: roster, registerOne: registerOne, FOES: FOES, ENCOUNTERS: ENCOUNTERS, ROMAN: ROMAN, FIGHTS: FIGHTS, MAPS: MAPS, NET: NET, tab: GAME.tab, tabNow: GAME.tabNow,
+  CAMP = window.KSBDCampaigns({ esc: esc, vatra: vatraNow, SOLO: SOLO, look: LOOKS.worn, assets: LOOKS.base, restUp: restUp, scarsOf: carriedScars, clearScar: clearScar, clearScars: clearScars, scarsHtml: scarsHtml, scarInfo: scarInfo, kissOf: kissOf, kissSays: kissSays, debtMax: function (k) { var h = HEROES[k]; return debtBase(h) + (h.abil.indexOf("Good Credit") >= 0 ? 2 : 0); }, crest: GAME.crestOf ? function (k) { return GAME.icon(GAME.crestOf(HEROES[k], k), "kg-crest"); } : null, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, creator: CREATOR, BAG: BAG, HEROES: HEROES, BASE: BASE, isCustom: isCustom, roster: roster, registerOne: registerOne, FOES: FOES, ENCOUNTERS: ENCOUNTERS, ROMAN: ROMAN, FIGHTS: FIGHTS, MAPS: MAPS, NET: NET, tab: GAME.tab, tabNow: GAME.tabNow,
     findEnc: findEnc, saved: savedFight, dropFight: dropFight, endFight: function () { if (G) { G.token = {}; G.waiting = null; } }, saveSetup: saveSetup, render: render, log: log, state: function () { return G; } });
   // the grandest of the arena's floors, as a fight of its own
   (function (e) { gatherField(e); buildMap(e); ENCOUNTERS.push(e); })({ id: "champion", name: "The Champion's Floor", level: "Standard", text: "A bout on the arena's grandest floor, round the block where its champions are made.",
@@ -21241,7 +21254,7 @@
       stacksOn: stacksOn, airPalms: airPalms, droveBy: droveBy, // Where Styles Meet
       bonusNow: bonusNow, clubWith: clubWith, foeRushIn: foeRushIn, // Demon Flips the Cart
       gmatch: gmatch, shameOn: shameOn, clashAdd: clashAdd, foeMayClash: foeMayClash, sorceryBy: sorceryBy, pastClash: pastClash, onSorcery: onSorcery, reactionOptions: reactionOptions, reactions: reactions, abNamed: abNamed, bleedNow: bleedNow, clashForBid: clashForBid, secondOne: secondOne, useInt: useInt, seesNear: seesNear, askModal: askModal, duelDue: duelDue, duelStart: duelStart, challenged: challenged, render: render, gPush: gPush, gEstDmg: gEstDmg, clearStatus: clearStatus, canAnswer: canAnswer, wagerRange: wagerRange, setFire: setFire, fuelWhy: fuelWhy, clanTurn: clanTurn, headsAct: headsAct, headMove: headMove, seesComing: seesComing, rescueCost: rescueCost, justHead: justHead, gcond: gcond, airPalms: airPalms, wagerChoices: wagerChoices, gIntCost: gIntCost, judge: judge, drawBow: drawBow, holdOn: holdOn, syncHatred: syncHatred, gIntSpend: gIntSpend, gctx: gctx, aiForm: aiForm, aiArcher: aiArcher, restUp: restUp, wounds: function () { return UI.setup.wounds || {}; }, clarityOf: clarityOf, canMove: canMove, openEye: openEye, given: given, conviction: conviction, contemptOf: contemptOf, aiPride: aiPride, preySeen: preySeen, takeable: takeable, breathIn: breathIn, aiTake: aiTake, takeTurn: takeTurn, burnFuel: burnFuel, aiFurnace: aiFurnace, depthOf: depthOf, burdenOf: burdenOf, armWhy: armWhy, aimLost: aimLost, hitChance: hitChance, isSorcery: isSorcery, lendSkin: lendSkin, foeAreaHit: foeAreaHit, aiGem: aiGem, soulEnd: soulEnd, gpushImmune: gpushImmune, isStill: isStill, turnWith: turnWith, turnStake: turnStake, circleWaits: circleWaits, changeForm: changeForm, heroNow: heroNow, elementsOf: elementsOf, breakSeal: breakSeal, gunEmpty: gunEmpty, loadGun: loadGun, giveVertigo: giveVertigo, spinSettle: spinSettle, withdrawCost: withdrawCost, mountHurt: mountHurt, mountKind: mountKind, gflag: gflag, slowU: slowU, restUp: restUp, gmTool: gmTool, aiFlame: aiFlame, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, previewArea: previewArea, undo: undo, canUndo: canUndo, rng: RNG,
-      talentNow: talentNow, rulesNow: rulesNow, aiDo: aiDo, beginTurn: beginTurn, breakFocus: breakFocus, focusBack: focusBack, gIntUsable: gIntUsable, gIntHit: gIntHit, disarm: disarm, spendWill: spendWill, usedColour: usedColour, plainWords: plainWords, breathOf: breathOf, aiFree: aiFree, dist: dist, bandName: bandName, farAim: farAim, alt: alt, flies: flies, liftInfo: liftInfo, lift: lift, fall: fall, fallCheck: fallCheck, aiLevel: aiLevel, toward: toward, hazHurt: hazHurt, blackFlame: blackFlame, goesFirst: goesFirst, takeTurn: takeTurn, gBefore: gBefore, askModal: askModal, checkOver: checkOver, gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, foeSignature: foeSignature, runGame: runGame, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, restUp: restUp, freeMove: freeMove, stepUnit: stepUnit, gmChoices: gmChoices, nextFoe: nextFoe, startTurn: startTurn, endTurn: endTurn, bladeThirst: bladeThirst, beastChange: beastChange, savage: savage, claws: claws, given: given, swung: swung, heal: heal, beastVigor: beastVigor, formsOf: formsOf, lastMoon: lastMoon, aiHeroTurn: aiHeroTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, feat: feat, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, gainHalo: gainHalo, payer: payer, purse: purse, lieutCan: lieutCan, answer: answer, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, setup: UI.setup, exec: exec, gmTool: gmTool, saveSetup: saveSetup }
+      talentNow: talentNow, rulesNow: rulesNow, aiDo: aiDo, beginTurn: beginTurn, breakFocus: breakFocus, focusBack: focusBack, gIntUsable: gIntUsable, gIntHit: gIntHit, disarm: disarm, spendWill: spendWill, usedColour: usedColour, plainWords: plainWords, breathOf: breathOf, aiFree: aiFree, dist: dist, bandName: bandName, farAim: farAim, alt: alt, flies: flies, liftInfo: liftInfo, lift: lift, fall: fall, fallCheck: fallCheck, aiLevel: aiLevel, toward: toward, hazHurt: hazHurt, blackFlame: blackFlame, goesFirst: goesFirst, takeTurn: takeTurn, gBefore: gBefore, askModal: askModal, checkOver: checkOver, gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, foeSignature: foeSignature, runGame: runGame, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, restUp: restUp, freeMove: freeMove, stepUnit: stepUnit, gmChoices: gmChoices, nextFoe: nextFoe, startTurn: startTurn, endTurn: endTurn, bladeThirst: bladeThirst, beastChange: beastChange, savage: savage, claws: claws, given: given, swung: swung, heal: heal, beastVigor: beastVigor, formsOf: formsOf, lastMoon: lastMoon, aiHeroTurn: aiHeroTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, feat: feat, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, gainHalo: gainHalo, payer: payer, purse: purse, lieutCan: lieutCan, answer: answer, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, payDebt: payDebt, kissOf: kissOf, setup: UI.setup, exec: exec, gmTool: gmTool, saveSetup: saveSetup }
   };
 
   if (GAME.init) GAME.init({ esc: esc, toolsFor: toolsFor, UI: UI, root: root, APP_HOME: APP_HOME, HEROES: HEROES, FOES: FOES, ENCOUNTERS: ENCOUNTERS, MAPS: MAPS, CAMP: CAMP, NET: NET, TUT: TUT,

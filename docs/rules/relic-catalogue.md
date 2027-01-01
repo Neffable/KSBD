@@ -149,7 +149,7 @@ A sliver of devil-bone the length of a finger. No search ever finds it, and it i
 | I | **Thirsty Point** | Passive | — | Once a fight, a Strike with it that hits also leaves the target Poisoned. |
 | II | **Into the Shade** | Active · Action | Never Found | Once a fight, become Concealed and move one band, ignoring Withdraw. |
 | II | **Between the Ribs** | Passive | Thirsty Point | Your Strikes with it ignore 1 Armor against Poisoned foes. |
-| III | **Debt in the Blood** | Gambit (3 Flame) | Between the Ribs | Take 1 Debt: the target is Poisoned and Vulnerable. Resonant: no Debt. |
+| III | **Debt in the Blood** | Gambit (3 Flame) | Between the Ribs | Take 1 Debt to the devil whose bone it is: the target is Poisoned and Vulnerable. Resonant: no Debt. |
 
 ## Breath Path
 

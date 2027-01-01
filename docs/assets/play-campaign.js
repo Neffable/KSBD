@@ -63,7 +63,7 @@ window.KSBDCampaigns = function (api) {
   };
   var KINDS = { story: "Story", check: "Skill check", fight: "Fight", rest: "Rest", chapter: "Chapter", grow: "Level up", dungeon: "Dungeon" };
   var GW = 5, GH = 6, MAXROOMS = 24, MAXLOOT = 4;
-  var CARRIED = ["wounds", "halo", "scars", "scarred", "seen", "debt", "packs", "oath", "mounts", "soul", "hp"], STATE = ["party", "mode", "lieut", "xp", "gave"].concat(CARRIED), FIELDS = STATE.concat(["enc", "lastEnc", "map", "tier", "fb"]);
+  var CARRIED = ["wounds", "halo", "scars", "scarred", "seen", "debt", "kiss", "packs", "oath", "mounts", "soul", "hp"], STATE = ["party", "mode", "lieut", "xp", "gave"].concat(CARRIED), FIELDS = STATE.concat(["enc", "lastEnc", "map", "tier", "fb"]);
   var ED = null, del = null, said = "", note = "";
   UI.kept = UI.kept || {};
   var ARENA = window.KSBDArena(Object.assign({ dropCamp: function (id) { drop(RUNS, id); } }, api), { run: run, scene: scene, leave: leave, enter: enter, seat: seat, arrive: arrive, runOf: runOf });
@@ -406,7 +406,7 @@ window.KSBDCampaigns = function (api) {
   // a Debt paid off stays paid if the fight is played again
   // a Scar that cleared stays clear if the last fight is played again
   function healed(k, id) { var r = run(), l = r && r.snap && r.snap.scarred, o = l && Array.isArray(l[k]) ? l[k].filter(function (e) { return e.id !== id; }) : null; if (!o || o.length === l[k].length) return; if (o.length) l[k] = o; else delete l[k]; if (id === "debt") paid(k); }
-  function paid(k) { var r = run(), d = r && r.snap && r.snap.debt; if (d && d[k]) d[k]--; }
+  function paid(k, devil) { var r = run(), s = r && r.snap, d = s && s.debt, n = d && d[k] || 0, q = Math.min(n, s && s.kiss && s.kiss[k] || 0); if (devil ? !q : n <= q) return; d[k]--; if (devil) s.kiss[k] = q - 1; }
   // for the recap: how a roll or a fight went
   function tellRoll(s, q) { GM.told("act", (HEROES[q.who] ? HEROES[q.who].name : "The party") + " tried to use " + s.act + ". " + endWords(q) + "."); }
   function tellFight(s, how) {
@@ -598,7 +598,7 @@ window.KSBDCampaigns = function (api) {
       '<div class="kp-row">' + team().map(function (k) { return btn('data-camp="who" data-id="' + esc(k) + '" aria-pressed="' + (k === q.who) + '"', esc(HEROES[k].name) + (dotsOf(k) ? " <small>" + c.pool(k) + " dice</small>" : ""), k === q.who ? "kp-on" : ""); }).join("") + "</div>" +
       '<div class="kp-row"><span>Dice</span>' + btn('data-camp="less" aria-label="One die fewer"' + (c.n > 1 ? "" : " disabled"), "−") + '<b class="kpc-n" role="status">' + c.n + "</b>" + btn('data-camp="more" aria-label="One die more"' + (q.plus < 9 ? "" : " disabled"), "+") +
       '<span class="kp-hint">' + (c.d ? s.act + " " + c.act + " + " + c.attr + " " + (c.d.b[c.attr] || 0) + (q.plus ? (q.plus > 0 ? " + " : " − ") + Math.abs(q.plus) : "") : name ? "Set " + name + "'s dice: " + s.act + " + " + c.attr + ". Opening them in the character creator fills this in next time." : "Pick a hero in the party first.") + "</span></div>" +
-      '<p class="kp-hint">Add a die for help from an ally, a push (1 damage a Tier, or 1 Debt), a fitting Merit' + (fits.length ? ", or their specialty (" + esc(fits.map(function (x) { return x.slice(s.act.length + 1).trim(); }).join(", ")) + ")" : " or a specialty") + ". The highest die decides: 6 is a success, 5 a success with a cost, 1 to 4 goes wrong." + (c.d && !c.act ? " " + name + " is untrained in " + s.act + ", so a 6 counts as a 5." : "") + "</p>" +
+      '<p class="kp-hint">Add a die for help from an ally, a push (1 damage a Tier, or 1 Debt to somebody who helps), a fitting Merit' + (fits.length ? ", or their specialty (" + esc(fits.map(function (x) { return x.slice(s.act.length + 1).trim(); }).join(", ")) + ")" : " or a specialty") + ". The highest die decides: 6 is a success, 5 a success with a cost, 1 to 4 goes wrong." + (c.d && !c.act ? " " + name + " is untrained in " + s.act + ", so a 6 counts as a 5." : "") + "</p>" +
       '<div class="kp-row"><span>Rolled it at the table?</span>' + Object.keys(ENDS).map(function (k) { return btn('data-camp="table" data-id="' + k + '"', ENDS[k]); }).join("") + "</div>";
   }
   // The rooms uncovered so far, as friends are sent them: [{ x, y, id, name, st, go, e, s, mark }]
