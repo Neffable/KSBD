@@ -827,7 +827,7 @@ Three metal studs, driven through your own skull. After that nothing can cut you
 | --- | --- | --- | --- | --- |
 | I | **Unbreakable Head** | Passive | Form | In any stance, a crit from a Strike you can see coming lands on your brow and deals no damage. |
 | I | **Take It on the Brow** | Interrupt (2 Flame) | Form | Once a round, when a Strike you can see coming hits you, block it with your head: take half damage. |
-| I | **Impervious** | Passive | Form | The skin of your head and neck can't be cut, burned or choked, and blades slide off your open eyes: you can't be Blinded or Dazed. |
+| I | **Impervious** | Passive | Form | The skin of your head and neck can't be cut, burned or choked: you can't be Dazed. |
 | II | **Brow Takes the Answer** | Passive | Unbreakable Head or Take It on the Brow | When a foe wins a clash against your Strike, its counter-Strike meets your head and deals no damage. |
 | II | **Callused Scalp** | Passive | Take It on the Brow or Impervious | When your head stops all or part of a Strike from Close, the attacker takes half your Tier in damage (round up). |
 | II | **Go On, Hit It** | Active · Action | Impervious | Point at your head. Until your next turn, foes at Close to you take a curse on attacks against anyone but you. |
@@ -843,7 +843,7 @@ Three metal studs, driven through your own skull. After that nothing can cut you
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Read the Heart** | Passive | Form | At the start of each scene, pick a creature you can see and learn what it wants most. In a fight, that includes who it means to attack first. |
-| I | **Open Eyes** | Passive | Form | You can't be surprised, and you act normally in the first round of an ambush. |
+| I | **Open Eyes** | Passive | Form | Blades slide off your open eyes: you can't be Blinded. |
 | I | **Keep Talking** | Passive | Form | While you're just a head, you can shout at the end of the round instead. Advice gives an ally within Short +1 boon on its next attack, and an insult gives a foe within Short a curse on its next one. |
 | II | **Meridian Block** | Passive | Impervious or Read the Heart | Your meridians are closed to everyone but you. You can't be Sealed, Stunned or Pacified. |
 | II | **Ring the Skull** | Active · Action | Read the Heart or Open Eyes or Keep Talking | Once a fight, slap your studded skull like a bell: every foe at Short or closer takes a curse on its next attack. |
