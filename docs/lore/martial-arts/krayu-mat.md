@@ -1,8 +1,8 @@
 ---
-title: Krayu Mat and Aguray Mat
+title: Krayu Mat
 ---
 
-# Krayu Mat and Aguray Mat
+# Krayu Mat
 
 The angels' own arts.
 

@@ -3359,7 +3359,7 @@ SHAPES = {
     "The Shadow Arts": (_web, (WEB_WIDE, WEB_TALL), True),
     "Five Elements Internal Technique": (_elements, (CIRCLE_NODES,), False),
     "Ki Rata": (_point, (POINT_NODES,), False),
-    "Krayu Mat and Aguray Mat": (_angel, (ANGEL_NODES,), False),
+    "Krayu Mat": (_angel, (ANGEL_NODES,), False),
     "Howl of the Cursed": (_moon, (MOON_NODES,), False),
     "Sword Law": (_swings, (SWING_NODES,), False),
     "Sword Souls": (_rain, (RAIN_NODES,), False),
@@ -3383,7 +3383,7 @@ SHAPES = {
 
 # A small label beside what it improves, for an upgrade that has no place of its own in the picture:
 # (tree, node): ((dx, dy) on the wide picture, (dx, dy) on the tall one) from where it would go by itself
-PILL_NUDGE = {("Krayu Mat and Aguray Mat", "Nothing Left but Fire"): ((-118, 14), (-50, 9))}
+PILL_NUDGE = {("Krayu Mat", "Nothing Left but Fire"): ((-118, 14), (-50, 9))}
 
 
 def _pills(L, t, extra):
