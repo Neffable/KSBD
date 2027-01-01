@@ -1759,43 +1759,55 @@ def _flake(t, tall, host):
 
 # ------------------------------------------------------------ Demon Flips the Cart: a fire that climbs to the cart it throws
 
-# [across and down on a picture 900 wide and 2010 high, its name in lines]
-FIRE = {"One Finger": (98, 1520, "One|Finger"), "By the Belt": (274, 1572, "By the|Belt"), "Eat Like Three": (450, 1596, "Eat Like|Three"),
-        "Steaming Body": (626, 1572, "Steaming|Body"), "Burning Sweat": (802, 1520, "Burning|Sweat"),
-        "Hurl a Man": (120, 1210, "Hurl|a Man"), "Ox in the Arms": (304, 1262, "Ox in|the Arms"), "Clog the Bridge": (484, 1276, "Clog the|Bridge"),
-        "Hot to Touch": (648, 1232, "Hot to|Touch"), "Empty Belly": (808, 1165, "Empty|Belly"),
-        "House-Sized Boulder": (96, 890, "House-Sized|Boulder"), "Man Into Men": (276, 950, "Man Into|Men"), "Dead Men and Horses": (458, 966, "Dead Men|and Horses"),
-        "Steam Cloud": (632, 926, "Steam|Cloud"), "Fire in the Belly": (806, 846, "Fire in|the Belly"),
-        "Throw the Ship": (188, 622, "Throw|the Ship"), "Shoulder It": (516, 640, "Shoulder|It"), "Last Meal": (792, 520, "Last|Meal")}
+# [across and down on a picture 900 wide and 2010 high, its name in lines, and on a phone if that's different]. Each Tier is
+# two courses, and runs left to right in the order that keeps the tongues from crossing
+FIRE = {"One Finger": (78, 1580, "One|Finger"), "By the Belt": (184, 1450, "By the|Belt"), "Eat Like Three": (291, 1580, "Eat Like|Three"), "Mouth Full": (397, 1450, "Mouth|Full"),
+        "Load Bearer": (503, 1580, "Load|Bearer"), "Steaming Body": (609, 1450, "Steaming|Body"), "Burning Blood": (716, 1580, "Burning|Blood"), "Burning Sweat": (822, 1450, "Burning|Sweat"),
+        "Clear Across the Square": (78, 1215, "Clear|Across the|Square"), "Flip the Cart": (161, 1085, "Flip|the Cart"), "Hurl a Man": (243, 1215, "Hurl|a Man"), "Ox in the Arms": (326, 1085, "Ox in|the Arms"),
+        "Clog the Bridge": (409, 1215, "Clog the|Bridge"), "Throw It Back": (491, 1085, "Throw It|Back"), "Hot to Touch": (574, 1215, "Hot to|Touch"), "Bellows": (657, 1085, "Bellows"),
+        "Empty Belly": (739, 1215, "Empty|Belly"), "Skin and Bone": (822, 1085, "Skin|and Bone"),
+        "House-Sized Boulder": (78, 850, "House-|Sized|Boulder"), "Tear Down the House": (161, 720, "Tear|Down the|House"), "Straight Up": (243, 850, "Straight|Up"), "Man Into Men": (326, 720, "Man Into|Men"),
+        "Dead Men and Horses": (409, 850, "Dead Men|and|Horses"), "Steam Cloud": (491, 720, "Steam|Cloud"), "Burned Knuckles": (574, 850, "Burned|Knuckles"), "Crimson Flush": (657, 720, "Crimson|Flush"),
+        "Fire in the Belly": (739, 850, "Fire in|the Belly"), "Let It Out": (822, 720, "Let|It Out"),
+        "Throw the Ship": (190, 505, "Throw|the Ship"), "Shoulder It": (470, 505, "Shoulder|It"), "Last Meal": (760, 505, "Last|Meal")}
+FIRE_BENDS = {1: (1365, 1282), 2: (1000, 917), 3: (635, 570)}  # where the tongues lean across, between one Tier and the next
 FIRE_CART = {"Throw the Ship": (235, 372), "Shoulder It": (470, 360), "Last Meal": (736, 346)}  # where each keystone catches the cart
 
 
 def _fire(t, tall, host):
     w, h, kx, ky, k = (366, 908, .4067, .44, .42) if tall else (900, 2010, 1, 1, 1)
     u, cx, nodes, boxes, wedges, over, edges, dark = "flt" if tall else "flw", w / 2, _nodes(t), {}, {}, "", [], "#4a1003"
-    A, B, body, core = 82 * k, 70 * k, ("", "#ffc957", "#ffa93f", "#ff8a3b", "#fb6f50"), ("", "#fff0b0", "#ffdc84", "#ffc27a", "#ffb08a")
+    A, B, body, core = (29.5 if tall else 64), 58 * k, ("", "#ffc957", "#ffa93f", "#ff8a3b", "#fb6f50"), ("", "#fff0b0", "#ffdc84", "#ffc27a", "#ffb08a")
     at = {n: (v[0] * kx, v[1] * ky) for n, v in FIRE.items()}
 
     def say(x, y, s, z, fill="#fff0d6", weight=700, serif=False, halo="#2a0c05"):
         return _text(x, y, s, z, fill, anchor="middle", serif=serif, halo=halo, weight=weight)
 
-    def bulb(x, y, wag):  # one flame: round below, small licks at the shoulders. Its tips are the tongues it lights others with
-        # it starts and ends at the shoulders, so that .fire .wg.open in creator.css can leave them out of the outline
-        p = [(26, -72), (44, -64), (48, -66), (70 + wag, -82), (64, -40), (84, -22), (82, 6), (82, 52), (45, 74), (0, 74), (-45, 74), (-82, 52), (-82, 6),
-             (-84, -22), (-66, -46), (-66 + wag, -98), (-50, -72), (-44, -64), (-26, -72)]
-        q = [_d(x + a * k, y + b * k) for a, b in p]
-        return f"M{q[0]}" + "".join("C" + " ".join(q[i:i + 3]) for i in range(1, 19, 3)) + "Z"
+    def bulb(x, y, wag):  # one flame: round below, with one tall lick in the middle and a small one on each side
+        p = [(6 + wag, -122), (10, -98), (36, -86), (38, -58), (48, -62), (58, -70), (62 + wag, -88), (62, -50), (84, -24), (82, 6), (82, 52), (45, 74), (0, 74),
+             (-45, 74), (-82, 52), (-82, 6), (-84, -22), (-64, -44), (-64 + wag, -94), (-56, -74), (-48, -62), (-38, -58), (-38, -86), (-4, -94), (6 + wag, -122)]
+        q = [_d(x + a * A / 82, y + b * k * (.78 if b > 0 else .88)) for a, b in p]
+        return f"M{q[0]}" + "".join("C" + " ".join(q[i:i + 3]) for i in range(1, 25, 3)) + "Z"
+
+    def ribbon(a, b, w0, w1):  # a tongue from one flame to another: up through the gaps in its own course, across, and up again behind the next
+        (xa, ya), (xb, yb), T = at[a], at[b], nodes[a]["tier"]
+        ups, downs = (sorted(z, key=lambda n: at[n][0]) for z in ([n for n in need if a in need[n]], need[b]))
+        x0, x1 = xa + 15 * k * (ups.index(b) - (len(ups) - 1) / 2), xb + 15 * k * (downs.index(a) - (len(downs) - 1) / 2)
+        (hi, lo), y0, y1, P = (v * ky for v in FIRE_BENDS[T]), ya - 20 * k, yb + B, []
+        P = [(x0, y0 + (hi - y0) * q / 4) for q in range(5)] + [(x0 + (x1 - x0) * f * f * (3 - 2 * f), hi + (lo - hi) * f) for f in (q / 12 for q in range(1, 13))] + [(x1, lo + (y1 - lo) * q / 4) for q in range(1, 5)]
+        L, R, last = [], [], len(P) - 1
+        for i, (x, y) in enumerate(P):
+            (ax, ay), (bx, by) = P[max(0, i - 1)], P[min(last, i + 1)]
+            d, w = math.hypot(bx - ax, by - ay), (w0 + (w1 - w0) * i / last) * k / 2
+            L.append((x - (by - ay) / d * w, y + (bx - ax) / d * w))
+            R.append((x + (by - ay) / d * w, y - (bx - ax) / d * w))
+        return "M" + "L".join(_d(*q) for q in L + R[::-1]) + "Z"
 
     def tongue(x0, y0, x1, y1, foot, lick):  # a lick of flame, from a wide foot to a point that touches the next one
         foot, lick, dy = foot * k, lick * k, y0 - y1
         (ax, ay), (bx, by) = (x0 + (x1 - x0) * .05 - lick, y0 - dy * .45), (x1 + lick, y1 + dy * .42)
         return (f"M{_d(x0 - foot, y0)}C{_d(ax - foot * .75, ay)} {_d(bx - foot * .32, by)} {_d(x1, y1)}"
                 f"C{_d(bx + foot * .42, by + 8 * k)} {_d(ax + foot * .8, ay)} {_d(x0 + foot, y0)}Z")
-
-    def leaf(x0, y0, x1, y1, foot, lick):  # the bright heart of a tongue, thin at both ends
-        foot, lick, dy = foot * k, lick * k, y0 - y1
-        return (f"M{_d(x0, y0)}C{_d(x0 - lick - foot, y0 - dy * .4)} {_d(x1 + lick - foot * .4, y1 + dy * .42)} {_d(x1, y1)}"
-                f"C{_d(x1 + lick + foot * .5, y1 + dy * .45)} {_d(x0 - lick + foot, y0 - dy * .4)} {_d(x0, y0)}Z")
 
     def put(key, x, y, lines, z, d, fill, label="", room=999):
         long = max(sum(_WIDTHS.get(c, .9) for c in ln) for ln in lines)
@@ -1823,43 +1835,45 @@ def _fire(t, tall, host):
         art += _path("".join(f"M{_d(x, y)}L{_d(x + r * math.cos(i * math.pi / 4 + .2), y + r * math.sin(i * math.pi / 4 + .2))}" for i in range(8)), "#b87333", 7 * k) + _circle(x, y, 13 * k, "#ffd25c", f' stroke="#1a0c06" stroke-width="{_n(4 * k)}"')
     art += _path(f"M{_d(*tilt(756, 262))}L{_d(*tilt(892, 218))}M{_d(*tilt(756, 292))}L{_d(*tilt(892, 250))}", "#8a5426", 13 * k, more=' stroke-linecap="round"')
 
-    # ---- the tongues: up from the coals, from flame to flame, and on to the cart
-    need, flames = {}, []
+    # ---- the tongues: up from the coals, from flame to flame, and on to the cart. They run behind the flames
+    need, links = {}, {1: [], 2: [], 3: []}
     for n in t["nodes"]:
         name = n["name"]
         need[name] = [x["n"] for g in n["needs"] for x in g]
         if len(n["needs"]) != 1 or any(x["t"] for x in n["needs"][0]) or (need[name] == ["root"]) != (n["tier"] == 1) or any(x != "root" and nodes[x]["tier"] != n["tier"] - 1 for x in need[name]):
             raise ValueError(f"Demon Flips the Cart: {name} must be lit by the coals at Tier I, or by a flame one Tier below it (hooks/tree_shapes.py)")
-        for a in need[name]:
-            (x, y), T = at[name], n["tier"]
-            if a == "root":
-                x0 = 450 * kx + (x - 450 * kx) * .86
-                flames.append((a, name, False, 1, (x0, 1806 * ky, x, y + B, 46, 10 if x >= cx else -10)))
-            else:
-                (xa, ya), d = at[a], at[name][0] - at[a][0]
-                flames.append((a, name, False, T - 1, (xa + max(-27 * k, min(27 * k, d * .3)), ya - 40 * k, x - max(-32 * k, min(32 * k, d * .22)), y + B, 44, 14 if d >= 0 else -14)))
+    for name in need:
+        (x, y), T = at[name], nodes[name]["tier"]
+        if T == 1:
+            x0, lick = 450 * kx + (x - 450 * kx) * .86, 10 if x >= cx else -10
+            d = tongue(x0, 1800 * ky, x, y + B, 24, lick)
+            art += f'<path d="{d}" fill="#ffc957"/><path d="{tongue(x0, 1800 * ky, x, y + B + 14 * k, 11, lick)}" fill="#fff0b0"/>'
+            edges.append({"from": "root", "to": name, "dotted": False, "gold": False, "d": d})
+        else:
+            links[T - 1] += [(a, name) for a in need[name]]
+    for T, ls in links.items():
+        for a, b in ls:
+            if any(at[a][0] < at[c][0] and at[b][0] > at[d][0] for c, d in ls):
+                raise ValueError(f"Demon Flips the Cart: the tongue from {a} to {b} crosses another one (hooks/tree_shapes.py)")
+        ds = [(a, b, ribbon(a, b, 15, 6)) for a, b in ls]
+        art += "".join(f'<path d="{d}" fill="none" stroke="{dark}" stroke-width="{_n(7 * k)}" stroke-linejoin="round"/>' for _, _, d in ds)
+        art += "".join(f'<path d="{d}" fill="{body[T]}"/><path d="{ribbon(a, b, 6, 2)}" fill="{core[T]}"/>' for a, b, d in ds)
+        edges += [{"from": a, "to": b, "dotted": False, "gold": False, "d": d} for a, b, d in ds]  # all of it burns white once both ends are learned
     for name in (b["keystone"] for b in t["branches"]):
         (x, y), (x1, y1) = at[name], FIRE_CART[name]
-        flames.append((name, "cap", True, 4, (x, y - 40 * k, x1 * kx, y1 * ky, 46, -10 if name == "Last Meal" else 12)))
-    flames.sort(key=lambda f: f[4][1])  # lower flames in front
-    # a flame and its tongues are one shape: all the outlines first, then all the insides
+        d = tongue(x, y - 40 * k, x1 * kx, y1 * ky, 34, 0)
+        art += f'<path d="{d}" fill="{body[4]}" stroke="#ffd25c" stroke-width="{_n(7 * k)}"/>'
+        edges.append({"from": name, "to": "cap", "dotted": False, "gold": True, "d": d})
     burning = {n: bulb(*at[n], ((i * 7) % 3 - 1) * 6) for i, n in enumerate(sorted(FIRE, key=lambda n: FIRE[n][1]))}
-    for name in ["root", *burning]:
-        gold, ls = name != "root" and nodes[name].get("keystone"), [f for f in flames if f[0] == name]
-        ds = [tongue(*f[4]) for f in ls] + ([burning[name]] if name != "root" else [])
-        art += "".join(f'<path d="{d}" fill="none" stroke="{"#ffd25c" if gold else dark}" stroke-width="{_n(10 * k)}" stroke-linejoin="round"/>' for d in ds)
-        art += "".join(f'<path d="{d}" fill="{body[ls[0][3]]}"/>' for d in ds)
-        for a, b, gold, T, (x0, y0, x1, y1, foot, lick) in ls:
-            over += f'<path d="{leaf(x0, y0 - 20 * k, x1, y1 + 26 * k, foot * .36, lick)}" fill="{core[T]}" opacity=".8"/>'
-            edges.append({"from": a, "to": b, "dotted": False, "gold": gold, "d": tongue(x0, y0, x1, y1, foot, lick)})  # all of it burns white once both ends are learned
+    art += "".join(f'<path d="{d}" fill="none" stroke="{"#ffd25c" if nodes[n].get("keystone") else dark}" stroke-width="{_n((11 if nodes[n].get("keystone") else 7) * k)}" stroke-linejoin="round"/>' for n, d in burning.items())
 
     # ---- the flames
-    size = 9.7 if tall else 22
+    size = 9.7 if tall else 20
     for name in burning:
         (x, y), T, gold, broken = at[name], nodes[name]["tier"], nodes[name].get("keystone"), FIRE[name][2]
         lines = broken.split("|")
-        put(name, x, y + (4 if tall else 9), lines, size, burning[name], body[T], "Keystone" if gold else "", 2 * A - (7 if tall else 20))
-        over += say(x, y - (12.5 if tall else 36), ROMAN[T], 7 if tall else 15, "#5c1503", 800, halo="")
+        put(name, x, y + (3.5 if tall else 8), lines, size, burning[name], body[T], "Keystone" if gold else "", 2 * A - (5 if tall else 12))
+        over += say(x, y - (15.5 if tall else 36), ROMAN[T], 6.4 if tall else 14, "#5c1503", 800, halo="")
     d = "M" + "L".join(_d(*tilt(*p)) for p in ((108, 208), (792, 208), (764, 344), (136, 344))) + "Z"
     y = 268 * ky if not tall else 118
     put("cap", cx, y + (4 if tall else 10), [nodes["cap"]["name"]], 16.5 if tall else 37, d, "#dda257", "Capstone")

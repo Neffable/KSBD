@@ -626,18 +626,27 @@ SAID = {
     # ---- Demon Flips the Cart
     "Thrown objects reach Medium": [P("reach", n=2, on="strike")],
     "While the fire is lit, a foe at Close that misses you takes half your Tier in damage (rounded up)": [P("trig", on="missed", what="hurtSrc", n="hT", **iff("close", "lit"))],
-    "While Burning Sweat is in your loadout and the fire is lit, you can't be Weakened or Poisoned": [P("immune", st=["Weakened", "Poisoned"], **iff("lit"))],
+    "While the fire is lit, you can't be Weakened or Poisoned": [P("immune", st=["Weakened", "Poisoned"], **iff("lit"))],
     "When the fire eats you, every foe at Close takes damage equal to your Tier": NOTE,  # burnFuel
     # The furnace: "fireEdge" is the fire's damage. Lighting it, Fuel, meals, what the fire takes, the strength it
     # carries into other Forms are in play.js: setFire, burnFuel, carriedFire.
     "you can light the fire in your flesh, and put it out (below)": [tag("furnace"), trig("fightStart", "ask", ask="fed")],
     "While it's lit, your Unarmed Strikes and thrown objects get +3 damage": [P("edge", n="fireEdge", on="strike", tag=["Unarmed", "Thrown"], **iff("lit"))],
-    "While you're burning empty, your Unarmed Strikes and thrown objects deal +2 damage, and the fire takes 2 HP less from you":
+    "While you're burning empty, your Unarmed Strikes and thrown objects deal +3 damage":
         [tag("emptyBelly"), P("dmg", n="emptyBelly", on="strike", tag=["Unarmed", "Thrown"], **iff("noFuel"))],
-    "Empty Belly's extra damage is your Tier, not 2": NOTE,  # gv("emptyBelly") in play.js
+    "Empty Belly's extra damage is 5, not 3": NOTE,  # gv("emptyBelly") in play.js
+    "While you're burning empty, the fire takes half as much HP from you": NOTE,  # fireBite
+    "Once on each of your turns, while the fire is lit, burn 1 Fuel: your next Strike this turn deals your Tier in extra damage": [me("bellows", "T")],
+    "Flip over whatever a foe at Short or closer is standing on, in or behind": [A(kind="gambit", reach=1)],
+    "It's Prone, and its cover is destroyed": [A(st=["Prone"], breakFeat="cover")],
+    "When a Strike from Short or further misses you, catch the arrow, bullet or whatever was thrown, and hurl it back":
+        [dict(x="int", on="missed", who="self", k="strike", tag="ranged", do=[dict(e="hurlBack")], **iff("solid"))],
+    "The attacker takes damage equal to your damage bonus, minus Armor": NOTE,  # "hurlBack" above
+    "Once a round, when a foe hits you or an ally at Close, take the hit yourself": [dict(x="int", on="hit", who="any", r=0, once="round", do=[dict(e="redirect"), dict(e="throwSrc")])],
+    "If that foe is at Close, you throw it one band": NOTE,  # "throwSrc" above
     "While the fire is lit, steam hides you: attacks against you from Short or further take a curse": [P("curseIn", n=1, **iff("lit", "!aClose"))],
     "While the fire is lit, whatever you throw at a foe beyond Close hits as a Burst": [tag("boulder", **iff("lit"))],
-    "While the fire is lit, your Strikes ignore Scale and cover": [P("ignScale", on="strike", **iff("lit")), P("ignCover", on="strike", **iff("lit"))],
+    "While the fire is lit, your Strikes ignore Scale": [P("ignScale", on="strike", **iff("lit"))],
     "When you drop a foe at Close, you prop it in the way until the end of your next turn: you have heavy cover, and other foes must spend an extra action to come to Close to you":
         [trig("drop", "heap", 1, **iff("close"))],
     "While the fire is lit, nothing can push you or knock you Prone": [P("immune", st=["push", "Prone"], **iff("lit"))],
