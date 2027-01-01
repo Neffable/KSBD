@@ -1369,7 +1369,7 @@ def drops_it(a, tgts):
     t = min(tgts, key=lambda e: (e.mob is None, e.guard if e.mob is None else 0))
     hit = a.F + 2 + a.Edge - getattr(t, 'Armor', 0)
     left = t.HP + getattr(t, 'vig', 0) if t.mob is None else 0
-    return t.mob is None and a.F + 2 >= t.guard and (hit + 1) // 2 < left <= hit
+    return t.mob is None and a.F + 2 >= t.guard and (hit + 1) // 2 < left <= hit + getattr(a, 'hard_for', 0)  # with what Patience of Stone has saved
 
 
 def loan_turn(a, tgts):
@@ -3358,6 +3358,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
             if pr and pr.get('mockboon') and getattr(t, 'mocked', (None, 0))[0] is a and t.mocked[1] >= ROUND[0] - 1:
                 sb += 1  # Laugh at Them
             a.lucky = 0
+            saved, a.saved = getattr(a, 'saved', 0), 0  # Patience of Stone: one Strike, hit or miss
             if a.side == 'pc' and a.shown and soul_of(a).get('dive') and not pressed:
                 sb += 1  # Descend Like Judgment, on the turn's first attack
             if m.get('clan'):
@@ -3754,6 +3755,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     pen = 9
                 if getattr(a, 'opened', 0) == ROUND[0] or getattr(a, 'open', False):
                     d *= 2  # Slayer of Immortals
+                d += saved
                 gross = d
                 d -= max(0, armor_t - pen)
                 d = max(1, d)

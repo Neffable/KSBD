@@ -1541,7 +1541,7 @@ A shard of the shattered Worldstone teaches your body to be as hard as it is. Bl
 - **Lending it.** A borrowed skin gives the Armor your own gives you from *Gem Skin*, *Hardness* and *Adamant*, and the same price: the wearer's Strikes deal half damage. The wearer can turn it off or on. You can only lend it to someone willing, and no one wears two.
 - **Sorcery** can't be [parried](combat.md#you-cant-parry-a-lie) by most fighters. You can.
 
-**The diamond.** Start with any facet in the top row. Each opens every facet it touches, and any two keystones open the capstone. A label on a facet improves that facet, and needs only the facet it sits on.
+**The diamond.** Start with any facet in the top row. Each opens every facet it touches, and any two keystones open the capstone. A small facet set inside another improves that one, and needs nothing else.
 { #the-diamond }
 
 ???+ info "Tree diagram"
@@ -1567,7 +1567,7 @@ A shard of the shattered Worldstone teaches your body to be as hard as it is. Bl
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Patience of Stone** | Passive | Form | When you let the skin go, your next Strike this turn gets +1 boon. |
+| I | **Patience of Stone** | Passive | Form | When you let the skin go, your next Strike this turn deals +1 damage for each round in a row you've had it on, up to +3. |
 | I | **Out of the Stone** | Passive | Stone Shoulder or Patience of Stone or Clear Stone or Ask the Stone or Shed the Skin | On a turn you let the skin go, your free move ignores Withdraw. |
 | I | **Ask the Stone** | Passive | Patience of Stone or Thrown Skin or Out of the Stone or Glittering Guard or Steady Hand | Once a session, learn one true thing from the Worldstone (GM's answer). |
 | II | **Shed the Skin** | Upgrade of *Gem Skin* | Out of the Stone or Thirty Thousand Years or Steady Hand or A Wall of Gems or Splinters | When you let the skin go, it flies off in splinters: every foe at Close takes damage equal to your Tier, minus its Armor. |

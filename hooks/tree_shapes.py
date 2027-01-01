@@ -2472,10 +2472,13 @@ def _eight(t, tall, host):
 DIAMOND = [[('Hardness', 'Hardness', 0), ('Stone Shoulder', 'Stone|Shoulder', 0), ('Patience of Stone', 'Patience|of Stone', 1), ('Thrown Skin', 'Thrown|Skin', 2), ('Turn the Word', 'Turn the|Word', 2)], [('Facets', 'Facets', 0), ('Clear Stone', 'Clear|Stone', 0), ('Out of the Stone', 'Out of|the Stone', 1), ('Ask the Stone', 'Ask the|Stone', 1), ('Glittering Guard', 'Glittering|Guard', 2), ("Stone Doesn't Answer", 'Stone|Doesn’t|Answer', 2)], [('Heavy as Stone', 'Heavy|as Stone', 0), ('Thirty Thousand Years', 'Thirty|Thousand|Years', 0), ('Shed the Skin', 'Shed|the Skin', 1), ('Steady Hand', 'Steady|Hand', 1), ('Grow a Layer', 'Grow a|Layer', 2), ('Weight of the World', 'Weight|of the|World', 2)], [('Adamant', 'Adamant', 0), ('A Wall of Gems', 'A Wall|of Gems', 0), ('Splinters', 'Splinters', 2), ('Shatter the Blade', 'Shatter|the Blade', 2), ('Longer Throw', 'Longer|Throw', 2)], [('No Weak Point', 'No Weak|Point', 0), ('Cast the Stone', 'Cast|the Stone', 1), ('Lend the Skin', 'Lend|the Skin', 1), ('Break the Storm', 'Break|the Storm', 2)], [('Unbreakable', 'Unbreakable', 0), ('One Stone', 'One|Stone', 1), ('Nothing Gets Past', 'Nothing|Gets Past', 2)]]
 THREE = ("Shatter the Blade", "Nothing Gets Past")  # a line for each word on phones
 DIAMOND_NODES = [f[0] for row in DIAMOND for f in row]
-DIAMOND_UPGRADES = {"Thrown Skin": [("Your Skin for Theirs", "+ Your Skin|for Theirs · II")], "Lend the Skin": [("Cut From One Stone", "+ Cut From|One Stone · III"), ("Thrown Like a Cloak", "+ Thrown Like|a Cloak · IV")]}
+# An upgrade is a smaller facet cut into the one it improves. It touches nothing else, so it needs nothing else
+DIAMOND_UPGRADES = {"Thrown Skin": [("Your Skin for Theirs", "Your Skin|for Theirs")],
+                    "Lend the Skin": [("Cut From One Stone", "Cut From|One Stone"), ("Thrown Like a Cloak", "Thrown Like|a Cloak")]}
+TUCKED = [u[0] for v in DIAMOND_UPGRADES.values() for u in v]
 # The seams between rows, from the top down: where the row above is cut, where the row below is. A facet touches those it
 # shares a stretch of seam with, so these cuts are the tree's rule: they have to match its needs.
-SEAMS = [([], [0.2, 0.4, 0.6, 0.8]), ([0.2, 0.4, 0.6, 0.8], [0.17, 0.33, 0.5, 0.67, 0.83]), ([0.17, 0.33, 0.5, 0.67, 0.83], [0.17, 0.33, 0.5, 0.67, 0.83]), ([0.17, 0.33, 0.5, 0.67, 0.83], [0.2, 0.4, 0.6, 0.8]), ([0.2, 0.4, 0.6, 0.8], [0.24, 0.47, 0.76]), ([0.24, 0.47, 0.76], [0.36, 0.64]), ([0.36, 0.64], [])]
+SEAMS = [([], [0.2, 0.38, 0.555, 0.8]), ([0.2, 0.38, 0.555, 0.8], [0.17, 0.33, 0.5, 0.67, 0.83]), ([0.17, 0.33, 0.5, 0.67, 0.83], [0.17, 0.33, 0.5, 0.67, 0.83]), ([0.17, 0.33, 0.5, 0.67, 0.83], [0.2, 0.4, 0.6, 0.8]), ([0.2, 0.4, 0.6, 0.8], [0.24, 0.47, 0.76]), ([0.24, 0.47, 0.76], [0.36, 0.64]), ([0.36, 0.64], [])]
 
 
 def diamond_touching():
@@ -2499,9 +2502,9 @@ def diamond_touching():
 
 def _diamond(t, tall, host):
     """A diamond from the side: the Form is its flat top, it's widest under Tier I, and it comes to a point at the capstone."""
-    w, h, edge = (366, 760, 4) if tall else (1240, 1560, 30)
+    w, h, edge = (366, 866, 4) if tall else (1240, 1720, 30)
     table, flat = (.6, 22) if tall else (.58, 48)  # how wide its flat top is, and where
-    ys = [62, 156, 254, 352, 448, 562, 646] if tall else [150, 330, 530, 730, 905, 1100, 1240]  # the seams
+    ys = [62, 186, 282, 378, 472, 664, 750] if tall else [150, 385, 580, 775, 945, 1245, 1385]  # the seams
     point, zig = h - (18 if tall else 36), 7 if tall else 20
     full, cx = w - 2 * edge, w / 2
     nodes, touching = _nodes(t), diamond_touching()
@@ -2517,7 +2520,7 @@ def _diamond(t, tall, host):
         z = zig * (0 if i == 0 else .8 if i == 6 else 1)
         return {f: (cx + wide(ys[i]) * (f - .5), ys[i] + (0 if f in (0, 1) else z if f in below and f not in above else -z)) for f in sorted({0, 1, *above, *below})}
     lines = [seam(i) for i in range(7)]
-    boxes, chips, wedges, over, bevels = {}, {}, {}, "", ""
+    boxes, wedges, over, bevels = {}, {}, "", ""
 
     def centre(p):
         a = x = y = 0
@@ -2533,6 +2536,43 @@ def _diamond(t, tall, host):
     def poly(p):
         return "M" + "L".join(_d(x, y) for x, y in p) + "Z"
 
+    def cut(p, x, y, a, b):  # what's left of a facet on the (a, b) side of a line through (x, y)
+        out, side = [], [(u - x) * a + (v - y) * b for u, v in p]
+        for (u0, v0), (u1, v1), s0, s1 in zip(p, p[1:] + p[:1], side, side[1:] + side[:1]):
+            if s0 >= 0:
+                out.append((u0, v0))
+            if s0 * s1 < 0:
+                out.append((u0 + (u1 - u0) * s0 / (s0 - s1), v0 + (v1 - v0) * s0 / (s0 - s1)))
+        return out
+
+    def inside(p, rim):  # the same facet, smaller by a rim all round
+        out = p
+        for (x0, y0), (x1, y1) in zip(p, p[1:] + p[:1]):
+            far = math.hypot(x1 - x0, y1 - y0)
+            if far > 1:
+                a, b = (y0 - y1) / far, (x1 - x0) / far
+                out = cut(out, x0 + a * rim, y0 + b * rim, a, b)
+        return out
+
+    def mitre(p, c, rim):  # a corner, moved in by a rim from both the edges that meet there
+        i = p.index(c)
+        (x0, y0), (x, y), (x1, y1) = p[i - 1], c, p[(i + 1) % len(p)]
+        d0, d1 = math.hypot(x - x0, y - y0), math.hypot(x1 - x, y1 - y)
+        a, b, u, v = (y0 - y) / d0, (x - x0) / d0, (y - y1) / d1, (x1 - x) / d1
+        k = rim / (1 + a * u + b * v)
+        return x + (a + u) * k, y + (b + v) * k
+
+    def fit(p, names, most, tier, gap):  # the largest its name can be between its sides, line by line, a little higher or lower if that helps
+        mx, my = centre(p)
+        for s in (most - .2 * n for n in range(60)):
+            for dy in (0, -1, 1, -2, 2, -3, 3) if tall else (0,):
+                y0 = my + dy * 3 - (tier * 1.25 + 1.16 * s * len(names)) / 2
+                sides = [(a + long(ln) * s / 2 + gap, b - long(ln) * s / 2 - gap) for n, ln in enumerate(names) for y in (0, 1)
+                         for a, b in [across(p, y0 + tier * 1.25 + 1.16 * s * (n + y))]]
+                left, right = max(a for a, _ in sides), min(b for _, b in sides)
+                if left <= right:
+                    return s, y0, min(max(mx, left), right)
+
     def long(s):
         return sum(_WIDTHS.get(c, .9) for c in s)
 
@@ -2545,7 +2585,7 @@ def _diamond(t, tall, host):
         mx, my = centre(p)
         for (x0, y0), (x1, y1) in zip(p, p[1:] + p[:1]):  # its cut edges, some in the light and some not
             v = math.cos(math.atan2((y0 + y1) / 2 - my, (x0 + x1) / 2 - mx) + 2.3)
-            inner = [(mx + (a - mx) * .8, my + (b - my) * .8) for a, b in ((x1, y1), (x0, y0))]
+            inner = [(mx + (a - mx) * .8, my + (b - my) * .8) for a, b in ((x1, y1), (x0, y0))] if key not in TUCKED and key not in DIAMOND_UPGRADES else [mitre(p, c, 4 if tall else 9) for c in ((x1, y1), (x0, y0))]
             bevels += _path(poly([(x0, y0), (x1, y1), *inner]), "none", 0, "#ffffff" if v > 0 else "#000000", f' opacity="{abs(v) * .3:.2f}"')
 
     def say(x, y, words, size, fill="#ffffff"):
@@ -2556,29 +2596,30 @@ def _diamond(t, tall, host):
         top, foot = [0, *SEAMS[i][1], 1], [0, *SEAMS[i + 1][0], 1]
         for j, (key, broken, face) in enumerate(row):
             p = [q for f, q in lines[i].items() if top[j] <= f <= top[j + 1]] + [q for f, q in lines[i + 1].items() if foot[j] <= f <= foot[j + 1]][::-1]
-            names, (mx, my) = (broken.replace(" ", "|").replace("Cut|From|One|", "Cut|From One|") if tall and key in THREE else broken).split("|"), centre(p)
-            up = (12 if tall else 25) * len(DIAMOND_UPGRADES.get(key, ()))  # room for the label under it
-            best = None
-            for s in (most - .2 * n for n in range(60)):  # as large as fits between its sides, line by line, a little higher or lower if that helps
-                for dy in (0, -1, 1, -2, 2, -3, 3) if tall else (0,):
-                    y0 = my - up + dy * 3 - (tier * 1.25 + 1.16 * s * len(names)) / 2
-                    sides = [(a + long(ln) * s / 2 + gap, b - long(ln) * s / 2 - gap) for n, ln in enumerate(names) for y in (0, 1)
-                             for a, b in [across(p, y0 + tier * 1.25 + 1.16 * s * (n + y))]]
-                    left, right = max(a for a, _ in sides), min(b for _, b in sides)
-                    if left <= right:
-                        best = best or (s, y0, min(max(mx, left), right))
-                if best:
-                    break
-            size, y0, x = best
+            names = (broken.replace(" ", "|").replace("Cut|From|One|", "Cut|From One|") if tall and key in THREE else broken).split("|")
             shade = 1 + .09 * ((i * 2 + j * 3) % 5 - 2)
-            put(key, p, x, y0 + tier * 1.25, names, size, "#" + "".join(f"{min(255, round(c * shade)):02x}" for c in hues[face]), "Keystone" if i == 5 else "")
-            yc = y0 + tier * 1.25 + 1.16 * size * len(names) + (2 if tall else 6)
-            for more, words in DIAMOND_UPGRADES.get(key, ()):
-                words, z = words.replace(" · ", "\u00a0·\u00a0").split("|"), 7 if tall else 13
-                cw, ch = max(long(ln) for ln in words) * z + z * .9, len(words) * z * 1.16 + z * .45
-                chips[more] = {"x": mx - cw / 2, "y": yc, "w": cw, "h": ch, "host": key, "lines": words, "pill": z}
-                yc += ch + (2 if tall else 5)
-            over += say(x, y0 + tier * .9, ROMAN[nodes[key]["tier"]], tier, "#ffd98a")
+            more, free, small = DIAMOND_UPGRADES.get(key, ()), p, []
+            if more:  # its upgrades, one under the other, each with the facet they improve all round it
+                rim, tall_one = (5, 48) if tall else (12, 98)
+                inner = inside(p, rim)
+                low = max(y for _, y in inner) - (2 if tall else 4)
+                high = [57 if tall and words.startswith("Thrown Like") else tall_one for _, words in more]  # three lines on a phone
+                for n, (name, words) in enumerate(more):
+                    top_y = low - sum(high[n:]) - (len(more) - n - 1) * rim
+                    q = cut(inner, 0, top_y, 0, 1)
+                    if n + 1 < len(more):
+                        q = cut(q, 0, top_y + high[n], 0, -1)
+                    (l, rr), c = across(q, top_y + 1), 5 if tall else 13
+                    q = cut(cut(q, l + c, top_y, 1, 1), rr - c, top_y, -1, 1)  # its two top corners cut off
+                    small.append((name, (words.replace("Thrown Like|", "Thrown|Like|") if tall else words).split("|"), q))
+                free = cut(p, 0, low - sum(high) - (len(more) - 1) * rim, 0, -1)
+            for name, words, q in [(key, names, free)] + small:
+                own = name == key
+                num = tier if own else tier * .85
+                size, y0, x = fit(q, words, most if own else most * .86, num, gap if own else gap * .5)
+                light = shade if own else shade * 1.22
+                put(name, p if own else q, x, y0 + num * 1.25, words, size, "#" + "".join(f"{min(255, round(c * light)):02x}" for c in hues[face]), "Keystone" if i == 5 else "")
+                over += say(x, y0 + num * .9, ROMAN[nodes[name]["tier"]], num, "#ffd98a")
     big = 11 if tall else 23
     y = ys[6] + (16 if tall else 42)
     put("cap", list(lines[6].values()) + [(cx, point)], cx, y, ["The", "Worldstone", "Whole"] if tall else ["The Worldstone", "Whole"], big, "#41618a", "Capstone")
@@ -2603,7 +2644,7 @@ def _diamond(t, tall, host):
 
     order = [n for n in wedges if not boxes[n]["label"]] + [n for n in wedges if boxes[n]["label"]]  # gold edges on top
     look = dict(ac="#ffe2a0", ob="#c4660c", ot="#ffffff", pb="#164a84", pl="#a9d4f5", ft="#ffffff", ln="#a9d4f5")
-    return _result("diamond", w, h, {n: boxes[n] for n in order}, chips, [], art, f'<g pointer-events="none">{bevels}</g>' + over, look, wedges={n: wedges[n] for n in order}, min=0.62)
+    return _result("diamond", w, h, {n: boxes[n] for n in order}, {}, [], art, f'<g pointer-events="none">{bevels}</g>' + over, look, wedges={n: wedges[n] for n in order}, min=0.62)
 
 
 # ------------------------------------------------------------ Medicine Palm: one plant, flowers above and roots below
@@ -3257,7 +3298,7 @@ SHAPES = {
     "Fierce Horse Soul": (_gate, (GATE_NODES,), False),
     "Shivering Arrow": (_bow, (BOW_NODES,), False),
     "Rider of the Endless Path": (_eight, (EIGHT_NODES,), False),
-    "Diamond Soul": (_diamond, (DIAMOND_NODES + [u[0] for v in DIAMOND_UPGRADES.values() for u in v],), False),
+    "Diamond Soul": (_diamond, (DIAMOND_NODES + TUCKED,), False),
     "Medicine Palm": (_plant, (list(PLANT),), False),
     "Twenty Five Purities Path": (_eyes, (EYE_NODES,), False),
     "Pattram Sword Hand": (_oak, (OAK,), False),

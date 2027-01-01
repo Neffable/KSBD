@@ -1484,3 +1484,15 @@ html.kp-plain #ksbd-play .kg-menu { -webkit-backdrop-filter: none; backdrop-filt
   #ksbd-play .kp-asking:not(.kp-askput) .kp-mbox.kp-askbox.kp-mblood { max-height: 80vh; max-width: 36rem; }
   #ksbd-play .kp-blood { grid-template-columns: 6rem 1fr; gap: 0.6rem; }
 }
+/* a gem skin is on: a cut diamond on the fighter's piece and portrait */
+.kp-gem { display: inline-flex; align-items: center; gap: 1px; font-style: normal; line-height: 1; filter: drop-shadow(0 0 3px rgba(126, 205, 255, 0.95)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.8)); }
+.kp-gem svg { display: block; width: 1.15rem; height: 1.05rem; }
+.kp-gem b { padding: 0.05rem 0.22rem; border-radius: 999px; background: #0d2b47; color: #dff3ff; font: 800 0.62rem/1.15 Inter, system-ui, sans-serif; }
+#ksbd-play .kp-av > .kp-gem { position: absolute; z-index: 1000; left: -0.5rem; top: -0.45rem; }
+#ksbd-play .kp-3d .kp-tag3 .kp-gem { order: -1; }
+#ksbd-play .kp-3d .kp-tag3 .kp-gem svg, #ksbd-play .kp-cut .kp-cnr .kp-gem svg { width: 1.45rem; height: 1.33rem; }
+.kp-ppa > .kp-gem { position: absolute; z-index: 2; right: -0.4rem; top: -0.3rem; }
+#ksbd-play .kp-medl .kp-ppa > .kp-gem { right: -0.1rem; top: -0.1rem; }
+#ksbd-play .kp-medl .kp-ppa > .kp-gem svg { width: 1.8rem; height: 1.65rem; }
+#ksbd-play .kp-medl .kp-ppa > .kp-gem b { font-size: 0.8rem; }
+.kp-fb b > .kp-gem { margin-left: 0.35rem; vertical-align: -0.15em; }
