@@ -530,7 +530,7 @@ window.KSBDArena = function (api, camp) {
 
   // ------------------------------------------------------------ saving a run's gains to the original
   // what isn't the arena's business: these always stay as they are on the original
-  var KEEPS = ["pid", "tab", "portrait", "play", "adv", "kept", "player", "name", "notes", "appearance", "background", "meritNotes", "gaveNote", "override"], XP = ["xpEarned", "xpGot"];
+  var KEEPS = ["pid", "tab", "portrait", "play", "adv", "kept", "player", "name", "notes", "appearance", "background", "model", "meritNotes", "gaveNote", "override"], XP = ["xpEarned", "xpGot"];
   var look = "", undoing = "", dropping = false;
   function json(key) { var o; try { o = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { o = null; } return isObj(o) ? o : null; }
   function bare(b) { var o = copy(b); ["tab", "portrait", "play", "adv", "kept"].forEach(function (k) { delete o[k]; }); return o; }
@@ -604,7 +604,7 @@ window.KSBDArena = function (api, camp) {
           if (sunk) { b.xpEarned = (+b.xpEarned || 0) + sunk; p.snap.xpLeft = (+p.snap.xpLeft || 0) + sunk; }
           KEEPS.forEach(function (f) { if (o.build[f] !== undefined) b[f] = copy(o.build[f]); });
           b = bare(b); rec.made = b; u[o.id] = rec; store(UNDO, u);
-          write(o.id, Object.assign({}, p.snap, { id: o.id, name: o.snap.name, saved: Date.now(), build: b }));
+          write(o.id, Object.assign({}, p.snap, { id: o.id, name: o.snap.name, model: b.model || "", saved: Date.now(), build: b }));
           Object.assign(h, { own: o.id, base: +b.xpEarned || 0, from: b });
         }
       } catch (e) { console.warn(e); full = true; if (last) u[o.id] = last; else delete u[o.id]; try { store(UNDO, u); } catch (x) { /* no room for that either */ } }
@@ -762,7 +762,7 @@ window.KSBDArena = function (api, camp) {
     return [q > 0 ? Math.min(most, Math.max(1, Math.floor(full / 4) * q) + BAG.mended(k)) : most, full];
   }
   function medal(k) {
-    var h = HEROES[k], q = quarters(k), w = wounds(k), hp = hpOf(k), pic = api.look(h.name, h.base || k), c = "", out = w >= 4;
+    var h = HEROES[k], q = quarters(k), w = wounds(k), hp = hpOf(k), pic = api.look(h.name, h.base || k, h.model), c = "", out = w >= 4;
     for (var i = 0; i < 4; i++) c += (i ? ", " : "") + (!out && i < q ? "var(--hc)" : i >= 4 - w ? "#8c2c1c" : "#3a302c") + " " + i * 90 + "deg " + (i + 1) * 90 + "deg";
     return '<span class="kpar-medal" style="--hc:' + (q > 2 ? "#6fbf73" : q > 1 ? "#d8b968" : "#e07a62") + ";--ring:" + c + '" role="img" aria-label="' + (out ? "Out of the run" : "HP: " + hp[0] + " of " + hp[1] + (w ? ", " + many(w, "Wound") : "")) + '"><span>' +
       (pic ? '<img src="' + esc(pic) + '" alt="">' : GAME.crestOf ? ic(GAME.crestOf(h, k)) : "<b>" + esc(h.name.charAt(0)) + "</b>") + "</span><em>" + (out ? "Out" : hp[0] + "/" + hp[1]) + "</em></span>";

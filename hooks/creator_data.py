@@ -1154,6 +1154,15 @@ def parse_meet(docs, trees):
             "branches": [{"name": "Tier " + r, "theme": "", "keystone": None} for r in ("II", "III")], "nodes": nodes}
 
 
+def looks(docs):
+    """The models a character can wear, [[key, name]], from the list in play.js (ALL in LOOKS)."""
+    with open(os.path.join(docs, "assets", "play.js"), encoding="utf-8") as fh:
+        m = re.search(r"^  var LOOKS = .*\n    var ALL = (\[\[.*\]\]);$", fh.read(), re.M)
+    if not m:
+        raise RulesFormatError("creator_data: could not read the list of models (ALL in LOOKS, on one line) from docs/assets/play.js")
+    return json.loads(m.group(1))
+
+
 def build(docs):
     discs, plays = parse_disciplines(docs)
     paths = parse_paths(docs)
@@ -1188,6 +1197,7 @@ def build(docs):
         "merits": merits,
         "xp": parse_xp(docs),
         "legacyNodes": _legacy(),
+        "models": looks(docs),
     }
 
 
