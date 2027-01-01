@@ -871,3 +871,39 @@ details.kc-models > summary::-webkit-details-marker { display: none; }
 .kc-artd h4 { margin: 0; }
 .kc-artd p { margin: 0.35rem 0; }
 .kc-arttabs { margin: 0 0 0.7rem; }
+
+/* Their icon in play mode: a picture of their own or a crest, and fitting the picture (hero-icon.js) */
+.kc-icon { display: flex; align-items: center; gap: 0.8rem; margin-top: 0.8rem; }
+.kc-icon-now { flex: none; display: grid; place-items: center; width: 4.4rem; height: 4.4rem; overflow: hidden; border: 2px solid var(--kc-gold); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #3a6f8f, #1d3546); color: #f6ecd8; }
+.kc-icon-now img { width: 100%; height: 100%; object-fit: cover; }
+.kc-icon-now svg { width: 66%; height: 66%; fill: currentColor; }
+.kc-icon-now i { font-style: normal; font-size: 1.6rem; }
+.kc-icon > div { min-width: 0; }
+.kc-icon b { display: block; font-size: 0.74rem; }
+.kc-icon small { display: block; font-size: 0.64rem; color: var(--kc-muted); }
+.kc-icon .kc-row { margin: 0.35rem 0 0; }
+.kc-icon label.kc-btn { position: relative; overflow: hidden; }
+.kc-icon label.kc-btn:focus-within { outline: 2px solid var(--kc-gold); outline-offset: 2px; }
+#ksbd-creator .kc-icon input[type=file] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 0; cursor: pointer; }
+.md-typeset details.kc-crests, details.kc-crests { margin: 0.6rem 0 0; padding: 0; border: 0; background: none; box-shadow: none; font-size: inherit; }
+.md-typeset details.kc-crests > summary::before { display: none; }
+.md-typeset details.kc-crests > summary, details.kc-crests > summary { margin: 0; padding: 0.5rem 0; min-height: 0; border: 0; background: none; font-family: var(--md-text-font-family); font-variant: normal; font-weight: 600; letter-spacing: 0; font-size: 0.72rem; cursor: pointer; }
+.kc-crests > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr)); gap: 0.35rem; max-height: 14rem; overflow-y: auto; }
+#ksbd-creator .kc-crests button { display: grid; place-items: center; aspect-ratio: 1; padding: 0.3rem; border: 1px solid var(--kc-line-2); border-radius: var(--kc-radius); background: none; color: inherit; cursor: pointer; }
+#ksbd-creator .kc-crests button.on { border-color: var(--kc-gold); box-shadow: inset 0 0 0 1px var(--kc-gold); color: var(--kc-gold); }
+.kc-crests button:focus-visible { outline: 2px solid var(--kc-gold); outline-offset: -2px; }
+.kc-crests svg { width: 78%; height: 78%; fill: currentColor; }
+.kc-crop { box-sizing: border-box; width: min(23rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 1rem); overflow: auto; margin: auto; padding: 1rem; border: 1px solid #a8812f; border-radius: 0.5rem; background: #1b1414; color: #f0e6d2; text-align: center; font-size: 0.9rem; }
+.kc-crop::backdrop { background: rgba(0, 0, 0, 0.75); }
+.kc-crop h2 { margin: 0 0 0.7rem; font-size: 1.1rem; color: inherit; }
+.kc-crop p { margin: 0.4rem 0 0.9rem; font-size: 0.8rem; color: #c9bba0; }
+.kc-crop-box { position: relative; width: min(18rem, 100%, 52dvh); aspect-ratio: 1; margin: 0 auto; overflow: hidden; touch-action: none; cursor: grab; background: #1d1714; user-select: none; -webkit-user-select: none; }
+.kc-crop-box:focus-visible { outline: 2px solid #ffd77e; }
+.kc-crop-box img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; pointer-events: none; -webkit-touch-callout: none; }
+.kc-crop-box i { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 20rem rgba(10, 6, 6, 0.66), inset 0 0 0 2px #ffd77e; pointer-events: none; }
+.kc-crop-zoom { display: flex; align-items: center; gap: 0.7rem; margin: 0.8rem 0 0; }
+.kc-crop-zoom input { flex: 1; min-width: 0; height: 2.2rem; accent-color: #d4a84a; }
+.kc-crop > .kc-crop-go { display: flex; justify-content: center; gap: 0.6rem; }
+.kc-crop button { min-height: 2.75rem; padding: 0.5rem 1.4rem; border: 1px solid #8a7350; border-radius: 0.3rem; background: #2a2120; color: #f0e6d2; font: inherit; font-weight: 600; cursor: pointer; }
+.kc-crop button.primary { border-color: #eab464; background: #8c2f1d; color: #fff; }
+.kc-crop button:focus-visible { outline: 2px solid #ffd77e; outline-offset: 2px; }

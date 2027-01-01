@@ -51,6 +51,7 @@ window.KSBDGame = (function () {
 
   // ------------------------------------------------------------ crests
   function heroCrest(h, key) {
+    if (h && h.icon && IC.body[h.icon]) return h.icon; // picked in the builder
     var base = String((h && h.base) || key || "").replace(/\d+$/, "");
     return IC.hero[base] || (h && IC.disc[h.disc]) || "crossed-swords";
   }
@@ -63,6 +64,8 @@ window.KSBDGame = (function () {
     if (u.crew || u.lieut) return "brass-knuckles";
     return u.side === "pc" ? heroCrest(A.HEROES[u.key] || { disc: u.disc }, u.tpl || u.key) : foeCrest(u.def || u);
   }
+  // a hero outside a fight: their own picture, or their crest
+  function heroPic(k) { return A.ownPic(k, "kp-facepic kp-ownpic") || icon(heroCrest(A.HEROES[k], k), "kg-crest"); }
   // inside a character's disc: the crest, with a mob's bodies or its number when there are several alike
   // (or the picture of a model picked for it)
   function face(u, text, pic) {
@@ -190,7 +193,7 @@ window.KSBDGame = (function () {
       var v = UI.setup.party[k] || "off";
       h.classList.add("kg-hero"); h.classList.toggle("kg-in", v !== "off"); h.classList.toggle("kg-open", !!S.open[k]);
       h.firstChild.dataset.game = "hero"; h.firstChild.dataset.k = k;
-      h.insertAdjacentHTML("afterbegin", '<span class="kg-face kp-pp-' + A.esc(H.base || k) + '">' + icon(heroCrest(H, k), "kg-crest") + "</span>");
+      h.insertAdjacentHTML("afterbegin", '<span class="kg-face kp-pp-' + A.esc(H.base || k) + '">' + heroPic(k) + "</span>");
       // "Mathra, Maya-style Cutter" -> two lines
       var c = h.querySelector("b").nextSibling;
       if (c && c.nodeType === 3) { var s = document.createElement("span"); s.className = "kg-role"; s.textContent = c.nodeValue.replace(/^,\s*/, ""); c.parentNode.replaceChild(s, c); }
@@ -208,7 +211,7 @@ window.KSBDGame = (function () {
     try { en = A.encOf(UI.setup.enc); } catch (e2) { /* an empty built fight */ }
     var ks = Object.keys(UI.setup.party).filter(function (k) { return UI.setup.party[k] && UI.setup.party[k] !== "off" && A.HEROES[k]; });
     foot.className = "kg-foot";
-    foot.innerHTML = '<div class="kg-pick"><span class="kg-team">' + (ks.length ? ks.map(function (k) { var H = A.HEROES[k]; return '<span class="kg-face kp-pp-' + A.esc(H.base || k) + '" title="' + A.esc(H.name) + '">' + icon(heroCrest(H, k), "kg-crest") + "</span>"; }).join("") : "Pick a hero") + "</span><small>" + A.esc(UI.setup.camp ? campAt() : A.CAMP.arena.picking() ? "The arena" : UI.setup.enc === "fb" ? "Your own fight" : en ? en.name : "") + "</small></div>";
+    foot.innerHTML = '<div class="kg-pick"><span class="kg-team">' + (ks.length ? ks.map(function (k) { var H = A.HEROES[k]; return '<span class="kg-face kp-pp-' + A.esc(H.base || k) + '" title="' + A.esc(H.name) + '">' + heroPic(k) + "</span>"; }).join("") : "Pick a hero") + "</span><small>" + A.esc(UI.setup.camp ? campAt() : A.CAMP.arena.picking() ? "The arena" : UI.setup.enc === "fb" ? "Your own fight" : en ? en.name : "") + "</small></div>";
     if (go) { go.classList.add("kg-go"); foot.appendChild(go); }
     el.appendChild(foot);
   }
@@ -384,5 +387,5 @@ window.KSBDGame = (function () {
     }).observe(document.body, { childList: true, subtree: true });
   }
 
-  return { icon: icon, crestOf: heroCrest, crestFoe: foeCrest, tab: function (t) { S.tab = t; }, tabNow: function () { return S.tab; }, init: init, title: title, after: after, turn: turn, doom: doom, hush: function () { if (!A.state() || !A.state().over) hush(); }, face: face, crest: crest, resized: resized };
+  return { icon: icon, crestOf: heroCrest, heroPic: heroPic, crestFoe: foeCrest, tab: function (t) { S.tab = t; }, tabNow: function () { return S.tab; }, init: init, title: title, after: after, turn: turn, doom: doom, hush: function () { if (!A.state() || !A.state().over) hush(); }, face: face, crest: crest, resized: resized };
 })();

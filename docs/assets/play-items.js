@@ -959,9 +959,9 @@ window.KSBDItems = function (api) {
   }
   // who it belongs to: their face, and the XP they could spend
   function headHtml(k, h) {
-    var x = left(k), face = api.look(h.name, h.base || k, h.model), crest = api.crestOf(h, k), hue = (window.KSBDIcons || {}).hue || {};
+    var x = left(k), own = api.icon(k), face = own ? api.iconSrc(own) : api.look(h.name, h.base || k, h.model), crest = api.crestOf(h, k), hue = (window.KSBDIcons || {}).hue || {};
     var how = BASE[k].arena ? "Spend it on the arena's screen, or on a relic's powers here." : h.custom ? "Spend it in the " + (NET.guest || BASE[k].net ? "character creator" : '<a href="' + esc(api.creator) + '">character creator</a>') + ", or on a relic's powers here." : "Spend it on a relic's powers.";
-    return '<header class="kpb-head"><span class="kpb-face"' + (hue[h.disc] ? ' style="--d:' + hue[h.disc] + '"' : "") + ' aria-hidden="true">' + (face ? '<img src="' + esc(face) + '" alt="">' : crest || esc(h.name.charAt(0))) + "</span><div><h3>" + esc(h.name) + "'s bag</h3>" + '<p class="kp-hint"><b class="kpb-xp">' + x + " XP to spend</b>" + (x > 0 ? " " + how : "") + "</p></div></header>";
+    return '<header class="kpb-head"><span class="kpb-face"' + (hue[h.disc] ? ' style="--d:' + hue[h.disc] + '"' : "") + ' aria-hidden="true">' + (face ? '<img' + (own ? ' class="kp-ownpic"' : "") + ' src="' + esc(face) + '" alt="">' : crest || esc(h.name.charAt(0))) + "</span><div><h3>" + esc(h.name) + "'s bag</h3>" + '<p class="kp-hint"><b class="kpb-xp">' + x + " XP to spend</b>" + (x > 0 ? " " + how : "") + "</p></div></header>";
   }
   // what's in each hand and what they wear, then the numbers that come of it
   function wornHtml(k, p, h) {

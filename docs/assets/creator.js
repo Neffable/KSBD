@@ -4,6 +4,7 @@
    browser's localStorage and can be exported or imported as a JSON file. */
 (function () {
   "use strict";
+  var ICON = window.KSBDIcon; // their icon in play mode (hero-icon.js)
 
   var root = document.getElementById("ksbd-creator");
   var blob = document.getElementById("ksbd-creator-data");
@@ -107,7 +108,7 @@
       relic: { sample: "", material: "", powers: [], custom: [], held: false },
       key: { has: false, name: "", voices: "", domain: "" },
       loadout: [], notes: "", override: false,
-      portrait: "", appearance: "", background: "", model: "", adv: null, play: null
+      portrait: "", appearance: "", background: "", model: "", icon: "", adv: null, play: null
     };
   }
 
@@ -245,7 +246,7 @@
     function items(list) { return list.filter(function (x) { return !x.ref; }).map(function (x) { return { name: x.name, sub: x.sub, text: x.text, slot: x.slot }; }); }
     return {
       id: playId(),
-      name: S.name, tier: S.tier, path: S.path, disc: S.discipline, origin: S.origin, model: S.model,
+      name: S.name, tier: S.tier, path: S.path, disc: S.discipline, origin: S.origin, model: S.model, icon: S.icon,
       species: origin(S).species ? speciesName() : "", // a Servant's
       title: (origin(S).species ? speciesName() : S.origin) || S.discipline,
       Def: st.def, HP: st.hp, armor: st.armor, guard: st.guard, edge: st.edge, hit: st.hit || 0, F: st.flameStart, halo: st.haloStart,
@@ -311,7 +312,7 @@
   function saveToPlay() {
     try {
       var snap = playSnapshot(); if (!snap) return;
-      snap.build = shareData(); // the choices behind the numbers, so the arena can level a copy
+      snap.build = Object.assign(shareData(), { icon: S.icon }); // the choices behind the numbers, so the arena can level a copy
       var r = JSON.parse(localStorage.getItem(PLAY_ROSTER) || "{}") || {};
       r[snap.id] = snap;
       localStorage.setItem(PLAY_ROSTER, JSON.stringify(r));
@@ -999,6 +1000,7 @@
     // Reach was a weapon tag until 31 December 2026
     if (isObj(S.weapon) && Array.isArray(S.weapon.tags)) S.weapon.tags = S.weapon.tags.filter(function (t) { return t !== "Reach"; });
     if (!modelOf(S.model)) S.model = "";
+    S.icon = ICON.clean(S.icon);
     if (!Array.isArray(S.words)) S.words = [];
     if (!Array.isArray(S.deep)) S.deep = [];
     if (!Array.isArray(S.workings)) S.workings = [];
@@ -2410,7 +2412,7 @@
   function b64url(bytes) { var s = ""; for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
   function unb64url(str) { var s = atob(str.replace(/-/g, "+").replace(/_/g, "/")); var out = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) out[i] = s.charCodeAt(i); return out; }
   function streamBytes(bytes, stream) { return new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer().then(function (b) { return new Uint8Array(b); }); }
-  function shareData() { var d = Object.assign({}, S); delete d.tab; delete d.portrait; delete d.adv; delete d.play; return d; }
+  function shareData() { var d = Object.assign({}, S); delete d.tab; delete d.portrait; delete d.adv; delete d.play; if (ICON.picture(d.icon)) delete d.icon; return d; }
   function encodeBuild() {
     var bytes = new TextEncoder().encode(JSON.stringify(shareData()));
     if (typeof CompressionStream === "function") return streamBytes(bytes, new CompressionStream("deflate-raw")).then(function (z) { return "z" + b64url(z); });
@@ -2554,13 +2556,35 @@
   }
   root.addEventListener("toggle", function (e) { if (e.target.classList.contains("kc-models")) modelsOpen = e.target.open; }, true);
 
+  // Their icon in play mode (hero-icon.js): the usual one, a crest from the game's own, or a picture of the player's.
+  // Play mode shows it instead of the usual picture wherever a hero is drawn flat; the model is still who they are in 3D.
+  var iconWrong = "", crestsOpen = false;
+  function crestSvg(n) { return '<svg viewBox="0 0 512 512" aria-hidden="true">' + window.KSBDIcons.body[n] + "</svg>"; }
+  function iconPanel() {
+    var own = ICON.picture(S.icon), l = ICON.crests(), word = { "": "Usual", own: "Your picture", crest: "A crest" }[own ? "own" : S.icon ? "crest" : ""];
+    return '<div class="kc-icon"><span class="kc-icon-now">' + (own ? ICON.img(S.icon, "") : S.icon && l.length ? crestSvg(S.icon) : '<i aria-hidden="true">?</i>') + "</span><div><b>Icon: " + word + "</b>" +
+      "<small>" + (S.icon ? "On the flat map, your cards and the party list." : "Play mode picks one that suits your character.") + '</small><div class="kc-row"><label class="kc-btn kc-small' + (own ? "" : " primary") + '">' + (own ? "Change the picture" : "Upload a picture") + '<input type="file" accept="image/*" data-act="iconfile"></label>' +
+      (S.portrait ? '<button type="button" class="kc-btn kc-small"' + attrs("iconport") + ">Use the portrait</button>" : "") + (S.icon ? '<button type="button" class="kc-btn kc-small"' + attrs("icon", "") + ">Back to usual</button>" : "") + "</div>" +
+      (iconWrong ? '<p class="kc-warn" role="alert">' + esc(iconWrong) + "</p>" : "") + "</div></div>" +
+      (l.length ? '<details class="kc-crests"' + (crestsOpen ? " open" : "") + "><summary>Or pick a crest</summary><div>" + l.map(function (n) {
+        var on = n === S.icon, name = n.replace(/-/g, " ");
+        return '<button type="button"' + (on ? ' class="on"' : "") + ' aria-pressed="' + on + '" aria-label="' + esc(name) + '" title="' + esc(name) + '"' + attrs("icon", n) + ">" + crestSvg(n) + "</button>";
+      }).join("") + "</div></details>" : "") +
+      '<p class="kc-hint">A picture of your own stays in this browser, and in build files and backups, until you play online. Then everyone in the room is sent a small copy, and the host\'s browser can keep it with the fight. Share links leave it out.</p>';
+  }
+  function setIcon(v) { S.icon = ICON.clean(v); iconWrong = ""; render(); }
+  function cutIcon(what) {
+    ICON.crop(what).then(function (v) { if (v) setIcon(v); else if (iconWrong) { iconWrong = ""; render(); } }, function (e) { iconWrong = e.message; render(); });
+  }
+  root.addEventListener("toggle", function (e) { if (e.target.classList.contains("kc-crests")) crestsOpen = e.target.open; }, true);
+
   function lookPanel() {
     var pic = S.portrait ? '<img class="kc-portrait" src="' + esc(S.portrait) + '" alt="Portrait">' : '<div class="kc-portrait kc-empty">No portrait</div>';
     return '<div class="kc-look">' + '<div class="kc-look-pic">' + pic + '<label class="kc-btn kc-small">' + (S.portrait ? "Change" : "Add portrait") +
       '<input type="file" accept="image/*" data-act="portrait" hidden></label>' + (S.portrait ? '<button type="button" class="kc-btn kc-small"' + attrs("noportrait") + ">Remove</button>" : "") + "</div>" +
       '<div class="kc-look-text"><label class="kc-field"><span>Appearance</span><input data-k="appearance" value="' + esc(S.appearance) + '" placeholder="Scarred, tall, a red mask, a broken sword on the back…"></label>' +
       '<label class="kc-field"><span>Background</span><textarea data-k="background" rows="3" placeholder="Where they come from, who they lost, what they want.">' + esc(S.background) + "</textarea></label>" +
-      '<p class="kc-hint">The portrait stays in this browser and in downloaded build files. It isn\'t uploaded anywhere and isn\'t included in share links.</p></div></div>' + modelPanel();
+      '<p class="kc-hint">The portrait is for the printed sheet. It stays in this browser and in downloaded build files: it isn\'t uploaded anywhere and isn\'t included in share links.</p></div></div>' + iconPanel() + modelPanel();
   }
 
   function abilityRules() {
@@ -3270,7 +3294,7 @@
       '<label class="kc-btn">Load build<input type="file" accept=".json,application/json" data-act="import" hidden></label>' +
       (S.adv ? "" : '<button type="button" class="kc-btn"' + attrs("advstart") + ">Level up</button>") +
       '<button type="button" class="kc-btn danger"' + attrs("reset") + ">Start over</button></div>" +
-      '<div class="kc-share" hidden><input readonly aria-label="Share link"><p class="kc-hint">Send this link to your GM. It holds the whole build except the portrait.</p></div>' +
+      '<div class="kc-share" hidden><input readonly aria-label="Share link"><p class="kc-hint">Send this link to your GM. It holds the whole build except the portrait and a picture of your own used as an icon.</p></div>' +
       todoList() + '<label class="kc-field"><span>Notes (printed on page 4)</span><textarea data-k="notes" rows="2">' + esc(S.notes) + "</textarea></label>";
   }
 
@@ -3892,6 +3916,8 @@
         randomCharacter(); S.pid = again; render(); rolled = asRolled(); break;
       }
       case "noportrait": S.portrait = ""; break;
+      case "icon": setIcon(v || ""); return;
+      case "iconport": cutIcon(S.portrait); return;
       case "model": pickModel(v); return;
       case "arenaspend": arenaSpend(); break;
       case "arenadone": ARENA.close(); return;
@@ -4089,6 +4115,7 @@
       var hs = D.equipment.samples[+el.value];
       if (el.value !== "" && hs) { S.hand.name = hs.name; S.hand.size = hs.size.split(" ")[0]; S.hand.tags = hs.tags.filter(function (t) { return byName(D.equipment.tags, t) && secondTag(t); }).slice(0, 2); S.hand.kinds = hs.kinds.slice(); }
     } else if (a === "import") { importBuild(el.files[0]); return; }
+    else if (a === "iconfile") { var pf = el.files[0]; el.value = ""; if (pf) cutIcon(pf); return; }
     else if (a === "portrait") { loadPortrait(el.files[0]); return; }
     else if (a === "rmaterial") S.relic.material = el.value;
     else if (a === "wonder") S.relicName = el.value;

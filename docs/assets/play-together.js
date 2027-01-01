@@ -213,7 +213,7 @@ window.KSBDTogether = function (NET, A) {
     var fight = inFight(), rows = fight ? heroUnits().map(function (u) { return [u.key, u.name, u.ctrl === "ai" && !u.stood ? "ai" : u.pid || HOST]; })
       : partyKeys().map(function (k) { return [k, HEROES[k].name, UI.setup.party[k] === "ai" ? "ai" : NET.seat(k)]; });
     return '<div class="kp-netwho">' + rows.concat([["foes", "The foes", (fight ? G().gm : UI.setup.gm) || "ai"]]).map(function (r) {
-      return '<div class="kp-row"><span>' + esc(r[1]) + "</span>" + givers(r[0], r[2]) + "</div>";
+      return '<div class="kp-row"><span>' + esc(r[1]) + "</span>" + givers(r[0], r[2]) + picBtn(r[0]) + "</div>";
     }).join("") + "</div>";
   }
   NET.barHtml = function () {
@@ -278,6 +278,20 @@ window.KSBDTogether = function (NET, A) {
     waits[++waitN] = fn; timer.postMessage([waitN, ms]);
   };
 
+  // ------------------------------------------------------------ pictures friends brought
+  // A friend's own icon goes to the host with their character, and from the host to everyone (the "heroes"
+  // message, so those who come late or come back get it too). The host can hide them, a friend at a time:
+  // then it's taken out of what's sent, and a character they bring again comes without it.
+  var noPics = {};
+  function bringer(k) { var m = /^c:(p[a-f0-9]{12})-/.exec(k); return m ? m[1] : k; }
+  NET.hides = function (k) { return !!noPics[bringer(k)]; };
+  function shown(k, h) { return h && h.icon && NET.hides(k) && A.ICON.picture(h.icon) ? Object.assign({}, h, { icon: "", build: h.build && typeof h.build === "object" ? Object.assign({}, h.build, { icon: "" }) : undefined }) : h; }
+  function picBtn(k) {
+    if (!NET.host || !netHeroes[k] || !A.ICON.picture(netHeroes[k].icon)) return "";
+    var off = NET.hides(k);
+    return '<button type="button" class="kp-btn kp-sm" data-net="pic" data-key="' + esc(k) + '">' + (off ? "Show" : "Hide") + " their picture</button>";
+  }
+
   // ------------------------------------------------------------ the host
   var netHeroes = {}, fxOut = [], queued = false, lastState = "", lastNotes = "", gmNotes = "", gmCards = [], lastHands = "", picsSent = {}, PICS = window.KSBDPics, lastCall = "", hands = null, lastHeroes = "", lastLog = null, lastG = null, fightNo = 0;
 
@@ -290,7 +304,7 @@ window.KSBDTogether = function (NET, A) {
     UI.netNote = "";
     if (RELAY && !ZIP) { UI.netNote = "This browser is too old for online play. Update it and try again."; A.render(); return; }
     code = old ? old.code : newCode(); hostKey = old ? old.key : newKey(); ready = false;
-    players = old ? old.players : {}; seats = old ? old.seats : {};
+    noPics = old && old.noPics || {}; players = old ? old.players : {}; seats = old ? old.seats : {};
     Object.keys(players).forEach(function (p) { players[p].on = false; });
     players[HOST] = { name: old && players[HOST] ? players[HOST].name : cleanName(store(localStorage, NAME_KEY)) || "Host", on: true };
     NET.on = NET.host = true; NET.me = HOST; NET.cut = false;
@@ -345,7 +359,7 @@ window.KSBDTogether = function (NET, A) {
   function saveRoom() {
     if (!RELAY || !NET.host) return;
     var party = {}; Object.keys(netHeroes).forEach(function (k) { party[k] = UI.setup.party[k]; });
-    store(localStorage, ROOM_KEY, JSON.stringify({ code: code, key: hostKey, players: players, seats: seats, heroes: netHeroes, party: party, gm: UI.setup.gm || "", camp: UI.setup.camp ? UI.setup.camp.id : "", fight: inFight(), at: Date.now() }));
+    store(localStorage, ROOM_KEY, JSON.stringify({ code: code, key: hostKey, players: players, seats: seats, noPics: noPics, heroes: netHeroes, party: party, gm: UI.setup.gm || "", camp: UI.setup.camp ? UI.setup.camp.id : "", fight: inFight(), at: Date.now() }));
     store(sessionStorage, ROOM_KEY, JSON.stringify(code));
   }
   function savedRoom() {
@@ -441,7 +455,7 @@ window.KSBDTogether = function (NET, A) {
   function sendState() {
     if (!ready || !Object.keys(players).some(function (p) { return p !== HOST && players[p].on; })) { fxOut = []; lastState = ""; lastLog = null; return; }
     var own = A.roster(), list = {};
-    partyKeys().concat(inFight() ? heroUnits().map(function (u) { return u.key; }) : []).forEach(function (k) { if (A.isCustom(k)) list[k] = netHeroes[k] || A.CAMP.arena.snapOf(k) || own[k.slice(2)]; });
+    partyKeys().concat(inFight() ? heroUnits().map(function (u) { return u.key; }) : []).forEach(function (k) { if (A.isCustom(k)) list[k] = shown(k, netHeroes[k] || A.CAMP.arena.snapOf(k) || own[k.slice(2)]); });
     var hs = JSON.stringify(list);
     if (hs !== lastHeroes) { lastHeroes = hs; link.send({ k: "heroes", list: list }); }
     var st = { players: players, lobby: lobby(), fight: inFight() ? packFight(G()) : null };
@@ -834,7 +848,7 @@ window.KSBDTogether = function (NET, A) {
       '<div class="kp-row kp-mode"><span>Time to answer when a foe attacks</span>' + [[0, "No limit"], [20, "20 s"], [30, "30 s"], [60, "60 s"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + (limit() === o[0] ? " kp-on" : "") + '" data-net="limit" data-v="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div></div>";
   };
   function heroCard(h, btns, who) {
-    return '<div class="kp-hero"><div><b>' + esc(h.name) + "</b>, " + esc(h.title || h.disc) + ' <span class="kp-pill">Tier ' + A.ROMAN[h.T || h.tier || 1] + "</span>" + (who ? ' <span class="kp-pill">' + who + "</span>" : "") + '<p class="kp-hint">' + esc(h.disc) + " · " + esc(h.path) + ' Path</p></div><div class="kp-row">' + btns + "</div></div>";
+    return '<div class="kp-hero kp-netcard">' + (h.key ? A.heroPic(h.key) : A.ICON.img(h.icon, "kp-lobbypic")) + '<div><b>' + esc(h.name) + "</b>, " + esc(h.title || h.disc) + ' <span class="kp-pill">Tier ' + A.ROMAN[h.T || h.tier || 1] + "</span>" + (who ? ' <span class="kp-pill">' + who + "</span>" : "") + '<p class="kp-hint">' + esc(h.disc) + " · " + esc(h.path) + ' Path</p></div><div class="kp-row">' + btns + "</div></div>";
   }
   function guestHtml() {
     var leave = '<div class="kp-row"><button type="button" class="kp-btn kp-sm" data-net="leave">Leave</button></div>';
@@ -886,6 +900,7 @@ window.KSBDTogether = function (NET, A) {
     else if (k === "mode") { setMode(ds.p, ds.v); UI.netMenu = null; A.render(); resend(); }
     else if (k === "whos") { UI.netWho = !UI.netWho; A.render(); }
     else if (k === "give") { assign(ds.key, ds.v); A.render(); if (NET.host) resend(); }
+    else if (k === "pic") { var by = bringer(ds.key); if (noPics[by]) delete noPics[by]; else noPics[by] = 1; saveRoom(); A.render(); if (NET.host) resend(); }
     else if (k === "gm") link.send({ k: "gm", on: !!ds.v });
     else if (k === "back") link.send({ k: "back" });
     else if (k === "take") askToHost();
