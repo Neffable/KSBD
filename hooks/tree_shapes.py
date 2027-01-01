@@ -2069,24 +2069,27 @@ def _wall(t, tall, host):
 
 # ------------------------------------------------------------ Murderous Blade: a heart with the weapon driven through it
 
-# [side, how far down a heart 900 across and 2060 high, its name in lines]. Left of the blade
-# you feed it or starve it, right of it it feeds you
-HEART = {"Blood Price": ("L", 478, "Blood Price"), "Starve the Blade": ("L", 592, "Starve|the Blade"),
-         "Taste": ("R", 586, "Taste"), "Red Mouth": ("R", 692, "Red Mouth"), "Scent of Blood": ("R", 798, "Scent|of Blood"),
-         "Bargain in Red": ("L", 796, "Bargain|in Red"), "Frenzy": ("L", 902, "Frenzy"), "Wicked Reputation": ("L", 1008, "Wicked|Reputation"),
-         "Sip the Flame": ("R", 1006, "Sip|the Flame"), "Soul Draw": ("R", 1120, "Soul Draw"),
-         "Feed the Blade": ("L", 1214, "Feed|the Blade"), "Loose the Leash": ("L", 1328, "Loose|the Leash"),
-         "Deep Cut": ("R", 1322, "Deep Cut"), "Feed Now": ("R", 1428, "Feed Now"), "Hundred Hells": ("R", 1534, "Hundred|Hells"),
-         "Thirsting Steel": ("L", 1546, "Thirsting|Steel"), "Never Sated": ("L", 1668, "Never Sated"), "Fading Flame": ("R", 1734, "Fading|Flame")}
-HEART_SHAPE = ("M450 470C420 372 300 318 176 338C40 360 -14 500 6 690C30 960 96 1180 196 1420C280 1620 380 1790 450 1880C520 1790 620 1620 704 1420C804 1180 870 960 894 690"
-               "C914 500 860 360 724 338C600 318 480 372 450 470Z")
+# [side, how far down a heart 900 across and 2440 high, its name in lines]. Left of the blade
+# you feed it or starve it, right of it it feeds you. Blood Price's and Red Mouth's other upgrades are labels beside them
+HEART = {"Fresh Kill": ("L", 470, "Fresh Kill"), "Blood Price": ("L", 570, "Blood Price"), "Starve the Blade": ("L", 710, "Starve|the Blade"),
+         "It Won't Let Go": ("L", 805, "It Won't|Let Go"), "It Pulls You On": ("L", 900, "It Pulls|You On"), "Taste": ("R", 600, "Taste"),
+         "Red Mouth": ("R", 725, "Red Mouth"), "Scent of Blood": ("R", 838, "Scent|of Blood"), "Follow the Trail": ("R", 933, "Follow|the Trail"),
+         "Friends Are Food": ("L", 1012, "Friends|Are Food"), "Bargain in Red": ("L", 1107, "Bargain|in Red"), "Frenzy": ("L", 1202, "Frenzy"),
+         "Still Hungry": ("L", 1297, "Still|Hungry"), "Sip the Flame": ("R", 1135, "Sip|the Flame"), "Drink the Dying": ("R", 1230, "Drink|the Dying"),
+         "Soul Draw": ("R", 1325, "Soul Draw"), "It Won't Close": ("R", 1420, "It Won't|Close"), "Feed the Blade": ("L", 1440, "Feed|the Blade"),
+         "Drink Them Instead": ("L", 1535, "Drink Them|Instead"), "Let It Starve": ("L", 1630, "Let It|Starve"), "Loose the Leash": ("L", 1725, "Loose|the Leash"),
+         "It Moves by Itself": ("L", 1820, "It Moves|by Itself"), "Deep Cut": ("R", 1635, "Deep Cut"), "Feed Now": ("R", 1740, "Feed Now"),
+         "Hundred Hells": ("R", 1875, "Hundred|Hells"), "Thirsting Steel": ("L", 1940, "Thirsting|Steel"), "Never Sated": ("L", 2050, "Never Sated"),
+         "Fading Flame": ("R", 2120, "Fading|Flame")}
+HEART_SHAPE = ("M450 510C420 389 300 322 176 347C40 374 -14 547 6 782C30 1115 96 1387 196 1683C280 1930 380 2140 450 2251C520 2140 620 1930 704 1683C804 1387 870 1115 894 782"
+               "C914 547 860 374 724 347C600 322 480 389 450 510Z")
 
 
 def _heart(t, tall, host):
     if tall:
-        w, h, kx, ky, lx, rx, bw, bh, kw, size, gap = 366, 910, .4067, .47, 69, 297, 128, 38, 118, 11.4, 9
+        w, h, kx, ky, lx, rx, bw, bh, kw, size, gap = 366, 1088, .4067, .47, 69, 297, 128, 37, 118, 11.4, 8
     else:
-        w, h, kx, ky, lx, rx, bw, bh, kw, size, gap = 900, 2060, 1, 1, 158, 742, 256, 86, 236, 24, 23
+        w, h, kx, ky, lx, rx, bw, bh, kw, size, gap = 900, 2440, 1, 1, 158, 742, 256, 80, 236, 24, 21
     u, nodes, boxes, wedges, over = "hrt" if tall else "hrw", _nodes(t), {}, {}, ""
     VIOLET, RED, AMBER, cx = "#a98bff", "#ff5a4d", "#ffb62e", w / 2
     gold = {b["keystone"] for b in t["branches"]}
@@ -2111,7 +2114,7 @@ def _heart(t, tall, host):
     fw, fh, fy = (250, 44, 74) if tall else (600, 116, 264)
     put("root", cx, fy + (5 if tall else 16), [nodes["root"]["name"]], 16 if tall else 32, f"M{_d(cx - fw / 2 + fh / 4, fy - fh / 2)}H{_n(cx + fw / 2 - fh / 4)}Q{_d(cx + fw / 2, fy - fh / 2, cx + fw / 2, fy - fh / 4)}V{_n(fy + fh / 4)}Q{_d(cx + fw / 2, fy + fh / 2, cx + fw / 2 - fh / 4, fy + fh / 2)}H{_n(cx - fw / 2 + fh / 4)}Q{_d(cx - fw / 2, fy + fh / 2, cx - fw / 2, fy + fh / 4)}V{_n(fy - fh / 4)}Q{_d(cx - fw / 2, fy - fh / 2, cx - fw / 2 + fh / 4, fy - fh / 2)}Z", "#5a2a1c", "Form")
     over += say(cx, fy - (9 if tall else 28), "START HERE: THE FORM", 8.4 if tall else 18, "#ffd98a", 800)
-    pw, ph, py = (330, 62, h - 46) if tall else (790, 156, 1946)
+    pw, ph, py = (330, 62, h - 46) if tall else (790, 156, 2326)
     a, b = pw / 2, ph / 2
     put("cap", cx, py - (5 if tall else 14), [nodes["cap"]["name"]], 18 if tall else 39,
         f"M{_d(cx - a, py)}C{_d(cx - a, py - b * .95, cx - a * .64, py - b, cx, py - b)}C{_d(cx + a * .64, py - b, cx + a, py - b * .95, cx + a, py)}C{_d(cx + a, py + b * .85, cx + a * .64, py + b, cx, py + b)}C{_d(cx - a * .64, py + b, cx - a, py + b * .85, cx - a, py)}Z", "#6b0a12", "Capstone")
@@ -2128,7 +2131,7 @@ def _heart(t, tall, host):
     art = (f'<defs><linearGradient id="{u}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0e0709"/><stop offset="1" stop-color="#1a070a"/></linearGradient>'
            f'<linearGradient id="{u}s"><stop stop-color="#7d8596"/><stop offset=".49" stop-color="#dfe5ee"/><stop offset=".51" stop-color="#959eb0"/><stop offset="1" stop-color="#5c6474"/></linearGradient>'
            f'<clipPath id="{u}h"><path d="{HEART_SHAPE}"/></clipPath></defs>') + _rect(0, 0, w, h, f"url(#{u})")
-    art += f'<g{place}><g clip-path="url(#{u}h)">' + _rect(0, 300, 450, 1600, "#322253") + _rect(450, 300, 450, 1600, "#660d15")
+    art += f'<g{place}><g clip-path="url(#{u}h)">' + _rect(0, 300, 450, 1980, "#322253") + _rect(450, 300, 450, 1980, "#660d15")
 
     def vein(x, y, a, wd, n):  # fine vessels in the flesh
         pts, more = [(x, y)], ""
@@ -2140,9 +2143,9 @@ def _heart(t, tall, host):
                 more += vein(x, y, a + (.9 if next(roll) < .5 else -.9), wd * .55, n // 2)
         return _path("M" + "L".join(_d(*p) for p in pts), "currentColor", round(wd, 1)) + more
     for side, colour, way in ((430, "#7d5cc0", math.pi - .2), (470, "#c3303a", .2)):
-        art += f'<g style="color:{colour}" opacity=".4" stroke-linecap="round" stroke-linejoin="round">' + "".join(vein(side, 480 + i * (240 if tall else 130), way + next(roll) - .5, 7, 12) for i in range(6 if tall else 11)) + "</g>"
+        art += f'<g style="color:{colour}" opacity=".4" stroke-linecap="round" stroke-linejoin="round">' + "".join(vein(side, 480 + i * (240 if tall else 130), way + next(roll) - .5, 7, 12) for i in range(8 if tall else 14)) + "</g>"
     art += "</g>" + _path(HEART_SHAPE, INK, 12) + _path(HEART_SHAPE, "#c9404a", 5)
-    art += _path("M410 300V1760L450 1918L490 1760V300Z", INK, 6, f"url(#{u}s)", ' stroke-linejoin="round"') + _path("M450 300V1870", "#4a5060", 5) + "</g>"
+    art += _path("M410 300V2120L450 2290L490 2120V300Z", INK, 6, f"url(#{u}s)", ' stroke-linejoin="round"') + _path("M450 300V2240", "#4a5060", 5) + "</g>"
     if tall:
         art += _rect(cx - 9, 34, 18, 20, "#3a2016", f' stroke="{INK}" stroke-width="2"') + _circle(cx, 33, 8, "#c9404a", ' stroke="#ffd25c" stroke-width="2.5"')
     else:
@@ -2181,7 +2184,7 @@ def _heart(t, tall, host):
         some = " ".join(e[3].d for e in edges if e[4] == colour)
         art += _path(some, INK, thick * 2, more=' stroke-linecap="round" stroke-linejoin="round"') + _path(some, colour, thick, more=' stroke-linecap="round" stroke-linejoin="round"')
     over += "".join(_path(d, INK, 1 if tall else 3, colour) for colour, d in heads.items())
-    y = top["Blood Price"] - bh / 2
+    y = top["Fresh Kill"] - bh / 2
     over += say(lx, y - (17 if tall else 36), "You feed it", 14 if tall else 30, "#d8ccff", 800, True) + say(lx, y - (6 if tall else 12), "or starve it", 9.4 if tall else 19, "#c3b0ff")
     over += say(rx, top["Taste"] - bh / 2 - (34 if tall else 80), "It feeds you", 14 if tall else 30, "#ffd0c8", 800, True)
     says = ("Each ability opens the ones its veins reach.", "Every step crosses the blade. Nothing ever closes.")
@@ -3378,7 +3381,7 @@ SHAPES = {
 
 # A small label beside what it improves, for an upgrade that has no place of its own in the picture:
 # (tree, node): ((dx, dy) on the wide picture, (dx, dy) on the tall one) from where it would go by itself
-PILL_NUDGE = {}
+PILL_NUDGE = {("Murderous Blade", "Blood Answers Blood"): ((0, 112), (0, 57))}  # under Cheap Blood, not between two abilities
 
 
 def _pills(L, t, extra):
