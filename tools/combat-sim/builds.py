@@ -18,6 +18,7 @@ Run: python3 tools/combat-sim/builds.py             (tree builds)
      python3 tools/combat-sim/builds.py focus       (Ki Rata against foes that break its focus)
      python3 tools/combat-sim/builds.py companions  (each companion art beside each strong style)
      python3 tools/combat-sim/builds.py changers    (changing Form in the middle of a fight)
+     python3 tools/combat-sim/builds.py angels      (Krayu Mat's stages kept in another Form)
      python3 tools/combat-sim/builds.py switch      (Head of John, then Sword Souls, in a mixed party)
      python3 tools/combat-sim/builds.py souls       (Krayu Mat, fresh and with half a soul burned)
      python3 tools/combat-sim/builds.py heads       (Head of John: the brow, the talking head, and a head that dies with its body)
@@ -1940,7 +1941,7 @@ def take(t, d, src=None):
                 t.F = min(10, t.F + 1)  # Nothing Got In
     if m is not None and m.get('pride') and src is not None and d > 0:
         torn(t)
-    if m is not None and t.HP <= 0 and d > 0 and getattr(t, 'shown', 0) >= 3:
+    if m is not None and t.HP <= 0 and d > 0 and getattr(t, 'shown', 0) >= SOUL['whole']:
         t.shown = 0
         shell_bursts(t)
     if m is not None and m.get('life_cut') and t.HP <= 0 and (getattr(t, 'dying', False) or 'life' not in t.used):
@@ -2289,15 +2290,22 @@ def beast_edge(a, h):
 
 
 # what each stage of the true form is worth
-SOUL = dict(edge=2, blow=lambda T: 2 * T + 2, fire=lambda T: (T + 1) // 2, cost=1, free=1,
+# crown, soul and whole: the stage each comes with. Since 1 January 2027 there are five: Wings, Eyes (+1 to hit), Crown, Soul (-2 Defense), Whole Form
+# (three before, where the second gave +2 damage against what's bigger: git history has them)
+SOUL = dict(edge=2, blow=lambda T: 2 * T, fire=lambda T: (T + 1) // 2, cost=2, eyes=2, crown=3, soul=4, whole=5,
             rush=1)  # the most actions a turn spent on showing it: both on turn one does worse
+
+
+def soul_of(a):
+    """An angel's own abilities, whatever Form they're in."""
+    return a.m.get('soul') or getattr(a, 'soul', {})
 
 
 def show(a, n):
     """Krayu Mat: show this many stages of the true form (0: folded into the shell)."""
     a.Def += a.def_cost
     a.shown = n
-    a.def_cost = SOUL['cost'] * max(0, n - SOUL['free'] - a.m['soul'].get('cheap', 0))
+    a.def_cost = SOUL['cost'] * (n >= SOUL['soul'])
     a.Def -= a.def_cost
 
 
@@ -2320,8 +2328,8 @@ def soul_turn(a, acts, spare=False):
     if so.get('spare') and not spare and (a.whole_hp - a.ashes - BURN['tinder'][0](a.T)) * 2 >= a.whole_hp:
         return 0  # while there's soul left to burn, a Strike is worth more
     spent = 0
-    while spent < min(acts, SOUL['rush']) and a.shown < 3:
-        show(a, min(3, a.shown + (2 if so.get('fast') else 1)))
+    while spent < min(acts, SOUL['rush']) and a.shown < SOUL['whole']:
+        show(a, min(SOUL['whole'], a.shown + (2 if so.get('fast') else 1)))
         spent += 1
     return spent
 
@@ -2362,16 +2370,16 @@ def burn(who, n):
 
 
 def soul_end(a, allies, enemies, struck):
-    """The soul's own blow, then the fire of the Burning Crown on everyone at Close."""
-    so = a.m['soul']
-    if a.shown >= 3 and struck:
+    """The soul's own blow, then the fire of the Crown on everyone at Close."""
+    so = soul_of(a)
+    if a.shown >= SOUL['soul'] and struck:
         up = [e for e in enemies if e.alive()]
         if up:
             e = min(up, key=lambda e: (e.mob is not None, e.HP))
             burn(e, SOUL['blow'](a.T))
             if so.get('sides') and e.mob is None:
                 e.press += 1  # From Both Sides
-    if a.shown >= 2:
+    if a.shown >= SOUL['crown']:
         for e in at_close(enemies):
             burn(e, SOUL['fire'](a.T))
 
@@ -2524,6 +2532,7 @@ def daze(a, enemies):
     return not free
 
 
+STAY = [True]  # Krayu Mat's stages last in other Forms, one fewer after each turn there (1 January 2027; False: gone at once)
 RESTART = [False]  # what if changing Form gave you its start-of-fight bonuses and spent uses again?
 
 
@@ -2531,8 +2540,10 @@ def change_form(a, to):
     """Swap the numbers of one Form for another's (styles.md#change-form). Nothing
     starts over: spent uses stay spent, and starting Flame came with the first Form."""
     old, new = a.m, a.forms[to]
-    if a.shown:
+    if a.shown and not STAY[0]:
         show(a, 0)  # the true form goes back in the shell
+    if old.get('soul'):
+        a.soul = old['soul']  # the stages and what they feed last in any Form
     a.Edge += new.get('edge', 0) - old.get('edge', 0)
     a.Armor = min(sim.ARMOR_CAP, a.raw_armor + new.get('armor', 0))
     a.Def += new.get('def', 0) - old.get('def', 0)
@@ -2901,7 +2912,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
     if known and ls.get('noscale') and scale < 0:
         scale = 0
     sung = 1 if a.side == 'pc' and any(p is not a and p.alive() and p.m.get('song', {}).get('beat') and (p.walked or p.m['song']['beat'] != 'walk') and a in at_close([q for q in allies if q is not p]) for p in allies) else 0
-    aim = sung + (ls.get('hit', 0) if known else 0)
+    aim = sung + (ls.get('hit', 0) if known else 0) + (a.side == 'pc' and a.shown >= SOUL['eyes'])
     if lo:
         aim -= max(0, a.cups - lo['free'])  # the jug spoils your aim
     if m.get('opening') and ROUND[0] <= 3:
@@ -3347,7 +3358,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
             if pr and pr.get('mockboon') and getattr(t, 'mocked', (None, 0))[0] is a and t.mocked[1] >= ROUND[0] - 1:
                 sb += 1  # Laugh at Them
             a.lucky = 0
-            if m.get('soul', {}).get('dive') and a.shown and not pressed:
+            if a.side == 'pc' and a.shown and soul_of(a).get('dive') and not pressed:
                 sb += 1  # Descend Like Judgment, on the turn's first attack
             if m.get('clan'):
                 sb += m['clan'].get('brand', False) and marked(a, t) and ('brand' not in a.used or m['clan']['own'] == 'Wasp')
@@ -3624,11 +3635,13 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if m.get('soul'):
                     so = m['soul']
                     giant = t.mob is None and (t.turns > 2 or t.T > a.T)
-                    d += (so.get('hot', 0) if a.ashes * 4 >= a.whole_hp else 0) + (SOUL['edge'] if giant and a.shown >= 2 else 0)
-                    if so.get('deep') and a.shown >= 3 and m.get('whole_pen'):
+                    d += (so.get('hot', 0) if a.ashes * 4 >= a.whole_hp else 0) + (SOUL['edge'] if t.mob is None and a.shown >= SOUL['whole'] else 0)
+                    if so.get('deep') and a.shown >= SOUL['whole'] and m.get('whole_pen'):
                         d += a.T  # Holy Fire Burns Deep, once everything is fair game
                     if so.get('burns') and t.mob is None and d - 2 < t.HP and (t.turns > 1 or d + BURN['tinder'][1](a.T) >= t.HP) and burn_soul(a, BURN['tinder'][0](a.T)):
                         d += BURN['tinder'][1](a.T)  # Soul for Tinder
+                elif a.side == 'pc' and a.shown >= SOUL['whole'] and t.mob is None:
+                    d += SOUL['edge']  # the Whole Form, still out in another Form
                 if vt is not None:
                     d += max(0, getattr(t, 'vert', 0) - 1) + burst  # +1 damage at 2 Vertigo, +2 at 3
                     if vt.get('fire') == 'old' and armor_t >= 2 and 'fire' not in a.used:
@@ -3723,7 +3736,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     pen += a.speed if rd.get('lance') == 'per' else rd.get('lance', 0) if a.speed >= 2 else 0  # Lance Through Plate
                 if sn and a.falling:
                     pen += sn['pen']
-                if m.get('whole_pen') and a.shown >= 3:
+                if m.get('whole_pen') and a.shown >= SOUL['whole']:
                     pen = 9  # Ten Thousand Places: the Whole Form is divine against everything
                 if vt and vt.get('ribs'):
                     pen = max(pen, spun)  # Muzzle to the Ribs
@@ -4139,7 +4152,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     acts -= 1
                     pressed = True
                     continue
-            net = scale - (getattr(t, 'm', None) or {}).get('press_curse', 0) + sim.attack_bonus(a) + (1 if m.get('circle') else 0) + (1 if m.get('high1') else 0) + (1 if m.get('soul', {}).get('dive') and a.shown else 0) + m.get('press_boon', 0)
+            net = scale - (getattr(t, 'm', None) or {}).get('press_curse', 0) + sim.attack_bonus(a) + (1 if m.get('circle') else 0) + (1 if m.get('high1') else 0) + (1 if a.side == 'pc' and a.shown and soul_of(a).get('dive') else 0) + m.get('press_boon', 0)
             r = roll(net) + getattr(a, 'press_hit', 0) + aim + m.get('kick', 0) + getattr(a, 'contempt', 0) + m.get('press_aim', 0) + (1 if a.side == 'pc' and a.walked and not pressed and (m.get('song') or {}).get('beat') == 'walk' else 0) + (hw['eyes'] if hw and hw.get('eyes') and a.hide else 0)
             tm = getattr(t, 'm', None) or {}
             if sim.AUTO:
@@ -4284,8 +4297,10 @@ def turn(a, allies, enemies, cfg, foes_acted):
             for e in at_close(enemies):
                 take(e, a.F + burning.get('halo', 8))
             a.HP, a.F, a.open = 1, 0, False
-    if m.get('soul') and a.alive():
+    if a.side == 'pc' and a.alive() and (m.get('soul') or a.shown):
         soul_end(a, allies, enemies, struck)
+        if not m.get('soul') and a.shown:
+            show(a, a.shown - 1)
     for _ in range(getattr(a, 'pack', 0)):  # each beast the Pack raised makes a Press, and the Flame is yours
         if (a.m.get('howl') or {}).get('pack_dmg'):
             near = [e for e in enemies if e.alive()]
@@ -5206,7 +5221,22 @@ def plan_cash(a, foes):
     return None, ''
 
 
-PLANS = {'beast': plan_beast, 'opener': plan_opener, 'hurt': plan_hurt, 'dance': plan_dance, 'cash': plan_cash}
+def plan_shed(a, foes):
+    """An angel opens up all the way, then fights on in the second Form while the stages last."""
+    return (1, 'first') if a.now == 0 and a.shown >= SOUL['whole'] else (None, '')
+
+
+def plan_shed_after(a, foes):
+    """The same, changing once the turn's attack is made."""
+    return (1, 'after') if a.now == 0 and a.shown >= SOUL['whole'] else (None, '')
+
+
+def plan_molt(a, foes):
+    """And back to Krayu Mat for more whenever the last stage has gone."""
+    return (1, 'after') if a.now == 0 and a.shown >= SOUL['whole'] else (0, 'first') if a.now == 1 and not a.shown else (None, '')
+
+
+PLANS = {'shed': plan_shed, 'shed after': plan_shed_after, 'molt': plan_molt, 'beast': plan_beast, 'opener': plan_opener, 'hurt': plan_hurt, 'dance': plan_dance, 'cash': plan_cash}
 CHANGERS = ['Sword Law', 'Pattram Sword Hand', 'Murderous Blade', 'Krayu Mat, twin soul', 'Head of John', 'Pankrash',
             'Shadow Arts', 'Sword Souls', 'Cutting', 'Gem Skin', 'Ki Rata']
 # Diamond Soul's Form with its skin on: III: Gem Skin, Gem Weight.  V adds Unbreakable.
@@ -5264,6 +5294,29 @@ def changers(N=2000):  # about 20 minutes on 4 cores
                 rest = [x for x in got if 'Ki Rata' not in x[1:]]
                 print(f"  {p:7s}{' (bonuses start over)' if again else '':23s} beats the better style by {max(over):+4.0%} at most, {st.mean(over):+4.0%} on average | "
                       + ', '.join(f'{a} > {b} {g:.0%}' for g, a, b in rest[:3]) + ' | ' + ', '.join(f'{a} > {b} {g:.0%}' for g, a, b in rata[:2]), flush=True)
+
+
+def stay_cell(job):
+    STAY[0] = job[0]
+    return change_cell(job[1:])
+
+
+def angels(N=2000):  # about 2 minutes on 4 cores
+    """Krayu Mat's stages kept in another Form, against folding them away: every strong partner, every plan."""
+    enc, angel = 'Deadly: Legend + 1 standard', 'Krayu Mat, twin soul'
+    others = [x for x in CHANGERS if x != angel]
+    plans = ['shed', 'shed after', 'molt', 'opener', 'hurt', 'dance']
+    for T, deep in ((5, False), (3, True), (5, True)):
+        alone = [(True, T, enc, x, '', '', True, True, False, N * 4) for x in [angel, *others]]
+        jobs = [(stay, T, enc, angel, b, p, deep, True, False, N) for stay in (False, True) for p in plans for b in others]
+        with Pool() as pool:
+            won = dict(zip(alone + jobs, pool.map(stay_cell, alone + jobs, 2)))
+        own = {j[3]: won[j] for j in alone}
+        print(f"== Tier {T} Deadly, one angel + three bare, " + ('every node of both styles' if deep else 'two styles to Tier III depth, for about the XP of one full style'))
+        print(f'  {"partner":20s} {"angel":>6s} {"alone":>6s}  ' + '  '.join(f'{p:>10s}' for p in plans) + '   (win % folding at once / fading; then the best against the better style alone)')
+        for b in others:
+            got = [[won[stay, T, enc, angel, b, p, deep, True, False, N] for p in plans] for stay in (False, True)]
+            print(f'  {b:20s} {own[angel]:6.0%} {own[b]:6.0%}  ' + '  '.join(f'{100 * x:4.0f} / {100 * y:3.0f}' for x, y in zip(*got)) + f'   {100 * (max(got[1]) - max(own[angel], own[b])):+.0f}', flush=True)
 
 
 def cell(job):
@@ -5851,6 +5904,9 @@ if __name__ == '__main__':
         sys.exit()
     if sys.argv[1:] == ['riders']:
         riders()
+        sys.exit()
+    if sys.argv[1:2] == ['angels']:
+        angels(*map(int, sys.argv[2:]))
         sys.exit()
     if sys.argv[1:] == ['changers']:
         changers()
