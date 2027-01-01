@@ -1562,3 +1562,12 @@ html.kp-plain #ksbd-play .kg-menu { -webkit-backdrop-filter: none; backdrop-filt
 #ksbd-play .kp-medl .kp-ppa > .kp-gem svg { width: 1.8rem; height: 1.65rem; }
 #ksbd-play .kp-medl .kp-ppa > .kp-gem b { font-size: 0.8rem; }
 .kp-fb b > .kp-gem { margin-left: 0.35rem; vertical-align: -0.15em; }
+
+/* a hero's own picture as their icon (hero-icon.js): square, and it fills whatever it's in */
+#ksbd-play img.kp-ownpic { object-fit: cover; filter: none; }
+#ksbd-play .kpb-face img.kp-ownpic { transform: none; }
+.kp-sc img.kp-fbpic.kp-ownpic { object-fit: cover; border-radius: 50%; border: 2px solid rgba(240, 217, 184, 0.7); box-sizing: border-box; }
+#ksbd-play .kg-face > img.kp-ownpic { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; }
+#ksbd-play .kp-netcard { justify-content: flex-start; }
+#ksbd-play .kp-netcard > div:last-child { margin-left: auto; }
+#ksbd-play .kp-lobbypic { flex: none; width: 2.2rem; height: 2.2rem; border-radius: 50%; object-fit: cover; }

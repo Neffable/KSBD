@@ -798,6 +798,7 @@
   // mode knows by name work; the rest are listed on the stat card as not yet in.
   // BASE is each hero as they were made; HEROES has them in the gear they've found (play-items.js).
   var BASE = Object.assign({}, HEROES), BAG = null;
+  var ICON = window.KSBDIcon;
   var ROSTER_KEY = "ksbd-play-roster-v1", ROMAN = ["", "I", "II", "III", "IV", "V", "VI"];
   function roster() { try { return JSON.parse(localStorage.getItem(ROSTER_KEY) || "{}") || {}; } catch (e) { return {}; } }
   function isCustom(k) { return String(k).indexOf("c:") === 0; }
@@ -1236,7 +1237,7 @@
       relic: c.relic || "", resonant: !!c.resonant, noKit: !!c.noKit || Array.isArray(c.kit), acts: dots(c.acts), attrs: dots(c.attrs), specs: (Array.isArray(c.specs) ? c.specs : []).slice(0, 12).map(String),
       // what play-items.js needs to change their gear and their XP
       relicPw: names(c.relicPw, 20), relicTrait: c.relicTrait ? String(c.relicTrait) : "", relicAt: /^(weapon|armour|worn|held|shield)$/.test(c.relicAt) ? c.relicAt : "", relicsOther: clamp(Math.round(+c.relicsOther) || 0, 0, 9),
-      off: offNamed(c.off), kinds: Array.isArray(c.kinds) ? names(c.kinds, 5) : null, wpnRelic: !!c.wpnRelic, armRelic: !!c.armRelic, xpLeft: clamp(Math.round(+c.xpLeft) || 0, -999, 999), xpGot: names(c.xpGot, 200), born: +c.born || 0, model: typeof c.model === "string" ? c.model.slice(0, 60) : "", burden: clamp(Math.round(+c.burden) || 0, 0, 6), gave: names(c.gave, 8), wealth: clamp(Math.round(+c.wealth) || 0, 0, 5)
+      off: offNamed(c.off), kinds: Array.isArray(c.kinds) ? names(c.kinds, 5) : null, wpnRelic: !!c.wpnRelic, armRelic: !!c.armRelic, xpLeft: clamp(Math.round(+c.xpLeft) || 0, -999, 999), xpGot: names(c.xpGot, 200), born: +c.born || 0, model: typeof c.model === "string" ? c.model.slice(0, 60) : "", icon: ICON.clean(c.icon), burden: clamp(Math.round(+c.burden) || 0, 0, 6), gave: names(c.gave, 8), wealth: clamp(Math.round(+c.wealth) || 0, 0, 5)
     };
     if (net) BASE[key].net = true;
     if (generic && c.sig) SIGTEXT[c.sig] = (c.sigText || "") + (c.sigSlot === "Strike" ? " (Play mode plays it as a Signature Strike: " + "wager any Flame; it ignores Guard and Armor and adds your Tier to the damage.)" : " (Play mode doesn't run this one yet.)");
@@ -1541,8 +1542,15 @@
   // The full-screen app's looks plug in here (play-game.js): the title screen,
   // menus, icons and crests. On the rules page GAME is empty and nothing changes.
   var GAME = APP && window.KSBDGame || {};
-  // what's drawn inside a character's disc: a crest in the app, else the text
-  function face(u, text) { var p = LOOKS.pic(dressOf(u), "kp-facepic"); return GAME.face ? GAME.face(u, text, p) : p || esc(text); }
+  // A hero's own icon from the character builder (hero-icon.js): "" for the usual, a crest's name, or a picture,
+  // unless the host of a shared fight has hidden it. In a fight, a model the game master puts on them comes first.
+  function heroIcon(k) { var v = has(HEROES, k) && HEROES[k].icon || ""; return v && !(NET.hides && ICON.picture(v) && NET.hides(k)) ? v : ""; }
+  function ownPic(k, cls) { return ICON.img(heroIcon(k), cls); }
+  function ownIcon(u) { return u && u.side === "pc" && !u.crew && !u.lieut && !u.summon && !(u.dress && u.dress.m) && has(HEROES, u.key) ? heroIcon(u.key) : ""; }
+  // the picture of someone, "" when it's their crest
+  function picOf(u, cls) { var v = ownIcon(u); return v ? ICON.img(v, cls + " kp-ownpic") : LOOKS.pic(dressOf(u), cls); }
+  // what's drawn inside a character's disc: a picture, a crest in the app, else the text
+  function face(u, text) { var p = picOf(u, "kp-facepic"); return GAME.face ? GAME.face(u, text, p) : p || esc(text); }
   // A shared fight (play-together.js) plugs in here. One browser, the host,
   // runs the fight; the others (NET.guest) draw a copy of G and send what they
   // tap through NET.act. A hero's `pid` names the player it belongs to.
@@ -19379,7 +19387,7 @@
       o = clean(o) || { m: "", z: 1 };
       function b(k, v, on, text, cls) { return '<button type="button" class="' + cls + (on ? " kp-on" : "") + '" aria-pressed="' + on + '" ' + attrs + ' data-look-' + k + '="' + v + '"' + (off || "") + ">" + text + "</button>"; }
       return '<div class="kp-looks" role="group" aria-label="Model">' + ALL.map(function (a) { return b("m", a[0], a[0] === o.m, (a[0] ? '<img src="' + esc(src(a[0])) + '" alt="" loading="lazy" draggable="false">' : '<i aria-hidden="true">?</i>') + "<span>" + esc(a[1]) + "</span>", "kp-look"); }).join("") + "</div>" +
-        '<div class="kp-row kp-looksize" role="group" aria-label="Size">' + SIZES.map(function (s) { return b("z", s[0], s[0] === o.z, s[1], "kp-btn kp-sm"); }).join("") + '</div><p class="kp-hint">Models stand on the 3D map, on computers. On the flat map it is a paper cut-out, or a picture in a round icon.</p>';
+        '<div class="kp-row kp-looksize" role="group" aria-label="Size">' + SIZES.map(function (s) { return b("z", s[0], s[0] === o.z, s[1], "kp-btn kp-sm"); }).join("") + '</div><p class="kp-hint">Models stand on the 3D map, on computers. On the flat map it is a paper cut-out, or a picture in a round icon. Picked for a hero, it also takes the place of an icon of their own until the fight ends.</p>';
     }
     // foes who can share another's model: a knight's master is a knight, and a satrap dresses in gold like a warlord
     var SAME = { "root-warden": "root-knight", "imperial-satrap": "golden-army-warlord", warband: "wardevil", "void-drift-devils": "unbound-devil", "thorn-knight-captain": "6-juggernaut-star", "thorn-outrider": "6-juggernaut-star", "thorn-lance": "6-juggernaut-star",
@@ -19438,7 +19446,7 @@
     return self;
   })();
   // standing figures on the flat map (play-figures.js), in the app only
-  var FIG = APP && window.KSBDFigures ? window.KSBDFigures({ esc: esc, base: LOOKS.base, dress: sizedOf, wears: function (u) { return D3.wears(u); },
+  var FIG = APP && window.KSBDFigures ? window.KSBDFigures({ esc: esc, base: LOOKS.base, dress: sizedOf, own: function (u) { var v = ownIcon(u); return v && (ICON.img(v, "kp-ownpic") || GAME.icon && GAME.icon(v)); }, wears: function (u) { return D3.wears(u); },
     known: function (k) { return LOOKS.ALL.some(function (a) { return a[0] === k; }); }, crest: function (u) { return GAME.icon ? GAME.icon(GAME.crest(u)) : esc(initials(u.name)); },
     changed: function () { zoom.enc = null; UI.followed = null; } }) : { on: false, row: function () { return ""; } };
   var D3 = (function () {
@@ -20751,7 +20759,7 @@
   }
   // the top of a character's card: their crest across a banner with their health along the edge
   function bannerHtml(u, sub, frac, col) {
-    var pic = LOOKS.pic(dressOf(u), "kp-fbpic") || (GAME.crest ? GAME.icon(GAME.crest(u), "kp-fbpic") : '<span class="kp-fbpic">' + esc(initials(u.name)) + "</span>"), pips = "", i;
+    var pic = picOf(u, "kp-fbpic") || (GAME.crest ? GAME.icon(GAME.crest(u), "kp-fbpic") : '<span class="kp-fbpic">' + esc(initials(u.name)) + "</span>"), pips = "", i;
     if (u.kind === "mob" && u.startBodies <= 20) for (i = 0; i < u.startBodies; i++) pips += i < u.bodies ? "<span></span>" : '<span class="kp-off"></span>';
     return '<div class="kp-fb">' + pic + "<b>" + esc(u.name) + downWord(u) + gemBadge(u) + "</b><small>" + esc(sub) + '</small></div><div class="kp-fhp" style="--hpc:' + col + '">' + (pips || '<i style="width:' + Math.round(frac * 100) + '%"></i>') + "</div>";
   }
@@ -21428,7 +21436,7 @@
     attacks: function (k) { return foeAttacks(k).text; }, buildMap: buildMap, gatherField: gatherField, saveSetup: saveSetup, render: render });
 
   // XP, bags and loot
-  BAG = window.KSBDItems({ esc: esc, UI: UI, root: root, HEROES: HEROES, BASE: BASE, ROMAN: ROMAN, NET: NET, TUT: TUT, afx: afx, look: LOOKS.worn, crestOf: function (h, k) { return GAME.icon && GAME.crestOf ? GAME.icon(GAME.crestOf(h, k)) : ""; }, isCustom: isCustom, armWhy: armWhy, scarsFor: scarsFor, newScar: newScar, scarInfo: scarInfo,
+  BAG = window.KSBDItems({ esc: esc, UI: UI, root: root, HEROES: HEROES, BASE: BASE, ROMAN: ROMAN, NET: NET, TUT: TUT, afx: afx, look: LOOKS.worn, icon: heroIcon, iconSrc: ICON.src, crestOf: function (h, k) { return GAME.icon && GAME.crestOf ? GAME.icon(GAME.crestOf(h, k)) : ""; }, isCustom: isCustom, armWhy: armWhy, scarsFor: scarsFor, newScar: newScar, scarInfo: scarInfo,
     resolve: function (h) { return (h.attrs || {}).Resolve || 2; }, creator: CREATOR,
     state: function () { return G; }, saveSetup: saveSetup, render: render, log: log, usable: function (n) { return genUsable(afx(n)); }, level: function (n) { var s = afx(n); return playLevel(n) || s && s.s === "story"; }, dup: function (src, n) { return !!AFX[src + "::" + n]; },
     fight: { handFree: handFree, ACTIONS: ACTIONS, TEXT: TEXT, SLOTS: SLOTS, ICONS: ICONS, nm: nm, byId: byId, alive: alive, dist: dist, band: band, reachOf: reachOf, guardOf: guardOf, areaArmor: areaArmor, damage: damage, diceOne: diceOne, sip: sip, addFlame: addFlame, setStatus: setStatus, clearStatus: clearStatus, bad: bad, sideOf: sideOf, zones: ZS, gv: gv,
@@ -21436,7 +21444,7 @@
   registerRoster();
 
   // campaigns: the builder, and the one being played
-  CAMP = window.KSBDCampaigns({ esc: esc, registerRoster: registerRoster, vatra: vatraNow, SOLO: SOLO, look: LOOKS.worn, assets: LOOKS.base, restUp: restUp, scarsOf: carriedScars, clearScar: clearScar, clearScars: clearScars, scarsHtml: scarsHtml, scarInfo: scarInfo, kissOf: kissOf, kissSays: kissSays, debtMax: function (k) { var h = HEROES[k]; return debtBase(h) + (h.abil.indexOf("Good Credit") >= 0 ? 2 : 0); }, crest: GAME.crestOf ? function (k) { return GAME.icon(GAME.crestOf(HEROES[k], k), "kg-crest"); } : null, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, creator: CREATOR, BAG: BAG, HEROES: HEROES, BASE: BASE, isCustom: isCustom, roster: roster, registerOne: registerOne, FOES: FOES, ENCOUNTERS: ENCOUNTERS, ROMAN: ROMAN, FIGHTS: FIGHTS, MAPS: MAPS, NET: NET, tab: GAME.tab, tabNow: GAME.tabNow,
+  CAMP = window.KSBDCampaigns({ esc: esc, registerRoster: registerRoster, vatra: vatraNow, SOLO: SOLO, look: LOOKS.worn, icon: heroIcon, iconSrc: ICON.src, assets: LOOKS.base, restUp: restUp, scarsOf: carriedScars, clearScar: clearScar, clearScars: clearScars, scarsHtml: scarsHtml, scarInfo: scarInfo, kissOf: kissOf, kissSays: kissSays, debtMax: function (k) { var h = HEROES[k]; return debtBase(h) + (h.abil.indexOf("Good Credit") >= 0 ? 2 : 0); }, crest: GAME.crestOf ? GAME.heroPic : null, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, creator: CREATOR, BAG: BAG, HEROES: HEROES, BASE: BASE, isCustom: isCustom, roster: roster, registerOne: registerOne, FOES: FOES, ENCOUNTERS: ENCOUNTERS, ROMAN: ROMAN, FIGHTS: FIGHTS, MAPS: MAPS, NET: NET, tab: GAME.tab, tabNow: GAME.tabNow,
     findEnc: findEnc, saved: savedFight, dropFight: dropFight, endFight: function () { if (G) { G.token = {}; G.waiting = null; } }, saveSetup: saveSetup, render: render, log: log, state: function () { return G; } });
   // the grandest of the arena's floors, as a fight of its own
   (function (e) { gatherField(e); buildMap(e); ENCOUNTERS.push(e); })({ id: "champion", name: "The Champion's Floor", level: "Standard", text: "A bout on the arena's grandest floor, round the block where its champions are made.",
@@ -21446,7 +21454,7 @@
   root.addEventListener("toggle", function (ev) { var k = ev.target.dataset && ev.target.dataset.keep; if (k) (UI.kept = UI.kept || {})[k] = ev.target.open; }, true);
 
   // a fight with friends: what play-together.js works with
-  if (window.KSBDTogether) window.KSBDTogether(NET, { esc: esc, nm: nm, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, HEROES: HEROES, FOES: FOES, TUT: TUT, ROMAN: ROMAN,
+  if (window.KSBDTogether) window.KSBDTogether(NET, { esc: esc, ICON: ICON, heroPic: function (k) { return GAME.heroPic && has(HEROES, k) ? '<span class="kg-face kp-pp-' + esc(HEROES[k].base || k) + '">' + GAME.heroPic(k) + "</span>" : ownPic(k, "kp-lobbypic"); }, nm: nm, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, HEROES: HEROES, FOES: FOES, TUT: TUT, ROMAN: ROMAN,
     state: function () { return G; }, saved: savedFight, resume: resumeFight, setState: function (g) { G = g; }, render: render, fx: fx, byId: byId, alive: alive, dist: dist, mineU: mineU, pidOf: pidOf, myWait: myWait, askedMe: askedMe,
     CAMP: CAMP, BAG: BAG, gmTool: gmTool, lend: MONS.lend, packFight: FIGHTS.pack, roster: function () { var r = roster(); Object.keys(r).forEach(function (k) { if (r[k]) delete r[k].build; }); return r; }, isCustom: isCustom, registerOne: registerOne, registerGen: registerGen, templateKeys: templateKeys, saveSetup: saveSetup,
     encounter: function (id, ref, map, built) { return built ? FIGHTS.unpack(built) : MAPS.withMap(findEnc(id), ref, map); }, aimFirst: aimFirst, gmAim: gmAim, gmRuns: gmRuns, nextFoe: nextFoe, awayCell: awayCell, log: log, inTurnUndo: inTurnUndo, undoLabel: undoLabel,
@@ -21470,7 +21478,7 @@
       talentNow: talentNow, rulesNow: rulesNow, aiDo: aiDo, beginTurn: beginTurn, breakFocus: breakFocus, focusBack: focusBack, gIntUsable: gIntUsable, gIntHit: gIntHit, disarm: disarm, spendWill: spendWill, usedColour: usedColour, plainWords: plainWords, breathOf: breathOf, aiFree: aiFree, dist: dist, bandName: bandName, farAim: farAim, alt: alt, flies: flies, liftInfo: liftInfo, lift: lift, fall: fall, fallCheck: fallCheck, aiLevel: aiLevel, toward: toward, hazHurt: hazHurt, blackFlame: blackFlame, goesFirst: goesFirst, takeTurn: takeTurn, gBefore: gBefore, askModal: askModal, checkOver: checkOver, gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, foeSignature: foeSignature, runGame: runGame, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, restUp: restUp, freeMove: freeMove, stepUnit: stepUnit, gmChoices: gmChoices, nextFoe: nextFoe, startTurn: startTurn, endTurn: endTurn, bladeThirst: bladeThirst, gIntMove: gIntMove, beastChange: beastChange, savage: savage, claws: claws, given: given, swung: swung, heal: heal, beastVigor: beastVigor, formsOf: formsOf, lastMoon: lastMoon, aiHeroTurn: aiHeroTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, feat: feat, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, gainHalo: gainHalo, payer: payer, purse: purse, lieutCan: lieutCan, answer: answer, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, payDebt: payDebt, kissOf: kissOf, setup: UI.setup, exec: exec, gmTool: gmTool, saveSetup: saveSetup }
   };
 
-  if (GAME.init) GAME.init({ esc: esc, toolsFor: toolsFor, UI: UI, root: root, APP_HOME: APP_HOME, HEROES: HEROES, FOES: FOES, ENCOUNTERS: ENCOUNTERS, MAPS: MAPS, CAMP: CAMP, NET: NET, TUT: TUT,
+  if (GAME.init) GAME.init({ esc: esc, ownPic: ownPic, toolsFor: toolsFor, UI: UI, root: root, APP_HOME: APP_HOME, HEROES: HEROES, FOES: FOES, ENCOUNTERS: ENCOUNTERS, MAPS: MAPS, CAMP: CAMP, NET: NET, TUT: TUT,
     state: function () { return G; }, render: render, wide: wideApp, portrait: portrait, saved: savedFight, encOf: findEnc, soundOn: soundOn, sfx: sfx, speedRow: speedRow, diceRow: diceRow, lowRow: LOW.row, figRow: FIG.row, soundRow: soundRow, musicRow: musicRow, audio: function () { return MUS.play && SND.context && soundOn() && musicLevel() !== "off" ? SND.context() : null; }, saveSetup: saveSetup, reducedMotion: reducedMotion, mapFree: mapFree, clamp: clamp,
     logLines: function (n) { return G.log.slice(-n).map(logText); } }); // as the players see them
   if (NET.guest) CAMP.leave();

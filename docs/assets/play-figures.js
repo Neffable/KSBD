@@ -23,7 +23,7 @@
   // where a mob's bodies stand on their base, back to front: across and up, in parts of the base's width
   var CROWD = [[], [[0, 0]], [[-0.24, 0.05], [0.24, 0]], [[0, 0.16], [-0.36, 0.02], [0.36, 0]], [[0, 0.24], [-0.38, 0.1], [0.38, 0.1], [0, -0.04]], [[-0.22, 0.26], [0.24, 0.26], [-0.42, 0.06], [0.42, 0.06], [0, -0.04]], [[-0.24, 0.28], [0.24, 0.28], [-0.46, 0.13], [0.46, 0.13], [-0.2, -0.04], [0.22, -0.04]]];
 
-  // A: { esc, base (the assets folder), known(key), wears(u): model keys, best first, dress(u), crest(u), changed() }
+  // A: { esc, base (the assets folder), known(key), wears(u): model keys, best first, dress(u), crest(u), own(u): a hero's own icon or "", changed() }
   window.KSBDFigures = function (A) {
     var KEY = "ksbd-play-figures", self = { on: true, LEND: LEND, DISC: DISC };
     try { self.on = localStorage.getItem(KEY) !== "icons"; } catch (e) { /* no storage */ }
@@ -45,10 +45,10 @@
     };
     self.img = function (key, style) { return '<img class="kp-cf" src="' + A.esc(A.base + "models/cut/" + key + ".webp") + '" alt="" draggable="false"' + (style ? ' style="' + style + '"' : "") + ">"; };
     self.html = function (u) {
-      var key = self.of(u), n = u.kind === "mob" ? Math.max(1, Math.min(6, u.bodies)) : 1, size = (A.dress(u) || { z: 1 }).z * (u.kind === "Legend" ? 1.3 : u.kind === "elite" ? 1.12 : u.crew ? 0.85 : 1);
+      var own = A.own(u), key = self.of(u), n = u.kind === "mob" ? Math.max(1, Math.min(6, u.bodies)) : 1, size = (A.dress(u) || { z: 1 }).z * (u.kind === "Legend" ? 1.3 : u.kind === "elite" ? 1.12 : u.crew ? 0.85 : 1);
       function one(at, i) {
         var style = "--x:" + at[0] + ";--y:" + at[1] + ";--k:" + (size * (n > 1 ? 0.68 : 1)).toFixed(2) + ((u.side === "foe") !== (n > 1 && i % 2 === 1) ? ";--f:-1" : "");
-        return key ? self.img(key, style) : '<span class="kp-cf kp-cp" style="' + style + '">' + A.crest(u) + "</span>";
+        return own ? '<span class="kp-cf kp-cp' + (/^<img/.test(own) ? " kp-cpown" : "") + '" style="' + style + '">' + own + "</span>" : key ? self.img(key, style) : '<span class="kp-cf kp-cp" style="' + style + '">' + A.crest(u) + "</span>";
       }
       return '<span class="kp-cb"></span><span class="kp-cs">' + CROWD[n].map(one).join("") + "</span>";
     };
