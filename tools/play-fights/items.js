@@ -98,11 +98,10 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   await p.evaluate(() => KSBDPlay.setup({ party: { cutter: 'me' }, enc: 'fb', fb: { foes: [['rog', 1]], map: 'alley', lvl: 'standard' }, ask: false, speed: 0 })); await waits(); u = await p.evaluate(() => { const u = KSBDPlay.state().units.find(x => x.key === 'cutter'); return [u.HP, u.maxHP]; }); A.equal(u[0], Math.floor(u[1] / 4) * 2 + k.mend);
   await p.evaluate(() => KSBDPlay._t.gmTool({ op: 'end', how: 'win' })); await p.waitForFunction(() => KSBDPlay.state().over); A.equal((await pack()).mend, 0);
 
-  // ---- the creator lists what can be bought, and not the rare ones
+  // ---- the creator gives a new character none
   const q = await ctx.newPage(); q.on('pageerror', e => errs.push(e.stack)); await q.goto(U + '/rules/creator/'); await q.locator('[data-act=template]').first().waitFor({ state: 'attached' });
-  await q.evaluate(() => { const o = JSON.parse(localStorage['ksbd-creator-v1']); Object.assign(o, { name: 'Vo Ten', tab: 'gear', consumables: ["Liar's knucklebone", "Pilgrim's wraps"] }); localStorage['ksbd-creator-v1'] = JSON.stringify(o); }); await q.reload(); await q.locator('[data-act=cons]').first().waitFor({ state: 'attached' });
-  const t = await q.evaluate(() => [...document.querySelectorAll('[data-act=cons]')].map(e => e.dataset.v || e.textContent).join('\n')); A.match(t, /Thunder egg/); A.doesNotMatch(t, /Breath pearl|Paper martyr/);
-  A.match(t, /Hungry knot/); A.match(t, /Obedient rope/); A.doesNotMatch(t, /refund/);
+  await q.evaluate(() => { const o = JSON.parse(localStorage['ksbd-creator-v1']); Object.assign(o, { name: 'Vo Ten', tab: 'gear', consumables: ["Liar's knucklebone", "Pilgrim's wraps"] }); localStorage['ksbd-creator-v1'] = JSON.stringify(o); }); await q.reload(); await q.locator('[data-k=wname]').first().waitFor({ state: 'attached' });
+  A.doesNotMatch(await q.locator('body').innerText(), /Consumables|Thunder egg|knucklebone/);
   // ---- one dot of Artifact: a wonder from the list, or their own
   await q.evaluate(() => { const o = JSON.parse(localStorage['ksbd-creator-v1']); o.merits = Object.assign({}, o.merits, { Artifact: 1 }); o.relicName = ''; localStorage['ksbd-creator-v1'] = JSON.stringify(o); }); await q.reload(); await q.locator('select[data-act=wonder]').first().selectOption('Jealous lamp');
   A.match(await q.locator('body').textContent(), /The catch: Two people can't share it/); A.equal(await q.locator('[data-k=relicName]').first().inputValue(), 'Jealous lamp'); if (SHOTS) { await q.locator('select[data-act=wonder]').first().scrollIntoViewIfNeeded(); await q.screenshot({ path: path.join(SHOTS, 'items-creator.png') }); }

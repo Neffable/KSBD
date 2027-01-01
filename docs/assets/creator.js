@@ -104,7 +104,7 @@
       specialties: [],
       actions: acts, convictions: ["", "", ""], creed: "", merits: {}, meritNotes: "", meritStory: 0,
       weapon: { name: "", size: "Medium", ranged: false, tags: [], kinds: [], relic: false }, hand: noHand(),
-      armour: "None", armourTag: "", relicArmour: false, relicName: "", relicsOther: 0, consumables: [],
+      armour: "None", armourTag: "", relicArmour: false, relicName: "", relicsOther: 0,
       relic: { sample: "", material: "", powers: [], custom: [], held: false },
       key: { has: false, name: "", voices: "", domain: "" },
       loadout: [], notes: "", override: false,
@@ -116,6 +116,7 @@
   // the baseline of 2 in each (normalize fills it in), not a new character's 1.
   function fromSaved(s) {
     var b = Object.assign(blank(), { attributes: {} }, s);
+    delete b.consumables; // until January 2027 a new character picked three one-use items
     if (!/^[a-z0-9-]{1,200}$/.test(b.pid)) b.pid = "";
     // Until 29 December 2026 each Attribute dot moved a number. Now they give perks, so a character made before
     // may move theirs once for free, and keeps the Merit points Presence gave them.
@@ -244,9 +245,9 @@
       form: form ? form.name : "", formText: form ? form.text : "", formMore: form ? formMore(S.form) : [], alts: formSnapshots(), none: formless(),
       abil: names, loadout: S.loadout.map(function (id) { var c = cands.filter(function (q) { return q.id === id; })[0]; return c ? c.name : null; }).filter(Boolean),
       plan: { actions: items(plan.actions.filter(function (x) { return x.name !== "Change Form"; })), watch: items(plan.watch), opening: items(plan.opening), once: items(plan.once), always: items(plan.always), bloodied: items(plan.bloodied) },
-      relic: relicSample() ? relicSample().name : "", resonant: relicResonant(), noKit: !S.consumables.length,
-      // for play mode's bags: what they carry, where their own relic is, and the XP they can spend
-      kit: S.consumables.slice(0, 6), relicPw: ownedRelicPowers().map(function (p) { return p.name; }), relicTrait: relicMaterial() ? relicMaterial().name + " trait" : "",
+      relic: relicSample() ? relicSample().name : "", resonant: relicResonant(), noKit: true,
+      // for play mode's bags: where their own relic is, and the XP they can spend
+      relicPw: ownedRelicPowers().map(function (p) { return p.name; }), relicTrait: relicMaterial() ? relicMaterial().name + " trait" : "",
       relicAt: artifactRating() < 2 ? "" : S.weapon.relic ? "weapon" : S.relicArmour ? "armour" : relicHeld() || "worn",
       hands: 2, off: Object.assign({}, handNow(), { name: handText() ? (handNow().k === "weapon" ? S.hand.name || "Second weapon" : handText()) : "" }), kinds: S.weapon.kinds.slice(), // what's in the other hand: Def and atags count it, gear doesn't name it relicsOther: Math.max(0, +S.relicsOther || 0), wpnRelic: !!S.weapon.relic, armRelic: !!S.relicArmour,
       xpLeft: xpLeft(), xpGot: S.xpGot.slice(), born: +S.born || 0, burden: burdenDots(), gave: takers().map(gaveNow).filter(Boolean), clan: clanNow() ? clanNow().name : "", wealth: +(S.merits.Resources || 0),
@@ -1084,7 +1085,6 @@
     S.weapon.kinds = oneKind(S.weapon);
     S.hand.kinds = oneKind(S.hand);
     if (artifactRating() < 2) { S.weapon.relic = false; S.relicArmour = false; }
-    if (!S.override) { var room = 3; S.consumables = S.consumables.filter(function (n) { return forOutside(n) || room-- > 0; }); }
     // Actions: 0 to 5. Dots past the free ones, and every dot above 3, are bought with XP (see xp()).
     D.actions.forEach(function (a) { S.actions[a.name] = Math.max(0, Math.min(+S.actions[a.name] || 0, ACTION_TOP)); });
     S.meritStory = Math.max(0, Math.round(+S.meritStory || 0));
@@ -2456,7 +2456,7 @@
     { id: "trees", label: "Martial", hint: "Martial styles, bought node by node with XP." },
     { id: "art", label: "Art", hint: "Words of the Art: verbs and subjects that combine into spells, and workings cast outside combat." },
     { id: "life", label: "Life", hint: "Convictions, Creed, Merits and lineage." },
-    { id: "gear", label: "Gear", hint: "Weapon, armour, relic powers, consumables and a Key." },
+    { id: "gear", label: "Gear", hint: "Weapon, armour, relic powers and a Key." },
     { id: "loadout", label: "Stances & loadout", hint: "What you bring into a fight." },
     { id: "sheet", label: "Sheet", hint: "Check it, then print or save it." },
     { id: "play", label: "Play", hint: "Your sheet at the table: track HP, Flame, Halo and statuses as the fight goes. Saved on this device." }
@@ -3128,11 +3128,6 @@
     if (art >= 2) a += toggle(S.relicArmour, "arelic", null, "Relic armour (+1 Armor)");
     h += section("Armour", esc(S.armour), a);
     h += section("Relic", art >= 2 ? '<span class="kc-pill">' + ownedRelicPowers().length + " awake</span>" : "", relicPanel());
-    var c = '<div class="kc-chips">';
-    E.consumables.forEach(function (x) { var on = S.consumables.indexOf(x.name) >= 0; if (x.rare && !on && !S.override) return; c += chip(on, "cons", x.name, esc(x.name) + " " + slotBadge(x), x.text, on || forOutside(x.name) ? "" : limitWhy(carried(), 3, "consumables in a fight")); });
-    c += "</div>";
-    S.consumables.forEach(function (n) { var cx = byName(E.consumables, n); c += feat(n + (cx.slot ? " · " + cx.slot : ""), "", cx.text); });
-    h += section("Consumables", counter(carried(), 3), c);
     var k = toggle(S.key.has, "key", null, "Holds a Key (a story event, at any Tier)");
     if (keyBlock()) k = '<p class="kc-warn">' + keyBlock() + (S.key.has ? " This one does nothing while the character is an angel." : "") + "</p>" + (S.key.has ? k : "");
     else if (S.key.has) {
@@ -3743,11 +3738,10 @@
       artActives().forEach(function (x) { h += card(x.name, artSub(x) + " · " + x.type + (x.cost ? ", " + x.cost + " Flame" : ""), artText(x) + (x.mark ? " " + x.mark : ""), slotOf(x)); });
       S.workings.forEach(function (n) { var wk = working(n); if (wk) h += card(wk.name, wk.circle + " working · " + wk.time + " · " + wk.roll, wk.text + " Price: " + wk.price); });
     }
-    if (S.weapon.tags.length || S.consumables.length || handNow().k === "weapon" && S.hand.tags.length) {
+    if (S.weapon.tags.length || handNow().k === "weapon" && S.hand.tags.length) {
       h += "<h4>Gear</h4>";
       S.weapon.tags.forEach(function (t) { var g = byName(D.equipment.tags, t); h += card(t, "Tag", g.text); });
       if (handNow().k === "weapon") S.hand.tags.forEach(function (t) { if (!mainTag(t)) h += card(t, "Tag, other hand", byName(D.equipment.tags, t).text); });
-      S.consumables.forEach(function (t) { var g = byName(D.equipment.consumables, t); h += card(t, "Consumable", g.text); });
     }
     if (creed) { h += "<h4>Creed</h4>" + card(creed.name, creed.faith, creed.belief + ". Earn XP by: " + creed.xp + ". In a fight: " + creed.fight + "."); }
     if (S.lineageNode) h += card(S.lineageNode, "Lineage node", S.lineage);
@@ -3864,9 +3858,6 @@
   function sheetOnly() { save(); sheet.innerHTML = sheetHTML(); }
 
   // ------------------------------------------------------------ events
-  // drunk outside a fight: doesn't count toward the three carried into one
-  function forOutside(n) { return (byName(D.equipment.consumables, n) || {}).slot === "Outside a fight"; }
-  function carried() { return S.consumables.filter(function (n) { return !forOutside(n); }).length; }
   function flip(list, v, max) {
     var i = list.indexOf(v);
     if (i >= 0) list.splice(i, 1); else if (max == null || list.length < max) list.push(v);
@@ -4001,7 +3992,6 @@
       case "arelic": S.relicArmour = !S.relicArmour; break;
       case "tag": flip(S.weapon.tags, v, S.override ? null : S.weapon.relic ? 3 : 2); break;
       case "wkind": S.weapon.kinds = S.weapon.kinds[0] === v ? [] : [v]; break;
-      case "cons": flip(S.consumables, v, S.override || forOutside(v) || carried() < 3 ? null : 0); break;
       case "armour": S.armour = v; if (v !== "Heavy") S.armourTag = ""; break;
       case "atag": S.armourTag = S.armourTag === v ? "" : v; break;
       case "key": if (S.key.has || !keyBlock()) S.key.has = !S.key.has; break;
