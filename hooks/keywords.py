@@ -49,7 +49,7 @@ STYLES = {
     "Empty Palms": [("Palm of air", ["palm of air", "palms of air"], "Aligned Meridians", 4)],
     "Krayu Mat": [
         ("True form", ["true form", "stage", "stages"], "The true form", 2), ("Wings", ["Wings"], "1. Wings", 2), ("Burning Crown", ["Burning Crown"], "2. Burning Crown", 3),
-        ("Whole Form", ["Whole Form"], "3. Whole Form", 3), ("Burn your soul", ["burn your soul", "burning your soul", "burned your soul", "Burn your soul"], "What you pay", 2)],
+        ("Whole Form", ["Whole Form"], "3. Whole Form", 3)],
     "Pattram Sword Hand": [("Breath", ["breath", "breaths"], [("Sword Hand", 3, 1)], 0), ("Winded", ["winded"], "Winded", 1)],
     "Leisure Kicks": [("Contempt", ["Contempt"], "Contempt", 4), ("The killing blow", ["killing blow", "killing blows"], "The killing blow", 2)],
     "Head of John": [("Just a head", ["just a head"], "Just a head", 4), ("With your head", ["with your head"], "With your head", 1)],
