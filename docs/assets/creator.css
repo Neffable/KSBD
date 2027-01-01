@@ -143,6 +143,10 @@
 .kc-pill { display: inline-block; padding: 0.05rem 0.5rem; border-radius: 1rem; font-size: 0.62rem; font-weight: 700; background: var(--kc-surface-2); color: var(--kc-muted); white-space: nowrap; }
 .kc-pill.ok { background: var(--kc-accent-bg); color: var(--kc-accent); }
 .kc-pill.over { background: rgba(224, 100, 74, 0.15); color: var(--kc-red); }
+/* what a hero has in hand in the arena: the Gear step there */
+.kc-arm { margin: 0.5rem 0 0.2rem; font-size: 0.74rem; }
+.kc-arm b { font-size: 0.86rem; }
+.kc-armh { margin: 0.9rem 0 0 !important; }
 .kc-btn {
   display: inline-flex; align-items: center; justify-content: center; padding: 0.5rem 1rem; border-radius: 5px;
   border: 1px solid var(--kc-line-2); background: var(--kc-surface); font-size: 0.74rem; font-weight: 700; cursor: pointer;
