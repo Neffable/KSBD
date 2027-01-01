@@ -155,11 +155,12 @@ const tap = seed => {
   ok('a reload gets the hero and the question back', /Stake 3/.test(await labels(A)) && !/Stake|Gub/.test(await labels(H)) && await heroOf() === pid);
   await A.locator('.kp-mopt').last().click(); [h] = await settle(); if (h.can.modal) await H.locator('.kp-mopt').last().click(); await settle(); await back();
   // your own character
-  await A.evaluate(() => localStorage.setItem('ksbd-play-roster-v1', JSON.stringify({ abc: { name: 'Zed <i>', title: 'Zed', path: 'Violence', disc: 'The Hunter', tier: 1, Def: 7, HP: 20, armor: 0, guard: 3, edge: 2, F: 2, abil: [], loadout: [], gear: 'Sword', form: '', sig: '', conv: 'x', plan: { actions: [] } } })));
+  await A.evaluate(() => localStorage.setItem('ksbd-play-roster-v1', JSON.stringify({ abc: { name: 'Zed <i>', model: 'saar', title: 'Zed', path: 'Violence', disc: 'The Hunter', tier: 1, Def: 7, HP: 20, armor: 0, guard: 3, edge: 2, F: 2, abil: [], loadout: [], gear: 'Sword', form: '', sig: '', conv: 'x', plan: { actions: [] } } })));
   await A.click('[data-net="stand"][data-key="monk"]'); await H.evaluate(() => { KSBDPlay.ui.setup.party.monk = 'off'; KSBDPlay._t.render(); });
   await A.click('[data-net="sit"][data-own]'); await A.waitForSelector('[data-net="stand"]');
   await start('alley');
   ok('a guest can bring their own character', await H.evaluate(() => KSBDPlay.state().units.some(u => u.name === 'Zed ‹i›' && u.custom && u.pid !== 'host')));
+  for (const t of [H, A]) ok('in the model they picked, for the ' + (t === H ? 'host' : 'guest'), await t.evaluate(() => KSBDPlay.d3.wears(KSBDPlay.state().units.find(u => u.name === 'Zed ‹i›'))[0]) === 'saar');
   ok('the host\'s saved setup leaves it out', await H.evaluate(() => !/c:p/.test(localStorage.getItem('ksbd-play-v1'))));
   if (RELAY) {
     // the host's page goes and comes back: same room, same fight, same players

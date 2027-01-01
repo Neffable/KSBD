@@ -1236,7 +1236,7 @@
       relic: c.relic || "", resonant: !!c.resonant, noKit: !!c.noKit || Array.isArray(c.kit), acts: dots(c.acts), attrs: dots(c.attrs), specs: (Array.isArray(c.specs) ? c.specs : []).slice(0, 12).map(String),
       // what play-items.js needs to change their gear and their XP
       relicPw: names(c.relicPw, 20), relicTrait: c.relicTrait ? String(c.relicTrait) : "", relicAt: /^(weapon|armour|worn|held|shield)$/.test(c.relicAt) ? c.relicAt : "", relicsOther: clamp(Math.round(+c.relicsOther) || 0, 0, 9),
-      off: offNamed(c.off), kinds: Array.isArray(c.kinds) ? names(c.kinds, 5) : null, wpnRelic: !!c.wpnRelic, armRelic: !!c.armRelic, xpLeft: clamp(Math.round(+c.xpLeft) || 0, -999, 999), xpGot: names(c.xpGot, 200), born: +c.born || 0, burden: clamp(Math.round(+c.burden) || 0, 0, 6), gave: names(c.gave, 8), wealth: clamp(Math.round(+c.wealth) || 0, 0, 5)
+      off: offNamed(c.off), kinds: Array.isArray(c.kinds) ? names(c.kinds, 5) : null, wpnRelic: !!c.wpnRelic, armRelic: !!c.armRelic, xpLeft: clamp(Math.round(+c.xpLeft) || 0, -999, 999), xpGot: names(c.xpGot, 200), born: +c.born || 0, model: typeof c.model === "string" ? c.model.slice(0, 60) : "", burden: clamp(Math.round(+c.burden) || 0, 0, 6), gave: names(c.gave, 8), wealth: clamp(Math.round(+c.wealth) || 0, 0, 5)
     };
     if (net) BASE[key].net = true;
     if (generic && c.sig) SIGTEXT[c.sig] = (c.sigText || "") + (c.sigSlot === "Strike" ? " (Play mode plays it as a Signature Strike: " + "wager any Flame; it ignores Guard and Armor and adds your Tier to the damage.)" : " (Play mode doesn't run this one yet.)");
@@ -1910,10 +1910,12 @@
   function lieutHurt(boss) { return gtag(boss, "rallyLieut") && lieutsOf(boss).some(function (l) { return alive(l) && l.HP < l.maxHP; }); }
   function lieutsOf(boss) { return ((boss && boss.lieuts) || []).map(byId).filter(Boolean); }
   // every lackey still standing: the crew and the Lieutenants
+  // the Flame a lackey is worth to Make an Example: its button and the action both read it here
+  function exampleFlame(u) { return gtag(u, "example3") ? 3 : 2; }
   // the computer spends a lackey when that pays for a Strike it couldn't make
   function exampleWorth(u, t) {
     var c = byId(u.crewId), g = Math.max(1, guardOf(t, u));
-    return alive(c) && (c.bodies > 1 || gtag(u, "exampleFree") && !u.gonce.example) && !T().struck && T().acts > 0 && t.kind !== "mob" && band(u, t) <= reachOf(u) && u.F < g && u.F + (gtag(u, "example3") ? 3 : 2) >= g;
+    return alive(c) && (c.bodies > 1 || gtag(u, "exampleFree") && !u.gonce.example) && !T().struck && T().acts > 0 && t.kind !== "mob" && band(u, t) <= reachOf(u) && u.F < g && u.F + exampleFlame(u) >= g;
   }
   // who is Dazed by it, with the talent: the foe you're aiming at, or else the strongest at Close
   function exampleSees(u, t) {
@@ -9613,7 +9615,7 @@
         if (o.mode === "daze" && !xd) return;
         T().used["Make an Example"] = true;
         var c = byId(u.crewId);
-        var spare = gtag(u, "exampleFree") && !u.gonce.example, xf = gtag(u, "example3") ? 3 : 2;
+        var spare = gtag(u, "exampleFree") && !u.gonce.example, xf = exampleFlame(u);
         if (spare) { u.gonce.example = true; log("pc", "It costs no lackey this time (once a fight)."); } else c.bodies -= 1;
         if (xd) { log("pc", nm(u) + " makes an example of a lackey in front of " + nm(xd) + "."); setStatus(xd, "Dazed", 1, u); if (S(xd, "Dazed")) log("pc", nm(xd) + " is Dazed by the sight."); }
         else if (o.mode === "auto") { u.autoGambit = true; log("pc", nm(u) + " makes an example of a lackey: the next gambit hits automatically."); }
@@ -18793,7 +18795,7 @@
     }
     if (a.picker === "example") {
       if (!p.mode) p.mode = "flame";
-      out += '<div class="kp-row"><button type="button" class="kp-btn' + (p.mode === "flame" ? " kp-on" : "") + '" data-mode="flame">+3 Flame</button><button type="button" class="kp-btn' + (p.mode === "auto" ? " kp-on" : "") + '" data-mode="auto">Next gambit hits</button>' + (gtag(u, "exampleDaze") ? '<button type="button" class="kp-btn' + (p.mode === "daze" ? " kp-on" : "") + '" data-mode="daze">Daze a foe</button>' : "") + "</div>";
+      out += '<div class="kp-row"><button type="button" class="kp-btn' + (p.mode === "flame" ? " kp-on" : "") + '" data-mode="flame">+' + exampleFlame(u) + ' Flame</button><button type="button" class="kp-btn' + (p.mode === "auto" ? " kp-on" : "") + '" data-mode="auto">Next gambit hits</button>' + (gtag(u, "exampleDaze") ? '<button type="button" class="kp-btn' + (p.mode === "daze" ? " kp-on" : "") + '" data-mode="daze">Daze a foe</button>' : "") + "</div>";
     }
     if (a.picker === "dir") {
       var nb = links(u.pos).filter(function (z) { return !diffNeed(u, { c: z, r: 0 }, "sprint"); });
@@ -19342,7 +19344,9 @@
   // builder, the fight builder and the game master's tools. "" is whatever they'd wear
   // anyway and "plain" the carved figure. The pictures are made by tools/map3d/pictures.js.
   // A pick is { m: model, z: size }: on a fighter as u.dress, on a fight for each kind of
-  // foe as enc.looks, and on an enemy someone built as def.dress. The first of those counts.
+  // foe as enc.looks, and on an enemy someone built as def.dress. The first of those counts. A hero from
+  // the character builder wears the one picked there (model on HEROES) until somebody changes it in the fight.
+  // The builder gets its list from ALL as the site is built (looks() in hooks/creator_data.py).
   var LOOKS = (function () {
     var ALL = [["", "Usual"], ["plain", "Carved figure"], ["allison", "Allison"], ["jagganoth", "Jagganoth"], ["gun-witch", "Gun Witch"], ["eris-lo-kai", "Eris-Lo Kai"], ["meng", "Blue Bellied Meng"], ["saar", "Red Tusked Saar"], ["pursuer", "Ring Dancer"], ["archer", "Archer"], ["belligerent-knight", "Knight"], ["penitent-labour-brigade", "Penitent"], ["wardevil", "Red devil"], ["flayer", "Bloody Fighter"], ["an-ebon-devil", "Ebon devil"], ["elemvy-guile", "Elemvy Guile"], ["old-dewclaw", "Werewolf"], ["unbound-devil", "Monster"], ["legion", "Butcher"], ["bruiser", "Devil bruiser"], ["night-district-pit-champion", "Pit champion"], ["city-of-knives-duelist", "Knives duelist"], ["judge-of-the-heretic-s-court", "Demon Lady"], ["frog", "Frog monk"], ["a-demiurge-s-herald", "Candle Sorcerer"], ["sword-law-initiates", "Alien samurai"], ["twenty-five-purities-monk", "Alchemist Monk"], ["golden-army-warlord", "Golden warlord"], ["blade-witch", "Cool warrior"], ["inquisitor-of-the-eye", "Duelist girl"], ["ssyleth-assassin", "Mutant assassin"], ["crimson-lamb-mercenaries", "Kitchen Warrior"], ["6-juggernaut-star", "Thorn Angel"], ["armour-bound-devil", "Dark knight"], ["black-cat-mercenary", "Cat sorcerer"], ["bone-worms", "Giant centipede"], ["centipede-stump", "Centipede on a stump"], ["basilisk-of-sanctum", "Giant snake"], ["shades", "Headless undead"], ["the-widow", "Crab woman"], ["puppet-wasp-hive", "Bug hunter"], ["hunter-school-killer", "Assassin"], ["gilded-devil-broker", "Gambler"], ["peregrine-knight", "Robot monk"], ["mathra", "Commander"], ["hunger-ledger-enforcer", "Crow plague doctor"], ["clerk-knight", "Sorceress"], ["kiine-shapeshifter", "Elf assassin"], ["petal-knight-assassin", "Ghostly monk"], ["guardant-dragon-knight", "Squire"], ["eye-revealed-acolytes", "Eye Revealed priest"], ["oscar", "Gangster"], ["hound", "Hound"], ["solomon-david", "Solomon David"], ["the-god-of-the-lake", "God of the Lake"], ["rootless-wanderer", "Rootless"], ["the-lady-of-itching-snow", "Lady of Itching Snow"], ["an-undying-lord", "Undying Lord"], ["vorga", "The Boss"], ["gang-brawler", "Gang Brawler"], ["nix", "Crazy Assassin"], ["leisure-kick-monk", "Leisure Kicks monk"], ["layla-brimstone", "Rifle Witch"], ["23-liminal-blossom", "Demoness"], ["root-knight", "Tree Knight"], ["seo", "Wizard"], ["belligerent-knight-master", "Royal Knight"]];
     var SIZES = [[0.75, "Small"], [1, "Usual size"], [1.3, "Large"], [1.7, "Huge"]], at = (document.querySelector('script[src*="assets/play.js"]') || {}).src || "";
@@ -19373,7 +19377,9 @@
     ["", "-2", "-3", "-4", "-5", "-6"].forEach(function (T) { SAME["ring-solomon" + T] = "solomon-david"; }); // the arena's last bout
     Object.keys(FOES).forEach(function (k) { var o = FOES[k].ragged; if (o) SAME[k] = SAME[o] || o; }); // a ragged one looks like the usual one
     // the picture of the model someone wears in 3D when nobody has picked one, or "": by their name, then what they are
-    function worn(who, key) {
+    // (a hero's own pick from the builder comes first)
+    function worn(who, key, model) {
+      if (model && model !== "plain" && find(model)) return src(model);
       var pair = /^Blue Bellied (Meng)\b/.exec(who), l = [pair ? pair[1].toLowerCase() : String(who).toLowerCase().split(/[\s\d]/)[0], key, SAME[key]].filter(function (m) { return m && m !== "plain" && find(m); });
       return l.length ? src(l[0]) : "";
     }
@@ -19381,7 +19387,7 @@
   })();
   // what they're dressed as, or the size they are in the model they borrow
   function sizedOf(u) { return dressOf(u) || { m: "", z: LOOKS.BUILD[u && u.key] || 1 }; }
-  function dressOf(u) { return u && (u.dress || G && G.enc && G.enc.looks && u.side === "foe" && has(G.enc.looks, u.key) && G.enc.looks[u.key] || u.def && u.def.dress) || null; }
+  function dressOf(u) { return u && (u.dress || u.side === "pc" && !u.crew && !u.lieut && !u.summon && has(HEROES, u.key) && LOOKS.clean({ m: HEROES[u.key].model, z: 1 }) || G && G.enc && G.enc.looks && u.side === "foe" && has(G.enc.looks, u.key) && G.enc.looks[u.key] || u.def && u.def.dress) || null; }
   root.addEventListener("click", function (ev) {
     var b = ev.target.closest("[data-look]"); if (!b || b.disabled) return;
     var d = b.dataset, patch = d.lookM !== undefined ? { m: d.lookM } : { z: +d.lookZ }, again = '[data-look="' + d.look + '"]' + (d.id ? '[data-id="' + d.id + '"]' : "") + (d.lookM !== undefined ? '[data-look-m="' + d.lookM + '"]' : '[data-look-z="' + d.lookZ + '"]');
@@ -21439,6 +21445,7 @@
     // for the movement tests
     _t: { mateOf: mateOf, duoCheck: duoCheck, press: press, foePlan: foePlan, sinceMine: sinceMine, foeWills: foeWills, peaceNow: peaceNow, aiDuo: aiDuo, shutOff: shutOff, shutWay: shutWay, feat: feat, coverBonus: coverBonus, flies: flies, metalArm: metalArm, arrowy: arrowy, crossable: crossable, ffx: ffx, foeEngine: foeEngine, fallPath: fallPath, tumble: tumble, reds: reds, aiRed: aiRed, hasWeapon: hasWeapon, hold: hold, armsSync: armsSync, throwWith: throwWith, thrownAt: thrownAt, pickUp: pickUp, counterReach: counterReach, aiThrow: aiThrow, links: links, tiedMate: tiedMate, spaceCheck: spaceCheck, riverPick: riverPick, given: given, gIntBeforeFoe: gIntBeforeFoe, moveAway: moveAway, canMove: canMove, enemies: enemies, alive: alive, takeTurnStart: function (u) { return beginTurn(u, 0, true); }, stTipHtml: stTipHtml, actionById: actionById, coverStops: coverStops, tooClose: tooClose, shotOnly: shotOnly, bareHands: bareHands, handFree: handFree, changeForm: changeForm, afx: afx, aiTooClose: aiTooClose, fireReady: fireReady, rollAttack: rollAttack, summonTurns: summonTurns,
       armGone: armGone,
+      pendingHtml: pendingHtml,
       pullToward: pullToward,
       SCARS: SCARS, carriedScars: carriedScars, scarsFor: scarsFor, newScar: newScar, keepScar: keepScar, clearScar: clearScar, scarSync: scarSync, takeScar: takeScar, mkHero: mkHero, boonsOn: boons, undoNow: undo, tallyChips: tallyChips, passivesOf: passivesOf,
       PERKS: PERKS, perksOf: perksOf, rollFlame: rollFlame, flameEst: flameEst, dropHalo: dropHalo, hurtBy: hurtBy, // Attribute perks
