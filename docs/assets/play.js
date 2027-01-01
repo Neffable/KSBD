@@ -17607,7 +17607,7 @@
     if (u.eyeDue) out.push('<span class="kp-st" title="Pain put off (I Already Knew). It comes due at the end of their next turn, or half of it if they hit with a Strike first">Pain due: ' + (u.eyeDue.half ? Math.floor(u.eyeDue.n / 2) : u.eyeDue.n) + "</span>");
     if (usesMark(u)) out.push('<span class="kp-st kp-st-form" title="' + (u.eyeHit ? "A foe has taken HP from them. Marked until the end of their next turn" : "No foe has taken HP from them lately") + '">' + (u.eyeHit ? "Marked" : "Unmarked") + "</span>");
     if (u.openFor) Object.keys(u.openFor).forEach(function (id) { var by = byId(id); if (by && alive(by)) out.push('<span class="kp-st" title="Exposed to ' + esc(by.name) + ' alone: their Strikes ignore its Guard and Scale. Ends when they hit it, or at the end of their next turn">Exposed to ' + esc(by.name) + "</span>"); });
-    if (u.lent) out.push('<span class="kp-st kp-st-form" title="A gem skin lent by ' + esc(byId(u.lent.by).name) + ': +' + (u.lent.a || 1) + ' Armor and half damage from Strikes while hard">' + (u.lent.hard ? "Lent gem skin" : "Lent skin (off)") + "</span>");
+    if (u.lent && (own || !u.lent.hard)) out.push('<span class="kp-st kp-st-form" title="A gem skin lent by ' + esc(byId(u.lent.by).name) + ': +' + (u.lent.a || 1) + ' Armor and half damage from Strikes while hard">' + (u.lent.hard ? "Lent gem skin" : "Lent skin (off)") + "</span>");
     if (u.ward) out.push('<span class="kp-st kp-st-form" title="Until their next turn, sorcery does nothing to them or to allies within Short">Nothing Gets Past</span>');
     if (u.whole) out.push('<span class="kp-st kp-st-form" title="' + esc(TEXT["The Worldstone Whole"]) + '">The Worldstone Whole</span>');
     if (u.heap) out.push('<span class="kp-st kp-st-road" title="Dead Men and Horses: heavy cover, and a foe must spend an extra action to come to Close">Propped cover</span>');
@@ -17821,6 +17821,14 @@
     var m = /^(.*\s)?(\S+)\s*$/.exec(name);
     return !m || m[2].length > 16 ? esc(name) + after : esc(m[1] || "") + '<span class="kp-tl">' + esc(m[2]) + after + "</span>";
   }
+  // a cut diamond on whoever has a gem skin on, their own or a lent one, on the map and on their portrait; the number is what Patience of Stone has saved
+  function gemWorn(u) { return u.form === "Gem Skin" || skinHard(u); }
+  var DIAMOND = '<svg viewBox="0 0 24 22" aria-hidden="true"><path d="M6 1h12l5 7-11 13L1 8z" fill="#3aa0e8" stroke="#06101c" stroke-width="1.6" stroke-linejoin="round"/><path d="M6 1 8 8H1zM18 1h-6l4 7z" fill="#c9ecff"/><path d="M6 1h6L8 8zM16 8h7l-5-7z" fill="#8fd2ff"/><path d="M1 8h7l4 13z" fill="#6fc0f7"/><path d="M16 8h7L12 21z" fill="#1c66ad"/></svg>';
+  function gemBadge(u) {
+    if (!gemWorn(u) || !alive(u)) return "";
+    var n = stoneSaved(u);
+    return '<i class="kp-gem" title="' + esc("Gem skin on" + (u.form === "Gem Skin" ? "" : ", lent by " + byId(u.lent.by).name) + ": more Armor, and their Strikes deal half damage" + (n ? ". Patience of Stone: +" + n + " damage saved" : "")) + '">' + DIAMOND + (n ? "<b>" + n + "</b>" : "") + "</i>";
+  }
   function token(u) {
     var act = G.turn && G.turn.u === u;
     var sel = UI.sel === u.id;
@@ -17844,21 +17852,21 @@
     var ring = "conic-gradient(" + col + " " + Math.round(frac * 360) + "deg, rgba(255,255,255,0.08) 0)";
     var guard = u.side === "foe" ? '<span class="kp-gd" title="Guard">' + guardOf(u, myWait() && myWait().kind === "act" ? myWait().u : null) + "</span>" : ""; // always known, however small the token
     var nums = mob ? (D3.now ? "" : bodiesOf(u)) : dark ? (D3.now ? "" : "Guard " + guardOf(u, myWait() && myWait().kind === "act" ? myWait().u : null)) : Math.max(0, u.HP) + "/" + u.maxHP + (u.vig || u.beast ? " +" + (u.vig + (u.beast ? u.hide : 0)) : "");
-    var tip = u.name + (alt(u) ? " (in the air, " + altName(u) + ")" : "") + ": " + (dark ? hidLine(u) : (mob ? u.bodies + " bodies" : "HP " + Math.max(0, u.HP) + "/" + u.maxHP) + ", Flame " + u.F + (u.side === "foe" ? ", Guard " + guardOf(u) : "") + (buildsHalo(u) ? ", Halo " + u.halo : "") + (u.will ? ", Will " + u.will : ""));
+    var tip = u.name + (alt(u) ? " (in the air, " + altName(u) + ")" : "") + (gemWorn(u) ? " (gem skin on)" : "") + ": " + (dark ? hidLine(u) : (mob ? u.bodies + " bodies" : "HP " + Math.max(0, u.HP) + "/" + u.maxHP) + ", Flame " + u.F + (u.side === "foe" ? ", Guard " + guardOf(u) : "") + (buildsHalo(u) ? ", Halo " + u.halo : "") + (u.will ? ", Will " + u.will : ""));
     var open = '<button type="button" class="' + cls + '" data-unit="' + u.id + '" aria-label="' + esc(tip) + '">';
     // in 3D the model is the token: only its name and numbers hang over it
     if (D3.now) return open + '<span class="kp-tag3"><span class="kp-tn">' + name3(u.name + downWord(u), (mob ? '<span class="kp-bd" title="Bodies left">×' + u.bodies + "</span>" : "") + guard) + '</span><span class="kp-hp3"><i style="width:' + Math.round(frac * 100) + "%;background:" + col + '"></i></span>' +
       '<span class="kp-num3">' + esc(nums) + '<span class="kp-f3">' + u.F + "</span>" + (buildsHalo(u) && u.halo && !dark ? '<span class="kp-h3">' + u.halo + "</span>" : "") + (u.will && !dark ? '<span class="kp-wi">◆' + willText(u) + "</span>" : "") + "</span>" +
-      '<span class="kp-sts">' + statusChips(u).replace(/ title="[^"]*"/g, "") + "</span>" + wingBadge(u) + '</span><span class="kp-body3"></span></button>';
+      '<span class="kp-sts">' + statusChips(u).replace(/ title="[^"]*"/g, "") + "</span>" + wingBadge(u) + gemBadge(u) + '</span><span class="kp-body3"></span></button>';
     if (FIG.on) return open + '<span class="kp-av" style="--row:' + (2 + Math.round(G.enc.Z[u.pos].cy / 10)) + '">' + FIG.html(u) + '<span class="kp-cn">' +
       (mob ? '<span class="kp-cnr"><span class="kp-cbd" title="Bodies left">×' + u.bodies + "</span></span>" : '<span class="kp-chp"><i style="width:' + Math.round(frac * 100) + "%;background:" + col + '"></i></span>' + (vfrac ? '<span class="kp-chp kp-cvig"><i style="width:' + Math.round(vfrac * 100) + '%;background:var(--kp-blue)"></i></span>' : "")) +
-      '<span class="kp-cnr">' + guard + (buildsHalo(u) && u.halo && !dark ? '<span class="kp-ha">' + u.halo + "</span>" : "") + '<span class="kp-fl">' + u.F + "</span>" + (u.will && !dark ? '<span class="kp-cbd">◆' + willText(u) + "</span>" : "") + "</span>" +
+      '<span class="kp-cnr">' + gemBadge(u) + guard + (buildsHalo(u) && u.halo && !dark ? '<span class="kp-ha">' + u.halo + "</span>" : "") + '<span class="kp-fl">' + u.F + "</span>" + (u.will && !dark ? '<span class="kp-cbd">◆' + willText(u) + "</span>" : "") + "</span>" +
       '<span class="kp-sts">' + statusChips(u).replace(/ title="[^"]*"/g, "") + "</span></span>" + wingBadge(u) + "</span></button>";
     return open +
       '<span class="kp-av" style="background:' + ring + '">' + (vfrac ? '<span class="kp-vring" style="background:conic-gradient(var(--kp-blue) ' + Math.round(vfrac * 360) + 'deg, transparent 0)"></span>' : "") +
       '<span class="kp-avi">' + face(u, mob ? u.bodies : initials(u.name)) + "</span>" +
       '<span class="kp-fl">' + u.F + "</span>" + guard +
-      (buildsHalo(u) && u.halo && !dark ? '<span class="kp-ha">' + u.halo + "</span>" : "") + wingBadge(u) + "</span>" +
+      (buildsHalo(u) && u.halo && !dark ? '<span class="kp-ha">' + u.halo + "</span>" : "") + wingBadge(u) + gemBadge(u) + "</span>" +
       '<span class="kp-tn">' + esc(u.name) + downWord(u) + "</span>" +
       '<span class="kp-tnums">' + esc(nums) + (u.will && !dark ? ' <span class="kp-wi">◆' + u.will + "</span>" : "") + "</span>" +
       '<span class="kp-sts">' + statusChips(u).replace(/ title="[^"]*"/g, "") + "</span></button>";
@@ -18439,7 +18447,7 @@
       var done = !act && !ready && !!u.acted && !(G.turn && G.turn.gang && G.turn.gang[u.id]);
       return '<button type="button" class="kp-pp' + (act ? " kp-pp-act" : "") + (ready ? " kp-pp-ready" : "") + (done ? " kp-pp-done" : "") + (u.down ? " kp-pp-down" : "") + '" ' + (ready ? 'data-pick="' + u.id + '"' : 'data-unit="' + u.id + '"') +
         ' title="' + esc(u.name + ": HP " + Math.max(0, u.HP) + "/" + u.maxHP + ", Flame " + u.F + ", Halo " + u.halo + (ready ? ". Tap to act." : act ? ". Acting now." : done ? ". Has acted." : "")) + '">' +
-        '<span class="kp-ppa kp-pp-' + esc(u.tpl || u.key) + '" style="--hp:' + Math.round(frac * 360) + "deg;--hpc:" + col + '"><span>' + face(u, initials(u.name)) + "</span></span>" +
+        '<span class="kp-ppa kp-pp-' + esc(u.tpl || u.key) + '" style="--hp:' + Math.round(frac * 360) + "deg;--hpc:" + col + '"><span>' + face(u, initials(u.name)) + "</span>" + gemBadge(u) + "</span>" +
         '<span class="kp-ppn">' + esc(u.name) + (u.ctrl === "ai" ? " <small>AI</small>" : NET.on ? " <small>" + esc(localU(u) ? "you" : NET.name(pidOf(u))) + "</small>" : "") + "</span>" +
         '<span class="kp-ppr">' + (act && brief ? "Acting" : Math.max(0, u.HP) + "/" + u.maxHP + ' 🔥' + u.F + (u.halo ? " ✦" + u.halo : "")) + "</span>" +
         (ready ? '<span class="kp-ppgo">Act</span>' : u.down ? '<span class="kp-ppgo">' + (headed(u) ? "Head" : "Down") + "</span>" : "") + "</button>";
@@ -18474,7 +18482,7 @@
       var out = ""; for (var i = 1; i <= 10; i++) out += "<i" + (i <= n || cls === "halo" && marks.indexOf(i) >= 0 ? ' class="' + (i <= n ? "kp-on" : "") + (cls === "halo" && marks.indexOf(i) >= 0 ? " kp-mark" : "") + '"' : "") + "></i>";
       return '<div class="kp-gauge kp-r-' + cls + '" title="' + esc(why) + '" role="img" aria-label="' + name + " " + n + '"><span>' + glyph + "</span><span>" + out + "</span><b>" + n + "</b></div>";
     }
-    return '<div class="kp-medal"><div class="kp-medl"><span class="kp-ppa kp-pp-' + esc(u.tpl || u.key) + '" style="--hp:' + Math.round(hp * 360) + "deg;--hpc:" + (hp > 0.5 ? "#6fbf73" : hp > 0.25 ? "#d8b968" : "#e07a62") + '"><span>' + face(u, initials(u.name)) + "</span></span>" +
+    return '<div class="kp-medal"><div class="kp-medl"><span class="kp-ppa kp-pp-' + esc(u.tpl || u.key) + '" style="--hp:' + Math.round(hp * 360) + "deg;--hpc:" + (hp > 0.5 ? "#6fbf73" : hp > 0.25 ? "#d8b968" : "#e07a62") + '"><span>' + face(u, initials(u.name)) + "</span>" + gemBadge(u) + "</span>" +
       '<span class="kp-r-hp" title="' + esc(o.why) + '">' + o.badge + "</span></div>" +
       '<div class="kp-medr"><div class="kp-me"><b>' + esc(u.name) + "</b> <span>" + esc(o.sub) + "</span></div>" +
       gauge("flame", "Flame", u.F, "🔥", u.kind === "mob" ? "The crew's own Flame, for its Strikes." : "Flame: gained by Pressing, wagered on Strikes, spent on gambits. Over 10 turns into Halo.") +
@@ -18694,7 +18702,7 @@
     var all = [].concat(g.fly, g.attack, g.abil, g.sig, g.move, g.free, g.other), off = function (h) { return h.indexOf('aria-disabled="true"') >= 0; };
     var row = all.filter(function (h) { return !off(h); }).concat(all.filter(off)).join("");
     return '<div class="kpa-bar">' +
-      '<div class="kpa-barrow"><span class="kp-ppa kp-ppa-sm kp-pp-' + esc(u.tpl || u.key) + '" style="--hp:' + Math.round(hp * 3.6) + 'deg;--hpc:' + (hp > 50 ? "#6fbf73" : hp > 25 ? "#d8b968" : "#e07a62") + '"><span>' + face(u, initials(u.name)) + '</span></span><b>' + esc(u.name) + '</b><span class="kpa-hp" title="' + (u.crew ? "Bodies" : "HP") + '"><span style="width:' + hp + '%"></span></span><small>' + (u.crew ? u.bodies + "/" + u.startBodies + " bodies" : Math.max(0, u.HP) + "/" + u.maxHP + (u.vig ? " +" + u.vig : "")) + "</small>" +
+      '<div class="kpa-barrow"><span class="kp-ppa kp-ppa-sm kp-pp-' + esc(u.tpl || u.key) + '" style="--hp:' + Math.round(hp * 3.6) + 'deg;--hpc:' + (hp > 50 ? "#6fbf73" : hp > 25 ? "#d8b968" : "#e07a62") + '"><span>' + face(u, initials(u.name)) + '</span>' + gemBadge(u) + '</span><b>' + esc(u.name) + '</b><span class="kpa-hp" title="' + (u.crew ? "Bodies" : "HP") + '"><span style="width:' + hp + '%"></span></span><small>' + (u.crew ? u.bodies + "/" + u.startBodies + " bodies" : Math.max(0, u.HP) + "/" + u.maxHP + (u.vig ? " +" + u.vig : "")) + "</small>" +
         '<span class="kpa-res">🔥' + u.F + (u.crew ? "" : " ✦" + u.halo) + (u.will !== undefined ? " ◆" + willText(u) : "") + "</span>" + '<span class="kp-r kpa-pips">' + acts + "</span>" + '<span class="kpa-mv">' + (tt.moved ? "moved" : "move: tap a zone") + "</span>" + toughLine(u) +
         '<span class="kp-sp"></span>' + '<button type="button" class="kp-btn kp-sm" data-sheet="turn">Details</button></div>' +
       gangRow(u) + '<div class="kpa-picks"><div class="kpa-barrow kpa-tgtrow">' + (t ? '<button type="button" class="kp-btn kp-sm kpa-tgt" data-sheet="target">🎯 ' + esc(t.name) + " <small>" + bandName(span(u, t)) + (inReach(u, t) ? " ⚔ in reach" : ", out of reach") + (function (d) { return d && " · Def " + esc(d); })(hid(t) ? defSeen(t, u) : String(defense(t, u))) + " · Guard " + guardOf(t, u) + "</small></button>" : '<button type="button" class="kp-btn kp-sm kpa-tgt" data-sheet="target">🎯 Pick a target</button>') + "</div>" + stanceBar(u, true) + "</div>" + fireBar(u) +
@@ -20740,7 +20748,7 @@
   function bannerHtml(u, sub, frac, col) {
     var pic = LOOKS.pic(dressOf(u), "kp-fbpic") || (GAME.crest ? GAME.icon(GAME.crest(u), "kp-fbpic") : '<span class="kp-fbpic">' + esc(initials(u.name)) + "</span>"), pips = "", i;
     if (u.kind === "mob" && u.startBodies <= 20) for (i = 0; i < u.startBodies; i++) pips += i < u.bodies ? "<span></span>" : '<span class="kp-off"></span>';
-    return '<div class="kp-fb">' + pic + "<b>" + esc(u.name) + downWord(u) + "</b><small>" + esc(sub) + '</small></div><div class="kp-fhp" style="--hpc:' + col + '">' + (pips || '<i style="width:' + Math.round(frac * 100) + '%"></i>') + "</div>";
+    return '<div class="kp-fb">' + pic + "<b>" + esc(u.name) + downWord(u) + gemBadge(u) + "</b><small>" + esc(sub) + '</small></div><div class="kp-fhp" style="--hpc:' + col + '">' + (pips || '<i style="width:' + Math.round(frac * 100) + '%"></i>') + "</div>";
   }
   function bigRow(big) { return '<div class="kp-fbig">' + big.map(function (c) { return "<div><b>" + c[1] + "</b><small>" + c[0] + "</small>" + (c[2] ? "<i>" + esc(c[2]) + "</i>" : "") + "</div>"; }).join("") + "</div>"; }
   function smallRow(cells) { return '<div class="kp-fst">' + cells.map(function (c) { return "<div>" + gi(c[0] === "Guard" ? "shield" : STATICON[c[0]]) + "<b>" + esc(String(c[1])) + "</b><small>" + c[0] + "</small>" + (c[2] ? "<i>" + esc(c[2]) + "</i>" : "") + "</div>"; }).join("") + "</div>"; }
