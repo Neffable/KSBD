@@ -289,7 +289,7 @@ const srv = http.createServer((q, s) => {
   old = await oldSave({ [SS]: ['root'] }, SS, [], { rain: undefined }); A.equal(old.newRain, false);
   old = await oldSave({ [SS]: FALL }, SS); A.deepEqual(old.nodes[SS], FALL); A.equal(old.newRain, false); // two great swords open the capstone
   A.deepEqual((await oldSave({ [SS]: ['root', 'Death Poetry', 'Red God', 'Many Edges'] }, SS)).nodes[SS], ['root', 'Death Poetry']); // not below it
-  // Diamond Soul as a shard (31 December 2026): the same, and a facet opens those it touches, beside it too
+  // Diamond Soul as one stone (31 December 2026): the same, and a facet opens those it touches, beside it too
   const DS = 'Diamond Soul', UPWARD = ['root', 'Facets', 'Hardness', 'Thirty Thousand Years', 'Cut From One Stone', 'Unbreakable', 'One Stone', 'cap'];
   old = await oldSave({ [DS]: ['root', 'Facets', 'Hardness', 'Thrown Skin', 'Lend the Skin', 'Wide Wall'] }, DS, ['t:' + DS + ':Lend the Skin'], { shard: undefined });
   A.deepEqual(old.nodes[DS], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newShard, true); A.equal(old.play.form, 'Gem Skin');
