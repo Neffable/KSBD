@@ -1494,7 +1494,7 @@
   })();
   FOES.puppet = { name: "Puppeted body", T: 1, kind: "mob", role: "brute", Def: 7, guard: 2, hit: 1, edge: 1 + FOE_BONUS, armor: 0, thr: 3, bodies: 4, F: 0, mindless: true, moves: "", hidden: true };
   FOES.rog.swims = FOES.canallan.swims = true;
-  var RING = { per: { 2: 29, 3: 36, 4: 45, 5: 55, 6: 64 }, more: 0.9 }; // Solomon's HP in the arena: per hero, and as if there were `more` heroes
+  var RING = { edge: 4, rounds: 10 }; // Solomon while he holds back in the Ring of Power (legends.md): his damage bonus, and the rounds before he tires of it
   var RAGGED = { HP: 0.2, guard: 2, Def: 1, cost: 0.5 }; // the weak foes in the arena's swarm fights: a share of the usual HP, that much less Guard and Defense, and their points
   // in a fight you build, these two lead whoever is there to be led
   FOES.king.leadAny = "mob"; FOES.vash.leadAny = "any";
@@ -1505,22 +1505,22 @@
       var b = BLOCKS[name], hand = byBlock[name], x = b.fx || {}, f = hand && FOES[hand];
       if (!f) {
         f = FOES[b.id] = { name: name, T: b.T, kind: b.kind, role: b.role, Def: b.Def, guard: b.guard, hit: b.hit, edge: b.edge, armor: b.armor, F: b.F, reach: x.reach || 0, moves: "" };
-        ["HP", "HPper", "thr", "bodies"].forEach(function (k) { if (b[k]) f[k] = b[k]; });
+        ["HP", "HPper", "HPleast", "thr", "bodies"].forEach(function (k) { if (b[k]) f[k] = b[k]; });
         if (b.kin) f[b.kin] = true;
         wireFoe(f, x, b.moves);
       }
       f.key = hand || b.id; f.list = b.moves; f.hand = !!hand; f.at = b.at; f.where = b.where; f.kin = b.kin;
       f.pairOf = x.pair || (f.sisters ? ["Sweetie Pie", "Honey Bunch"] : null);
     });
-    // Solomon David as he meets the winner of an arena run (play-arena.js): brought down to the scale, a Tier
-    // above them (the foe table in foes.md, as a Legend and a brute), and the bout is over once he's bloodied.
-    // key is the real one's, so the lists of foes leave these out.
+    // Solomon David in the Ring of Power, an arena run's last bout (play-arena.js). He's the same man with the same
+    // numbers, but until somebody draws blood he holds back (holdsBack()): see firstBlood(). key is the real one's,
+    // so the lists of foes leave this one out. Runs saved before January 2027 name one of five, by the party's Tier.
     var sol = FOES["solomon-david"];
-    if (sol) [2, 3, 4, 5, 6].forEach(function (T) {
-      var f = FOES["ring-solomon-" + T] = Object.assign({}, sol, { T: T, Def: 9, guard: 4 + T, hit: T, edge: 3 * T + 3, armor: 2, F: T + 1, HPper: RING.per[T], HPmore: RING.more, block: sol.name, firstBlood: true });
-      f.fx = Object.assign({}, sol.fx); delete f.fx.phase; delete f.phases;
-      f.list = [["", "One Drop of Blood", "the bout ends the moment he's bloodied.", "run", ""]].concat(sol.list.filter(function (m) { return !/^phase[23]$/.test(m[0]); }));
-    });
+    if (sol) {
+      var ring = FOES["ring-solomon"] = Object.assign({}, sol, { block: sol.name, ring: true });
+      ring.list = [["", "One Drop of Blood", "until somebody hurts him he holds back: his damage bonus is " + RING.edge + ", and he doesn't use Stolen Moment, Nowhere to Run or his Signature. After " + RING.rounds + " rounds he stops holding back. The first time he loses any HP, the fight stops and he makes an offer.", "run", ""]].concat(sol.list);
+      [2, 3, 4, 5, 6].forEach(function (T) { FOES["ring-solomon-" + T] = ring; });
+    }
     // The arena's swarm fights (play-arena.js) send a lone hero three or four of these at once: "ragged-" and the
     // key of a foe it's a weaker one of. They have a fifth of its HP, less Guard and Defense, no damage bonus,
     // no Armor, no Flame to start with, none of its moves, and one attack a turn (oneAttack). Past Tier III nearly everyone is an elite, so the ragged ones are too, on one turn.
@@ -1803,12 +1803,14 @@
       u.maxHP = u.HP = 1;
     } else if (f.kind === "Legend") {
       // a Legend's HP is per player character: three quarters of a standard foe's each, so +3.375 a Tier up
-      u.maxHP = u.HP = Math.round((f.HPper + 3.375 * d) * ((pcs || n || 4) + (f.HPmore || 0)));
+      u.maxHP = u.HP = Math.round((f.HPper + 3.375 * d) * (pcs || n || 4));
+      if (f.HPleast) u.maxHP = u.HP = Math.max(u.HP, f.HPleast);
       u.phase = 1;
     } else {
       u.maxHP = u.HP = f.HP + Math.round(4.5 * d * (f.kind === "elite" ? 1.5 : 1));
     }
     u.vigmax = 0;
+    if (f.ring) { u.holdsBack = true; u.edge = RING.edge; }
     if (f.concealed) u.st.Concealed = { left: 99 };
     if (f.mindless) u.mindless = true;
     var x = f.fx || {};
@@ -2261,7 +2263,9 @@
   }
   // `at`: who it's aimed at, one fighter or several. They're marked before the dice
   // are thrown, with a line from whoever is acting.
+  function offHit() { G.units.forEach(function (x) { if (x.hitNow) x.hitNow = false; }); }
   async function callOut(u, name, at) {
+    offHit();
     var ids = [].concat(at || []).filter(function (t) { return t && t !== u && alive(t); }).map(function (t) { return t.id; });
     if (ids.length) UI.aimAt = { by: u.id, to: ids[0], no: G.turnNo };
     if (!personPlays(u) && watched()) render(); // where they stand now
@@ -2396,7 +2400,7 @@
     return (up.n ? ", " + up.why.join(", ") + " +" + up.n : "") + (t.pressHits ? ", Pressed −" + t.pressHits : "") + (hateGuard(t) ? ", Hatred −" + hateGuard(t) : "");
   }
   function guardOf(t, a) {
-    if (bared(t, a) || t.bodiless) return 0;
+    if (bared(t, a) || t.bodiless || a && ffx(a).noGuard) return 0;
     var g = t.guard - t.pressHits;
     if (t.side === "foe" && swarmed(t, "swarmGuard")) g -= 1;
     g += guardUp(t) - hateGuard(t);
@@ -2850,6 +2854,7 @@
     if (a.roundFlags) a.roundFlags["ro:" + t.id] = true; // it has attacked them this round
     if (nat <= 5 && a.gp && !o.palm) gtrig(a, "lowRoll", t);
     learnDef(t, total, def);
+    t.hitNow = false;
     var res = { nat: nat, total: total, def: def, hit: total >= def, crit: total >= cAt, why: bc.why };
     if (knownWeak(a, t, kind, o)) { t.once.known = true; bc.why.push(KNOWN); if (!res.hit) { res.hit = true; bc.why.push("can't miss"); } }
     var sure = sureOf(a, t, kind, o);
@@ -2880,6 +2885,7 @@
         if (t3 > total) { nat = nat3; bd = bd3; total = t3; res = { nat: nat, total: total, def: def, hit: total >= def, crit: total >= cAt, why: bc.why }; }
       }
     }
+    if (res.hit) t.hitNow = true; // until the next attack or the end of the turn: see Diamond in damage()
     fx("line", { from: blowFrom(a, t), to: t.id, cls: res.hit ? (res.crit ? "crit" : "hit") : "miss", way: wayOf(a, t, kind, o) });
     if (!res.hit && a.side !== t.side) since(t, "miss", a);
     if (!res.hit) fx("float", { on: t.id, text: "Miss", cls: "miss" });
@@ -2910,10 +2916,12 @@
   function damage(t, n, src, o) {
     o = o || {};
     if (!alive(t)) return 0;
+    if (t.bled) return 0; // he has stopped the fight to speak (firstBlood)
     if (t.summon === "body") return alive(byId(t.owner)) ? damage(byId(t.owner), n, src, Object.assign({}, o, { body: 1 })) : 0; // Passenger
     if (t.inside && !o.body && src && src.side !== t.side && !o.echo) return 0;
     if (n > 0) n = duoHurt(t, n, src, o);
     if (!alive(t)) return 0;
+    if (n > 0 && ffx(t).diamond && !t.hitNow && !o.past) { used(t, "diamond"); log("foe", nm(t) + " doesn't feel it: only an attack that hits can hurt him (Diamond)."); n = 0; }
     if (n > 0 && t.notYet) { log("pc", nm(t) + " can't be hurt (Not Yet)."); n = 0; }
     if (n > 0 && t.birdOn && src && src !== t) { t.birdOn = 0; log("info", nm(t) + "'s paper bird is torn up (Room for Everybody)."); }
     if (n > 0 && t.vanishTill) { log("pc", nm(t) + " isn't there to be hurt."); n = 0; }
@@ -2954,7 +2962,7 @@
     t.fx = { kind: "hit", at: Date.now() };
     fx("float", { on: t.id, text: "−" + n, cls: n >= 8 ? "big" : "dmg" });
     stat(src, "dealt", n); stat(t, "taken", n);
-    if (!G.firstBlood && src) { G.firstBlood = true; if (!(t.def && t.def.firstBlood)) moment(src.name + " drew first blood on " + t.name + "."); }
+    if (!G.firstBlood && src) { G.firstBlood = true; if (!t.holdsBack) moment(src.name + " drew first blood on " + t.name + "."); }
     if (t.drawN) jolted(t, n);
     if (t.beast) beastVigor(t);
     var v = o.past ? 0 : Math.min(t.vig, n);
@@ -2968,6 +2976,7 @@
     var rest = n - v - pelt;
     var wasBloodied = bloodied(t);
     t.HP -= rest;
+    if (t.holdsBack && rest > 0) { t.bled = src ? src.id : "-"; t.HP = Math.max(t.HP, Math.floor(t.maxHP / 2) + 1); } // one drop is all it takes
     if (!wasBloodied && t.HP <= 0) t.bloodDue = true; // straight down from above half: they're bloodied if a Scar gets them up
     if (t.HP <= 0 && t.lifeCut) t.HP = 1;
     if (t.HP <= 0 && src && src.side !== t.side && sunk(t, "Nowhere Left to Fall") && !kiSeen("fall:" + t.key)) {
@@ -3175,6 +3184,7 @@
   // a hero the player controls has dropped to 0 HP with their Scar unused: ask
   async function settleScars() {
     if (!G) return;
+    for (var bb = 0, bd = G.units.filter(function (x) { return x.bled && !x.asking; }); bb < bd.length && !G.over; bb++) await firstBlood(bd[bb]);
     G.units.forEach(function (x) { if (x.wiseDue) { x.wiseDue = false; if (alive(x) && enemies(x).some(alive)) gtrig(x, "fightStart", null, { only: "wise" }); } }); // A Short Lecture: the next weakest
     for (var bi = 0, bl = G.units.filter(function (u) { return u.beast; }); bi < bl.length; bi++) { beastVigor(bl[bi]); if (!(G.turn && G.turn.u === bl[bi])) await claws(bl[bi]); }
     while (G.falling && G.falling.length && !G.over) {
@@ -3652,8 +3662,10 @@
     await pause(500);
     stat(p, "counter", dmg);
     whyLine(["Flame " + bl.txt, bonusSays(a), lion ? "your Tier +" + p.T + ", all doubled" : "", bonus ? "round your circle +" + bonus : "", arm && !secret(to) ? "Armor −" + arm : "", S(to, "Vulnerable") ? "Vulnerable +2" : ""]);
+    if (to === a && ffx(a).diamond) { a.hitNow = true; dmg = Math.floor(dmg / 2); log("foe", nm(a) + " takes half of his own blow (Diamond)."); }
     damage(to, dmg, p, { math: ["A turned blow: " + a.name + " → " + to.name, "Its wager " + w + ": " + bl.txt, "Its damage bonus +" + a.edge, lion ? "Your Tier +" + p.T + ", all doubled" : "", bonus ? "Round your circle +" + bonus : "", arm ? "Armor −" + arm : "", S(to, "Vulnerable") ? "Vulnerable +2" : "", "= " + dmg + " damage"].filter(Boolean) });
     if (to.def && to.def.fx && alive(to)) used(to, "hit");
+    if (to === a) loseFocus(a, p);
     var next = p.has["Into the Next One"] ? foesAtClose(p).filter(function (f) { return f !== to; }) : [];
     if (next.length) {
       var n2 = ask && next.length > 1 ? await askModal(p, "Into the Next One", "It carries on into a second foe, for " + p.T + " damage.", next.map(function (f) { return { label: f.name, v: f }; })) : next[0];
@@ -3720,7 +3732,7 @@
         if (kind !== "press") out.defBonus += foeForesee(a, t, kind, o);
       }
       // foes may clash a Strike when they would win
-      if (foeMayClash(a, t, kind, o)) {
+      if (foeMayClash(a, t, kind, o) && !maySay(a, t, kind, o)) { // So Say I is the better answer, and only needed if it hits
         var need = guardOf(a, t), w = o.wager || 0;
         // a hidden wager (Hidden Reserve): the foe can only guess at it
         var hid = a.gp && gtag(a, "hiddenWager"), cw = clashBid(a, t, hid ? Math.min(w, Math.max(1, guardOf(t, a)) + 1) : w, t.F);
@@ -3811,7 +3823,7 @@
       case "stayed":
         var sz = t.stayed; t.stayed = null; if (t.heldBy) releaseHold(t);
         setCell(t, sz); log("pc", nm(t) + " was at " + esc(ZS()[sz].name) + " all along (The One Who Stayed).");
-        if (band(a, t) > reachOf(a, kind === "press" ? "press" : "strike")) { out.miss = true; log("pc", nm(a) + " can't reach " + nm(t) + " there: the attack misses."); }
+        if (!noEscape(a, t) && band(a, t) > reachOf(a, kind === "press" ? "press" : "strike")) { out.miss = true; log("pc", nm(a) + " can't reach " + nm(t) + " there: the attack misses."); }
         break;
       case "anything":
         p.once.anything = (p.once.anything || 0) + 1;
@@ -4723,7 +4735,7 @@
         case "outMiss": foldedOut(a, t, kind, out, c.src); break;
         case "move":
           moveAway(p, a, x.n || 1, true);
-          if (p === t && band(a, p) > reachOf(a, kind === "press" ? "press" : "strike")) { out.miss = true; log("info", nm(a) + " can't reach " + nm(p) + " there: the attack misses."); }
+          if (p === t && !noEscape(a, p) && band(a, p) > reachOf(a, kind === "press" ? "press" : "strike")) { out.miss = true; log("info", nm(a) + " can't reach " + nm(p) + " there: the attack misses."); }
           break;
         case "stSrc": gIntSt(a, x.st, p, c); break;
         case "noIntSrc": a.intReady = false; log("pc", nm(a) + " loses its interrupt."); break;
@@ -4757,6 +4769,7 @@
   function foldsOut(a, t, kind, n) { return dist(foldTo(t, a, n), a.pos) > reachOf(a, kind === "press" ? "press" : "strike"); }
   function foldAway(t, n, a) { var z = foldTo(t, a, n); if (t.heldBy) releaseHold(t); if (z !== t.pos) setCell(t, z); }
   function foldedOut(a, t, kind, out, why) {
+    if (noEscape(a, t)) return;
     if (band(a, t) > reachOf(a, kind === "press" ? "press" : "strike")) { out.miss = true; log("pc", nm(a) + " can't reach " + nm(t) + " there: the attack misses (" + esc(why) + ")."); return; }
     out.curse = (out.curse || 0) + 1; out.curseWhy = (out.curseWhy ? out.curseWhy + ", " : "") + why;
     log("pc", nm(a) + " still reaches " + nm(t) + ": the attack takes a curse (" + esc(why) + ").");
@@ -5035,6 +5048,7 @@
   // Coil Away: a player pays just enough Flame to turn the roll. What's past the limit tears them, as a Strike would
   async function gIntHit(a, t, kind, o, r, w, ro) {
     var known = r && r.total !== undefined && r.def !== undefined;
+    if (await soSay(a, t, kind, o)) return { t: t, r: r, after: [], cut: 0, miss: true };
     t.needN = known ? Math.max(0, r.total - r.def + 1) : 0;
     try {
       var hx = await gIntAnswer(a, t, kind, o, r, w, ro), rc = t.coilN ? overFlame(t, t.coilN) : null;
@@ -5374,6 +5388,7 @@
     moment(dt === at ? t.name + " fought " + a.name + " to a standstill in a clash of wills." : (dt > at ? t.name : a.name) + " won a clash of wills against " + (dt > at ? a.name : t.name) + ".");
     await pause(500);
     a.stopped = dt >= at;
+    if (dt > at && !spell) loseFocus(a, t);
     if (dt >= at && o.clashHurt && alive(t)) { log("pc", nm(a) + "'s blow goes through anyway (" + esc(o.label || "Drive Into the Sea") + ")."); damage(t, gv(o.clashHurt, a), a); await settleScars(); }
     if (dt >= at && !spell && a.has && a.has["Crimson Flush"] && noFuel(a) && alive(t)) { // Demon Flips the Cart: too hot to stop
       var cfl = Math.max(0, bonusNow(a, t) - armorOf(t));
@@ -6796,6 +6811,7 @@
 
   // ------------------------------------------------------------ turns
   function startTurn(u) {
+    offHit();
     armsSync(u);
     closeOpenings(u, false);
     u.intReady = true;
@@ -6863,7 +6879,7 @@
       if (old) { u.roundFlags.cleared = true; clearStatus(u, old); log("foe", nm(u) + " shrugs off " + old + "."); }
       Object.keys(u.st).forEach(function (s0) { u.st[s0].seen = true; });
     }
-    var acts = S(u, "Stunned") || u.nerveDue ? 0 : S(u, "Dazed") ? 1 : 2;
+    var acts = S(u, "Stunned") || u.nerveDue ? 0 : S(u, "Dazed") ? 1 : ffx(u).three && focused(u) ? 3 : 2;
     u.nerveNow = !!u.nerveDue; u.nerveDue = false; // a shaken nerve
     var gasp = acts > 1 && winded(u);
     u.gasp = gasp;
@@ -6879,6 +6895,7 @@
   }
   function readerOf(t) { return G.units.filter(function (p) { return p.side !== t.side && p.readOn && p.readOn[t.id] && alive(p); })[0]; }
   function endTurn(u) {
+    offHit();
     bleedOut();
     if (u.alms && !u.bowl && G.turn && G.turn.u === u && !G.turn.bonus) u.alms = 0;
     G.units.forEach(function (x) { if (x.noIntNow === u.id) x.noIntNow = null; });
@@ -7124,7 +7141,7 @@
       var units = G.units.map(function (u) { var c = Object.assign({}, u); if (c.def) { c.defKey = c.key; delete c.def; } delete c.fx; return c; });
       localStorage.setItem(FIGHT_KEY, JSON.stringify({
         foeBonus: FOE_BONUS, enc: G.enc.id, mons: G.mons, built: G.enc.built ? FIGHTS.pack(G.enc) : undefined, camp: G.camp || undefined, mapRef: G.enc.mapRef, map: G.enc.mapRef ? { name: G.enc.mapName, map: G.enc.map } : undefined, round: G.round, gm: G.gm || "", hide: !!G.hide, shown: G.shown || {}, known: G.known || {}, side: G.side || "pc", units: units, log: G.log.slice(-200), stats: G.stats, moments: G.moments,
-        roundAttacked: G.roundAttacked, bossPile: G.bossPile, clashRound: G.clashRound, firstBlood: G.firstBlood, traps: G.traps || [], wards: G.wards || [], red: G.red || [], turnNo: G.turnNo || 0,
+        roundAttacked: G.roundAttacked, bossPile: G.bossPile, clashRound: G.clashRound, firstBlood: G.firstBlood, blood: G.blood, traps: G.traps || [], wards: G.wards || [], red: G.red || [], turnNo: G.turnNo || 0,
         feats: G.enc.Z.map(function (z) { return z.feats || []; }), at: Date.now()
       }));
     } catch (e) { /* no storage */ }
@@ -7148,7 +7165,7 @@
     var enc = d.built ? FIGHTS.unpack(d.built) : MAPS.withMap(findEnc(d.enc), d.mapRef, d.map);
     if (!enc) { localStorage.removeItem(FIGHT_KEY); return; }
     G = { camp: CAMP.resume(d.camp), units: [], round: d.round, gm: d.gm || "", hide: !!d.hide, shown: d.shown || {}, known: d.known || {}, mons: d.mons, log: d.log || [], enc: enc, over: null, turn: null, waiting: null, busy: false, token: {}, stats: d.stats || {}, moments: d.moments || [],
-      roundAttacked: d.roundAttacked || {}, bossPile: d.bossPile, clashRound: d.clashRound, firstBlood: d.firstBlood, side: d.side, traps: d.traps || [], wards: d.wards || [], red: d.red || [], turnNo: d.turnNo || 0, hist: [] };
+      roundAttacked: d.roundAttacked || {}, bossPile: d.bossPile, clashRound: d.clashRound, firstBlood: d.firstBlood, blood: d.blood, side: d.side, traps: d.traps || [], wards: d.wards || [], red: d.red || [], turnNo: d.turnNo || 0, hist: [] };
     enc.Z.forEach(function (z, i) { z.feats = d.feats && d.feats[i] ? d.feats[i] : z.feats0.slice(); });
     var maxId = 0;
     // the bonus a Tier that its foes were saved with: 3 at first, none while foes rolled more dice (`dice`)
@@ -9200,6 +9217,7 @@
     if (!bonusActs && !G.still) duoTurn(u);
     if (u.vanishTill) await gReturn(u);
     if (!bonusActs) await clanTurn(u);
+    if (!bonusActs && u.side === "pc" && !u.crew && !u.lieut) await stolenMoment(u);
     if (u.bonusFull) { G.turn.moved = false; u.bonusFull = false; }
     if (!quiet) log("turn", nm(u) + (bonusActs ? " takes an action now" : "'s turn") + (acts === 0 ? S(u, "Stunned") ? " (Stunned: no actions)" : owed0 ? " (Tomorrow's Strength: no actions)" : " (a shaken nerve: no actions)" : acts === 1 && !bonusActs && S(u, "Dazed") ? " (Dazed: one action)" : "") + ".");
     if (!bonusActs && !quiet) announce(u);
@@ -16057,7 +16075,6 @@
   }
   // a Legend changes when bloodied and again at a quarter HP: each phase clears its statuses
   function legendPhase(f) {
-    if (f.def.firstBlood && bloodied(f)) { firstBlood(f); return; }
     var next = f.HP <= Math.floor(f.maxHP / 4) ? 3 : bloodied(f) ? 2 : 1;
     while (f.phase < next && alive(f)) {
       f.phase += 1;
@@ -16081,11 +16098,50 @@
       }
     }
   }
-  // the last bout of an arena run is to first blood
-  function firstBlood(f) {
-    f.gone = true;
-    log("round", "<b>One drop of blood.</b> " + nm(f) + " looks at the red on his knuckles, and lowers his hands. The bout is over.");
-    moment("Somebody drew a drop of Solomon David's blood.");
+  // One drop of blood: the fight stops, and he offers to let them go. Every player with a hero answers, and a tie is
+  // settled by a coin. The computer's heroes have no say unless nobody else is playing (UI.setup.defy: they refuse).
+  async function firstBlood(f) {
+    var tok = G.token, by = byId(f.bled), hs = G.units.filter(function (u) { return u.side === "pc" && !u.gone && !u.crew && !u.lieut && !u.summon; }), one = hs.length === 1, asked = [], yes = 0, no = 0;
+    f.asking = true;
+    log("round", "<b>One drop of blood.</b> " + (by ? nm(by) + " has hurt him. " : "") + "The crowd goes silent, and " + nm(f) + " looks at the red on his knuckles.");
+    log("foe", nm(f) + ": <b>“" + RINGSAYS.blood + "”</b>");
+    moment((by ? by.name : "Somebody") + " drew a drop of Solomon David's blood.");
+    hs.filter(function (u) { return u.ctrl === "me"; }).forEach(function (u) { var p = NET.on ? pidOf(u) : "me"; if (!asked.some(function (q) { return q.p === p; })) asked.push({ p: p, u: u }); });
+    for (var i = 0; i < asked.length; i++) {
+      var v = await askModal(asked[i].u, "One drop of blood", ringSpeech(asked.length > 1 ? "<b>Everyone answers, and the most votes win.</b> A tie is settled by a coin." + (i ? " So far: " + yes + " to accept, " + no + " to refuse." : "") : ""), [
+        { label: "Accept his offer", text: "You've won. The arena run ends here, and " + (one ? "you serve" : "each of you serves") + " a minor sentence.", v: "yes" },
+        { label: "Refuse", text: "The fight goes on, and he stops holding back. Fall, and the run ends in defeat. Beat him, and you can fight on past the Ring.", v: "no" }], "kp-mblood");
+      if (G.token !== tok) return;
+      if (v === "no") no++; else yes++;
+    }
+    if (!asked.length) { if (UI.setup.defy) no = 1; else yes = 1; }
+    var coin = yes === no, refuse = coin ? rnd() < 0.5 : no > yes;
+    if (asked.length > 1) log("info", yes + " to accept, " + no + " to refuse." + (coin ? " It's a tie, and a coin is flipped: " + (refuse ? "refuse." : "accept.") : ""));
+    f.asking = false; f.bled = null; f.holdsBack = false; G.undo = null; G.hist = []; // there's no way back past this
+    if (!refuse) {
+      f.gone = true; G.blood = "spared";
+      log("foe", nm(f) + ": <b>“" + RINGSAYS.accept + "”</b>");
+      log("round", "The bout is over. Nobody has ever left the Ring of Power with more.");
+      checkOver(); return;
+    }
+    G.blood = "refused";
+    f.edge = f.def.edge; f.HP = f.maxHP; delete book(f).e;
+    Object.keys(f.st).filter(bad).forEach(function (s0) { clearStatus(f, s0); });
+    f.offFocus = 0; f.pressHits = 0;
+    fx("say", { on: f.id, text: RINGSAYS.refuse, say: true });
+    log("foe", nm(f) + ": <b>“" + RINGSAYS.refuse.replace(/\*/g, "") + "”</b>");
+    log("round", "<b>" + nm(f) + " stops holding back.</b> His damage bonus is " + f.edge + " now, the wound is closed (HP " + f.HP + "), and he shakes off every status.");
+    moment("The party refused Solomon David's mercy.");
+    render(); await pause(900);
+  }
+  var RINGSAYS = {
+    blood: "Stop. Is that mine? One drop. Magnificent. You are magnificent.",
+    accept: "Then the law is satisfied. Walk out with your heads high.",
+    refuse: "A pity. Now I will *crush* you, with all my strength."
+  };
+  function ringSpeech(more) {
+    function say(t) { return SPEECH && APP ? SPEECH.html("Solomon David", t) : "<b>“" + t.replace(/\*/g, "") + "”</b>"; }
+    return '<span class="kp-blood"><img src="' + esc(LOOKS.base + "art/characters/solomon-david.jpg") + '" alt="Solomon David"><span>' + say("Stop. Is that *mine?*") + say("One drop. *Magnificent.* You are magnificent.") + say("You broke my laws to stand here. I will release you, with only minor sentences.") + "</span></span>" + (more ? '<span class="kp-bloodvote">' + more + "</span>" : "");
   }
   // The moves written by hand for one foe each: whether it can use one now, and
   // the move itself. The computer and a player running the foes both go through these.
@@ -16317,6 +16373,7 @@
       if (sp.dmg) dueled(f, x);
       if (!r.hit) { opening(f, x); return; }
       hits++;
+      if (sp.slayMobs && x.kind === "mob") { damage(x, x.thr * x.bodies, f, { area: true }); return; }
       if (sp.slayBelow && x.T < sp.slayBelow && x.side !== f.side) { log("foe", "The word is too big for " + nm(x) + "."); damage(x, x.kind === "mob" ? x.thr * x.bodies : x.HP + (x.vig || 0), f, { area: true }); }
       else if (sp.dmg) { var took = hurtBy(f, x, showFlame(f, bl, label), areaArmor(x), f, { area: true, half: sp.half }); if (took > 0 && x.gp && x.gp.length) gtrig(x, "hurt", f, { only: "store" }); if (took > 0) { shareHurt(f, x); hurt.push(x); } }
       if (alive(x)) { foeSt(f, x, sp.st); foeShove(f, x, sp.push); }
@@ -16368,6 +16425,7 @@
     used(a, ["pressDrain", "pressGuard"]);
     if (x.pressDrain && t.F > 0) { t.F -= 1; log("foe", nm(a) + " drinks 1 Flame from " + nm(t) + "."); }
     if (x.pressGuard) t.pressHits += x.pressGuard;
+    if (x.tenThousand && focused(a) && !a.roundFlags.tenThousand) { a.roundFlags.tenThousand = true; used(a, "tenThousand"); t.pressHits += x.tenThousand - 1; foeSay(a, "Ten Thousand Blows", nm(t) + "'s Guard drops by " + x.tenThousand + "."); }
     if (first && x.pressSt) { used(a, "pressSt"); foeSt(a, t, x.pressSt.map(function (s) { return [s, 1]; })); }
   }
   function canAnswer(f) { return alive(f) && f.intReady && !hushed(f) && !S(f, "Sealed") && !S(f, "Stunned"); }
@@ -16474,6 +16532,78 @@
     if (x.spawn && !t.asleep) spawnFoe(x.spawn[0], x.spawn[1], t.pos, "get loose where it fell");
     G.units.filter(function (m) { return alive(m) && ffx(m).bound === t.key; }).forEach(function (m) { m.gone = true; used(m, "bound"); used(t, "with"); log("foe", nm(m) + " go with " + nm(t) + "."); });
   }
+  // ---- Solomon David (legends.md). What he does takes all his focus: when somebody beats him in a clash of wills, or turns
+  // his blow back on him, he's Exposed, and until the end of his next turn he has no third action, no So Say I, no Stolen Moment
+  // and no Time Stands Still (u.offFocus counts the ends of his turns).
+  function focused(f) { return !f.offFocus; }
+  function easy(f) { return !!f.holdsBack && !f.tired; } // the Ring of Power, before anyone draws blood
+  // Nowhere to Run: once a round, someone who slips out of reach of his attack finds him there
+  function noEscape(f, t) {
+    if (!ffx(f).follows || easy(f) || !focused(f) || f.roundFlags.follows || band(f, t) <= f.reach || !stillSees(f, t)) return false;
+    f.roundFlags.follows = true; used(f, "follows"); standsStill(f, t, true);
+    foeSay(f, "Nowhere to Run", nm(t) + " steps away, and he is already there.");
+    return true;
+  }
+  function loseFocus(f, by) {
+    if (!alive(f) || !ffx(f).focus) return;
+    used(f, "focus"); f.offFocus = G.turn && G.turn.u === f ? 2 : 1;
+    setStatus(f, "Exposed", 1, by);
+    log("foe", nm(f) + "'s concentration <b>breaks</b>: Exposed, and none of his other moves or third action until the end of his next turn.");
+    moment(by.name + " broke " + f.name + "'s concentration.");
+  }
+  // So Say I: the first hit on him in each turn, anyone's, becomes a miss (u.saidAt: the turn he last said it)
+  function maySay(a, t, kind, o) {
+    return !!ffx(t).soSay && kind !== "press" && a.side !== t.side && focused(t) && !t.bled && alive(t) && t.saidAt !== G.turnNo && !S(t, "Sealed") && !S(t, "Stunned");
+  }
+  async function soSay(a, t, kind, o) {
+    if (!maySay(a, t, kind, o)) return false;
+    if (!await gmMay(t, "So Say I", nm(a) + "'s " + (kind === "strike" ? "Strike" : "gambit") + " hits " + nm(t) + ".", "It missed", "Once in each turn.")) return false;
+    t.saidAt = G.turnNo; t.hitNow = false; used(t, "soSay");
+    fx("say", { on: t.id, text: "It missed. So say *I.*", say: true });
+    log("foe", nm(t) + ": <b>“It missed. So say I.”</b> The hit is a miss, and he can't say it again this turn.");
+    await pause(500);
+    return true;
+  }
+  // Stolen Moment: once a round he acts at the start of a hero's turn
+  async function stolenMoment(u) {
+    var l = sideOf("foe").filter(function (f) { return ffx(f).stolen && alive(f) && !easy(f) && focused(f) && !f.roundFlags.stolenMoment && !S(f, "Stunned") && !S(f, "Dazed"); });
+    for (var i = 0; i < l.length && alive(u) && !u.down && !u.vanishTill; i++) {
+      var f = l[i];
+      if (coverStops(f, u) || skinHid(u) || band(f, u) > 0 && (!stillSees(f, u))) continue;
+      if (!await gmMay(f, "Stolen Moment", nm(u) + "'s turn is starting.", "Press " + u.name + " first", "Once a round.")) continue;
+      f.roundFlags.stolenMoment = true; used(f, "stolen");
+      foeSay(f, "Stolen Moment", nm(u) + " hasn't moved yet, and he's already there.");
+      if (band(f, u) > 0) standsStill(f, u, true);
+      await press(f, u, { noReact: true });
+      await settleScars();
+    }
+  }
+  // Time Stands Still: to anyone he can see, however far or high
+  function stillSees(f, h) { return alive(h) && !h.down && !h.vanishTill && !S(h, "Concealed") && !skinHid(h); }
+  function stillAt(f) {
+    var l = enemies(f).filter(function (h) { return stillSees(f, h); }), hate = S(f, "Hatred") && byId(f.hated);
+    if (hate) l = l.filter(function (h) { return h === hate; });
+    // the one he could finish, then whoever his blow would hurt most
+    l.sort(function (a, b) { return attackWorth(f, b, b.pos, 1) - attackWorth(f, a, a.pos, 1); });
+    return l[0] && band(f, l[0]) > 0 ? l[0] : null;
+  }
+  function standsStill(f, h, quiet) {
+    used(f, "still");
+    if (f.heldBy) releaseHold(f);
+    setCell(f, h.pos); if (alt(h)) f.alt = h.alt; else delete f.alt;
+    if (!quiet) foeSay(f, "Time Stands Still", "He is beside " + nm(h) + ", and nobody saw him move.");
+    render();
+  }
+  // Total Life Obliteration: once a fight, a Strike at every foe within Short for half damage. Mobs simply die
+  function obliterates(f, tt) { return !!ffx(f).obliterate && !f.once.obliterate && !tt.struck && tt.acts > 0 && f.F > 0 && enemies(f).some(function (h) { return !h.down && band(h, f) <= 1; }); }
+  async function obliterate(f, tt) {
+    f.once.obliterate = true; tt.struck = true; tt.acts--; used(f, "obliterate");
+    fx("say", { on: f.id, text: "Total Life *Obliteration.*", say: true });
+    var w = f.F, l = enemies(f).filter(function (h) { return !h.down && band(h, f) <= 1; });
+    f.F = 0; gainHalo(f);
+    await foeAreaHit(f, l, w, { dmg: 1, half: 1, slayMobs: 1 }, "Total Life Obliteration");
+    await settleScars();
+  }
   // a hero falls near a compendium foe
   function heroFell(t, src) {
     if (src && ffx(src).drop) { used(src, "drop"); addFlame(src, ffx(src).drop); log("foe", nm(src) + " gains " + ffx(src).drop + " Flame over the body."); }
@@ -16544,6 +16674,8 @@
     if (u.side === "pc") sideOf("foe").forEach(function (f) { var a = ffx(f).aura; if (a && a.end && alive(u) && band(u, f) <= a.r) { used(f, "aura"); log("foe", nm(u) + " ends the turn too close to " + nm(f) + "."); damage(u, a.end, f); } });
     var x = ffx(u);
     if (x.aura && x.aura.own && alive(u)) { used(u, "aura"); log("foe", nm(u) + " is coming apart."); G.units.filter(function (y) { return y !== u && alive(y) && !y.down && band(y, u) <= x.aura.r; }).forEach(function (y) { damage(y, u.T, u, { area: true }); }); }
+    if (x.selfBurn && alive(u) && G.turn && G.turn.u === u) { used(u, "selfBurn"); log("foe", "The Atum runs wild in " + nm(u) + " and burns him from inside."); damage(u, x.selfBurn, null, { past: true }); }
+    if (u.offFocus && G.turn && G.turn.u === u && !--u.offFocus) log("foe", nm(u) + " gathers himself: his concentration is whole again.");
     if (x.escape && alive(u) && u.acted >= foeTurns(u) && !foesAtClose(u).length) { u.gone = true; used(u, "escape"); log("foe", nm(u) + " sinks back into the depths. It got away."); moment(u.name + " got away."); }
   }
   // a hero walks up to a compendium foe, or away from it
@@ -16561,7 +16693,7 @@
     }
     await settleScars();
   }
-  function foeSigReady(f) { return !!(f.def.sig && !(f.struckOut && f.struckOut.n === f.def.sig.name) && !f.once.sig && (bloodied(f) || !f.def.sig.bloodied && buildsHalo(f) && f.halo >= 6)); }
+  function foeSigReady(f) { return !!(f.def.sig && !easy(f) && !(f.struckOut && f.struckOut.n === f.def.sig.name) && !f.once.sig && (bloodied(f) || !f.def.sig.bloodied && buildsHalo(f) && f.halo >= 6)); }
   // a Signature that is a Strike, against t
   function foeSigReaches(f, t) {
     if (gunEmpty(f, t) || tooClose(f, t)) return false;
@@ -16732,6 +16864,15 @@
       foeSay(f, "Prayer for Forgiveness", "It makes no attack: +2 Flame and +1 Guard until its next turn. Now is the time to give up.");
       return true;
     }
+    if (easy(f) && G.round > RING.rounds) {
+      f.tired = true;
+      f.edge = f.def.edge; delete book(f).e;
+      fx("say", { on: f.id, text: "I tire of this. *Enough.*", say: true });
+      log("foe", nm(f) + ": <b>“I tire of this. Enough.”</b> After " + RING.rounds + " rounds without a drop of blood, he stops holding back: his damage bonus is " + f.edge + ".");
+      await pause(500);
+    }
+    if (x.still && focused(f)) { var st0 = stillAt(f); if (st0) standsStill(f, st0); }
+    if (obliterates(f, tt)) await obliterate(f, tt);
     // free bands, spent getting to someone
     if (x.slip && !f.roundFlags.slip && !t0Stuck(f) && !f.heldBy) {
       var near = enemies(f).filter(function (h) { return !h.down; }).sort(function (a, b) { return band(a, f) - band(b, f); })[0];
@@ -16877,6 +17018,10 @@
     });
 
     // on its own
+    if (x.still && focused(f) && !tt.still && !tt.moved && !tt.pressed && !tt.struck) enemies(f).filter(function (h) { return stillSees(f, h) && band(f, h) > 0 && ts.indexOf(h) >= 0; }).forEach(function (h) {
+      add({ id: "still", n: h.id, label: "Time Stands Still: " + h.name, kind: "move", slot: "Free", text: "He appears beside " + h.name + ", however far or high, and keeps his free move." }, function () { tt.still = true; standsStill(f, h); });
+    });
+    if (obliterates(f, tt)) add({ id: "obliterate", label: "Total Life Obliteration", kind: "sig", slot: "Strike", flame: f.F, text: "Once a fight: all his Flame, at every foe within Short, for half damage. A mob he hits is wiped out." }, function () { return obliterate(f, tt); });
     if (!tt.moved && (f.barehand || shotOnly(f) && foesAtClose(f).length)) add({ id: "Bare hands", label: f.barehand ? "Take up its weapon" : "Bare hands", kind: "util", slot: "Move", text: f.barehand ? "It gets its weapon out again." : "It puts its weapon away to fight at Close: its reach is Close and its damage bonus is 2 lower." }, function () { bareHands(f, !f.barehand); });
     if (gunEmpty(f) && !(tt.moved && noAct) && !(S(f, "Prone") && !tt.moved)) add({ id: "Load", kind: "util", slot: tt.moved ? "Action" : "Move", text: "Its gun is empty: it can't Strike with it until it's loaded." }, function () { loadGun(f); });
     if (!noAct) {
@@ -18421,7 +18566,7 @@
 
   function panelHtml() {
     if (G.over) {
-      return '<div class="kp-panel kp-end"><h3>' + (G.over === "win" ? "Victory" : "Defeat") + "</h3><p>" + (G.over === "win" ? (G.units.some(function (u) { return u.def && u.def.firstBlood; }) ? "One drop of Solomon David's blood" : "The field is yours") + " after " + G.round + " round" + (G.round > 1 ? "s" : "") + "." : "Every hero is down.") +
+      return '<div class="kp-panel kp-end"><h3>' + (G.over === "win" ? "Victory" : "Defeat") + "</h3><p>" + (G.over === "win" ? (G.units.some(function (u) { return u.def && u.def.ring; }) ? G.blood === "spared" ? "One drop of Solomon David's blood" : "You beat Solomon David at his full strength" : "The field is yours") + " after " + G.round + " round" + (G.round > 1 ? "s" : "") + "." : G.blood === "refused" ? "You drew Solomon David's blood, refused his mercy, and he crushed you." : "Every hero is down.") +
         "</p>" + summaryHtml() +
         (NET.guest ? '<p class="kp-hint">The host picks what happens next.</p></div>' :
         G.camp ? CAMP.overHtml(G.over) + "</div>" : '<button type="button" class="kp-btn kp-main" data-cmd="again">Fight again</button> <button type="button" class="kp-btn" data-cmd="setup">Change the party or the fight</button></div>');
@@ -19283,7 +19428,7 @@
       "giant-for-hire": "crimson-lamb-mercenaries", "demi-imp": "wardevil", "rootless-wanderer": "peregrine-knight" };
     // who is bigger or smaller than the model they borrow
     var BUILD = { "giant-for-hire": 1.4, "demi-imp": 0.6 };
-    [2, 3, 4, 5, 6].forEach(function (T) { SAME["ring-solomon-" + T] = "solomon-david"; }); // the arena's last bout
+    ["", "-2", "-3", "-4", "-5", "-6"].forEach(function (T) { SAME["ring-solomon" + T] = "solomon-david"; }); // the arena's last bout
     Object.keys(FOES).forEach(function (k) { var o = FOES[k].ragged; if (o) SAME[k] = SAME[o] || o; }); // a ragged one looks like the usual one
     // the picture of the model someone wears in 3D when nobody has picked one, or "": by their name, then what they are
     function worn(who, key) {

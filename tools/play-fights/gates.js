@@ -1,6 +1,6 @@
 // The arena's gates, prizes, trophies, votes and last bout: a solo run picks the harder gate, gets each kind of
-// prize, takes a relic from a boss, meets Solomon David after round 5, wins at first blood, and stops there or
-// fights on. Then XP put into a relic comes back to the original, and a friend votes and ties are settled by a coin.
+// prize, takes a relic from a boss, meets Solomon David after round 5, draws blood, refuses his offer, beats him, and
+// fights on (solomon-moves.js has the other endings). Then XP put into a relic comes back to the original, and a friend votes and ties are settled by a coin.
 // usage: mkdocs build -d /tmp/site && node tools/play-fights/gates.js /tmp/site [screenshot folder]
 const { chromium, devices } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), A = require('assert');
 const R = process.argv[2], SHOTS = process.argv[3], TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
@@ -54,16 +54,23 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
 
   // ---- the last bout
   await p.evaluate(() => { const r = KSBDPlay.ui.setup.camp.arena; r.n = 24; r.wave = 24; r.gates = [{ foes: r.gates[0].foes, hard: false, prize: '' }]; r.gate = 0; }); await win(p);
-  a = await arena(p); A.equal(a.n, 25); await tap('[data-arena=notrophy]', p); A.match(await text(p), /The Ring of Power[\s\S]*Draw one drop of his blood/); A.match(a.gates[0].foes[0][0], /^ring-solomon-\d$/); await shot('ring', p);
+  a = await arena(p); A.equal(a.n, 25); await tap('[data-arena=notrophy]', p); A.match(await text(p), /The Ring of Power[\s\S]*Draw one drop of his blood/); A.equal(a.gates[0].foes[0][0], 'ring-solomon'); await shot('ring', p);
   await tap('[data-cmd=start]', p); await p.waitForFunction(() => KSBDPlay.state() && !KSBDPlay.state().over && KSBDPlay.state().waiting); await shot('ring-fight', p);
   A.equal(await p.evaluate(() => KSBDMusic.state().want), 'goliath');
   A(await p.evaluate(() => { const u = KSBDPlay.state().units.find(x => x.side === 'foe'); return /solomon-david\.webp$/.test(KSBDPlay.looks.worn(u.name, u.key)); }), 'he wears his own model');
-  const f = await p.evaluate(() => { const g = KSBDPlay.state(), u = g.units.find(x => x.side === 'foe'), me = g.units.find(x => x.side === 'pc'); KSBDPlay._t.damage(u, Math.ceil(u.maxHP / 2) - 1, me); const still = !g.over && !u.gone && u.HP > u.maxHP / 2; KSBDPlay._t.damage(u, 2, me); KSBDPlay._t.checkOver(); return { still, over: g.over, HP: u.HP, name: u.name }; });
-  A.deepEqual([f.still, f.over, f.name], [true, 'win', 'Solomon David']); A(f.HP > 0, 'first blood is enough'); await shot('ring-won', p); A.match(await text(p), /One drop of Solomon David's blood after/);
-  await p.locator('[data-cmd=setup]').last().tap(); await idle(p); a = await arena(p); A.deepEqual([a.n, a.won, a.over], [25, true, false]); A.match(await text(p), /You've won/); A.equal(a.trophy.length, 2); await shot('won', p);
+  // one drop: nothing but a hit hurts him, the first HP he loses stops the fight, and he can't be hurt while he speaks
+  const sol = f => p.evaluate(f);
+  const f = await sol(() => { const K = KSBDPlay, g = K.state(), u = g.units.find(x => x.side === 'foe'), me = g.units.find(x => x.side === 'pc'), full = u.HP; K._t.damage(u, 20, me); const dry = u.HP === full; u.hitNow = true; K._t.damage(u, 999, me); const hp = u.HP; K._t.damage(u, 20, me, { past: true }); window.__ask = K._t.settleScars(); return { dry, hp, same: u.HP === hp, half: u.maxHP / 2, edge: u.edge, over: g.over }; });
+  A(f.dry && f.same && f.hp > f.half && f.hp < f.half * 2, JSON.stringify(f)); A.equal(f.edge, 4); A.equal(f.over, null);
+  await p.locator('.kp-mblood').waitFor(); await p.waitForTimeout(500); await shot('offer', p); A.match(await text(p), /magnificent[\s\S]*minor sentences[\s\S]*Accept his offer[\s\S]*Refuse/i);
+  await p.locator('.kp-mblood .kp-mopt', { hasText: 'Refuse' }).tap(); await p.waitForFunction(() => KSBDPlay.state().blood === 'refused'); await p.waitForTimeout(1200); await shot('refused', p);
+  A.deepEqual(await sol(() => { const u = KSBDPlay.state().units.find(x => x.side === 'foe'); return [u.edge, u.HP === u.maxHP, !!u.holdsBack, KSBDPlay.state().over]; }), [21, true, false, null]);
+  // beating him then wins the run, and it can go on
+  await sol(() => { const g = KSBDPlay.state(), u = g.units.find(x => x.side === 'foe'); u.HP = 0; u.down = true; KSBDPlay._t.checkOver(); }); A.match(await text(p), /You beat Solomon David at his full strength after/); await shot('ring-won', p);
+  await p.locator('[data-cmd=setup]').last().tap(); await idle(p); a = await arena(p); A.deepEqual([a.n, a.won, a.blood, a.over], [25, true, 'beat', false]); A.match(await text(p), /You've won/); A.equal(a.trophy.length, 2); await shot('won', p);
   // fight on, then stop
   await tap('[data-arena=notrophy]', p); A.match(await text(p), /Round 6, battle 1/i); await win(p); A.equal((await arena(p)).n, 26); A(!/You've won\./.test(await text(p)));
-  await tap('[data-arena=quit]', p); await tap('[data-arena=quit]', p); A.match(await text(p), /You won the Ring of Power/); A.match(await text(p), /26 battles won, drew Solomon David's blood/); await shot('over', p);
+  await tap('[data-arena=quit]', p); await tap('[data-arena=quit]', p); A.match(await text(p), /You won the Ring of Power/); A.match(await text(p), /26 battles won, beat Solomon David at full strength, fell in round 6|26 battles won, beat Solomon David at full strength/); await shot('over', p);
   // the reserved foes are in no list
   A(await p.evaluate(() => !KSBDPlay.fights.catalogue || !KSBDPlay.fights.catalogue().some(k => /^ring-solomon/.test(k))));
 

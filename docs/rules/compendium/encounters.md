@@ -197,9 +197,11 @@ Each of the Seven, alone, against four Tier V characters, run 2,000 times in the
 | [Mammon](legends.md#mammon) | 1% | 84% (4.0 rounds) |
 | [Gog-Agog](legends.md#gog-agog) | 0% | 57% (4.7 rounds) |
 | [Mottom](legends.md#mottom) | 0% | 56% (4.7 rounds) |
-| [Solomon David](legends.md#solomon-david) | 0% | 54% (4.3 rounds) |
+| [Solomon David](legends.md#solomon-david), before January 2027 | 0% | 54% (4.3 rounds) |
 | [Incubus](legends.md#incubus) | 0% | 32% (5.1 rounds) |
 | [Jagganoth](legends.md#jagganoth) | 0% | 22% (4.5 rounds) |
+
+Solomon David has been rebuilt since, with Defense 12 and Armor 5. In the engine as it is now, which treats the party better than it did then, he's the hardest of the Seven to beat: 3% head on and 60% at the scale, where the others run from 6% to 40% and from 76% to 97%. That's without his moves.
 
 Head on, none of them can be beaten, which is the point: their Guard is out of reach and Scale works against the party. With the weakness used, most become a Deadly fight. Mammon, the weakest of the Seven, is only Hard; Incubus (hard to hit) and Jagganoth (as strong as the other six) stay worse than Deadly. That matches the lore. Add their people from the compendium and they get harder still.
 

@@ -27,7 +27,7 @@ SAMPLE = re.compile(r"^\*\*(.+?)\*\* \*\((.+?)\)\*\. (Def .+)$", re.M)
 BLOCK = re.compile(r"^\*(.+?)\.\* (Def .+)$", re.M)
 KIND = re.compile(r"(.*?)\b(mob|standard|elite|Legend)(?:, (\w+))?(?:; (.+))?$")
 STAT = re.compile(r"(Def|Guard|To hit|Damage|Armor|threshold|Flame|HP) \(?(\+?\d+)\)?$|(\d+) (bodies)$")
-PER_HERO = re.compile(r"HP \(?(\d+) × player characters\)?(?: \((\d+) for four\))?$")
+PER_HERO = re.compile(r"HP \(?(\d+) × player characters\)?(?: \((\d+) for four(; at least \d+)?\))?$")
 NAMES = {"Def": "Defense", "threshold": "Threshold", "bodies": "Bodies"}
 SCROLLS = ("rules/playtest.md", "rules/simulated-playtest.md", "rules/creator.md", "rules/play.md", "app/", "dev/")
 
@@ -69,7 +69,7 @@ def _numbers(name, line):
     for bit in line.rstrip(".").split(", "):
         m, per = STAT.match(bit), PER_HERO.match(bit)
         if per:
-            label = "HP per hero" + (f" ({per.group(2)} for four)" if per.group(2) else "")
+            label = "HP per hero" + (f" ({per.group(2)} for four{per.group(3) or ''})" if per.group(2) else "")
             tiles.append((per.group(1), label, " kx-foe__stat--wide"))
         elif m:
             label = m.group(1) or m.group(4)
