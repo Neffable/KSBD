@@ -52,7 +52,7 @@ One person is the **game master** (GM). They describe the world and play everyon
 | Picture | Page | What's in it |
 | --- | --- | --- |
 | ![](../assets/art/menu/combat.jpg) | [Combat](combat.md) | Turns, Flame, Press and Strike, distance, gambits, statuses, defeat, Halo and clashes |
-| ![](../assets/art/menu/beyond-combat.jpg) | [Beyond combat](beyond-combat.md) | Rolling outside a fight, Convictions, Creeds, Debt, Merits and recovery |
+| ![](../assets/art/menu/beyond-combat.jpg) | [Beyond combat](beyond-combat.md) | Rolling outside a fight, Ideals, Burdens, Debt, Merits and recovery |
 | ![](../assets/art/menu/power-scale.jpg) | [Power scale](power-scale.md) | The five Tiers, and what happens when they meet in a fight |
 
 **Make a character.** Read the first page, then only the parts you pick.

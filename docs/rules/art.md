@@ -77,7 +77,7 @@ Most vatra get their power from devils. The **first subject** you learn in a col
 | **Eat devil flesh** | 0 | You take one growth on the spot. Nobody owns you, but you have to get the flesh. |
 | **Learn it the hard way** | 6 | You need a forbidden teacher or book, and downtime. You carry no mark. |
 
-- **Paying the Debt** takes a treasure, a betrayed Conviction or a Scar, or mending the devil's mask. The Kiss fades and you keep the Word. Left unpaid at the end of the story, it becomes a growth like any other [Debt for the Black Flame](beyond-combat.md#debt-and-contracts).
+- **Paying the Debt** takes a treasure, a Burden or a Scar, or mending the devil's mask. The Kiss fades and you keep the Word. Left unpaid at the end of the story, it becomes a growth like any other [Debt for the Black Flame](beyond-combat.md#debt-and-contracts).
 - **If you break your term**, you can't cast in that colour until you've put it right.
 - **If the devil breaks its side**, its mask and your Kiss both break. You keep the Word, and there's an unbound devil loose that knows you.
 - **A growth from flesh** gives no extra damage, the same as one from [devil liquor](equipment.md#marks-of-the-devils-kiss). It counts toward the three that give the devil the whole of you.
@@ -613,7 +613,7 @@ Workings are the slow, grand sorcery of the comic, cast outside combat. Each is 
 | --- | --- | --- | --- | --- | --- |
 | **Reshape a Room** | Shape + Stone | An hour | Make | Rewrite a room or a small building (walls, doors, stairs, windows) as you choose, for good. In a fight there, you set its features. | A curse on every roll until you next sleep. Backfire: the building settles wrong and part of it collapses. |
 | **Bind a Devil** | Bind + Soul | A night, with a mask | Command | Bind a devil to serve under a contract you write: Devil Bound 2 (see [Merits](beyond-combat.md#merits)) for a story. | 1 Debt to the devil. Backfire: it goes free, knows your name, and you owe it 2 Debt. |
-| **Read a Soul** | Open + Soul | An hour, while the subject sleeps or is held | Study | Learn the subject's true name, its Creed and Convictions, and every contract it's bound by. | You dream its dreams: a curse on rolls the next day. Backfire: its soul reads yours as well. |
+| **Read a Soul** | Open + Soul | An hour, while the subject sleeps or is held | Study | Learn the subject's true name, its Ideals and Burdens, and every contract it's bound by. | You dream its dreams: a curse on rolls the next day. Backfire: its soul reads yours as well. |
 | **Floating Box** | Shape + Air | Three days | Make | Carve a floating box that ignores the pull of the world: enough to lift a skiff, or with ten of them, a ship. | Rare woods and guild fees (Resources 2). Backfire: it fails at the worst moment, in the air. |
 | **Iron Skin of the War** | Shape + Flesh + Steel | An hour | Endure | Up to five allies' skin turns to iron for a day: +1 Armor (3 at most). | Each takes 1 damage per Tier as the iron peels off. Backfire: one ally's skin stays iron (a Scar). |
 

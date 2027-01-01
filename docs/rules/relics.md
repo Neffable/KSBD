@@ -60,7 +60,7 @@ Every relic is made of something, and what it's made of shapes what it can becom
 | **Angel-stuff** | Puresilver, feathers, halo-glass: things exhaled or shed by angels | Your first Press each round against a devil gives 1 more Flame | Silence, emptiness, sealing the Art, purging devils | Angels | Devils |
 | **Devil-bound** | Iron, bone or a box with a devil pinned inside by vacus needles | Once a fight, when you become Bloodied, gain 2 Flame: the devil wants you alive | Debt, hunger, contracts, power that has a price | Devils, and anyone with the Devil Bound Merit | Angels |
 | **Heartsblood** | Forged in secret by its first owner's own will, often from something worthless | When you clash while holding it, add 1 to your total | Will, Declared Strikes, clashes, cutting what can't be cut | Its maker, and their lineage (students written "X ten Y") | — |
-| **War-relic** | Made for a demiurge or one of their generals, often in the Universal War | Your Strikes with it deal +1 damage to foes of a higher Tier | Scale, conquest, sweeping many foes, a demiurge's sin or Word | The Demiurge cult Creed, and Key-holders | The Concordant Creed |
+| **War-relic** | Made for a demiurge or one of their generals, often in the Universal War | Your Strikes with it deal +1 damage to foes of a higher Tier | Scale, conquest, sweeping many foes, a demiurge's sin or Word | Key-holders | — |
 | **Art-worked** | Paper, ink, glass or brass altered by the Art to ignore natural law | Your spells reach one band further while you hold it | Words, turning attacks aside, sight, folding space | The Art Path | Angels (who can't use the Art) |
 | **Deed-steel** | Ordinary steel made great by the deeds done with it | Until it has a Tier III power awake, the Art can't sense it and its old enemies don't recognise it | Skill, discipline, the style of the hand that carries it | Everyone | — |
 
@@ -69,7 +69,7 @@ Every relic is made of something, and what it's made of shapes what it can becom
 
 ## Resonance
 
-Each relic was made for someone, and it knows its own. A bearer is **resonant** if they match the relic's material, or what its heading says it resonates with: a martial style, a Discipline, an Origin or a Creed.
+Each relic was made for someone, and it knows its own. A bearer is **resonant** if they match the relic's material, or what its heading says it resonates with: a martial style, a Discipline or an Origin.
 
 - **Resonant** bearers get the extra written after "Resonant:" in some powers.
 - A **dissonant** bearer (one the material or the heading names as dissonant) can't awaken powers above Tier II, and may suffer the drawback the relic names. If a bearer is both, resonance wins.

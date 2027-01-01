@@ -153,7 +153,7 @@ window.KSBDItems = function (api) {
   function bare(x) { return x.toLowerCase().replace(/\(.*?\)/g, "").replace(/^the /, "").trim().replace(/^(angel|devil)s$/, "$1"); }
   function whoIs(h) {
     var trees = h.abil.concat(h.form ? [h.form] : []).map(function (n) { var s = afx(n); return s && s.g === "s" ? s.src : ""; });
-    return [h.disc, h.origin, h.creed && h.creed + " Creed", h.path && h.path + " Path"].concat(trees, h.forms && h.forms.length ? h.forms.map(function (n) { return (afx(n) || {}).src; }) : []).filter(Boolean).map(bare);
+    return [h.disc, h.origin, h.path && h.path + " Path"].concat(trees, h.forms && h.forms.length ? h.forms.map(function (n) { return (afx(n) || {}).src; }) : []).filter(Boolean).map(bare);
   }
   function among(list, me) { return list.split(/, and |, /).some(function (x) { return !!x.trim() && me.indexOf(bare(x)) >= 0; }); }
   // the relic knows them ("yes"), fights them ("no"), or neither

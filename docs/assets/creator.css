@@ -317,6 +317,7 @@
 .kc-tiles-wide { grid-template-columns: repeat(4, 1fr); }
 .kc-spec { display: grid; grid-template-columns: 8rem 1fr; gap: 0.5rem; margin: 0 0 0.4rem; }
 .kc-spec.over { opacity: 0.55; }
+.kc-burden { display: grid; grid-template-columns: 1fr 7.5rem 7.5rem auto; gap: 0.5rem; margin: 0 0 0.5rem; align-items: center; }
 .kc-story { display: flex; align-items: center; gap: 0.75rem; margin: 0 0 0.75rem; font-size: 0.75rem; color: var(--kc-muted, inherit); }
 .kc-story input { width: 4.5rem !important; flex: none; padding: 0.3rem 0.5rem !important; }
 .kc-dotgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.15rem 1.2rem; }
@@ -397,6 +398,8 @@
   .kc-step-l { font-size: 0.54rem; }
   .kc-cards4, .kc-cards3, .kc-abils, .kc-dotgrid, .kc-dotgrid3, .kc-grid2, .kc-grid3, .kc-attrs { grid-template-columns: 1fr; }
   .kc-spec { grid-template-columns: 6.5rem 1fr; }
+  .kc-burden { grid-template-columns: 1fr 1fr auto; }
+  .kc-burden input { grid-column: 1 / -1; }
   .kc-slots { grid-template-columns: 1fr 1fr; }
   .kc-feat { grid-template-columns: 1fr; gap: 0.1rem; }
   .kc-tgrid { grid-template-columns: 1.3rem repeat(3, minmax(0, 1fr)); gap: 0.35rem; }

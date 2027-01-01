@@ -367,7 +367,7 @@ Root Knights keep the old law of the Concordance, from before the Universal War 
 
 ### The comb of Prim
 
-*Relic: a comb-shaped badge (worn). Made of angel-stuff. Resonates with the Concordant Creed.*
+*Relic: a comb-shaped badge (worn). Made of angel-stuff. Resonates with the Halo-Bearer.*
 
 The badge of the Concordant Harmonies and their knights. "The Oath is to preserve and glorify the works of God, not to covet or control them."
 
@@ -385,7 +385,7 @@ Relics of the syndicates that run Throne, and the crews beneath them.
 
 ### A gang coat that says EVIL
 
-*Relic: a long coat with {EVIL} on the back (light armour). Made of devil-bound leather. Resonates with the Knight Belligerent Creed.*
+*Relic: a long coat with {EVIL} on the back (light armour). Made of devil-bound leather. Resonates with the Belligerent Knight.*
 
 Lower Shades gangs don't do subtle. This coat's first owner had a slogan stitched inside it: "Money and Power Through Homicide!"
 
@@ -399,7 +399,7 @@ Lower Shades gangs don't do subtle. This coat's first owner had a slogan stitche
 
 ### The Holy Ledger
 
-*Great relic: a ledger bound in green leather (held). Made of Art-worked vellum. Resonates with the Concordant Creed.*
+*Great relic: a ledger bound in green leather (held). Made of Art-worked vellum. Resonates with the Refined.*
 
 Accountants of the guild swear by the Holy Ledger, under hoods that hide their faces. This is one of its volumes, and every debt in it is still open.
 
@@ -466,7 +466,7 @@ A length of black chain with a devil pinned inside it by vacus needles. The devi
 
 ### A chain-blade of the Count
 
-*Relic: a medium spear tipped with a chainsaw, Chopping. Made of war-relic iron. Resonates with the Demiurge cult Creed.*
+*Relic: a medium spear tipped with a chainsaw, Chopping. Made of war-relic iron. Resonates with the Juggernaut.*
 
 "IA! IA! Sharpen your chain-blades!" The priests who keep the Grand Dragon's vault carry these, and are promoted when the priest above them dies.
 
@@ -480,7 +480,7 @@ A length of black chain with a devil pinned inside it by vacus needles. The devi
 
 ### A crown of grave-iron
 
-*Great relic: a crown (worn). Made of war-relic iron. Resonates with the Dead Man Creed. Dissonant with angels.*
+*Great relic: a crown (worn). Made of war-relic iron. Resonates with the Boss. Dissonant with angels.*
 
 The Undying Lords are kings of the dead who rule from Throne. A crown like this one marks a king whose shade outlasted its kingdom.
 

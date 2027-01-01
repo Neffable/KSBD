@@ -109,10 +109,8 @@ def page1():
 <div><b>Scar</b><span>{box()}</span><small>once a session, stay at 1 HP</small></div>
 <div><b>Interrupt</b><span>{box()}</span><small>back when your turn starts</small></div>
 </div>
-<div class="convs">{h("Convictions", "+1 Flame, once a round")}
-<div class="cv"><small>Major</small><span class="line">{v("conv1")}</span></div>
-<div class="cv"><small>Minor</small><span class="line">{v("conv2")}</span></div>
-<div class="cv"><small>Minor</small><span class="line">{v("conv3")}</span></div></div>
+<div class="convs">{h("Ideals", "1 XP for one, 2 for more")}
+{"".join(f'<div class="cv"><small>{i}</small><span class="line">{v(f"ideal{i}")}</span></div>' for i in (1, 2, 3))}</div>
 <div class="stats15">{h("Statuses")}<div class="chips">{"".join(f"<span>{box('', s)}</span>" for s in STATUSES)}</div></div>
 </div>
 
@@ -229,10 +227,10 @@ def page2():
              ("Specialty", "2"), ("Merit dot", "3"), ("Attribute dot", "2 x new dot")]
     return f'''
 <section class="page build">
-<header><div class="ptitle">Build</div>{field("Origin", "origin", 1)}{field("Nature", "nature", 1)}{field("Creed", "creed", 1)}{field("Lineage (X ten Y)", "lineage", 1.3)}</header>
+<header><div class="ptitle">Build</div>{field("Origin", "origin", 1)}{field("Lineage (X ten Y)", "lineage", 1.3)}</header>
 
 <div class="three">
-<div class="panel">{h("Origin and Nature")}<div class="cv"><small>In fights</small></div>{lines("adv1", 2)}<div class="cv"><small>Outside fights</small></div>{lines("adv2", 2)}<div class="cv"><small>What sets off your Nature</small></div>{lines("nat", 2)}</div>
+<div class="panel">{h("Origin")}<div class="cv"><small>In fights</small></div>{lines("adv1", 2)}<div class="cv"><small>Outside fights</small></div>{lines("adv2", 2)}{h("Burdens", "−1 die on two actions each")}{lines("burden", 3)}</div>
 <div class="panel">{h("Gear")}{field("Weapon · size · tags", "weapon")}{field("Armour", "armour")}{field("Relic", "relic")}<div class="cv"><small>Relic powers and bag</small></div>{lines("bag", 3)}</div>
 <div class="panel">{h("Your numbers")}<div class="sums">{sums()}</div></div>
 </div>
@@ -466,7 +464,7 @@ header{display:flex;gap:3mm;align-items:flex-end;border-bottom:.8mm solid var(--
 .tg{flex:1;display:grid;grid-template-columns:4.5mm 1fr 1fr 1fr;grid-template-rows:auto;grid-auto-rows:minmax(4.1mm,1fr);column-gap:1.8mm}
 .tg .line{min-height:4.1mm}.tg .ink{font-size:7.8pt}.tier{font:800 7.6pt/1 Cinzel,serif;color:var(--red);align-self:end}
 .th .line{font-weight:700}
-.last .panel{border-color:var(--red)}.last h3+div{margin-top:.3mm}.debt{margin:1mm 0 .4mm;white-space:nowrap}.last .cv+h3{margin-top:1mm}.last .lines+h3{margin-top:1mm}
+.last .panel{border-color:var(--red)}.last h3+div{margin-top:.3mm}.debt{margin:1mm 0 .4mm;white-space:nowrap}.last .cv+h3{margin-top:1mm}.panel .lines+h3{margin-top:1.2mm}
 .short{flex:0 0 7mm!important}.cv .dots{padding-bottom:.4mm}
 
 .ref{font-size:var(--rf);line-height:1.27}.cols{display:grid;grid-template-columns:1fr 1fr;gap:2.4mm;flex:1}
@@ -481,7 +479,7 @@ header{display:flex;gap:3mm;align-items:flex-end;border-bottom:.8mm solid var(--
 SAMPLE = {
     "name": "Mathra", "path": "Edge", "disc": "Cutter", "tier": "II", "def": 10, "guard": 4, "edge": "+5", "armor": 0,
     "hit": "+1", "hp": 18, "bloodied": 9, "vigor": 4, "flame0": 1, "halo0": 0,
-    "conv1": "I will master the cut", "conv2": "Never strike a beggar", "conv3": "Maya was right",
+    "ideal1": "I settled it with one clean cut", "ideal2": "I did something worthy of Maya", "ideal3": "I refused to kneel",
     "lit1": "Try Again: when my Strike misses, I lose no Flame, or half if I Declared it.",
     "lit3": "Hair-Fine Edge: my Strikes ignore 1 Armor.",
     "lit6": "Final Slash (Strike): can't be clashed, always gets One Cut's bonus. If it hits, it's a crit.",

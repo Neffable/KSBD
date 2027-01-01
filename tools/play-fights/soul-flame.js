@@ -29,7 +29,6 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
     A.equal(await spent(o, { 'Leisure Kicks': ['root'] }), 3, o + ' in a style without a flame');
     A.equal(await spent(o, { [PALMS]: ['root'] }, true), 3, o + ' who already knew it');
     A.equal(await spent(o, { [PALMS]: ['root', 'Flurry of Palms'] }, true), 6, o + ' who already knew more of it');
-    A.equal(await spent(o, { [PALMS]: ['root'] }, false, { fated: true, heirloom: PALMS }), 0, o + ' with it as an heirloom');
   }
   A.equal(await spent('Human', { [CARTS]: ['root'] }), 5); A.equal(await spent('Devil', { [CARTS]: ['root'] }), 3); A.equal(await spent('Human', { [CARTS]: ['root'] }, true), 3);
   for (const o of ['Angel', 'Servant']) A.equal((await make(o, { [CARTS]: ['root'] })).kept, '{}', o + " can't learn it");

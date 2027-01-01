@@ -8,7 +8,7 @@ A character has seven layers. Each is simple on its own, and the depth comes fro
 
 ## The seven layers
 
-1. **Origin** (by flame): Human, Devil, Angel or a Servant, who picks one of seven species or makes up their own. Each gives **a benefit in fights** and, for all but humans, **one outside them**, always on, a **Nature** (the flaw that can take you over) and, for all but humans, a rule for death. See [Origins](origins.md). Any Origin can swap its Nature for **the Fated**.
+1. **Origin** (by flame): Human, Devil, Angel or a Servant, who picks one of seven species or makes up their own. Each gives **a benefit in fights** and, for all but humans, **one outside them**, always on, and, for all but humans, a rule for death. See [Origins](origins.md).
 2. **Attributes**: six ratings in two groups that shape your out-of-combat rolls. Each gives a perk in a fight at 3 dots and another at 5, so two characters on the same Path and Discipline don't fight the same way. See [Attributes](#attributes) below.
 3. **Path**: your role in a fight. There are four:
 
@@ -28,18 +28,18 @@ A character has seven layers. Each is simple on its own, and the depth comes fro
 
     Iron, Edge and Breath each give a Defense, HP, one small benefit and one mechanic, and nothing else (December 2026). All four Disciplines of the Path use that mechanic the same way; before this it changed with the Discipline. The three read as a set: once a round, each gains Flame from one thing a foe does, and none of them needs an ally nearby. Edge's was *Untouched*, for a foe's Strike that missed you. It did almost nothing for an Edge character who fights from range, so *Opening* counts a miss against anyone. Its extra damage was a flat +1 until 28 December 2026. Several Iron abilities add their Tier, so by Tier V Iron's Strikes hit about as hard as Edge's ([the numbers](playtest.md#edge-hits-harder-than-iron)). Art keeps its Will and a rider for each Discipline for now.
 
-Outside combat, every character also has ten **actions** (with specialties), three **Convictions**, a **Creed**, **Merits** and possibly **Debt**. See [Beyond combat](beyond-combat.md).
+Outside combat, every character also has ten **actions** (with specialties), three **Ideals**, **Merits** and possibly **Debt**. See [Beyond combat](beyond-combat.md).
 
 ## Making a character
 
 The [character creator](creator.md) walks through these steps, checks the numbers and prints a filled sheet.
 
-1. Pick an **Origin** (and a species, for a Servant) and, if you like, swap its Nature for the Fated.
+1. Pick an **Origin** (and a species, for a Servant).
 2. Pick a **Path** and a **Discipline**: take its Tier I rung (core trait and 2 abilities).
 3. Rate your **Attributes**: 3 dots in Body and 3 in Spirit, on top of 1 in each.
 4. Rate your **actions** (6 dots) and pick **2 specialties**.
 5. Spend **12 XP** on tree nodes, Discipline abilities and their talents, an Attribute dot, action dots, specialties, Merit dots or [relic powers](relics.md) (see [Experience](trees.md#experience-growing-between-tiers)).
-6. Write **Convictions** (one Major, two Minor), pick a **Creed**, and take **Merits** (3 points; more cost XP).
+6. Write three **[Ideals](beyond-combat.md#ideals)** and take **Merits** (3 points; more cost XP).
 7. Choose [equipment](equipment.md), then work out your numbers: Defense (Path base, and a shield if you carry one), Guard (2 + Tier, +1 on the Breath Path), Armor (Path + worn armour), damage bonus (Tier + weapon, and your Tier again on the Edge Path), your weapon's bonus to hit, HP (Path base + 4 per Tier), Vigor max (a quarter of HP), Flame at start (Tier − 1), and Halo at start (0, or 1 with Presence 3).
 8. Choose your **loadout**: six active abilities and your Signature. Then pick the **Form** you start fights in. Forms, stances and interrupts don't need a slot.
 

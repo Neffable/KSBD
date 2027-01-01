@@ -35,7 +35,7 @@ const srv = http.createServer((q, s) => {
   p.on('pageerror', e => errs.push(e.stack));
   const who = await build(p, null, 'Sword Law');
   A(who && who.form === 'Law of Shape', 'the character reached play mode'); A(who.forms.length > 23, 'with every Form: ' + who.forms.length);
-  A.equal(who.burden, 2, 'Burden is their dots of Resources and Artifact (the template has Artifact 2)');
+  A.equal(who.burden, 2, 'Baggage is their dots of Resources and Artifact (the template has Artifact 2)');
   await p.goto(U + '/rules/play/');
   const bad = await p.evaluate(async id => {
     const K = KSBDPlay, X = K._t, key = 'c:' + id, h = K.heroes[key], out = [], home = h.form;

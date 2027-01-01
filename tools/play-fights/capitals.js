@@ -17,7 +17,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
       const look = w => document.querySelectorAll('#ksbd-creator p, #ksbd-creator .kc-feat > div:last-child, #ksbd-creator .kc-card-s, #ksbd-creator .kc-bh span').forEach(e => {
         const c = e.cloneNode(true); if (e.matches('.kc-feat > div')) { const h = c.querySelector('b'); if (h) h.remove(); }
         const t = c.textContent.trim(); if (t) n++; if (/^[a-z]/.test(t)) out.add(w + ' <' + e.className + '> ' + t.slice(0, 80)); });
-      K.S.tier = 5; K.S.fated = true; K.normalize();
+      K.S.tier = 5; K.normalize();
       for (const s of [...document.querySelectorAll('.kc-step')].map(x => x.dataset.v)) { K.S.tab = s; K.render(); look(s); }
       for (const o of K.D.origins) { K.S.origin = o.name; K.S.tab = 'origin'; K.normalize(); K.render(); look(o.name); }
       for (const d of K.D.disciplines) { K.S.path = d.path; K.S.discipline = d.name; K.S.tab = 'discipline'; K.normalize(); K.render(); look(d.name); }

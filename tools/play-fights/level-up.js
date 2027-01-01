@@ -54,7 +54,7 @@ const srv = http.createServer((q, s) => {
     await tal.nth(1).click({ force: true }); A.equal(await had.count(), 1, 'a talent from before stays');
     // Attributes, actions and Merits: every dot they have is bright
     for (const [t, name] of [['Attributes', 'dots'], ['Merits', 'merits']]) {
-      const s = $('.kc-step').filter({ hasText: t }); if (await s.count()) await s.first().click(); else await step(/Creed|Story|Life|Gear/);
+      const s = $('.kc-step').filter({ hasText: t }); if (await s.count()) await s.first().click(); else await step(/Story|Life|Gear/);
       const o = await $('.kc-dot.on').evaluateAll(l => l.map(e => getComputedStyle(e).opacity)); A(o.length); A(o.every(x => x === '1'), name);
       A(await $('.kc-dot.kept').count(), name + ' have locks'); await shot(name, $('.kc-panel'));
     }

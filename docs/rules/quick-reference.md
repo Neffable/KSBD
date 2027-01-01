@@ -66,11 +66,10 @@ Roll a d6 for each dot in the action and each dot in the Attribute that fits, an
 | **Band** | How distance is counted: Close, Short, Medium, Long, Extreme. Moving one band is one step nearer or further ([Range bands](combat.md#range-bands)) |
 | **Bloodied** | At half HP or less |
 | **Boon, curse** | A d6 added to your attack roll, or taken off it. They cancel out. If more than one is left, only the highest die counts ([The two attacks](combat.md#the-two-attacks)) |
+| **Burden** | Something the story left on you, such as a broken arm or a grudge. You roll 1 die fewer with two actions until it clears ([Burdens](beyond-combat.md#burdens)) |
 | **Capstone** | The last and greatest technique of a martial style |
 | **Clash** | Bidding Flame against a Strike to turn it aside ([Clash of wills](combat.md#clash-of-wills)) |
-| **Conviction** | Something your character believes in. Acting on it gives Flame and XP ([Convictions](beyond-combat.md#convictions)) |
 | **Core trait** | What every member of a Discipline has from the start, at no cost |
-| **Creed** | The philosophy your character lives by ([Creeds](beyond-combat.md#creeds)) |
 | **Crit** | An attack total of 20 or more. It adds your Tier to the damage |
 | **Debt** | What you owe. Only devils give power for it ([Debt and contracts](beyond-combat.md#debt-and-contracts)) |
 | **Declared** | A Strike with all your Flame behind it ([Declare](combat.md#declare)) |
@@ -84,13 +83,13 @@ Roll a d6 for each dot in the action and each dot in the Attribute that fits, an
 | **Gambit** | An attack that does something other than damage ([Gambits](combat.md#gambits)) |
 | **Guard** | The least Flame a Strike against you needs. It's 2 + your Tier, and 1 more on the Breath Path |
 | **Halo** | How brightly your power is showing, from 0 to 10. It unlocks your bigger moves ([Halo](combat.md#halo)) |
+| **Ideal** | Something your character does because of who they are. Acting on one in a session earns XP ([Ideals](beyond-combat.md#ideals)) |
 | **Interrupt** | Something you do when it isn't your turn, once a round |
 | **Keystone** | The big technique at the end of one branch of a martial style. The capstone needs two of them |
 | **Loadout** | The six active abilities you bring into a fight, plus your Signature. You choose them between fights |
 | **Long rest** | A night somewhere safe. It gives back all your HP, clears one Wound and puts out your Halo ([Recovery](beyond-combat.md#recovery)) |
 | **Mastery** | The strongest upgrade of a Discipline ability. One is free at Tier IV, and you can buy more at Tier V ([How a Discipline works](disciplines.md#how-a-discipline-works)) |
 | **Mob, elite, Legend** | A crowd that fights as one, a foe that acts twice a round, and a boss that acts once for each hero ([Foe types](foes.md#foe-types)) |
-| **Nature** | The flaw that comes with your Origin and can take you over ([Origins](origins.md#how-a-nature-works)) |
 | **Node** | One technique in a martial style's tree, bought with XP |
 | **Origin** | What you were born as: human, devil, angel or Servant ([Origins](origins.md)) |
 | **Passive** | An ability that's always on |
