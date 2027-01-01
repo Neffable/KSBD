@@ -3842,7 +3842,7 @@
       w.slice(0, 8).forEach(function (q) { h += '<li class="kc-' + q[0] + '">' + esc(q[1]) + "</li>"; });
       if (w.length > 8) h += '<li class="kc-todo">…and ' + (w.length - 8) + " more</li>";
       h += "</ul></div>";
-    } else h += '<div class="kc-todo kc-allset">Ready to print.</div>';
+    } else h += '<div class="kc-todo kc-allset">' + (ARENA ? "Nothing left to do." : "Ready to print.") + "</div>";
     return h;
   }
 
