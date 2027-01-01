@@ -46,8 +46,8 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   A.deepEqual(await p.evaluate(() => { const C = KSBDPlay.campaigns, a = C.run().arena; a.n = 25; a.wave = -1; a.doom = 100; C.arena.ready(); C.begin(); return [a.hunt, a.doom, C.scene().fb.foes.length]; }), [null, 100, 1]);
   // friends in the room see it too
   A.deepEqual(await p.evaluate(() => { const X = KSBDPlay.campaigns.arena, o = { trophies: [], friends: {}, gates: [], heroes: {} }; return [30, 0, -1].map(n => /Doom (\d+)%/.exec(X.guestReady(Object.assign({ doom: n }, o))) || []).map(m => m[1] || ''); }), ['30', '0', '']);
-  // every Tier has elites to send, all of that Tier
-  const kinds = await p.evaluate(() => { const C = KSBDPlay.campaigns, a = C.run().arena, F = KSBDPlay.foes || {}, out = {}; a.n = 7; const k = C.arena.standing()[0], h = KSBDPlay.heroes[k], was = h.T; for (let T = 1; T < 6; T++) { h.T = T; out[T] = {}; for (let i = 0; i < 60; i++) { a.wave = -1; a.hunt = null; C.arena.ready(); a.doom = 100; C.begin(); out[T][a.hunt.key] = (F[a.hunt.key] || {}).T; } } h.T = was; return out; });
+  // every Tier has elites to send, all of that Tier (Tier I has three, so forget who was met lately)
+  const kinds = await p.evaluate(() => { const C = KSBDPlay.campaigns, a = C.run().arena, F = KSBDPlay.foes || {}, out = {}; a.n = 7; const k = C.arena.standing()[0], h = KSBDPlay.heroes[k], was = h.T; for (let T = 1; T < 6; T++) { h.T = T; out[T] = {}; for (let i = 0; i < 60; i++) { a.wave = -1; a.hunt = null; C.arena.ready(); a.used = []; a.doom = 100; C.begin(); out[T][a.hunt.key] = (F[a.hunt.key] || {}).T; } } h.T = was; return out; });
   if (process.env.V) console.log(JSON.stringify(kinds)); Object.keys(kinds).forEach(T => { const l = Object.keys(kinds[T]); A(l.length > 1 && !l.includes(''), 'Tier ' + T); Object.values(kinds[T]).forEach(t => A.equal(t, +T)); });
 
   // the words as a battle starts, and a phone
