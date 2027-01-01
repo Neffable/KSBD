@@ -596,7 +596,7 @@ SAID = {
     "When you win a clash with a foe at Close, your counter-Strike is a Headbutt": [tag("stoneBrow")],
     "A Strike with your head that reaches Long": [A(kind="strike", reach=3)],
     "It doesn't ignore Armor": NOTE,
-    "The skin of your head and neck can't be cut, burned or choked, and blades slide off your open eyes: you can't be Blinded or Dazed": [P("immune", st=["Blinded", "Dazed"])],
+    "The skin of your head and neck can't be cut, burned or choked: you can't be Dazed": [P("immune", st=["Dazed"])],
     "When your head stops all or part of a Strike from Close, the attacker takes half your Tier in damage (round up)": [tag("scalp")],
     # also in play.js, where the clash is settled
     "When a foe wins a clash against your Strike, its counter-Strike meets your head and deals no damage": [tag("browAnswer")],
@@ -609,7 +609,7 @@ SAID = {
     "They always take half": NOTE,
     "At the start of each scene, pick a creature you can see and learn what it wants most": STORY,
     "In a fight, that includes who it means to attack first": NOTE,
-    "You can't be surprised, and you act normally in the first round of an ambush": NOTE,
+    "Blades slide off your open eyes: you can't be Blinded": [P("immune", st=["Blinded"])],
     "At the start of each session, a body you've been sewn onto tells you one thing its owner knew: a language, a trade, a face, the way through a house": STORY,
     "Your meridians are closed to everyone but you": NOTE,
     "You can't be Sealed, Stunned or Pacified": [P("immune", st=["Sealed", "Stunned", "Pacified"])],
