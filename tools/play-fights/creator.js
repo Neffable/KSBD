@@ -254,9 +254,9 @@ const srv = http.createServer((q, s) => {
   old = await oldSave({ [FS]: ARMS }, FS); A.deepEqual(old.nodes[FS], ARMS); A.equal(old.newFlake, false); // one whole arm, across the ring, and out to the next tip
   A.deepEqual((await oldSave({ [FS]: ['root', 'High Ground Always', 'Weightless Blade', 'Snow Settles', 'Descend'] }, FS)).nodes[FS], ['root', 'Descend']); // two on the ring can't hold each other up
   A.deepEqual((await oldSave({ [FS]: ['root', 'Descend', 'Fall on Them', "Wind's Ear", 'Weightless Blade', 'Flight'] }, FS)).nodes[FS], ['root', 'Descend', 'Fall on Them', "Wind's Ear", 'Weightless Blade']); // right round the ring, but no tip without its arm
-  // Head of John as a cracking wall (31 December 2026): the same, and Impervious stays for whoever needs it in Diamond Soul
-  const JN = 'Head of John', CRACKS = ['root', 'Headbutt', 'Take It on the Brow', 'Stone Brow', 'Crack Bone', 'Flat Against the Studs', 'Forehead Beam', 'No Blade Cuts It', 'cap'];
-  old = await oldSave({ [JN]: ['root', 'Headbutt', 'Break the Wall', 'Crack Bone'] }, JN, ['t:' + JN + ':Headbutt'], { wall: undefined });
+  // Head of John as a cracking wall (31 December 2026, and with 31 abilities from 1 January 2027): the same, and Impervious stays for whoever needs it in Diamond Soul
+  const JN = 'Head of John', CRACKS = ['root', 'Headbutt', 'Stone Brow', 'Skull Bell', 'Flat Against the Studs', 'Forehead Beam', 'No Blade Cuts It', 'cap'];
+  old = await oldSave({ [JN]: ['root', 'Headbutt', 'Break the Wall', 'Crack Bone'] }, JN, ['t:' + JN + ':Headbutt'], { wall: 1 });
   A.deepEqual(old.nodes[JN], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newWall, true); A.equal(old.play.form, 'Studded Skull');
   old = await oldSave({ [JN]: ['root'] }, JN, [], { wall: undefined }); A.equal(old.newWall, false);
   old = await oldSave({ [JN]: CRACKS }, JN); A.deepEqual(old.nodes[JN], CRACKS); A.equal(old.newWall, false); // two keystones open the capstone

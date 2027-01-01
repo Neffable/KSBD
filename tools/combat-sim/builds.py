@@ -837,6 +837,7 @@ def pc(path, T, cfg, mods):
     c.stored = c.kettled = c.nights = c.warded = 0
     c.hold, c.judged = (m.get('judge') or {}).get('start', 0), None  # Shivering Arrow
     c.lent, c.hard, c.unlent = None, False, c.Armor  # Diamond Soul: whose skin it has on loan
+    c.turns_flung = 0
     c.stone = bool(m.get('stone') or m.get('gem'))  # Diamond Soul: in Gem Skin
     c.bare_armor = c.Armor
     if c.stone:
@@ -916,7 +917,7 @@ def clash(a, t, m):
         hd = (getattr(t, 'm', None) or {}).get('head') or {}
         back = 1 + t.Edge - getattr(a, 'Armor', 0)
         if hd.get('stone') and random.random() > RANGED:
-            back = 1 + t.Edge + t.T  # Stone Brow: a counter-Strike with the head
+            back = 1 + t.Edge + (0 if hd['stone'] == 'butt' else t.T)  # Stone Brow: a counter-Strike with the head
         if back > 0:
             take(a, back)
     return True
@@ -1117,9 +1118,9 @@ def brow(p, t, d, src):
     if not d or random.random() < UNSEEN:
         return d
     STAT['met'] += 1
-    if p is t and src.total >= 20:
+    if p is t and src.total >= 20 and h.get('hard', True):  # hard: Unbreakable Head, which was the Form's until 2027
         STAT['crit'] += 1
-        return rang(p, src)  # Studded Skull: a crit goes for the head
+        return rang(p, src)  # a crit goes for the head
     if getattr(p, 'brow_round' if h.get('free_int') else 'intr_round', 0) == ROUND[0] or h['brow'] is None:
         return d
     left = t.HP + getattr(t, 'vig', 0)
@@ -1202,7 +1203,7 @@ def just_a_head(p, allies, foes, cfg):
             t.F = max(0, t.F - 1)
     else:
         p.F = min(10, p.F + 1)
-    if h.get('weeks') and t.alive() and (p.F >= t.guard or t.mob is not None):
+    if (h.get('weeks') or h.get('gnaw')) and t.alive() and (p.F >= t.guard or t.mob is not None):
         r = roll(max(-3, min(3, p.T - t.T)) + sim.attack_bonus(p))
         if r >= t.Def:
             take(t, max(1, sim.flame(p.F) + p.Edge + (p.T if r >= 20 else 0)))
@@ -3765,6 +3766,16 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 a.die = sim.DIE[0]
                 a.twin = (t, d)
                 take(t, d, a if a.side == 'foe' else None)
+                hd = m.get('head') if a.side == 'pc' else None
+                if hd and hd.get('flung') and 'flung' not in a.used:  # Throw Your Own Head: it bounces on to two more
+                    more = [e for e in enemies if e.alive() and e is not t]
+                    if len(more) >= 2 or more and a.turns_flung >= 1:
+                        a.used.add('flung')
+                        for e in sorted(more, key=lambda e: (e.mob is not None, e.HP))[:2]:
+                            if roll(max(-3, min(3, a.T - e.T)) + sim.attack_bonus(a)) >= e.Def:
+                                take(e, max(1, gross // (1 if hd['flung'] == 'full' else 2)))
+                                a.drops += not e.alive()
+                    a.turns_flung += 1
                 if m.get('hate') and t.mob is None:
                     t.hates = a  # Kill Your Master
                 if m.get('bleeds') and t.mob is None and (m['bleeds'] == 'always' or ('bled', id(t)) not in a.used):
