@@ -1910,10 +1910,12 @@
   function lieutHurt(boss) { return gtag(boss, "rallyLieut") && lieutsOf(boss).some(function (l) { return alive(l) && l.HP < l.maxHP; }); }
   function lieutsOf(boss) { return ((boss && boss.lieuts) || []).map(byId).filter(Boolean); }
   // every lackey still standing: the crew and the Lieutenants
+  // the Flame a lackey is worth to Make an Example: its button and the action both read it here
+  function exampleFlame(u) { return gtag(u, "example3") ? 3 : 2; }
   // the computer spends a lackey when that pays for a Strike it couldn't make
   function exampleWorth(u, t) {
     var c = byId(u.crewId), g = Math.max(1, guardOf(t, u));
-    return alive(c) && (c.bodies > 1 || gtag(u, "exampleFree") && !u.gonce.example) && !T().struck && T().acts > 0 && t.kind !== "mob" && band(u, t) <= reachOf(u) && u.F < g && u.F + (gtag(u, "example3") ? 3 : 2) >= g;
+    return alive(c) && (c.bodies > 1 || gtag(u, "exampleFree") && !u.gonce.example) && !T().struck && T().acts > 0 && t.kind !== "mob" && band(u, t) <= reachOf(u) && u.F < g && u.F + exampleFlame(u) >= g;
   }
   // who is Dazed by it, with the talent: the foe you're aiming at, or else the strongest at Close
   function exampleSees(u, t) {
@@ -9613,7 +9615,7 @@
         if (o.mode === "daze" && !xd) return;
         T().used["Make an Example"] = true;
         var c = byId(u.crewId);
-        var spare = gtag(u, "exampleFree") && !u.gonce.example, xf = gtag(u, "example3") ? 3 : 2;
+        var spare = gtag(u, "exampleFree") && !u.gonce.example, xf = exampleFlame(u);
         if (spare) { u.gonce.example = true; log("pc", "It costs no lackey this time (once a fight)."); } else c.bodies -= 1;
         if (xd) { log("pc", nm(u) + " makes an example of a lackey in front of " + nm(xd) + "."); setStatus(xd, "Dazed", 1, u); if (S(xd, "Dazed")) log("pc", nm(xd) + " is Dazed by the sight."); }
         else if (o.mode === "auto") { u.autoGambit = true; log("pc", nm(u) + " makes an example of a lackey: the next gambit hits automatically."); }
@@ -18793,7 +18795,7 @@
     }
     if (a.picker === "example") {
       if (!p.mode) p.mode = "flame";
-      out += '<div class="kp-row"><button type="button" class="kp-btn' + (p.mode === "flame" ? " kp-on" : "") + '" data-mode="flame">+3 Flame</button><button type="button" class="kp-btn' + (p.mode === "auto" ? " kp-on" : "") + '" data-mode="auto">Next gambit hits</button>' + (gtag(u, "exampleDaze") ? '<button type="button" class="kp-btn' + (p.mode === "daze" ? " kp-on" : "") + '" data-mode="daze">Daze a foe</button>' : "") + "</div>";
+      out += '<div class="kp-row"><button type="button" class="kp-btn' + (p.mode === "flame" ? " kp-on" : "") + '" data-mode="flame">+' + exampleFlame(u) + ' Flame</button><button type="button" class="kp-btn' + (p.mode === "auto" ? " kp-on" : "") + '" data-mode="auto">Next gambit hits</button>' + (gtag(u, "exampleDaze") ? '<button type="button" class="kp-btn' + (p.mode === "daze" ? " kp-on" : "") + '" data-mode="daze">Daze a foe</button>' : "") + "</div>";
     }
     if (a.picker === "dir") {
       var nb = links(u.pos).filter(function (z) { return !diffNeed(u, { c: z, r: 0 }, "sprint"); });
@@ -21439,6 +21441,7 @@
     // for the movement tests
     _t: { mateOf: mateOf, duoCheck: duoCheck, press: press, foePlan: foePlan, sinceMine: sinceMine, foeWills: foeWills, peaceNow: peaceNow, aiDuo: aiDuo, shutOff: shutOff, shutWay: shutWay, feat: feat, coverBonus: coverBonus, flies: flies, metalArm: metalArm, arrowy: arrowy, crossable: crossable, ffx: ffx, foeEngine: foeEngine, fallPath: fallPath, tumble: tumble, reds: reds, aiRed: aiRed, hasWeapon: hasWeapon, hold: hold, armsSync: armsSync, throwWith: throwWith, thrownAt: thrownAt, pickUp: pickUp, counterReach: counterReach, aiThrow: aiThrow, links: links, tiedMate: tiedMate, spaceCheck: spaceCheck, riverPick: riverPick, given: given, gIntBeforeFoe: gIntBeforeFoe, moveAway: moveAway, canMove: canMove, enemies: enemies, alive: alive, takeTurnStart: function (u) { return beginTurn(u, 0, true); }, stTipHtml: stTipHtml, actionById: actionById, coverStops: coverStops, tooClose: tooClose, shotOnly: shotOnly, bareHands: bareHands, handFree: handFree, changeForm: changeForm, afx: afx, aiTooClose: aiTooClose, fireReady: fireReady, rollAttack: rollAttack, summonTurns: summonTurns,
       armGone: armGone,
+      pendingHtml: pendingHtml,
       pullToward: pullToward,
       SCARS: SCARS, carriedScars: carriedScars, scarsFor: scarsFor, newScar: newScar, keepScar: keepScar, clearScar: clearScar, scarSync: scarSync, takeScar: takeScar, mkHero: mkHero, boonsOn: boons, undoNow: undo, tallyChips: tallyChips, passivesOf: passivesOf,
       PERKS: PERKS, perksOf: perksOf, rollFlame: rollFlame, flameEst: flameEst, dropHalo: dropHalo, hurtBy: hurtBy, // Attribute perks
