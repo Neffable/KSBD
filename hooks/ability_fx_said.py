@@ -574,6 +574,8 @@ SAID = {
     "While you're winded, your Strikes still deal +2 damage": [P("edge", n=2, on="strike", **iff("winded"))],
     "While you're winded, your Strikes that are both Unarmed and Bladed deal +2 damage": [P("edge", n=2, on="strike", tag="Unarmed + Bladed", **iff("winded"))],
     "The second gives no Flame": [A(dry2=1)],
+    "Press a foe at Close or Short": [A(kind="press", reach=1)],
+    "If it's at Short, pull it to Close": [A(pullIn=1)],
     "Once a fight, stop for a drink: gain 2 Contempt": [me("contempt", 2)],
     "They'll want one back": STORY,
     "A foe you've knocked Prone needs an action, not its free move, to stand": [tag("heel")],

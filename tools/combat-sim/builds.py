@@ -3082,6 +3082,20 @@ def turn(a, allies, enemies, cfg, foes_acted):
             struck = True
             acts -= 1
             continue
+        pq = m.get('pride') if a.side == 'pc' else None
+        if pq and pq.get('swat') and not struck and t.mob is not None and (pressed or acts == 1) and a.contempt and t.alive() and (a.contempt >= min(3, t.mob)):
+            n = a.contempt * pq['swat']
+            STAT['swat'] = STAT.get('swat', 0) + 1
+            t.mob = max(0, t.mob - n)
+            if t.mob: swell(a, -99)
+            struck = True; acts -= 1
+            continue
+        if pq and pq.get('kneel') and not struck and not pressed and acts == 2 and t.mob is None and a.contempt and t.turns <= 2 and t.HP <= t.maxHP // 2 and ('kneel', id(t)) not in a.used and a.F >= 1 and (pq['kneel'] == 'each' or 'kneel' not in a.used):
+            nd = t.HP + getattr(t, 'vig', 0) - a.Edge - (pq['dmg'] + pq.get('bet', 0)) * a.contempt + armor_t
+            if nd <= a.F:
+                a.used |= {'kneel', ('kneel', id(t))}; a.sure = id(t); pressed = True; acts -= 1
+                STAT['kneel'] = STAT.get('kneel', 0) + 1
+                continue
         g = m.get('gambit')
         if m.get('slow_form') and not struck and t.mob is None and not exposed and 2 <= a.F < t.guard and not has(t, 'Pacified') and (pressed or acts == 1):
             a.F -= 2  # Slow, Frightening Form, on a turn without the Flame for a Strike
@@ -3397,6 +3411,10 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 r = -1
             if getattr(a, 'their_bid', 0):
                 r = max(r, tdef)  # a clash you win replaces the roll
+            if pr and pr.get('knees') and getattr(t, 'vprone', False):
+                r += 2
+            if hands and getattr(a, 'sure', None) == id(t):
+                r = max(r, tdef); a.sure = None
             perfect = eye and eye.get('perfect') and a.look == 3 and 'perfect' not in a.used and ROUND[0] >= HALO_ROUND and t.mob is None and a.F >= 5
             if perfect:  # The Perfect Cut: at Clarity 3 it can't miss, once a fight
                 a.used.add('perfect')
@@ -3491,7 +3509,20 @@ def turn(a, allies, enemies, cfg, foes_acted):
                             a.hates = t  # Is That All?
                         if tm['pride'].get('laugh'):
                             a.mocked = (t, ROUND[0])  # Laugh at Them
-                        if tm['pride'].get('shame') and a.mob is None and ('shame', id(a)) not in t.used:
+                        tp, free = tm['pride'], getattr(t, 'intr_round', 0) != ROUND[0]
+                        si = tp.get('shame') and a.mob is None and ('shame', id(a)) not in t.used
+                        if si and tp.get('shame_int'):
+                            if free: t.intr_round = ROUND[0]; free = False
+                            else: si = False
+                        if tp.get('trip') and free and random.random() > RANGED and (a.mob is None or tp['trip'] == 'press'):
+                            t.intr_round = ROUND[0]
+                            STAT['trip'] = STAT.get('trip', 0) + 1
+                            if tp['trip'] == 'prone': a.vprone = True
+                            elif tp['trip'] == 'guard': a.press += 1
+                            else:
+                                t.F = min(10, t.F + 2); swell(t, 1)
+                                if a.mob is None: a.press += 1
+                        if si:
                             t.used.add(('shame', id(a)))  # Shame: the first miss of each foe
                             a.goaded = t
                             if tm['pride']['shame'] != 'goad':
@@ -3556,6 +3587,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     d += (pr['dmg'] + a.bet) * a.contempt
                 elif pr and pr['kick']:
                     d += a.contempt // 2  # Rain of Heels
+                if pr and not hands and pr.get('plus') and a.contempt >= 1:
+                    d += pr['plus']
                 if lo and lo['cling'] and not lo['burden']:
                     d += depth(a, enemies) >= 3  # Nothing to Cling To
                 if fu:

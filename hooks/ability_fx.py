@@ -260,8 +260,8 @@ FX_OK = {"edge", "dmg", "boon", "hit", "pierce", "ignGuard", "ignScale", "ignCov
          "trap", "trapFx", "terrain", "terrainFx", "summon", "traps", "breakFeat", "breakHaz", "hazPush", "hazPushSet", "pushCrash",
          "holdDmg", "holdPush", "gate", "draw", "drawHit",
          "irider", "frider", "prider", "tag", "again", "pressLess", "missDmg", "recoil", "slay", "pursuit", "freeSprint", "freeMove",
-         "rush", "curseSelf", "pastVig", "dr", "pullClose", "armorX", "areaArmor", "healPress", "halfOut", "pushMore",
-         "buff", "hex", "cost", "critOn", "auraVs", "wall", "pressFlame", "pressContempt", "endHurt", "reroll", "gambitCost", "lend",
+         "rush", "curseSelf", "pastVig", "dr", "armorX", "areaArmor", "healPress", "halfOut", "pushMore",
+         "buff", "hex", "cost", "critOn", "auraVs", "wall", "pressFlame", "endHurt", "reroll", "gambitCost", "lend",
          "scatter", "retort", "gather", "ram", "haloUp", "ward", "wordReach", "missWord",
          "startWill", "boonIn", "dmgIn", "pierceIn", "feintLess", "swapTwo", "soldiers", "extraInt", "dodge", "stay", "actAt",
          "first", "cantClash", "trample", "throwHit"}  # the fresh part of a stolen trick; a Strike nobody can clash
@@ -306,7 +306,7 @@ ATK_OK = {"weight", "leapIn", "fist", "blast", "flat", "halo6", "take", "kind", 
 FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "hateGuard", "dmg", "need", "hazDmg", "noInt", "at", "rng", "pierce", "curse", "hazx2", "opt",
           "turns", "drain", "if", "pre", "law", "learn", "contest", "brk", "term", "out", "sunder", "dust", "cow", "unbind",
           "turncoat", "puppet", "noHit", "clearDebt", "path", "perFoe", "hold"}
-COND_OK = {"declared", "tMocked", "tMissedMe", "overhead", "bloodied", "tBloodied", "higher", "lower", "mob", "noArmor", "still", "moved2", "concealed",
+COND_OK = {"declared", "scorn", "tMissedMe", "overhead", "bloodied", "tBloodied", "higher", "lower", "mob", "noArmor", "still", "moved2", "concealed",
            "unarmoured", "allyClose", "close", "far", "farDef", "pressHit", "lowFlame", "notActed", "tAllyClose", "tGuilty",
            "tSt", "first", "firstRound", "devil", "tHatesMe", "light", "round<=3", "tag", "area", "aHatred", "aPet",
            "aExposedByMe", "tExposedByMe", "aClose", "allyBloodied", "crowd", "noStrike", "form", "angel", "living", "near", "noStrikeNow",
@@ -1141,21 +1141,18 @@ LINKS = [
     (r"Each Strike costs its breath as usual", NOTE),
     (r"It gets Sword Hand's extra damage and costs no breath, even if you're winded", NOTE),  # play.js, strikeNow (o.last)
     # Two Kicks and the kicking trees
-    (r"Your first Press each fight gives 1 more Contempt", P("pressContempt", n=1, on="press", once="fight")),
+    (r"While you have any Contempt, Strikes with your kicks deal \+1 damage", P("edge", n=1, on="strike", **iff("scorn"))),
     (r"None of your Presses can be answered by an interrupt", P("noInt", n=1, on="press")),
     # what a second kick does is in play.js: headOff
-    (r"When your kicks hit the same foe twice in a turn, you may push it one band", tag("headOff")),
-    (r"Once a fight for each foe, it's also Dazed", NOTE),
-    # what a miss does is in play.js: prideMiss, scornHate, mocked, shameOn
+    (r"Once a fight for each foe, when your kicks hit it twice in a turn, it's Dazed", tag("headOff")),
+    # what a miss does is in play.js: prideMiss, scornHate, shameOn
     (r"A foe whose attack misses you gains Hatred of you until the end of its next turn", tag("scornMiss")),
-    (r"A foe you Press also gains Hatred of you until the end of its next turn, and foes with Hatred of you take a curse on Strikes against you",
-     [tag("scornPress"), P("curseIn", n=1, **iff("aHatred"))]),
-    (r"When a foe misses you, it can't clash with you or use an interrupt against you until the end of your next turn", tag("mock")),
+    (r"A foe you Press gains Hatred of you until the end of its next turn", tag("scornPress")),
+    (r"Foes with Hatred of you take a curse on Strikes against you", P("curseIn", n=1, **iff("aHatred"))),
     (r"The first time each foe misses you in a fight, it can't attack anyone but you until the end of its next turn", tag("shame")),
     (r"At the start of your turn, gain 1 Contempt if two or more foes are at Close", P("trig", on="turn", what="contempt", n=1, **iff("crowd:2"))),
-    (r"After a Press hit this turn, your kicks also reach Short when you Strike, and a Press that hits from Short pulls the target to Close",
-     [P("reach", n=1, on="strike", tag="Unarmed", **iff("pressHit")), P("pullClose", n=1, on="press", **iff("far"))]),
-    (r"You can't be knocked Prone yourself, and difficult features never slow you", [P("immune", st=["Prone"]), P("nodiff", n=1)]),
+    (r"After a Press hit this turn, your kicks also reach Short when you Strike", P("reach", n=1, on="strike", tag="Unarmed", **iff("pressHit"))),
+    (r"You can't be knocked Prone, and difficult features never slow you", [P("immune", st=["Prone"]), P("nodiff", n=1)]),
     # Head of John
     (r"Your first Headbutt that hits each foe in a fight deals your Tier in extra damage", P("dmg", n="T", on="strike", **iff("tUnbutted"))),
     (r"Your first Headbutt that crits on each foe in a fight leaves it Stunned", rider("Headbutt", critSt=["Stunned"], critOnce=1)),
@@ -1262,6 +1259,7 @@ CODED = {
     "Whiskers Blown Off", "Blown Aside", "Over the Horizon", "Say It Aloud", "Peregrine's Eye",
     # Leisure Kicks
     "Beneath My Feet", "Fine Silk", "The Sleeve Falls Back", "They All Saw That", "Both Hands", "Nobody Gets Up",
+    "Walk In Slowly", "Take a Bow", "Wipe Your Hands", "Swat the Flies", "Kneel",
     # Invincible Heavy Crashing Wave
     "Rising Tide", "High Tide", "Undertow", "Breaking Wave", "Heavy Crash", "One Hundred Thirty", "Second Wave",
     "Old Friend, the Jug", "Nothing to Cling To", "Nowhere Left to Fall", "The First Step to Royalty",
@@ -1520,6 +1518,7 @@ INT_IF = {"sorcery", "cutSpell", "form", "lesson", "adrift", "aVert", "aClose", 
 INT_TRIG = [
     (r"[Ww]hen an attack misses you", dict(on="missed")),
     (r"[Ww]hen a melee attack misses you", dict(on="missed", tag="melee")),
+    (r"[Ww]hen a foe at Close misses you", dict(on="missed", **{"if": ["aClose"]})),
     (r"[Ww]hen a foe at Close Strikes you and misses", dict(on="missed", k="strike", **{"if": ["aClose"]})),
     (r"[Ww]hen a foe at Close Strikes you", dict(on="attacked", k="strike", **{"if": ["aClose"]})),
     (r"[Ww]hen a foe at Close attacks you", dict(on="attacked", **{"if": ["aClose"]})),
@@ -1566,6 +1565,7 @@ INT_FX = [
     (r"(?:leave a shade behind and )?move one band(?: away)?(?:, ignoring Withdraw)?", [dict(e="move", n=1)], None),
     (r"move one band away and halve the damage", [dict(e="move", n=1), dict(e="half")], None),
     (r"become Concealed", [dict(e="conceal")], None),
+    (r"put out a foot: it falls Prone", [dict(e="stSrc", st=["Prone"])], None),
     (r"(?:your beast gets in the way and )?(?:that attack|it|the attack) takes a curse", [dict(e="curse")], None),
     (r"the foe is Exposed to your next Strike", [dict(e="stSrc", st=["Exposed"])], None),
     (r"roll a d6; on (\d)-6 it's a miss instead", lambda m: [dict(e="miss", chance=int(m.group(1)))], None),
