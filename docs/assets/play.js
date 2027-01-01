@@ -336,9 +336,9 @@
     "Rider of the Endless Path", "Invincible Heavy Crashing Wave", "Fierce Horse Soul", "Iron Monk", "Juggernaut", "White Hand", "Red Hand", "Word-Smith", "The Refined"];
   // the tags of a bow, a gun or anything else made to be shot or thrown ("; Gun, Chopping"), or null
   function rangedGear(u) {
-    if (u.armLost || u.crew || u.summon || u.sleeveGun) return null;
+    if (u.armLost && !u.armLost.with || u.crew || u.summon || u.sleeveGun) return null;
     var m = /\((?:Light|Medium|Heavy), ranged([^)]*)\)/.exec((HEROES[u.lieut ? (byId(u.owner) || {}).key : u.key] || {}).gear || "");
-    return m && m[1];
+    return m && (u.armLost ? "; " + u.off.tags.join(", ") : m[1]); // the second weapon, when that's what they fight with
   }
   function castStrike(n) { var s = afx(n); return !!s && (!!s.word || /^Art\b/.test(s.src || "") || ["White Hand", "Red Hand", "Word-Smith", "The Refined"].indexOf(s.src) >= 0) && !!s.atk && s.atk.kind === "strike"; }
   // Aim is for ranged Strikes: shot, thrown or cast, never a spear's (combat.md). With no o: could they make one at all?
@@ -348,7 +348,7 @@
   }
   // is what they hold only good from Short or further?
   function shotOnly(u) {
-    if (u.armLost || u.crew || u.summon) return false;
+    if (u.armLost && !u.armLost.with || u.crew || u.summon) return false;
     if (u.side === "foe") { var g = u.atags || []; return g.length > 0 && !ffx(u).closeGun && g.every(function (k) { return k === "Bow" || k === "Gun"; }); }
     // the beast has claws, the true form its Wings, and the Refined their silk
     if (u.beast || formUp(u) || u.disc === "The Refined" || gtag(u, "vertigo") && usesGun(u)) return false;
@@ -368,10 +368,10 @@
     return !(o && (o.art || o.move || offHand(a, o.gname || o.gen || o.label) || ["Teeth", "Headlong", "The First Palm", "Two Hands", "The killing blow"].indexOf(o.label) >= 0));
   }
   var SCATTER = 1; // what a scattergun's Strike adds at Close
-  // (Shield and Paired were tags until then too: see offNamed)
+  // (Shield was a tag until then too: see offNamed)
   // reach on a sheet saved before those tags were held to Short, the blunderbuss from before it had Scattershot
   // (30 December 2026), and weapons from when Reach was a tag (31 December 2026)
-  function gearNow(gear) { return String(gear || "").replace(/^(Blunderbuss \(Medium, ranged; (?:[^)]*, )?)Point-Blank\b/, "$1Scattershot").replace(/^([^(]*\([^)]*?)([;,]) Reach\b(,)?/, function (m, a, sep, more) { return a + (more ? sep : ""); }).replace(/^[^(]*\([^)]*\)/, function (m) { return m.replace(/; ([^)]*)\)$/, function (x, tags) { var l = tags.split(", ").filter(function (t) { return t !== "Shield" && t !== "Paired"; }); return (l.length ? "; " + l.join(", ") : "") + ")"; }); }); }
+  function gearNow(gear) { return String(gear || "").replace(/^(Blunderbuss \(Medium, ranged; (?:[^)]*, )?)Point-Blank\b/, "$1Scattershot").replace(/^([^(]*\([^)]*?)([;,]) Reach\b(,)?/, function (m, a, sep, more) { return a + (more ? sep : ""); }).replace(/^[^(]*\([^)]*\)/, function (m) { return m.replace(/; ([^)]*)\)$/, function (x, tags) { var l = tags.split(", ").filter(function (t) { return t !== "Shield"; }); return (l.length ? "; " + l.join(", ") : "") + ")"; }); }); }
   // what a saved character has in the other hand (equipment.md#what-you-hold)
   function offNamed(o) { o = o || {}; return { k: /^(empty|full|shield|weapon|relic)$/.test(o.k) ? o.k : "empty", name: String(o.name || "").slice(0, 80), size: /^(Medium|Heavy)$/.test(o.size) ? o.size : "Light", tags: names(o.tags, 5), kinds: names(o.kinds, 5) }; }
   function reachNow(gear, reach) { return /\(\w+, ranged; [^)]*\b(Flame|Scattershot)\b/.test(gearNow(gear)) ? Math.min(reach, 1) : /\bReach\b/.test(String(gear || "").split(")")[0]) ? 0 : reach; }
@@ -641,6 +641,7 @@
     "Pull": "Gambit (Pulling weapon). Drag the target one band toward you; into a hazard, it takes 2 damage.",
     "Bare hands": "Put your weapon away and fight unarmed, for your free move. You can Press and Strike at Close, but you have none of the weapon's bonuses or tags, and abilities that need it don't work.",
     "Take up your weapon": "Get your weapon out again, for your free move.",
+    "Change main weapon": "At the start of your turn, for free: fight with the weapon in your other hand as your main one, or go back to the first. Your main weapon sets your size, to hit, damage, reach and tags.",
     "Swap hands": "Change what's in your other hand, for your free move: a shield, a second weapon, a held relic, or nothing at all.",
     "Recover weapon": "Spend an action to get your weapon back. Until then you fight unarmed: none of its bonuses or tags, you only reach Close, and abilities that need it don't work.",
     "Command Matter": "Art Form. Once a turn, free: take away the cover a foe within Medium hides behind, or raise cover where you stand. (Play mode picks: a foe's cover first.)",
@@ -1205,9 +1206,15 @@
     // saved while Shield (with -1 damage) and Paired were weapon tags, and nothing else filled a hand (until 31 December 2026)
     if (!c.hands) {
       var tagged = function (t) { return new RegExp("^[^(]*\\([^)]*[;,] " + t + "\\b").test(c.gear || ""); }, shield = tagged("Shield"), rel = !shield && window.KSBDItems && BAG ? (BAG.D.relics.filter(function (r) { return r.name === c.relic; })[0] || { gear: {} }).gear.slot : "";
-      c = Object.assign({}, c, { off: { k: shield ? "shield" : tagged("Paired") ? "weapon" : tagged("Two-handed") ? "full" : rel === "held" ? "relic" : "empty", name: shield ? "Shield" : tagged("Paired") ? "Second weapon" : rel === "held" ? c.relic : "", size: "Light" } });
+      c = Object.assign({}, c, { off: { k: shield ? "shield" : tagged("Paired") ? "weapon" : tagged("Two-handed") ? "full" : rel === "held" ? "relic" : "empty", name: shield ? "Shield" : tagged("Paired") ? "Second weapon" : rel === "held" ? c.relic : "", size: "Light", tags: tagged("Paired") ? ["Paired"] : [] } });
+      c.gear = String(c.gear || "").replace(/^[^(]*\([^)]*\)/, function (m) { return m.replace(/([;,]) Paired\b(,)?/, function (x, sep, more) { return more ? sep : ""; }); }); // it says it of the other hand now
       if (rel === "held" && c.relicAt === "worn") c.relicAt = "held";
       if (shield) { var one = function (a) { return a && Object.assign({}, a, { edge: (a.edge || 0) + 1 }); }; c.edge = (c.edge || 0) + 1; if (Array.isArray(c.alts)) c.alts = c.alts.map(one); c.none = one(c.none); }
+    }
+    // saved on the one day when every second weapon added its tags (31 December 2026): take them out of the numbers
+    if (c.hands === 1 && c.off && c.off.k === "weapon" && BAG && !(names(c.off.tags, 5).indexOf("Paired") >= 0)) {
+      var o1 = offNamed(c.off), g1 = BAG.gives(BAG.mainOf(c), Object.assign({}, o1, { tags: o1.tags.concat("Paired") })), less = function (a) { if (!a) return a; a = Object.assign({}, a); a.atags = (a.atags || []).slice(); BAG.lend(a, Object.assign({}, g1, { balanced: a === c ? g1.balanced : 0 }), -1); return a; };
+      var fc = c.feintCost; c = less(c); if (Array.isArray(c.alts)) c.alts = c.alts.map(less); if (c.none) c.none = less(c.none); if (g1.balanced) c.feintCost = Math.min(2, (fc || 2) + 1);
     }
     var generic = !OWNSIG[sigNamed(c.sig)]; // SIGTEXT won't do: registering a hero twice finds its own entry there
     var net = HEROES[key] && HEROES[key].net;
@@ -2417,7 +2424,7 @@
     if (airForm(u) && u.atags.indexOf("Unarmed") >= 0) r = Math.max(r, airReach(u, kind || "strike")); // palms of air
     if ((u.drawN || quickN(u)) && (kind || "strike") === "strike") r = 4; // the string sings
     if (handShape(u) === "long") r = Math.max(r, 1);
-    if (u.armLost) r = race(u, "Long Limbs") ? Math.min(r, 1) : 0;
+    if (u.armLost && !u.armLost.with) r = race(u, "Long Limbs") ? Math.min(r, 1) : 0;
     if (r < 1 && !held && throwWith(u)) r = 1;
     if (S(u, "Blinded")) r = 0;
     return r;
@@ -3578,8 +3585,9 @@
   function isStill(u) { return circleForm(u) && alive(u) && !u.unstill && !riding(u) && !S(u, "Prone") && emptyHands(u); }
   // an unarmed art: bare hands, or something worn on them. A weapon put away or knocked away doesn't count
   function emptyHands(u) {
-    if (u.barehand || u.armLost || S(u, "Disarmed")) return true;
     var tags = u.atags || [];
+    if (u.armLost && u.armLost.with) return tags.indexOf("Unarmed") >= 0; // the second weapon
+    if (u.barehand || u.armLost || S(u, "Disarmed") && !leads(u)) return true;
     return tags.indexOf("Unarmed") >= 0 || !tags.length && /\b(fists?|gauntlets|claws|bare hands|unarmed)\b/i.test((HEROES[u.key] || {}).gear || "");
   }
   // Not One Step: a Still fighter who can't be moved or knocked down (or, Behind the Stone, the ally beside one)
@@ -4601,7 +4609,7 @@
   // the elements a foe's attack could be, from the Attacks line of its stat
   // block ("Sterilizing light (no tag); at Close, a lance (Bladed)")
   function elementsOf(a, t) {
-    if (a.armLost) return ["wood"]; // bare hands
+    if (a.armLost && !a.armLost.with) return ["wood"]; // bare hands
     var close = band(a, t) === 0, ways = (a.side === "foe" ? foeAttacks(a.key).text : "").split("; ").filter(Boolean);
     var here = ways.filter(function (w) { return close ? /^at Close/i.test(w) : /^past Close/i.test(w); });
     ways = here.length ? here : ways.filter(function (w) { return !(close ? /^past Close/i : /^at Close/i).test(w); });
@@ -6338,8 +6346,8 @@
   // What can be knocked out of their hands? Not fists, claws, fire or magic.
   function hasWeapon(u) {
     if (u.crew || u.summon || u.barehand || u.flung) return false; // lackeys pick up the next thing to hand
-    var tags = u.armLost ? u.armLost.was.atags || [] : u.atags || [], bare = tags.indexOf("Unarmed") >= 0;
-    if (u.side === "pc") return !bare && !/^[^(]*\b(fists?|bare hands?|unarmed)\b/i.test((HEROES[u.key] || {}).gear || "");
+    var tags = u.armLost && !u.armLost.led ? u.armLost.was.atags || [] : u.atags || [], bare = tags.indexOf("Unarmed") >= 0;
+    if (u.side === "pc") return !bare && (u.armLost && !!u.armLost.led || !/^[^(]*\b(fists?|bare hands?|unarmed)\b/i.test((HEROES[u.key] || {}).gear || ""));
     var text = foeAttacks(u.key).text;
     if (!tags.length) return /\b(staff|staves|cane|whip|club|rod|pole|hammer|sword|axe|knife)\b/i.test(text);
     if (!bare) return true;
@@ -6378,7 +6386,7 @@
   function twoHanded(u) { return holds(u) && BAG.ready(HEROES[u.key]).offs[0].k === "full"; }
   function handSetup(u) {
     if (!holds(u)) return;
-    var h = BAG.ready(HEROES[u.key]); u.off = h.off; u.offGot = BAG.gives(h, h.off);
+    var h = BAG.ready(HEROES[u.key]); u.off = h.off; u.offGot = BAG.gives(BAG.mainOf(h), h.off);
     ["hooked", "flexible", "pulling"].forEach(function (k) { if (u.offGot[k]) u[k] = true; }); sleepers(u);
   }
   function sleepers(u) {
@@ -6388,9 +6396,12 @@
   function offLift(u) { if (holds(u) && !u.off) handSetup(u); if (u.offGot) BAG.lend(u, u.offGot, -1); u.offGot = null; }
   function offPut(u) {
     if (!u.off) return;
-    // a second weapon does nothing for bare hands, and with the first one gone it is the weapon (armsSync)
-    var o = u.armLost && u.off.k === "weapon" ? { k: "empty", tags: [], kinds: [] } : u.off;
-    u.offGot = BAG.gives(HEROES[u.key], o); BAG.lend(u, u.offGot, 1);
+    // a second weapon does nothing for bare hands, and with the first one gone it is the weapon (armsSync). When it's
+    // the main one by choice, the first one is the one that adds its tags, if it's Paired
+    var none = { k: "empty", tags: [], kinds: [] }, m = BAG.mainOf(HEROES[u.key]), o = u.off;
+    if (o.k === "weapon" && u.armLost) { var two = o; o = u.armLost.led && !u.flung ? Object.assign({}, m, { k: "weapon" }) : none; m = two; }
+    else if (leads(u)) o = none; // Disarmed: the second one is what they lost
+    u.offGot = BAG.gives(m, o); BAG.lend(u, u.offGot, 1);
   }
   // ---- Thrown weapons (equipment.md#weapon-tags): a Press or a single-target Strike can send one to Short.
   // It lies where it landed until they're at Close to it on their own turn, unless it comes back by itself (Shape Weapon). u.flung: where the main weapon lies. u.flungOff: { c, o }, the one from the other hand, which goes first.
@@ -6398,7 +6409,9 @@
   function throwWith(u) {
     if (!holds(u) || u.barehand || u.beast || u.sleeveGun || u.disc === "The Refined" || u.form === "Answering Blade" || formUp(u) || airForm(u)) return null;
     var tags = function (l) { return l.indexOf("Thrown") >= 0 ? l : null; };
-    var off = u.off && u.off.k === "weapon" ? tags(u.off.tags) : null, main = u.armLost ? null : tags(mainTags(u));
+    // the weapon they're fighting with, and the other one if it's Paired
+    var lead = leads(u), dis = !!S(u, "Disarmed") && !u.st.Disarmed.impl, use2 = lead || !!u.armLost && !!u.armLost.with, pair = function (l) { return l.indexOf("Paired") >= 0; };
+    var off = u.off && u.off.k === "weapon" && !(lead && dis) && (use2 || pair(u.off.tags)) ? tags(u.off.tags) : null, main = u.flung || (lead ? !dis && !pair(mainTags(u)) : u.armLost) ? null : tags(mainTags(u));
     if (!off && !main) return null;
     var many = !!gtag(u, "comesBack");
     // nobody throws their only weapon as an answer to something, and the computer only when it can't get any nearer (aiThrow)
@@ -6419,9 +6432,9 @@
     return " <b>Thrown</b>" + (w.many ? "." : ": your " + (w.off ? "second weapon" : "weapon") + " (" + esc(w.off ? u.off.name || "the other hand" : mainName(u)) + ") stays there until you're at Close to it on your turn.");
   }
   function letFly(u, t, w) {
-    if (!w || w.many || G.over || !(w.off ? u.off && u.off.k === "weapon" : !u.armLost)) return;
+    if (!w || w.many || G.over || !(w.off ? u.off && u.off.k === "weapon" : !u.flung)) return;
     var n = w.off ? u.off.name || "second weapon" : mainName(u);
-    if (w.off) { u.flungOff = { c: t.pos, o: u.off }; hold(u, BAG.ready(HEROES[u.key]).offs[0]); } else u.flung = { c: t.pos };
+    if (w.off) { u.flungOff = { c: t.pos, o: u.off, lead: u.lead }; hold(u, BAG.ready(HEROES[u.key]).offs[0]); } else u.flung = { c: t.pos };
     armsSync(u);
     log("pc", nm(u) + "'s weapon (" + esc(n) + ") lies at " + esc(ZS()[t.pos].name) + ". Picking it up is free, on their turn at Close to it.");
   }
@@ -6430,25 +6443,33 @@
     if (!u || !u.flung && !u.flungOff || !alive(u) || alt(u) || !G.turn || G.turn.u !== u) return;
     var got = [];
     if (u.flung && u.flung.c === u.pos) { u.flung = null; got.push(mainName(u)); }
-    if (u.flungOff && u.flungOff.c === u.pos) { var o = u.flungOff.o; u.flungOff = null; got.push(o.name || "second weapon"); if (u.off && u.off.k === "empty") hold(u, o); }
+    if (u.flungOff && u.flungOff.c === u.pos) { var o = u.flungOff.o, was = u.flungOff.lead; u.flungOff = null; got.push(o.name || "second weapon"); if (u.off && u.off.k === "empty") { hold(u, o); u.lead = was; } }
     if (!got.length) return;
     armsSync(u);
     log("pc", nm(u) + " picks up " + got.map(esc).join(" and ") + ".");
   }
-  function hold(u, o) { offLift(u); u.off = o; offPut(u); sleepers(u); }
+  function hold(u, o) { offLift(u); u.off = o; if (o.k !== "weapon") u.lead = undefined; offPut(u); sleepers(u); }
   function handFree(u) { return !!u && holds(u) && (u.off ? u.off.k === "empty" || u.off.k === "full" && !!u.armLost : false) || !!u && gtag(u, "juggles"); }
   function handName(o) { return o.k === "empty" ? "nothing" : o.k === "full" ? "their weapon in both hands" : esc(BAG.offText(o)); }
   function canHold(u) { return holds(u) && u.off ? BAG.ready(HEROES[u.key]).offs.filter(function (o) { return o.id !== u.off.id && !(u.flungOff && u.flungOff.o.id === o.id); }) : []; }
+  // u.lead: the weapon in the other hand is their main one, picked at the start of the turn (equipment.md#what-you-hold)
+  function leads(u) { return !!u.lead && holds(u) && !u.barehand && !!u.off && u.off.k === "weapon"; }
+  function turnStart(u) { var t = G.turn; return !!t && t.u === u && t.acts >= t.began && !t.struck && !t.pressed && (!t.moved || !!t.bonus); }
+  function leadWith(u) {
+    u.lead = !u.lead || undefined; armsSync(u);
+    log("pc", nm(u) + " makes " + esc(u.lead ? u.off.name || "the second weapon" : mainName(u)) + " their main weapon.");
+  }
   async function swapHands(u, want) {
     var l = canHold(u), two = twoHanded(u), o = want && l.filter(function (x) { return x.id === want; })[0];
     if (!o) {
       var id = await askModal(u, "Swap hands", "What goes in " + nm(u) + "'s other hand? It holds " + handName(u.off) + " now.", l.map(function (x) {
-        return { label: x.k === "empty" ? "Nothing" : x.k === "full" ? "The weapon again, in both hands" : BAG.offText(x), v: x.id, text: x.k === "empty" ? "Using an item is free." : x.k === "shield" ? "+1 Defense" + (x.pw && x.pw.length ? ", and its powers work." : ".") : x.k === "weapon" ? "Your attacks have its tags too." : x.k === "relic" ? "Its powers work while you hold it." + (two ? " You put your weapon away, and fight with bare hands." : "") : "" };
+        return { label: x.k === "empty" ? "Nothing" : x.k === "full" ? "The weapon again, in both hands" : BAG.offText(x), v: x.id, text: x.k === "empty" ? "Using an item is free." : x.k === "shield" ? "+1 Defense" + (x.pw && x.pw.length ? ", and its powers work." : ".") : x.k === "weapon" ? x.tags.indexOf("Paired") >= 0 ? "Paired: your attacks have its tags too." : "It adds nothing until you make it your main weapon, at the start of a turn." : x.k === "relic" ? "Its powers work while you hold it." + (two ? " You put your weapon away, and fight with bare hands." : "") : "" };
       }).concat([{ label: "Back", v: null }]));
       o = id && l.filter(function (x) { return x.id === id; })[0]; if (!o) return;
     }
     G.turn.moved = true;
     if (two) { u.barehand = o.k === "full" ? undefined : true; armsSync(u); }
+    if (leads(u)) { u.lead = undefined; armsSync(u); } // what comes in instead starts as the second one
     hold(u, o); armsSync(u);
     log("pc", nm(u) + (o.k === "empty" ? " frees a hand" : o.k === "full" ? " takes up the weapon in both hands" : " takes up " + handName(o)) + " (free move).");
   }
@@ -6461,9 +6482,10 @@
   }
   function armsSync(u) {
     implSync(u);
-    var gone = S(u, "Disarmed") && !u.st.Disarmed.impl || u.barehand || !!u.flung;
+    // whoever leads with the second one has that knocked away, and the first one left. A thrown one is gone either way
+    var dis = !!S(u, "Disarmed") && !u.st.Disarmed.impl, lead = leads(u) && !dis, gone = lead || !!u.barehand || !!u.flung || dis && !leads(u);
     // a second weapon in the other hand: that's what they fight with now
-    var second = gone && holds(u) && u.off && u.off.k === "weapon" && !u.barehand ? u.off : null, key = second ? second.id : "";
+    var second = gone && holds(u) && u.off && u.off.k === "weapon" && !u.barehand && !(leads(u) && dis) ? u.off : null, key = second ? second.id + (lead ? " leads" : "") + (u.flung ? " alone" : "") : "";
     if (u.armLost ? gone && (u.armLost.with || "") === key : !gone) return;
     offLift(u);
     if (u.armLost) {
@@ -6473,7 +6495,7 @@
     }
     if (gone) {
       var h = u.side === "pc" && HEROES[u.key], gear = h && h.gear || "", size = /\((Light|Medium|Heavy)/.exec(gear), tag = function (t) { return new RegExp("\\b" + t + "\\b").test(gear.split(")")[0]); }, was = {};
-      var lost = u.armLost = { edge: 2, hit: 0, def: 0, feint: 0, relic: !!h && h.relicAt === "weapon", was: was, with: key };
+      var lost = u.armLost = { edge: 2, hit: 0, def: 0, feint: 0, relic: !!h && h.relicAt === "weapon" && !lead, was: was, with: key, led: lead };
       if (size) { // a hero's numbers have the weapon in them; bare hands are a light weapon
         lost.edge = { Light: 0, Medium: 1, Heavy: 2 }[size[1]] + (tag("Two-handed") ? 1 : 0) + (tag("Gun") ? 1 : 0) + (h.wpnRelic ? 1 : 0);
         lost.hit = { Light: 0, Medium: -1, Heavy: -2 }[size[1]]; lost.feint = tag("Balanced") ? 1 : 0;
@@ -6482,12 +6504,12 @@
       if (h) Object.assign(none, { pierce: 0, smashing: false, hooked: false, flexible: false, pulling: false, light: true, iron: false, unarmed: true });
       if (second) {
         var has2 = function (t) { return second.tags.indexOf(t) >= 0; }, n2 = BAG.numbers({ size: second.size || "Light", tags: second.tags, ranged: /, ranged/.test(gear.split(")")[0]) });
-        lost.edge -= n2.edge; lost.hit -= n2.hit - 2; if (has2("Balanced")) lost.feint -= 1; // hit: 0 is a light weapon's +2
+        lost.edge -= n2.edge + (second.relic ? 1 : 0); lost.hit -= n2.hit - 2; if (has2("Balanced")) lost.feint -= 1; // hit: 0 is a light weapon's +2
         Object.assign(none, { reach: n2.reach, atags: second.kinds.concat(["Thrown", "Smashing", "Gun"].filter(has2)), pierce: has2("Piercing") ? 1 : 0, smashing: has2("Smashing"), hooked: has2("Hooked"), flexible: has2("Flexible"), pulling: has2("Pulling"), light: second.size === "Light", unarmed: second.kinds.indexOf("Unarmed") >= 0 });
       }
       u.edge -= lost.edge; u.hit = (u.hit || 0) - lost.hit; u.Def -= lost.def; u.feintCost += lost.feint;
       Object.keys(none).forEach(function (k) { was[k] = u[k] === undefined ? null : u[k]; u[k] = none[k]; });
-      if (u.drawN) dropDraw(u, u.barehand ? "puts the bow away" : u.flung ? "throws the weapon" : "is Disarmed");
+      if (u.drawN) dropDraw(u, u.barehand ? "puts the bow away" : lead ? "changes weapon" : u.flung ? "throws the weapon" : "is Disarmed");
     }
     offPut(u);
   }
@@ -6551,9 +6573,10 @@
   // an ability that needs the weapon they've lost: one of a relic weapon's powers, or one tagged for its kind of attack
   function armGone(u, name) {
     if (u.sleepy && u.sleepy.indexOf(name) >= 0) return true; // a held relic that isn't in hand
+    if (leads(u) && S(u, "Disarmed") && !u.st.Disarmed.impl && (u.off.pw || []).indexOf(name) >= 0) return true; // they led with the relic, and lost it
     if (!u.armLost) return false;
     var s = afx(name) || {};
-    return u.armLost.relic && ((HEROES[u.key] || {}).relicPw || []).indexOf(name) >= 0 || !!s.tag && !s.tag.some(function (g) { return /Unarmed|Blunt/.test(g); }) && !(u.armLost.with && tagFits(u.atags, s.tag));
+    return !u.armLost.led && ((HEROES[u.key] || {}).mainPw || []).indexOf(name) >= 0 || u.armLost.relic && ((HEROES[u.key] || {}).relicPw || []).indexOf(name) >= 0 || !!s.tag && !s.tag.some(function (g) { return /Unarmed|Blunt/.test(g); }) && !(u.armLost.with && tagFits(u.atags, s.tag));
   }
   // an ability tagged for a kind of weapon that isn't in their hands: a Bladed gambit with a bow
   // (a tagged passive is judged attack by attack, in gmatch)
@@ -9620,8 +9643,11 @@
     { id: "Take up your weapon", group: "move", show: function (u) { return !!u.barehand; },
       avail: function () { return moveGone() ? "uses your free move, already spent" : ""; },
       run: async function (u) { bareHands(u, false); } },
+    { id: "Change main weapon", group: "move", show: function (u) { return !u.beast && !u.barehand && holds(u) && !!u.off && u.off.k === "weapon"; },
+      avail: function (u) { return first(S(u, "Disarmed") ? "get your weapon back first" : u.flung ? "pick up the weapon you threw first" : "", turnStart(u) ? "" : "only at the start of your turn"); },
+      run: async function (u) { leadWith(u); } },
     { id: "Swap hands", group: "move", show: function (u) { return !u.beast && canHold(u).length > 0; },
-      avail: function () { return moveGone() ? "uses your free move, already spent" : ""; },
+      avail: function (u) { return leads(u) && S(u, "Disarmed") ? "get your weapon back first" : moveGone() ? "uses your free move, already spent" : ""; },
       run: function (u, t, o) { return swapHands(u, o && o.hold); } },
     { id: "Recover weapon", group: "move", show: function (u) { return S(u, "Disarmed") && !u.st.Disarmed.crippled; },
       avail: function () { return needAct(); },
@@ -10376,7 +10402,7 @@
   async function changeForm(u, to) {
     var now = u.form || u.formOff || NOFORM, off = to === NOFORM, was = heroNow(u), h = heroNow(u, to), sameTree = (afx(now) || {}).src === (afx(to) || {}).src;
     if (gtag(u, "focus")) breakFocus(u, off ? "dropping their Form" : "changing Form", true); // leaving Ki Rata
-    var lost = u.st.Disarmed, bare0 = u.barehand, flung0 = u.flung; u.barehand = undefined; u.flung = null; if (lost) clearStatus(u, "Disarmed"); else armsSync(u); // the sums below are for someone armed
+    var lost = u.st.Disarmed, bare0 = u.barehand, lead0 = u.lead, flung0 = u.flung; u.barehand = u.lead = undefined; u.flung = null; if (lost) clearStatus(u, "Disarmed"); else armsSync(u); // the sums below are for someone armed
     var inHand = u.off, start = holds(u) ? BAG.ready(HEROES[u.key]).off : null; if (inHand && start && inHand !== start) hold(u, start); // and holding what they started with
     var pain = woundLock(u), mercy = gtag(u, "mercy"), hp = u.HP;
     // what waits in the Form they leave
@@ -10414,7 +10440,7 @@
     if (u.beast) { u.gonce.learned = 1; u.clawBlade = false; clawTag(u); log("pc", nm(u) + " is still the beast: Hide " + u.hide + "/" + u.hideMax + " (The Beast Learns)."); }
     if (inHand && start && inHand !== start) hold(u, inHand);
     if (lost && canDisarm(u)) u.st.Disarmed = lost;
-    u.barehand = bare0; u.flung = flung0; armsSync(u);
+    u.barehand = bare0; u.lead = lead0; u.flung = flung0; armsSync(u);
     await formFacts(u);
   }
   // what a Form needs to know about them, if it hasn't been asked: what they ate
@@ -10546,7 +10572,7 @@
       case "speed": return riding(u) && (u.speed || 0) >= +arg;
       case "rode2": return !!(G.turn && G.turn.u === u && G.turn.rode >= 2);
       case "concealed": return S(u, "Concealed") || !!ctx.wasConcealed;
-      case "armed": return !u.armLost;
+      case "armed": return !u.armLost || !!u.armLost.led;
       case "unarmoured": return bare(u);
       case "allyClose": return allies(u).some(function (x) { return !x.crew && band(x, u) === 0; });
       case "close": case "aClose": return !!t && band(u, t) === 0;
@@ -10804,7 +10830,7 @@
     var sung = {}; // the same song from two troubadours helps you once
     return list.filter(function (c) {
       if (clauseKind(c.x) !== x || c.song && sung[c.song]) return false;
-      if ((u.armLost || u.sleepy) && armGone(u, c.src)) return false;
+      if ((u.armLost || u.sleepy || u.lead) && armGone(u, c.src)) return false;
       if (c.on && kind && c.on !== "attack" && c.on !== kind) return false;
       if (c.only && c.only !== ctx.label) return false;
       if (c.tag && !tagFits(tagsNow(u, t, ctx), c.tag)) return false;
@@ -17992,7 +18018,7 @@
     "Petal Shield": "🌸", "Name an oathbreaker": "📜", "Blink Strike": "⚡", Haste: "💨", "Distance Cut": "🌙", "Blade of the Self": "🔪", "Shared Stillness": "🧘",
     "Knot of Distance": "➰", "Bring It Down": "🐺", Hide: "🌫️", "Mark Quarry": "🎯", "Divided Self": "👥",
     "Crew Press": "✊", "Crew Strike": "⚔️", "Lieutenant Strike": "⚔️", Sprint: "🏃", Rush: "⏩", "Guard Up": "🔰", Ready: "⏳", Gather: "🕯️", Hide: "🌫️", Aim: "🏹", Load: "🔄", Circle: "🌀", Rescue: "🤝", Purge: "💧", "Bind wound": "🩹", "Break free": "⛓️", Signature: "🌟",
-    Disarm: "🔓", Hook: "🪝", Pull: "🧲", "Recover weapon": "🗡", "Bare hands": "✊", "Take up your weapon": "🏹", "Swap hands": "🤹", "Command Matter": "🪨", Draw: "🏹", Judge: "⚖️", "Ease the string": "🕊️", "Swap with double": "🪞", "Mending Press": "🤲", "Gem form": "💎", "Lent skin": "💎", "The Worldstone Whole": "💠",
+    Disarm: "🔓", Hook: "🪝", Pull: "🧲", "Recover weapon": "🗡", "Bare hands": "✊", "Take up your weapon": "🏹", "Swap hands": "🤹", "Change main weapon": "⚔️", "Command Matter": "🪨", Draw: "🏹", Judge: "⚖️", "Ease the string": "🕊️", "Swap with double": "🪞", "Mending Press": "🤲", "Gem form": "💎", "Lent skin": "💎", "The Worldstone Whole": "💠",
     "One Slow Breath": "🌬️", "Wings on the Breath": "🪽", "Change Form": "🔄", "Drop Form": "🧍", "Free Rush": "⏩", "Hold back": "🕊️", "Taunt with your hits": "💢", "No Hesitation": "⚔️", "Release breath": "🌬️", "Pay in blood": "🩸", "Train Until You Vomit": "🤮", "Three Monks": "⛓️", "Drop the curse": "⛓️",
     "Show form": "🔥", "Fly up": "🔼", "Fly down": "🔽", "Fold form": "🐚", Drink: "🍶", Eat: "🍗", "Light the fire": "🔥", "Put the fire out": "🧯", "The Great Palm": "🖐️", "Hold back the Press": "✋", "Empty Palm Vanquishes the Wicked": "💥", "The First Palm": "🖐️", "Killing blow": "👐", "The Head Leaves the Body": "👐", "The Ancient Form": "👁️", "Yebn Bal Pura's Last Purity": "🧿",
     Glide: "🦇", "Carried Off": "🦇", "Nobody Hears It Fall": "🗡️", "The Other Throat": "🐺", "Put Out the Lights": "🌑", "Throw a Voice": "🦊", "The Dead Call": "👻", "Clan Trap": "🦂", Trap: "🪤", "Deadly Trap": "🪤", "Move the Beast": "🐾", "New ground": "⛨", "Beast Strike": "🐺", "Beast Press": "🐺", "Drive the Prey": "🐺", "The Thirteenth School": "🗡️"
@@ -18005,7 +18031,7 @@
   // The turn slot an action spends, tagged as on the rules pages
   // (combat.md#turn-slots): Strike, Press, Action, Move, Interrupt or Free.
   var SLOTS = { "Change Form": "Action", "One Slow Breath": "Action", Press: "Press", Feint: "Press", "Mending Press": "Press", "Crew Press": "Attack", "Crew Strike": "Attack", "Lieutenant Strike": "Strike", "Draw and Cut": "Press + Strike", "Bottle to the Head": "Press", Rush: "Press + Move", "No Hesitation": "Action", Ready: "Press", Draw: "Press",
-    Aim: "Action + Move", "Stand up": "Move", Circle: "Move", Load: "Move", "Bare hands": "Move", "Take up your weapon": "Move", "Swap hands": "Move", "Fly up": "Move", "Fly down": "Move" };
+    Aim: "Action + Move", "Stand up": "Move", Circle: "Move", Load: "Move", "Bare hands": "Move", "Take up your weapon": "Move", "Swap hands": "Move", "Change main weapon": "Free", "Fly up": "Move", "Fly down": "Move" };
   function slotWord(a, u) {
     if (a.item && SLOTS[a.id] === "Move" && u && handFree(u)) return "Free"; // with a hand free it costs nothing
     if (a.item && SLOTS[a.id] === "Move" && T() && moveGone()) return "Action"; // a one-use item: the free move, or an action
@@ -21207,6 +21233,7 @@
     setup: function (o) { Object.keys(UI.setup.scarred || {}).forEach(clearScars); Object.assign(UI.setup, { wounds: {}, halo: {}, soul: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
     _t: { mateOf: mateOf, duoCheck: duoCheck, press: press, foePlan: foePlan, sinceMine: sinceMine, foeWills: foeWills, peaceNow: peaceNow, aiDuo: aiDuo, shutOff: shutOff, shutWay: shutWay, feat: feat, coverBonus: coverBonus, flies: flies, metalArm: metalArm, arrowy: arrowy, crossable: crossable, ffx: ffx, foeEngine: foeEngine, fallPath: fallPath, tumble: tumble, reds: reds, aiRed: aiRed, hasWeapon: hasWeapon, hold: hold, armsSync: armsSync, throwWith: throwWith, thrownAt: thrownAt, pickUp: pickUp, counterReach: counterReach, aiThrow: aiThrow, links: links, tiedMate: tiedMate, spaceCheck: spaceCheck, riverPick: riverPick, given: given, gIntBeforeFoe: gIntBeforeFoe, moveAway: moveAway, canMove: canMove, enemies: enemies, alive: alive, takeTurnStart: function (u) { return beginTurn(u, 0, true); }, stTipHtml: stTipHtml, actionById: actionById, coverStops: coverStops, tooClose: tooClose, shotOnly: shotOnly, bareHands: bareHands, handFree: handFree, changeForm: changeForm, afx: afx, aiTooClose: aiTooClose, fireReady: fireReady, rollAttack: rollAttack, summonTurns: summonTurns,
+      armGone: armGone,
       RACES: RACES, raceOf: raceOf, race: race, spendInt: spendInt, pullToward: pullToward, // Origins
       SCARS: SCARS, carriedScars: carriedScars, scarsFor: scarsFor, newScar: newScar, keepScar: keepScar, clearScar: clearScar, scarSync: scarSync, takeScar: takeScar, mkHero: mkHero, boonsOn: boons, undoNow: undo, tallyChips: tallyChips, passivesOf: passivesOf,
       PERKS: PERKS, perksOf: perksOf, rollFlame: rollFlame, flameEst: flameEst, dropHalo: dropHalo, hurtBy: hurtBy, // Attribute perks

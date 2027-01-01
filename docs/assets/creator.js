@@ -16,7 +16,7 @@
   try { if (/[?&]arena\b/.test(location.search) && window.parent !== window) ARENA = window.parent.KSBDArenaLink || null; } catch (e) { /* someone else's frame */ }
   var D = JSON.parse(blob.textContent);
   var STORE = "ksbd-creator-v1";
-  var HANDS = [["empty", "Empty", "Use items for free"], ["shield", "A shield", "+1 Defense"], ["weapon", "A second weapon", "Adds its tags"], ["relic", "A held relic", "Its powers work"]];
+  var HANDS = [["empty", "Empty", "Use items for free"], ["shield", "A shield", "+1 Defense"], ["weapon", "A second weapon", "Adds its tags if Paired"], ["relic", "A held relic", "Its powers work"]];
   var KINDS = ["Bladed", "Unarmed", "Bow"]; // weapon kinds, the free attack tags (equipment.md#attack-tags)
   var ROMAN = ["", "I", "II", "III", "IV", "V"];
   // the Halo a Discipline's Halo active turns on at: 3, unless its text names another level
@@ -248,7 +248,7 @@
       // for play mode's bags: what they carry, where their own relic is, and the XP they can spend
       kit: S.consumables.slice(0, 6), relicPw: ownedRelicPowers().map(function (p) { return p.name; }), relicTrait: relicMaterial() ? relicMaterial().name + " trait" : "",
       relicAt: artifactRating() < 2 ? "" : S.weapon.relic ? "weapon" : S.relicArmour ? "armour" : relicHeld() || "worn",
-      hands: 1, off: Object.assign({}, handNow(), { name: handText() ? (handNow().k === "weapon" ? S.hand.name || "Second weapon" : handText()) : "" }), kinds: S.weapon.kinds.slice(), // what's in the other hand: Def and atags count it, gear doesn't name it relicsOther: Math.max(0, +S.relicsOther || 0), wpnRelic: !!S.weapon.relic, armRelic: !!S.relicArmour,
+      hands: 2, off: Object.assign({}, handNow(), { name: handText() ? (handNow().k === "weapon" ? S.hand.name || "Second weapon" : handText()) : "" }), kinds: S.weapon.kinds.slice(), // what's in the other hand: Def and atags count it, gear doesn't name it relicsOther: Math.max(0, +S.relicsOther || 0), wpnRelic: !!S.weapon.relic, armRelic: !!S.relicArmour,
       xpLeft: xpLeft(), xpGot: S.xpGot.slice(), born: +S.born || 0, burden: burdenDots(), gave: takers().map(gaveNow).filter(Boolean), clan: clanNow() ? clanNow().name : "", wealth: +(S.merits.Resources || 0),
       halo3: d.halo.name + ": " + d.halo.text, sig: d.signature.name, sigText: d.signature.text, sigSlot: d.signature.slot || "",
       conv: S.convictions.filter(Boolean).join(" · "), saved: Date.now(),
@@ -971,10 +971,10 @@
     if (!Array.isArray(w.tags)) w.tags = [];
     S.hand = Object.assign(was, { k: HANDS.some(function (x) { return x[0] === h.k; }) ? h.k : "empty", name: typeof h.name === "string" ? h.name : "", size: byName(D.equipment.sizes, h.size) ? h.size : "Light",
       tags: (Array.isArray(h.tags) ? h.tags : []).filter(function (t) { return byName(D.equipment.tags, t) && secondTag(t); }), kinds: (Array.isArray(h.kinds) ? h.kinds : []).filter(function (k) { return KINDS.indexOf(k) >= 0; }) });
-    // Shield and Paired were weapon tags until 31 December 2026
+    // Shield was a weapon tag until 31 December 2026, and Paired a tag of the main weapon that stood for both
     if (had("Shield")) S.hand = Object.assign(noHand(), { k: "shield" });
-    else if (had("Paired")) S.hand = Object.assign(noHand(), { k: "weapon", size: w.size, kinds: (w.kinds || []).slice() });
-    w.tags = w.tags.filter(function (t) { return t !== "Shield" && t !== "Paired"; });
+    else if (old && had("Paired")) S.hand = Object.assign(noHand(), { k: "weapon", size: w.size, tags: ["Paired"], kinds: (w.kinds || []).slice() });
+    w.tags = w.tags.filter(function (t) { return t !== "Shield" && !(old && t === "Paired"); });
     if (!S.override) S.hand.tags = S.hand.tags.slice(0, 2);
     if (old && S.hand.k === "empty" && relicHeld()) S.hand.k = relicHeld() === "shield" ? "shield" : "relic";
     if (S.hand.k === "relic" && relicHeld() !== "held") S.hand.k = "empty";
@@ -1869,8 +1869,10 @@
   function weaponSize() { return byName(D.equipment.sizes, S.weapon.size) || D.equipment.sizes[1]; }
   function armourWeight() { return byName(D.equipment.armour, S.armour) || D.equipment.armour[0]; }
   function mainTag(t) { return S.weapon.tags.indexOf(t) >= 0; }
-  // on either weapon: with two, every attack has the tags of both
-  function hasTag(t) { var h = handNow(); return mainTag(t) || h.k === "weapon" && h.tags.indexOf(t) >= 0; }
+  // on the main weapon, or on a Paired second one
+  // a second weapon only counts if it's Paired (equipment.md#what-you-hold)
+  function paired() { var h = handNow(); return h.k === "weapon" && h.tags.indexOf("Paired") >= 0; }
+  function hasTag(t) { return mainTag(t) || paired() && S.hand.tags.indexOf(t) >= 0; }
   // Attack tags (equipment.md#attack-tags). Bladed, Unarmed and Bow are the
   // weapon's kind, picked freely; Thrown and Smashing come from its tags.
   function guessKinds(w) {
@@ -1894,8 +1896,8 @@
     return formTree(S.form) === "Pattram Sword Hand" && !formStance(S.form);
   }
   function attackTags() {
-    var t = S.weapon.kinds.slice(), two = handNow();
-    if (two.k === "weapon") two.kinds.forEach(function (k) { if (t.indexOf(k) < 0) t.push(k); });
+    var t = S.weapon.kinds.slice();
+    if (paired()) S.hand.kinds.forEach(function (k) { if (t.indexOf(k) < 0) t.push(k); });
     if (hasTag("Thrown")) t.push("Thrown");
     if (hasTag("Smashing")) t.push("Smashing");
     if (hasTag("Gun")) t.push("Gun");
@@ -2321,7 +2323,7 @@
     S.convictions = shuffle(CONVICTIONS).slice(0, 3);
     var size = pick(D.equipment.sizes);
     S.weapon = { name: "", size: size.name, ranged: false, tags: shuffle(D.equipment.tags.map(function (x) { return x.name; }).filter(function (n) { return n !== "Gun" && n !== "Point-Blank" && n !== "Scattershot" && n !== "Flame"; })).slice(0, Math.random() < 0.5 ? 1 : 2), kinds: [pick(["Bladed", "Bladed", "Unarmed"])], relic: false };
-    S.hand = Object.assign(noHand(), { k: pick(["empty", "empty", "shield", "weapon"]), kinds: ["Bladed"], tags: [pick(["Piercing", "Hooked", "Thrown", "Balanced"])] });
+    S.hand = Object.assign(noHand(), { k: pick(["empty", "empty", "shield", "weapon"]), kinds: ["Bladed"], tags: ["Paired", pick(["Piercing", "Hooked", "Thrown", "Balanced"])] });
     S.armour = pick(D.equipment.armour.filter(function (x) { return !formOptions().length || formOptions().some(function (f) { return formFits(f, x.name); }); })).name;
     S.name = pick(NAME_A) + pick(NAME_B);
     normalize();
@@ -3087,7 +3089,7 @@
       KINDS.forEach(function (k) { var at = byName(E.attackTags, k); kinds += chip(H.kinds.indexOf(k) >= 0, "hkind", k, esc(k), at ? at.text : ""); });
       h += '<div class="kc-row kc-row-top"><span class="kc-row-k">Tags ' + counter(H.tags.length, 2) + '</span><div class="kc-chips">' + chips + '</div></div><div class="kc-row kc-row-top"><span class="kc-row-k">Kind</span><div class="kc-chips">' + kinds + "</div></div>";
     }
-    var say = { empty: "With a hand free, using a one-use item doesn't cost your free move.", shield: "+1 Defense.", weapon: "Your main weapon sets your damage, to hit and reach. This one adds its tags to every attack.", relic: "A held relic's powers work only while it's in your hand." };
+    var say = { empty: "With a hand free, using a one-use item doesn't cost your free move.", shield: "+1 Defense.", weapon: (paired() ? "Your main weapon sets your damage, to hit and reach. This one is Paired, so its tags count on every attack too." : "Your attacks use your main weapon only. Give this one the Paired tag and its tags count too.") + " At the start of your turn you can make either one your main weapon, for free.", relic: "A held relic's powers work only while it's in your hand." };
     return h + '<p class="kc-hint">' + say[H.k] + " In a fight you can swap what you hold with your free move.</p>";
   }
 
@@ -3104,7 +3106,7 @@
     var tagChips = "";
     E.tags.forEach(function (t) { var on = mainTag(t.name); tagChips += chip(on, "tag", t.name, esc(t.name), t.text, on ? "" : limitWhy(S.weapon.tags.length, maxTags, "tags on this weapon")); });
     w += '<div class="kc-row kc-row-top"><span class="kc-row-k">Tags ' + counter(S.weapon.tags.length, maxTags) + '</span><div class="kc-chips">' + tagChips + "</div></div>";
-    S.weapon.tags.forEach(function (t) { w += feat(t, "", byName(E.tags, t).text); });
+    S.weapon.tags.forEach(function (t) { w += feat(t, t === "Paired" ? "for your other hand" : "", byName(E.tags, t).text); });
     var kindChips = "";
     KINDS.forEach(function (k) { var at = byName(E.attackTags, k); kindChips += chip(S.weapon.kinds.indexOf(k) >= 0, "wkind", k, esc(k), at ? at.text : ""); });
     var at = attackTags();

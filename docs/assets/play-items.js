@@ -116,13 +116,15 @@ window.KSBDItems = function (api) {
   function tooHeavy(k, it) { return !!it && slotOf(it) === "armour" && !!BASE[k] && !!BASE[k].form && !!api.armWhy(BASE[k].form, gearText(gearOf(it))); }
   // how many relics they're attuned to with these things on: their sheet's too, but not their own once it's put away
   function attuned(k, p, on) {
-    var b = BASE[k], its = (on || p.on).map(function (id) { return byId(p, id); }).filter(Boolean), away = /^(weapon|armour)$/.test(b.relicAt) && its.some(function (x) { return slotOf(x) === b.relicAt; });
+    var b = BASE[k], its = (on || p.on).map(function (id) { return byId(p, id); }).filter(Boolean), away = /^(weapon|armour)$/.test(b.relicAt) && its.some(function (x) { return x.id !== p.off && slotOf(x) === b.relicAt; });
     return ((b.relicAt || b.relic) && !away ? 1 : 0) + (b.relicsOther || 0) + its.filter(function (x) { return x.k === "relic"; }).length;
   }
   // Three at most (relics.md#attunement). A hero saved with more keeps them, but can't add another.
   function tooMany(k, p, on) { var n = attuned(k, p, on); return n > ATTUNED && n > attuned(k, p); }
-  // what's on once this goes on: it takes the place of the weapon or armour in use
-  function putOn(p, it) { var s = slotOf(it); return p.on.filter(function (x) { return x !== it.id && (s !== "weapon" && s !== "armour" || slotOf(byId(p, x)) !== s); }).concat(it.id); }
+  // what's on once this goes on: it takes the place of the weapon or armour in use, but not of a relic weapon in the other hand
+  function putOn(p, it) { var s = slotOf(it); return p.on.filter(function (x) { return x !== it.id && (x === p.off || s !== "weapon" && s !== "armour" || slotOf(byId(p, x)) !== s); }).concat(it.id); }
+  // a relic weapon that fits in the other hand: one made for two hands doesn't, nor one that comes with a shield or a twin
+  function sideArm(it) { var g = it && it.k === "relic" && gearOf(it); return !!g && g.slot === "weapon" && !g.shield && !g.pair && g.tags.indexOf("Two-handed") < 0; }
   // the one-use items on a creator character's own sheet
   function ownItems(k, p) {
     return ((BASE[k] && BASE[k].kit) || []).slice(0, 6).map(function (n, i) {
@@ -226,10 +228,10 @@ window.KSBDItems = function (api) {
     return h;
   }
   function gripped(b) { return b.offs ? b : hands(b, ownHand(b), b.off && b.off.k === "relic" ? "ownrel" : "own"); }
-  // what a thing in the other hand gives, over what the main weapon has already
+  // what a thing in the other hand gives, over what the main weapon has already. A second weapon adds its tags only if it's Paired
   function gives(m, o) {
     var g = { Def: o.k === "shield" ? 1 : 0, atags: [] }, t = function (n) { return o.k === "weapon" && o.tags.indexOf(n) >= 0 && m.tags.indexOf(n) < 0; };
-    if (o.k !== "weapon") return g;
+    if (o.k !== "weapon" || o.tags.indexOf("Paired") < 0) return g;
     g.atags = o.kinds.concat(["Thrown", "Smashing", "Gun"].filter(t)).filter(function (x) { return m.kinds.indexOf(x) < 0; });
     [["Piercing", "pierce"], ["Smashing", "smashing"], ["Hooked", "hooked"], ["Flexible", "flexible"], ["Pulling", "pulling"], ["Balanced", "balanced"], ["Gun", "gun"]].forEach(function (x) { if (t(x[0])) g[x[1]] = 1; });
     return g;
@@ -266,12 +268,18 @@ window.KSBDItems = function (api) {
   function dress(b, w) {
     gripped(b);
     if (!w || !w.g) return b;
+    // a relic weapon in the other hand, unless the main one leaves no room for it
+    var side = w.off && w.g.filter(function (it) { return it.i === w.off && sideArm(it); })[0];
+    if (side) {
+      var mw = w.g.filter(function (it) { return it !== side && slotOf(it) === "weapon"; })[0], mg0 = mw ? gearOf(mw) : handed(b);
+      if (mg0 && (two(mg0.tags) || !!mg0.ranged !== !!gearOf(side).ranged || mg0.shield || mg0.pair)) { w = Object.assign({}, w, { g: w.g.filter(function (it) { return it !== side; }), off: "" }); side = null; }
+    }
     var h = Object.assign({}, b, { abil: b.abil.slice(), loadout: b.loadout.slice(), atags: (b.atags || []).slice(), wearing: JSON.stringify(w) }), was = handed(b);
     h.T = b.T || 1;
     lend(h, gives(mainOf(b), b.off), -1); // the sums below are for an empty hand
     if (b.plan) { h.plan = {}; Object.keys(b.plan).forEach(function (k) { h.plan[k] = (b.plan[k] || []).slice(); }); }
     var got = {}, worn = [], kit = { abil: [], loadout: [], plan: { actions: [], watch: [], always: [] } }, reso = {}, loot = 0;
-    w.g.forEach(function (it) { var s = slotOf(it); if (s === "weapon" || s === "armour") got[s] = it; else worn.push(it); if (it.k === "relic") loot++; });
+    w.g.forEach(function (it) { var s = slotOf(it); if (it === side) { loot++; return; } if (s === "weapon" || s === "armour") got[s] = it; else worn.push(it); if (it.k === "relic") loot++; });
     // their own relic, if it's the weapon or armour they've put away
     var own = b.relicAt ? 1 + (b.relicsOther || 0) : b.relicsOther || 0, drop = b.relicAt && got[b.relicAt];
     if (drop) {
@@ -281,7 +289,7 @@ window.KSBDItems = function (api) {
       if (mine) powersOf(mine, b.relicPw || []).forEach(function (p) { bonus(h, p.bonus, -1); });
       h.relic = ""; h.resonant = false;
     }
-    if (got.weapon) h.kinds = gearOf(got.weapon).kinds;
+    if (got.weapon) { h.kinds = gearOf(got.weapon).kinds; h.wpnRelic = got.weapon.k === "relic"; h.mainPw = h.wpnRelic ? (got.weapon.pw || []).map(function (n) { return idOf(entry(got.weapon), n); }) : []; }
     if (got.weapon) {
       var g = gearOf(got.weapon), n = numbers(g), o = was ? numbers(was) : { edge: 0, hit: h.hit, reach: h.reach, balanced: 0 };
       h.edge += n.edge - o.edge + (got.weapon.k === "relic" ? 1 : 0) - (b.wpnRelic ? 1 : 0); h.hit += n.hit - o.hit;
@@ -299,15 +307,15 @@ window.KSBDItems = function (api) {
     // the other hand
     var mg = got.weapon && gearOf(got.weapon), mine2 = ownHand(b).filter(function (o) { return !(drop && o.pw && o.pw.length); }), ms = mainOf(h), pws = function (it) { var r = entry(it); return (it.pw || []).map(function (n) { return idOf(r, n); }).concat(r.material + " trait"); };
     if (mg && mg.shield) mine2.push({ k: "shield", id: "with", name: "Its own shield", tags: [], kinds: [], pw: [] });
-    if (mg && mg.pair) mine2.push({ k: "weapon", id: "with", name: "The other one", size: mg.size, tags: mg.tags, kinds: mg.kinds, pw: [] });
+    if (mg && mg.pair) mine2.push({ k: "weapon", id: "with", name: "The other one", size: mg.size, tags: mg.tags, kinds: mg.kinds, pw: [], relic: true });
     mine2 = mine2.filter(function (o) { return o.k !== "weapon" || o.id === "with" || !was || was.ranged === ms.ranged; });
     w.g.concat(w.more || []).forEach(function (it) {
       var s = slotOf(it), g2;
       if (s === "held" || s === "shield") mine2.push({ k: s === "held" ? "relic" : "shield", id: it.i, name: nameOf(it), tags: [], kinds: [], pw: it.k === "relic" ? pws(it) : [] });
-      else if (s === "weapon" && it !== got.weapon && (g2 = gearOf(it)).ranged === ms.ranged) mine2.push({ k: "weapon", id: it.i, name: nameOf(it), size: g2.size, tags: g2.tags, kinds: g2.kinds, pw: [] });
+      else if (s === "weapon" && it !== got.weapon && (g2 = gearOf(it)).ranged === ms.ranged) mine2.push({ k: "weapon", id: it.i, name: nameOf(it), size: g2.size, tags: g2.tags, kinds: g2.kinds, pw: it.k === "relic" ? pws(it) : [], relic: it.k === "relic" });
     });
     // a relic that's worn keeps its material's trait awake, whatever is in the hand
-    var awakeToo = []; w.g.forEach(function (it) { if (it.k === "relic" && !/^(held|shield)$/.test(slotOf(it))) awakeToo = awakeToo.concat(pws(it)); });
+    var awakeToo = []; w.g.forEach(function (it) { if (it.k === "relic" && it !== side && !/^(held|shield)$/.test(slotOf(it))) awakeToo = awakeToo.concat(pws(it)); });
     if (b.relicAt && !/^(held|shield)$/.test(b.relicAt) && !drop) awakeToo = awakeToo.concat(b.relicTrait || []);
     mine2.forEach(function (o) { o.pw = (o.pw || []).filter(function (n) { return awakeToo.indexOf(n) < 0; }); });
     hands(h, mine2, w.off || (mg && (mg.shield || mg.pair) ? "with" : b.off.id));
@@ -411,10 +419,19 @@ window.KSBDItems = function (api) {
     p = packOf(k); it = byId(p, id);
     if (m.op === "aside") both(function (P) { var q = P(k), n = String(m.n); q.aside = q.aside.indexOf(n) >= 0 ? without(q.aside, n) : q.aside.concat(n).slice(-20); });
     else if (m.op === "stay") both(function (P) { var q = P(k); q.stay = q.stay.indexOf(id) >= 0 ? without(q.stay, id) : q.stay.concat(id).slice(-40); });
+    else if (m.op === "hand" && sideArm(it)) { // a relic weapon: attuned, and in the other hand
+      var h0 = Object.assign({}, p, { off: "", on: without(p.on, id) }), mw = h0.on.map(function (x) { return byId(p, x); }).filter(function (x) { return slotOf(x) === "weapon" && x.id !== p.off; })[0], mg = mw ? gearOf(mw) : handed(BASE[k]);
+      if (!mg) return "They have no main weapon to go with it: wield it instead.";
+      if (two(mg.tags) || mg.shield || mg.pair) return "Both hands are on their main weapon.";
+      if (!!mg.ranged !== !!gearOf(it).ranged) return "Two weapons have to be both melee, or both ranged.";
+      var on1 = h0.on.filter(function (x) { return x !== p.off || !sideArm(byId(p, x)); }).concat(id);
+      if (tooMany(k, Object.assign({}, p, { off: id }), on1)) return BASE[k].name + " can't attune to more than three relics. End another attunement first.";
+      both(function (P) { var q = P(k); if (!byId(q, id)) return; q.on = on1.slice(); q.off = id; });
+    }
     else if (m.op === "hand") {
       if (gripped(HEROES[k]).off.k === "full") return "Both hands are on a Two-handed weapon.";
       if (!HEROES[k].offs || !HEROES[k].offs.some(function (o) { return o.id === id; })) return "They can't hold that now.";
-      both(function (P) { P(k).off = id === (BASE[k].off || {}).id && id !== "none" ? "" : id; });
+      both(function (P) { var q = P(k); if (sideArm(byId(q, q.off))) q.on = without(q.on, q.off); q.off = id === (BASE[k].off || {}).id && id !== "none" ? "" : id; });
     }
     else if (m.op === "again") both(function (P) { var q = P(k); q.gone = without(q.gone, id); });
     else if (m.op === "spell") {
@@ -428,7 +445,7 @@ window.KSBDItems = function (api) {
       if (!slotOf(it)) return "";
       if (tooHeavy(k, it)) return nameOf(it) + " is too heavy for " + BASE[k].form + ", the stance " + BASE[k].name + " starts in." + (api.isCustom(k) ? " They can start in another one, picked in the character creator." : "");
       if (tooMany(k, p, putOn(p, it))) return BASE[k].name + " can't attune to more than three relics. End another attunement first." + (BASE[k].relicsOther ? " Their character sheet lists " + many(BASE[k].relicsOther, "other relic") + " they're attuned to." : "");
-      both(function (P) { var q = P(k); if (!byId(q, id)) return; q.on = putOn(q, it); if (q.off === id) q.off = "none"; if (/^(held|shield)$/.test(slotOf(it)) && handEmpty(k)) q.off = id; });
+      both(function (P) { var q = P(k); if (!byId(q, id)) return; var was = q.off; q.on = putOn(q, it); if (was === id) { q.off = "none"; q.on = putOn(q, it); } if (/^(held|shield)$/.test(slotOf(it)) && handEmpty(k)) q.off = id; });
     }
     else if (/^(off|drop|give)$/.test(m.op) && tooMany(k, p, without(p.on, id))) return "Without " + nameOf(it) + ", " + BASE[k].name + " takes up their own relic again, and that's more than three. End another attunement first.";
     else if (m.op === "off") both(function (P) { var q = P(k); q.on = without(q.on, id); if (q.off === id && it.k === "relic") q.off = ""; });
@@ -870,10 +887,10 @@ window.KSBDItems = function (api) {
     var id = 'data-k="' + esc(k) + '" data-id="' + it.id + '"', worn = p.on.indexOf(it.id) >= 0, s = slotOf(it), r = it.k === "relic" && entry(it), nm = esc(nameOf(it)), go = brought(k, p).some(function (x) { return x.id === it.id; });
     var verb = it.k === "relic" ? ["Attune", "End attunement"] : s === "weapon" ? ["Wield", "Put away"] : ["Wear", "Take off"];
     var text = it.k === "use" ? entry(it).text : it.k === "relic" ? r.item.charAt(0).toUpperCase() + r.item.slice(1) : it.k === "wonder" ? wonderText(it) : gearText(gearOf(it));
-    var out = '<div class="kp-tool kpb-item"><div><b>' + nm + "</b>" + (it.n && it.k !== "thing" ? ' <span class="kp-hint">' + esc(it.k === "armour" ? it.of + " armour" : it.of) + "</span>" : "") + (worn ? ' <span class="kp-pill kp-good">' + (it.k === "relic" ? "Attuned" : "In use") + "</span>" : it.gone ? ' <span class="kp-pill">Used</span>' : it.k === "use" && go ? ' <span class="kp-pill kp-good">In hand</span>' : "") + "</div>" + (text ? '<p class="kp-hint">' + esc(text) + (/[.!?]$/.test(text) ? "" : ".") + "</p>" : "");
+    var out = '<div class="kp-tool kpb-item"><div><b>' + nm + "</b>" + (it.n && it.k !== "thing" ? ' <span class="kp-hint">' + esc(it.k === "armour" ? it.of + " armour" : it.of) + "</span>" : "") + (worn ? ' <span class="kp-pill kp-good">' + (it.k === "relic" ? "Attuned" + (s === "weapon" ? p.off === it.id ? ", other hand" : ", main weapon" : "") : "In use") + "</span>" : it.gone ? ' <span class="kp-pill">Used</span>' : it.k === "use" && go ? ' <span class="kp-pill kp-good">In hand</span>' : "") + "</div>" + (text ? '<p class="kp-hint">' + esc(text) + (/[.!?]$/.test(text) ? "" : ".") + "</p>" : "");
     if (it.spell && !it.gone) out += '<label class="kpb-lab">Its spell <select data-bagin="spell" ' + id + ">" + SPELLS.map(function (x) { return opt(x.name, x.name, x.name === it.spell); }).join("") + "</select></label>";
     out += '<div class="kp-row">' + (it.gone ? b('data-bag="again" ' + id, "Bought another") : "") + (drinkable(it) && !it.gone ? b('data-bag="take" ' + id, swallowed(it.of) ? "Take it" : "Use it") : "") + (it.k === "use" && !it.gone && !entry(it).out ? b('data-bag="stay" ' + id, p.stay.indexOf(it.id) >= 0 ? "Bring it" : "Leave it behind") : "") +
-      (s && it.k !== "shield" ? b('data-bag="' + (worn ? "off" : "on") + '" ' + id, verb[worn ? 1 : 0], worn ? "" : "kp-main") : "") +
+      (s && it.k !== "shield" ? b('data-bag="' + (worn ? "off" : "on") + '" ' + id, verb[worn ? 1 : 0], worn ? "" : "kp-main") + (sideArm(it) ? worn && p.off === it.id ? b('data-bag="on" ' + id, "Make it the main weapon") : b('data-bag="hand" ' + id, "Hold in the other hand") : "") : "") +
       (it.own ? "" : (mates.length ? '<select class="kpb-give" data-bagin="give" ' + id + ' aria-label="Give ' + nm + ' to">' + opt("", "Give to…", true) + opts(mates) + "</select>" : "") + b('data-bag="drop" ' + id + ' aria-label="Throw away ' + nm + '"', UI.bagSure === it.id ? "Throw it away?" : "✕", UI.bagSure === it.id ? "kpf-sure" : "")) + "</div>";
     if (r && worn) out += relicHtml(k, p, it, r, id);
     return out + "</div>";
@@ -983,7 +1000,7 @@ window.KSBDItems = function (api) {
     Object.keys(far.xp).forEach(function (k) { if (k.indexOf(pre) === 0 && far.xp[k].length) credit(k.slice(pre.length), (BASE[k] || {}).name, far.xp[k]); });
   }
 
-  return { D: D, op: op, ready: gripped, gives: function (h, o) { return gives(mainOf(h), o); }, lend: lend, numbers: numbers, offText: offText, gearSays: gearSays, mended: mended, rested: rested, goldTurn: goldTurn, goldCount: goldCount, goldEnd: goldEnd, chips: chips, limit: limit, regear: regear, wore: wore, late: late, arm: arm, settle: settle, boom: boom, ai: ai, html: html, over: over, click: click, pill: pill, awardBtn: awardBtn, share: share, arrive: arrive, give: give, offer: offer, fits: fits, says: function (of) { return (named(D.use, of) || {}).text || ""; }, trophy: trophy, takeTrophy: takeTrophy, suits: function (k, name, n) { var r = named(D.relics, name); return !!r && suits(k, r, n); }, fasts: fasts, prize: prize, most: MAXITEMS, icon: function (of) { return ICON[of] || "🎒"; },
+  return { D: D, op: op, ready: gripped, mainOf: mainOf, gives: gives, lend: lend, numbers: numbers, offText: offText, gearSays: gearSays, mended: mended, rested: rested, goldTurn: goldTurn, goldCount: goldCount, goldEnd: goldEnd, chips: chips, limit: limit, regear: regear, wore: wore, late: late, arm: arm, settle: settle, boom: boom, ai: ai, html: html, over: over, click: click, pill: pill, awardBtn: awardBtn, share: share, arrive: arrive, give: give, offer: offer, fits: fits, says: function (of) { return (named(D.use, of) || {}).text || ""; }, trophy: trophy, takeTrophy: takeTrophy, suits: function (k, name, n) { var r = named(D.relics, name); return !!r && suits(k, r, n); }, fasts: fasts, prize: prize, most: MAXITEMS, icon: function (of) { return ICON[of] || "🎒"; },
     // why this one-use item is no good to them, or ""
     unfit: function (k, of) { return swallowed(of) && fasts(k) ? "Gave up Food" : ""; }, sunk: sunk, credit: credit, left: left, entries: entries, packOf: packOf, dress: dress, wearOf: wearOf,
     cleanItem: cleanItem, cleanItems: cleanItems, make: make, nameOf: nameOf, fullName: fullName, itemMenu: itemMenu, spells: SPELLS, cleanPack: cleanPack, cleanEntries: cleanEntries };

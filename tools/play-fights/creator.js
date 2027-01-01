@@ -140,14 +140,14 @@ const srv = http.createServer((q, s) => {
       o.pattram = K.S.form === W && /Unarmed, Bladed/.test(document.querySelector('#ksbd-creator .kc-panel').textContent); // their Form still makes it both
       use({}); o.main = ['Bladed', 'Unarmed', 'Bow', 'Bow', 'Bladed'].map(v => press('wkind', v));
       document.querySelector('#ksbd-creator [data-act=hand][data-v=weapon]').click(); o.off = ['Bow', 'Bladed', 'Unarmed'].map(v => press('hkind', v));
-      o.both = /Bladed, Unarmed/.test(document.querySelector('#ksbd-creator .kc-panel').textContent); // two weapons still share their tags
+      const share = () => /Bladed, Unarmed/.test(document.querySelector('#ksbd-creator .kc-panel').textContent), alone = share(); press('htag', 'Paired'); o.both = [alone, share()]; // a second weapon shares its tags only if it's Paired
       return o;
     });
     if (shots) { await p.locator('#ksbd-creator [data-act=wkind]').first().scrollIntoViewIfNeeded(); await p.screenshot({ path: path.join(shots, 'kinds.png') }); }
     await c.close(); return out;
   };
   const kd = await kinds();
-  A.deepEqual(kd, { saved: ['Unarmed', 'Unarmed', 'Bladed', 'Bladed', 'Unarmed'], pattram: true, main: ['Bladed', 'Unarmed', 'Bow', '', 'Bladed'], off: ['Bow', 'Bladed', 'Unarmed'], both: true }, JSON.stringify(kd));
+  A.deepEqual(kd, { saved: ['Unarmed', 'Unarmed', 'Bladed', 'Bladed', 'Unarmed'], pattram: true, main: ['Bladed', 'Unarmed', 'Bow', '', 'Bladed'], off: ['Bow', 'Bladed', 'Unarmed'], both: [false, true] }, JSON.stringify(kd));
   // Krayu Mat became a way out of the armour (31 December 2026): the Form and what another tree needs stay, the rest comes back as XP, once
   const KM = 'Krayu Mat and Aguray Mat', ANGEL = { origin: 'Angel' };
   old = await oldSave({ [KM]: ['root', 'Law in the Bones', 'Doom Is Near', 'Carried Out of It', 'Soul for Tinder', 'First Feather'], 'Ki Rata': ['root'] }, KM, ['t:' + KM + ':Soul for Tinder'], { origin: 'Angel', wings: undefined });
