@@ -658,7 +658,7 @@
     "Shield of the Law": "While your Halo is active: once a round, when a Guilty foe at Close attacks you and misses, you Press it for free.",
     "Law in the Bones": "You know when someone in sight breaks a vow, and you can't be ambushed. At the start of each fight, name one foe as an oathbreaker: your first Strike against it each turn gets +1 boon. Play mode names the strongest foe, and you can name another on your first turn.",
     "Name an oathbreaker": "Free, on your first turn (Law in the Bones). The foe you're aiming at is the oathbreaker instead: your first Strike against it each turn gets +1 boon.",
-    "Soul for Tinder": "Free, once a turn, when your Strike hits. Burn your soul for your Tier + 1 to deal +3 damage per Tier. Play mode asks you when a Strike hits.",
+    "Soul for Tinder": "Free, once a turn, when your Strike hits. Lower your maximum HP by your Tier + 1 to deal +3 damage per Tier. Play mode asks you when a Strike hits.",
     "Resplendent Soul": "Your Strikes ignore Armor against devils. For an action, as often as you like, show one more stage of your true form: Wings, Burning Crown, Whole Form. Folding it away is free.",
     "Show form": "An action, and you can do it more than once a turn. One more stage of what's inside the armour. Wings: you fly, leaving Close is free, and your Strikes reach Short. Burning Crown: +2 damage against devils, Legends and anything of a higher Tier, and every foe at Close burns at the end of your turn, but −1 Defense. Whole Form: once a turn your soul strikes too, and nothing can push you, but −2 Defense in all, and if you fall your shell bursts.",
     "Fold form": "Free. Take back as many stages as you like.",
@@ -788,7 +788,7 @@
     "Arrest": "When your Strike hits a Guilty foe, you can spend 1 Flame to make it Immobile.",
     "Sworn Ground": "At the start of a fight, name a hex you can see with no foes at Close to it. While you're at Close to that hex, you can't be pushed or pulled, and any foe that moves to Close to it becomes Guilty.",
     "New ground": "Free, once a fight. Name a new hex for Sworn Ground, one with no foes at Close to it.",
-    "Stiff Sadness": "Once a fight, when an ally at Close is defeated or you're first bloodied, the next time you burn your soul costs nothing. Your next Strike this fight also counts as Declared, and a miss loses only 1 Flame.",
+    "Stiff Sadness": "Once a fight, when an ally at Close is defeated or you're first bloodied, the next ability that would lower your maximum HP doesn't. Your next Strike this fight also counts as Declared, and a miss loses only 1 Flame.",
     "Slow Time": "Press (3 Flame). Make a Press. The target can't use interrupts, and it acts last next round. The first time you do this to each foe in a fight, it's also Dazed.",
     "Space Cut": "A Strike that divides space: it ignores Armor and cover, reaching Medium. It deals half your Tier more damage, rounded up. You can spend your Will to add it to the damage."
   });
@@ -2908,7 +2908,6 @@
         if (t3 > total) { nat = nat3; bd = bd3; total = t3; res = { nat: nat, total: total, def: def, hit: total >= def, crit: total >= cAt, why: bc.why }; }
       }
     }
-    if (o.adv) res.both = low + mod + bd.v >= def;
     if (res.hit) t.hitNow = true; // until the next attack or the end of the turn: see Diamond in damage()
     fx("line", { from: blowFrom(a, t), to: t.id, cls: res.hit ? (res.crit ? "crit" : "hit") : "miss", way: wayOf(a, t, kind, o) });
     if (!res.hit && a.side !== t.side) since(t, "miss", a);
@@ -5874,7 +5873,7 @@
     if (!r.hit && o.missHalf) { r = Object.assign({}, r, { hit: true, crit: false }); o.half = true; o.halfWhy = "it lands anyway"; }
     log("roll", nm(a) + (o.label ? " uses " + esc(o.label) + " on " : " Strikes ") + nm(t) + (w ? ", wagering " + w + (declared ? " (Declared)" : "") : "") + ": " + r.txt + " — " + (r.hit ? "<b>hit</b>" + (r.crit ? ", crit" : "") : "miss") + ".");
     await pause(400);
-    var ho = Object.assign({}, o, { declared: declared, crit: r.crit, both: r.both });
+    var ho = Object.assign({}, o, { declared: declared, crit: r.crit });
     var shell = r.hit && beetleShell(a, t, o);
     if (shell === "miss") r = Object.assign({}, r, { hit: false, crit: false });
     if (r.hit) {
@@ -6157,7 +6156,6 @@
     if (payOn(a, t)) { dmg += payOn(a, t); notes.push("You'll Pay for That +" + payOn(a, t)); if (gtag(a, "payPierce")) ignore = true; }
     if (a.borrowed) { dmg += a.borrowed.n; notes.push(a.borrowed.why + " +" + a.borrowed.n); a.borrowed = null; }
     if (a.def && a.def.kill) { dmg += 2; notes.push("Kill +2"); }
-    if (o.bothDmg && o.both) { dmg += gv(o.bothDmg, a); notes.push("both rolls hit +" + gv(o.bothDmg, a)); }
     if (a.creed === "Knight Belligerent" && t.T > a.T) { dmg += 1; notes.push("Knight Belligerent +1"); }
     if (o.will) { dmg += o.will; notes.push("Will +" + o.will); }
     if (a.def && a.def.knuckle) { dmg += 1; notes.push("knuckles +1"); }
@@ -8142,19 +8140,19 @@
   function burnCost(u, n) { return u.freeBurn ? 0 : n; }
   function burnWhy(u, n) { if (u.freeBurn) return ""; n = burnCost(u, n); return 2 * (u.maxHP - n) < soulWhole(u) ? "it would burn " + n + " max HP, and you can't go below half" : ""; }
   function burnSoul(u, n, why) {
-    if (burnWhy(u, n)) { log("info", nm(u) + " has no more soul to burn (" + esc(why) + ")."); return false; }
+    if (burnWhy(u, n)) { log("info", nm(u) + " can't lower their maximum HP any further (" + esc(why) + ")."); return false; }
     n = burnCost(u, n);
-    if (u.freeBurn) { u.freeBurn = false; log("pc", nm(u) + " burns, and it costs them nothing (" + esc(why) + ", Stiff Sadness)."); return true; }
+    if (u.freeBurn) { u.freeBurn = false; log("pc", nm(u) + " burns, and keeps all their maximum HP (" + esc(why) + ", Stiff Sadness)."); return true; }
     u.maxHP -= n; u.ashes = (u.ashes || 0) + n; u.HP = Math.min(u.HP, u.maxHP);
     fx("float", { on: u.id, text: "−" + n + " max HP", cls: "status" });
-    log("pc", nm(u) + " burns their own soul: maximum HP falls by <b>" + n + "</b>, to " + u.maxHP + " (" + esc(why) + ").");
+    log("pc", nm(u) + " lowers their maximum HP by <b>" + n + "</b>, to " + u.maxHP + " (" + esc(why) + ").");
     return true;
   }
   // Stiff Sadness, once a fight: the next burn is free, and the next Strike is Declared
   function stiffen(u) {
     if (!u.has || !u.has["Stiff Sadness"] || u.once.stiff || !alive(u)) return;
     u.once.stiff = true; u.freeBurn = true;
-    log("pc", nm(u) + " goes still. The next time they burn their soul costs nothing (Stiff Sadness).");
+    log("pc", nm(u) + " goes still. The next ability that would lower their maximum HP doesn't (Stiff Sadness).");
     u.gdecl = { why: "Stiff Sadness" }; log("pc", nm(u) + "'s next Strike counts as Declared (Stiff Sadness).");
   }
   // Law in the Bones: the foe they've named an oathbreaker
@@ -10810,7 +10808,6 @@
       case "stoodLast": return !u.shoved && !!u.stillN;
       case "unmarked": return !u.eyeHit;
       case "shown": return formUp(u) >= (+arg || 1); // Krayu Mat: stages of the true form
-      case "burnt": return 4 * (u.ashes || 0) >= soulWhole(u); // Aguray Mat
       case "aTag": return !!t && arg.split("|").some(function (g) { return (t.atags || []).indexOf(g) >= 0 && (g !== "Thrown" || band(u, t) >= 1); }); // Thrown only counts when it's thrown
       case "pressedNow": return !!(G.turn && G.turn.u === u && G.turn.pressed);
       case "onFeature": return featsAt(u.pos).length > 0;
@@ -11402,7 +11399,6 @@
     if (at.noClash) x.noClash = true;
     if (at.noInt) x.noReact = true;
     if (at.declared) x.declared = true;
-    if (at.bothDmg) x.bothDmg = at.bothDmg;
     if (at.clashHurt) x.clashHurt = at.clashHurt; // Drive Into the Sea
     if (at.breaths) x.breaths = at.breaths;
     if (at.seen) x.seen = true;
@@ -17731,7 +17727,7 @@
     }
     if (u.drunk) out.push('<span class="kp-st kp-st-road" title="Cups drunk this fight' + (aimLost(u) ? ": −" + aimLost(u) + " to all attack rolls" : "") + '">Cups ' + u.drunk + "</span>");
     if (u.bloomOn) out.push('<span class="kp-st kp-st-form" title="The Holy Plum Blossom is open: nobody on your side within Short of them takes damage, and foes that come in burn">Flower open</span>');
-    if (u.ashes) out.push('<span class="kp-st kp-st-form" title="Maximum HP burned away with Aguray Mat. Each long rest brings back their Tier">Burned ' + u.ashes + "</span>");
+    if (u.ashes) out.push('<span class="kp-st kp-st-form" title="Maximum HP lowered by Aguray Mat. Each long rest brings back their Tier">Burned ' + u.ashes + "</span>");
     if (u.beast) {
       if (!own) out.push('<span class="kp-st kp-st-beast" title="The Hide takes damage before HP. Healing and vigor mend their HP first, then the Hide">Hide ' + u.hide + "/" + u.hideMax + "</span>");
       if (savage(u)) out.push('<span class="kp-st kp-st-beast" title="An attack that misses catches an ally at Close, or themself, for ' + u.T + ' damage' + (u.moon === "beast" ? "" : ". Mend the Hide to stop it") + '">Savage</span>');
@@ -17854,7 +17850,7 @@
   // (words for the few that TEXT leaves out: a name in there counts as written out by hand, see HAND)
   var UNSAID = {
     "First Feather": "Once a fight, you can show your Wings without spending an action, and move one band for free as you do, ignoring Withdraw.",
-    "Light Before the Dark": "Once a round, when a foe hits you or an ally at Close, burn your soul for your Tier to halve the damage. If that foe is within Short, it takes holy fire equal to half your Tier (round up), ignoring Armor.",
+    "Light Before the Dark": "Once a round, when a foe hits you or an ally at Close, lower your maximum HP by your Tier to halve the damage. If that foe is within Short, it takes holy fire equal to half your Tier (round up), ignoring Armor.",
  "Snarl": "A foe your beast Presses takes a curse on its next attack.",
     "Centipede Grip": "Centipede trick. +1 damage with a light weapon. First time: nobody saw that knife, so your Strike can't be clashed.",
     "Beetle's Back": "Interrupt, 1 Flame. Stone Beetle trick. When a Strike hits you, reduce the damage by your Tier. First time: halve it instead.",
@@ -18276,7 +18272,7 @@
     return '<div class="kp-sum"><table>' + head + us.filter(function (u) { return u.side === "pc"; }).map(row).join("") + us.filter(function (u) { return u.side === "foe"; }).map(row).join("") + "</table>" +
       (G.moments.length ? "<h4>Turning points</h4><ol>" + G.moments.map(function (m) { return "<li><small>Round " + m.r + ".</small> " + esc(m.text) + "</li>"; }).join("") + "</ol>" : "") +
       (wounded.length ? '<p class="kp-hint">A long rest clears one Wound, and downtime clears them all: ' + wounded.map(function (u) { return esc(u.name) + " " + u.wounds + (u.wounds >= 4 ? (CAMP.arena.run() ? " (out of the run)" : " (out of the story)") : " (max HP −" + u.wounds * Math.floor(HEROES[u.key].HP / 4) + ")"); }).join(", ") + ". " + (CAMP.arena.run() ? "In the arena that's after each boss" : G.camp ? "Rests come in the story" : "Rest on the setup screen") + ".</p>" : "") +
-      (heroes().some(function (u) { return u.ashes; }) ? '<p class="kp-hint">Soul burned away: ' + heroes().filter(function (u) { return u.ashes; }).map(function (u) { return esc(u.name) + ", max HP −" + u.ashes + " (each long rest brings back " + u.T + ")"; }).join("; ") + ".</p>" : "") +
+      (heroes().some(function (u) { return u.ashes; }) ? '<p class="kp-hint">Lowered by Aguray Mat: ' + heroes().filter(function (u) { return u.ashes; }).map(function (u) { return esc(u.name) + ", max HP −" + u.ashes + " (each long rest brings back " + u.T + ")"; }).join("; ") + ".</p>" : "") +
       (heroes().some(function (u) { return !u.crew && u.halo > 2; }) ? '<p class="kp-hint">Halo cools by 2 into the next fight (to 5 at most): ' + heroes().filter(function (u) { return !u.crew && u.halo > 2; }).map(function (u) { return esc(u.name) + " " + u.halo + " → " + clamp((u.sigDrop ? Math.min(u.halo, u.sigDrop.to) : u.halo) - 2, 0, 5); }).join(", ") + (G.camp ? "" : ". A long rest on the setup screen puts it out") + ".</p>" : "") +
       "</div>";
   }
@@ -18715,7 +18711,7 @@
     if (furnaceOn(u)) text = u.lit ? "You can lift " + lifts(u) + ": +" + gv("fireEdge", u) + " damage with your fists and what you throw. " + fuelWhy(u) + "." : "The fire is out: no extra strength, and no food burned. Light it below, free, before you attack.";
     if (eyeForm(u)) text = eyeSays(u);
     if (lowForm(u)) text = "Once a turn, a Strike that hits at Close throws the foe into the next one, and the wave catches up to " + depthOf(u) + " more. Depth: " + depthWhy(u) + ".";
-    if (formUp(u)) text = STAGE_TEXT[formUp(u)] + (u.ashes ? " Burned away: " + u.ashes + " max HP." : "");
+    if (formUp(u)) text = STAGE_TEXT[formUp(u)] + (u.ashes ? " Max HP lowered by " + u.ashes + "." : "");
     if (u.lit && !furnaceOn(u)) text = "The fire is still lit" + ": +" + FIRE_EDGE + " damage with your fists and what you throw. " + fuelWhy(u) + ". " + text;
     var more = u.form && says.more.length ? " Plus " + says.more.map(function (m) { return m[0]; }).join(", ") + "." : "";
     return '<button type="button" class="kp-btn kp-stance' + (why && !READ ? " kp-stance-no" : "") + '" data-' + (READ ? "readst" : "stance") + '="open" aria-haspopup="dialog" title="' + (n ? "Change stance (S)" : "Read this stance (S)") + '" aria-keyshortcuts="S">' +
@@ -19486,7 +19482,12 @@
         '<div class="kp-row kp-looksize" role="group" aria-label="Size">' + SIZES.map(function (s) { return b("z", s[0], s[0] === o.z, s[1], "kp-btn kp-sm"); }).join("") + '</div><p class="kp-hint">Models stand on the 3D map, on computers. On the flat map it is a paper cut-out, or a picture in a round icon.</p>';
     }
     // foes who can share another's model: Layla Brimstone is a Gun Witch, a knight's master is a knight, and a satrap dresses in gold like a warlord
-    var SAME = { "layla-brimstone": "gun-witch", "imperial-satrap": "golden-army-warlord", "belligerent-knight-master": "belligerent-knight", warband: "wardevil", "void-drift-devils": "unbound-devil", "thorn-knight-captain": "6-juggernaut-star", "thorn-outrider": "6-juggernaut-star", "thorn-lance": "6-juggernaut-star" };
+    var SAME = { "layla-brimstone": "gun-witch", "imperial-satrap": "golden-army-warlord", "belligerent-knight-master": "belligerent-knight", warband: "wardevil", "void-drift-devils": "unbound-devil", "thorn-knight-captain": "6-juggernaut-star", "thorn-outrider": "6-juggernaut-star", "thorn-lance": "6-juggernaut-star",
+      // and the arena's bosses, until they have their own
+      "an-undying-lord": "shades", "the-god-of-the-lake": "basilisk-of-sanctum", "the-lady-of-itching-snow": "petal-knight-assassin", "lucky-felicia": "mathra", monkey: "saar", "ferlinto-queziz": "gilded-devil-broker",
+      "giant-for-hire": "crimson-lamb-mercenaries", "demi-imp": "wardevil", "rootless-wanderer": "peregrine-knight" };
+    // who is bigger or smaller than the model they borrow
+    var BUILD = { "giant-for-hire": 1.4, "demi-imp": 0.6 };
     ["", "-2", "-3", "-4", "-5", "-6"].forEach(function (T) { SAME["ring-solomon" + T] = "solomon-david"; }); // the arena's last bout
     Object.keys(FOES).forEach(function (k) { var o = FOES[k].ragged; if (o) SAME[k] = SAME[o] || o; }); // a ragged one looks like the usual one
     // the picture of the model someone wears in 3D when nobody has picked one, or "": by their name, then what they are
@@ -19494,8 +19495,10 @@
       var pair = /^Blue Bellied (Meng)\b/.exec(who), l = [pair ? pair[1].toLowerCase() : String(who).toLowerCase().split(/[\s\d]/)[0], key, SAME[key]].filter(function (m) { return m && m !== "plain" && find(m); });
       return l.length ? src(l[0]) : "";
     }
-    return { ALL: ALL, base: at.replace(/play\.js.*$/, ""), SAME: SAME, worn: worn, clean: clean, pic: pic, name: name, html: html };
+    return { ALL: ALL, base: at.replace(/play\.js.*$/, ""), SAME: SAME, BUILD: BUILD, worn: worn, clean: clean, pic: pic, name: name, html: html };
   })();
+  // what they're dressed as, or the size they are in the model they borrow
+  function sizedOf(u) { return dressOf(u) || { m: "", z: LOOKS.BUILD[u && u.key] || 1 }; }
   function dressOf(u) { return u && (u.dress || G && G.enc && G.enc.looks && u.side === "foe" && has(G.enc.looks, u.key) && G.enc.looks[u.key] || u.def && u.def.dress) || null; }
   root.addEventListener("click", function (ev) {
     var b = ev.target.closest("[data-look]"); if (!b || b.disabled) return;
@@ -19533,7 +19536,7 @@
     return self;
   })();
   // standing figures on the flat map (play-figures.js), in the app only
-  var FIG = APP && window.KSBDFigures ? window.KSBDFigures({ esc: esc, base: LOOKS.base, dress: dressOf, wears: function (u) { return D3.wears(u); },
+  var FIG = APP && window.KSBDFigures ? window.KSBDFigures({ esc: esc, base: LOOKS.base, dress: sizedOf, wears: function (u) { return D3.wears(u); },
     known: function (k) { return LOOKS.ALL.some(function (a) { return a[0] === k; }); }, crest: function (u) { return GAME.icon ? GAME.icon(GAME.crest(u)) : esc(initials(u.name)); },
     changed: function () { zoom.enc = null; UI.followed = null; } }) : { on: false, row: function () { return ""; } };
   var D3 = (function () {
@@ -19624,7 +19627,7 @@
     self.wears = function (u) { var m = (dressOf(u) || { m: "" }).m; return m === "plain" ? [m] : [m, lent(u) || twin(u) || first(u), u.tpl || u.key || u.def && u.def.key || "", LOOKS.SAME[u.tpl || u.key] || ""]; };
     function unit3(u) {
       var c = u.side === "pc" ? DICE.color(u) : "#7d3226", tok = root.querySelector('.kp-board .kp-tok[data-unit="' + u.id + '"]'), has = function (n) { return tok && tok.classList.contains(n); };
-      var dr = dressOf(u) || { m: "", z: 1 }, as = u.kind === "mob" ? "crowd of foes" : u.side === "pc" ? "hero" : "foe";
+      var dr = sizedOf(u), as = u.kind === "mob" ? "crowd of foes" : u.side === "pc" ? "hero" : "foe";
       return { id: u.id, zone: u.pos, side: u.side, up: alt(u), color: c, size: dr.z * (u.kind === "Legend" ? 1.45 : u.kind === "elite" || lent(u) === "jagganoth" ? 1.2 : u.crew ? 0.85 : 1), bodies: u.kind === "mob" ? Math.max(1, u.bodies) : 0, down: !!u.down,
         looks: dr.m === "plain" ? [as] : self.wears(u).concat(as),
         ring: has("kp-askhot") ? "#fff0b0" : has("kp-tgtable") ? u.side === "pc" ? "#58e0cc" : "#ff6a48" : has("kp-act") ? "#ffd77e" : has("kp-sel") ? "#e0523c" : has("kp-ready") ? "#58e0cc" : "" };

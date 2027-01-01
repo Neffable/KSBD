@@ -4,18 +4,18 @@ title: "Compendium"
 
 # Enemy compendium
 
-Ready-to-run foes for every Tier, built with the rules on [Foes and encounters](../foes.md). There are 107 stat blocks here, plus the 13 samples on that page, grouped by where they turn up and who they work for. [Sample encounters](encounters.md) puts them together into fights for each Tier, checked in the combat simulator.
+Ready-to-run foes for every Tier, built with the rules on [Foes and encounters](../foes.md). There are 116 stat blocks here, plus the 13 samples on that page, grouped by where they turn up and who they work for. [Sample encounters](encounters.md) puts them together into fights for each Tier, checked in the combat simulator.
 
 ## Pages
 
 | Page | What's in it |
 | --- | --- |
-| [Streets of Throne](streets.md) | 32 foes. Beasts, gangs, guilds and worse, ring by ring through the city, plus the Hells inside its dead gods. |
-| [Devils](devils.md) | 11 foes. Masked devils from pale to gold, the Ebon few, and the Heretic's Court. |
+| [Streets of Throne](streets.md) | 35 foes. Beasts, gangs, guilds and worse, ring by ring through the city, plus the Hells inside its dead gods. |
+| [Devils](devils.md) | 12 foes. Masked devils from pale to gold, the Ebon few, and the Heretic's Court. |
 | [Angels](angels.md) | 6 foes. The Concordant Harmonies and the three paths of the angels: Root, Petal and Thorn, plus the guilds' bought shells. |
 | [Orders, cults and schools](orders.md) | 12 foes. Knightly orders, the Priests of the Count, the Temple of the Eye Revealed, witches, assassin schools and monks. |
 | [Realms beyond Throne](realms.md) | 14 foes. Foes of the Seven's domains and the roads between: Yre, the Palace of Radiance, the Celestial Empire, Lethyx and the Void. |
-| [Named characters](legends.md) | 25 foes. People from the comic as ready-to-run foes, from Throne's guild bosses to the Seven themselves. |
+| [Named characters](legends.md) | 30 foes. People from the comic as ready-to-run foes, from Throne's guild bosses to the Seven themselves. |
 | [Sample encounters](encounters.md) | Three fights at each Tier, with simulator results |
 
 ## Reading a stat block
@@ -44,9 +44,9 @@ Every Tier from I to V has at least one foe in every role, and at least two mobs
 
 | Tier | Mobs | Brute | Skirmisher | Artillery | Controller | Leader | Defender |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| I | 13 | 5 | 4 | 2 | 5 | 1 | 4 |
-| II | 7 | 9 | 5 | 2 | 5 | 4 | 5 |
-| III | 4 | 7 | 8 | 3 | 6 | 3 | 8 |
+| I | 13 | 6 | 5 | 2 | 5 | 1 | 5 |
+| II | 7 | 10 | 5 | 3 | 6 | 4 | 5 |
+| III | 4 | 8 | 8 | 3 | 7 | 3 | 9 |
 | IV | 4 | 4 | 1 | 2 | 2 | 3 | 2 |
 | V | 4 | 2 | 2 | 2 | 3 | 1 | 2 |
 | Beyond | 0 | 2 | 1 | 1 | 2 | 0 | 0 |
@@ -81,6 +81,9 @@ Sorted by Tier, then type.
 | [King of the Broken Bridge](streets.md#king-of-the-broken-bridge) | standard | leader | Ashton (the bridge that declared itself a kingdom) | Bridge kingdoms |
 | [Patkun sharper](streets.md#patkun-sharper) | standard | skirmisher | The gambling dens of the Shades | Patkun gamblers |
 | [Rog](../foes.md#sample-foes) | standard | brute | All over Throne | Beasts |
+| [Demi-imp](devils.md#demi-imp) | elite | skirmisher | Throne's alleys, looking for a pact | Masked devils |
+| [Giant for hire](streets.md#giant-for-hire) | elite | brute | Anywhere a wall, a cart or a person needs moving | Hired giants |
+| [Rootless wanderer](streets.md#rootless-wanderer) | elite | defender | Anywhere in the Wheel | The Rootless |
 
 ### Tier II
 
@@ -113,6 +116,9 @@ Sorted by Tier, then type.
 | [Skull-elephant](streets.md#skull-elephant) | standard | brute | Ashton, the King's Road | Beasts |
 | [Ssyleth assassin](streets.md#ssyleth-assassin) | standard | skirmisher | Spires | Spires assassins |
 | [Sweetie Pie and Honey Bunch](legends.md#sweetie-pie-and-honey-bunch) | standard | skirmisher | Hell 71 | Gilded Cage |
+| [Ferlinto Queziz](legends.md#ferlinto-queziz) | elite | controller | Old King's Road | Black Iron Ink guild |
+| [Lucky Felicia](legends.md#lucky-felicia) | elite | artillery | Yre, and wherever there's a lock worth picking | The Thieves of Yre |
+| [Monkey](legends.md#monkey) | elite | brute | On the party's trail | The Pursuers |
 | [Omun Vash](legends.md#omun-vash) | elite | leader | The Golden Pearl, Throne | Golden Pearl Pleasure Guild |
 | [Oscar (Dhuutholmel)](legends.md#oscar-dhuutholmel) | elite | leader | The Lower Shades | Badstar |
 | [Root Knight](../foes.md#sample-foes) | elite | defender | Throne, Koss's Workshop | Root Knights |
@@ -155,7 +161,10 @@ Sorted by Tier, then type.
 | [Root warden](angels.md#root-warden) | elite | defender | Koss's Workshop, the warding towers | Root Knights |
 | [The Widow](streets.md#the-widow) | elite | controller | Furnace's depths | Monsters of legend |
 | [Verdant riddle-keeper](devils.md#verdant-riddle-keeper) | elite | defender | Domains carved out after a pact; the heights of Spires | Green devils |
+| [An Undying Lord](streets.md#an-undying-lord) | Legend | defender | The Hollows, in the Shades | Undying Lords |
 | [Praman Nand](legends.md#praman-nand) | Legend | leader | Hell 71 (his pleasure house) | Gilded Cage |
+| [The God of the Lake](legends.md#the-god-of-the-lake) | Legend | brute | A remote lake on Svelben | Beasts |
+| [The Lady of Itching Snow](legends.md#the-lady-of-itching-snow) | Legend | controller | Throne | Sisters of Infinite Repose |
 
 ### Tier IV
 

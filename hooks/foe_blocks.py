@@ -127,7 +127,7 @@ def _merge(into, more):
 def kin(name, f):
     """What kind of being it is, for abilities that care (devils, angels, the dead)."""
     tpl = f["tpl"]
-    if name == "Guild attack angel" or f["where"] == "Devils" or tpl in ("Devil gang", "Void thing"):
+    if name in ("Guild attack angel", "Ferlinto Queziz") or f["where"] == "Devils" or tpl in ("Devil gang", "Void thing"):
         return "devil"
     if f["where"] == "Angels" or tpl in ("Root Knight", "Thorn Knight", "Petal Knight", "Concordant Knight"):
         return "angel"

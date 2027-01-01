@@ -93,6 +93,64 @@ Lore: [Praman Nand](../../lore/characters/praman-nand.md).
 
 Lore: [Praman Nand](../../lore/characters/praman-nand.md).
 
+### Lucky Felicia
+
+*Tier II elite, artillery.* Def 7, Guard 5, To hit +2, Damage +7, Armor 1, HP 27, Flame 2.
+
+**Attacks.** A flintlock and a rifle (Gun).
+
+- *Long Rifle*: her attacks reach Long, and her Strikes ignore Armor against devils.
+- *Lucky*: once a fight, halve the damage of one Strike against her.
+- *Out the Window*: once a fight, when bloodied, she becomes Concealed and moves one band.
+- **Signature, The One I Was Saving**: once a fight, a Strike with +1 boon that ignores Armor.
+
+**Where and who.** Yre, and wherever there's a lock worth picking. The Thieves of Yre.
+
+**Running it.** A human thief, and one of the few to leave the Yre heist with gold. Her rifle is loaded with puresilver, which is why devils keep their distance. She shoots from the far side of the room and leaves by the window.
+
+*Most of her moves are invented for play.*
+
+Lore: [More people](../../lore/characters/others.md#lucky-felicia).
+
+### Ferlinto Queziz
+
+*Tier II elite, controller.* Def 8, Guard 5, To hit +2, Damage +7, Armor 1, HP 27, Flame 2.
+
+**Attacks.** Burning ink (no tag).
+
+- *Ink Runs*: his attacks reach Medium.
+- *Hot Off the Press*: foes who move to Close with him take 3 damage.
+- *Front Page* · Gambit (3 Flame): at Medium, the target is Vulnerable until the end of its next turn.
+- *Scandal*: +3 damage against a target that is Vulnerable.
+- **Signature, Stop the Press**: once a fight, every foe within Medium is Blinded until the end of their next turn, and he gains 1 Flame for each.
+
+**Where and who.** Old King's Road. Black Iron Ink guild.
+
+**Running it.** The gold devil who prints *The Spoke*, Throne's tabloid. He came for the story and has already written how you lose. He keeps his distance behind burning ink and picks out one person for the front page.
+
+*His moves are invented for play.*
+
+Lore: [More people](../../lore/characters/others.md#ferlinto-queziz).
+
+### The Lady of Itching Snow
+
+*Tier III Legend, controller.* Def 9, Guard 7, To hit +3, Damage +11, Armor 2, HP 17 × player characters (68 for four), Flame 4.
+
+**Attacks.** Itching snow (no tag).
+
+- **Phase 1, First Snow**: *Itch* (her attacks reach Medium, and a Strike that hits leaves the target Poisoned), *Prune* (gambit, 4 Flame: at Medium, the target is Weakened until the end of its next turn).
+- **Phase 2, Bloodied: It Settles**: anyone who ends their turn within Short of her takes 2 damage.
+- **Phase 3, Quarter HP: Infinite Repose**: she sits down and closes her eyes. Her Guard rises by 1, and she clears every status at the start of each of her turns.
+- **Signature, Avalanche**: once a fight, every foe within Medium is pushed one band and Dazed until the end of their next turn.
+
+**Where and who.** Throne. Sisters of Infinite Repose.
+
+**Running it.** The head of the Sisters of Infinite Repose, whose heads are bonsai trees that shed "dandruff". She never raises her voice. The longer you stay near her, the worse the itch.
+
+*The lore gives her name and her guild. Her moves are invented for play.*
+
+Lore: [Factions](../../lore/factions.md).
+
 ## Angels
 
 ### 23 Liminal Blossom
@@ -265,6 +323,24 @@ Lore: [Factions](../../lore/factions.md).
 
 Lore: [Factions](../../lore/factions.md).
 
+### Monkey
+
+*Tier II elite, brute.* Def 6, Guard 5, To hit +2, Damage +8, Armor 1, HP 41, Flame 2.
+
+**Attacks.** A greatsword (Bladed).
+
+- *Bloody Charge, Nearly* · Press + Strike + Move: Rush, then a Strike with +1 damage.
+- *Are You Watching*: every foe within Short gains Hatred of it.
+- **Signature, Audition**: once a fight, when bloodied, it gains 4 Flame and makes a Strike against every foe at Close (a Sweep).
+
+**Where and who.** On the party's trail. The Pursuers.
+
+**Running it.** A Pursuer who wants to join the Belligerent Knights, and treats every fight as an audition in case one of them is watching. It picks the biggest foe in the room.
+
+*The lore gives Monkey's ambition and nothing else. The sword and the moves are invented for play.*
+
+Lore: [More people](../../lore/characters/others.md#the-pursuers).
+
 ### Elemvy Guile
 
 *Tier III elite, controller.* Def 8, Guard 6, To hit +3, Damage +10, Armor 1, HP 35, Flame 3.
@@ -317,6 +393,25 @@ Lore: [000001](../../lore/characters/000001.md).
 **Running it.** The demiurge who pillaged Lam and burned Rayuba, until a citizen-soldier trained in Ki Rata killed him and took his Key. Use him for a flashback, a vision, or a ghost of the Universal War.
 
 Lore: [More people](../../lore/characters/others.md#yemmod).
+
+### The God of the Lake
+
+*Tier III Legend, brute.* Def 7, Guard 7, To hit +3, Damage +12, Armor 2, HP 21 × player characters (84 for four), Flame 4.
+
+**Attacks.** Jaws and a broken horn (Unarmed).
+
+- **Phase 1, Under the Surface**: *Undertow* (gambit, 3 Flame: at Medium, pull the target two bands), *Lake-Heavy* (it can't be pushed or made Prone).
+- **Phase 2, Bloodied: The Lake Comes Too**: the floor around it floods, a Lingering hazard (3 damage), and its Strikes become a Sweep.
+- **Phase 3, Quarter HP: The Horn Cracks Again**: its Guard drops by 2, it gets +2 damage, and its Strikes push one band.
+- **Signature, The Lake Stands Up**: once a fight, a Wave out to Medium: Strike damage at its full Flame to everyone in that band, and everyone hit is pushed two bands.
+
+**Where and who.** A remote lake on Svelben. Beasts.
+
+**Running it.** A fish-like beast that was once close to a demiurge in power. This is what's left of it since White Chain broke its horn. It drags people in, then brings the lake to them.
+
+*Its moves are invented for play.*
+
+Lore: [Beasts of the Wheel](../../lore/bestiary.md).
 
 ## The Seven Black Kings
 
