@@ -17,7 +17,7 @@
   };
   // a hero goes by their Discipline
   var DISC = {
-    "Belligerent Knight": "belligerent-knight", "Wall of Throne": "6-juggernaut-star", Juggernaut: "penitent-labour-brigade", "The Boss": "bruiser", Cutter: "sword-law-initiates", "Shadeside Knife": "elemvy-guile", Duellist: "inquisitor-of-the-eye", "The Hunter": "archer",
+    "Belligerent Knight": "belligerent-knight", "Wall of Throne": "6-juggernaut-star", Juggernaut: "penitent-labour-brigade", "The Boss": "vorga", Cutter: "sword-law-initiates", "Shadeside Knife": "nix", Duellist: "inquisitor-of-the-eye", "The Hunter": "archer",
     "Halo-Bearer": "pursuer", "Atru Mystic": "clerk-knight", "Iron Monk": "frog", "The Master": "twenty-five-purities-monk", "White Hand": "a-demiurge-s-herald", "Red Hand": "flayer", "Word-Smith": "eye-revealed-acolytes", "The Refined": "allison"
   };
   // where a mob's bodies stand on their base, back to front: across and up, in parts of the base's width
