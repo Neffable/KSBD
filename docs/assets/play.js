@@ -21189,7 +21189,7 @@
   });
 
   // what play-tutorial.js works with
-  TUT.api = { ui: UI, root: root, app: APP, title: !!GAME.title, state: function () { return G; }, newGame: newGame, render: render, foes: FOES, buildMap: buildMap, byId: byId, defense: defense, hitChance: hitChance, guardOf: guardOf, band: band, saveSetup: saveSetup };
+  TUT.api = { ui: UI, root: root, app: APP, title: !!GAME.title, state: function () { return G; }, newGame: newGame, render: render, foes: FOES, buildMap: buildMap, byId: byId, defense: defense, hitChance: hitChance, guardOf: guardOf, band: band, saveSetup: saveSetup, regear: function () { BAG.regear(); } };
   // the map builder: its screen, and the player's own maps
   SCENE.start({ hexPts: hexPts, mapDefs: mapDefs, failed: function () { if (G && G.enc && UI.screen !== "setup") render(); } });
   var MAPS = window.KSBDMaps({ esc: esc, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, MAPW: MAPW, ENCOUNTERS: ENCOUNTERS, FEAT: FEAT, HAZ: HAZ, PROPS: PROPS,

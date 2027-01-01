@@ -90,6 +90,7 @@
 
   // ------------------------------------------------------------ the lesson
   function plural(n, w, ws) { return n + " " + (n === 1 ? w : ws || w + "s"); }
+  function bothHands() { return C.S.weapon.tags.indexOf("Two-handed") >= 0; }
   function isArt() { return C.S.path === "Art"; }
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
@@ -165,6 +166,10 @@
         return "<b>Now the verbs:</b> what your magic does. Every verb you know works with every subject you know, and each pair is a spell. You have <b>" + C.xpLeft() + " XP</b> left and most Words cost 3. Two or three verbs is a good start. Your spells are listed at the bottom.";
       }, more: function () { return C.xpLeft() >= 3; }, pick: pickNodes },
 
+    { tab: "art", show: ["Implement"], name: "Implement", when: isArt, text: function () {
+        return "<b>What do they cast through?</b> An <b>implement</b> is the thing a sorcerer focuses their will with. It's free, and it never needs a spare hand. Each has a small gift outside fights. If they lose it in a fight, their magic suffers until they get it back.";
+      }, need: function () { return C.S.implement ? "" : "Pick an implement"; }, pick: function () { if (!C.S.implement) C.S.implement = C.pick(D.art.implements).name; } },
+
     { tab: "life", show: ["Convictions"], name: "Convictions", text: function () {
         return "<b>What would they fight for?</b> Write one big belief and two smaller ones: a person, a place or a promise. Acting on one in a fight gives you 1 Flame, and it's hard to talk you out of them.";
       }, more: function () { return C.S.convictions.some(function (c) { return !c.trim(); }); },
@@ -186,6 +191,13 @@
         return "<b>Their weapon.</b> Start from a sample, or name your own. <b>Damage</b> is what it adds to every hit: heavier hits harder, lighter hits more often. Then give it up to two <b>tags</b>, and set its <b>kind</b>, since some styles only work with a blade, a bow or bare hands.";
       }, more: function () { return !C.S.weapon.name && !C.S.weapon.tags.length; },
       pick: function () { var w = guide().weapon; C.S.weapon = Object.assign(C.blank().weapon, w, { tags: w.tags.slice(), kinds: (w.kinds || C.guessKinds(w)).slice() }); } },
+
+    { tab: "gear", show: ["Your other hand"], name: "Other hand", nums: true, text: function () {
+        var w = C.S.weapon, two = bothHands();
+        return (two ? "<b>Both hands are full.</b> Their weapon is <b>Two-handed</b>, so it hits for 1 more and leaves no room for anything else. There's nothing to choose here."
+          : "<b>What's in their other hand?</b> Their weapon fills one. A <b>shield</b> gives +1 Defense. A <b>second weapon</b> adds its tags to every attack, but only if it's <b>Paired</b>. An <b>empty</b> hand lets them use an item without spending their free move." + (C.artifact() >= 2 ? " A relic that's held goes here too." : "") + " They can swap in a fight, for that free move.") +
+          (w.tags.indexOf("Thrown") >= 0 ? " Their weapon is <b>Thrown</b>, so it can hit someone at Short. Then it's gone until they walk over and pick it up." : "");
+      }, pick: function () { var w = C.S.weapon; if (!bothHands() && C.S.hand.k === "empty" && !w.ranged && w.kinds.indexOf("Unarmed") < 0) C.S.hand.k = "shield"; } },
 
     { tab: "gear", show: ["Armour"], name: "Armour", nums: true, text: function () {
         return "<b>Their armour.</b> It adds to <b>Armor</b>, which comes off the damage of every hit you take. Light costs you nothing. Heavy is stronger, but you can't Sprint, and you're bad at sneaking, swimming and climbing." + (C.forms().length ? " Your stance has a say too: " + esc(C.formName(C.forms()[0])) + " allows " + C.armourLimit(C.forms()[0]) + "." : "");

@@ -114,7 +114,7 @@ const ok = (c, what) => { if (!c) { bad++; console.log('FAIL', what); } };
     ok(await kept() === before, name + ' left the setup and the saved fight alone');
     await tap(pg.locator('.kp-coach [data-cmd="setup"]'));
     // the app offers it on its title screen, the rules page at the top of the setup
-    if (run.where !== 'page') { await tap(pg.locator('[data-game="title"]')); await tap(pg.locator('[data-game="learn"]')); ok(await pg.locator('.kg-title [data-coach="start"]').count() === 2, name + ' offers a replay'); }
+    if (run.where !== 'page') { await tap(pg.locator('[data-game="title"]')); await tap(pg.locator('[data-game="learn"]')); ok(await pg.locator('.kg-title [data-coach="start"]').count() === 3, name + ' offers a replay'); }
     else ok(await pg.locator('.kp-invite [data-coach="start"]').count() === 2, name + ' offers a replay');
     ok(await pg.evaluate(() => KSBDPlay.ui.setup.enc === 'praman' && KSBDPlay.ui.setup.party.monk === 'me' && !KSBDPlay.tut.on), name + ' setup is back');
     ok(await kept() === before, name + ' setup after leaving'); await snap();
