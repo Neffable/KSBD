@@ -1161,6 +1161,10 @@ html.kp-arlock, html.kp-arlock body { overflow: hidden; }
 #ksbd-play .kpar-main { flex: 1 0 auto; display: grid; grid-template-columns: minmax(0, 34fr) minmax(0, 66fr); gap: 2rem; }
 #ksbd-play .kpar-main.kpar-lone { grid-template-columns: minmax(13rem, 17fr) minmax(0, 83fr); }
 #ksbd-play .kpar-side { display: flex; flex-direction: column; gap: 0.7rem; min-width: 0; }
+#ksbd-play .kpar-doom { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.3rem 0.8rem; padding: 0.35rem 0.9rem; line-height: 1.4; text-align: center; color: #e4d6c2; background: rgba(70, 14, 14, 0.5); border: 1px solid rgba(214, 90, 70, 0.5); }
+#ksbd-play .kpar-doom b { font-size: 1.15rem; color: #ffb8a4; white-space: nowrap; }
+#ksbd-play .kpar-dread { flex: 0 1 9rem; height: 0.5rem; background: rgba(0, 0, 0, 0.55); }
+#ksbd-play .kpar-dread i { display: block; height: 100%; background: linear-gradient(90deg, #8c2c1c, #ff7a55); }
 #ksbd-play .kpar-ringp { max-width: 60rem; margin: 0 auto !important; text-align: center; line-height: 1.5; }
 /* a hero's flag: --d is their Discipline's colour */
 #ksbd-play .kpar-team { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.8rem; list-style: none; margin: 0 0 1.2rem; padding: 0; }
