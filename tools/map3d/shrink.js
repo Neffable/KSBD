@@ -1,10 +1,11 @@
 // Makes a model small enough for a phone: far fewer triangles, one picture for its colours,
 // feet on the ground. The original stays out of the repository.
-// usage: cd tools/map3d && npm install && node shrink.js "in.glb" ../../docs/assets/models/name.glb [triangles] [picture size] [which figure]
+// usage: cd tools/map3d && npm install && node shrink.js "in.glb" ../../docs/assets/models/name.glb [triangles] [picture size] [which figure] [degrees]
 // A file with several figures that don't touch gives one of them a run: 1 is the furthest left (lowest x), then 2...
+// One that faces sideways is turned that many degrees to its right (our left), to face +z like the rest; give 0 for which figure.
 const { NodeIO, PropertyType } = require('@gltf-transform/core'), { ALL_EXTENSIONS } = require('@gltf-transform/extensions');
 const { weld, simplify, prune, dedup, quantize, textureCompress } = require('@gltf-transform/functions'), sharp = require('sharp'), fs = require('fs');
-const [from, to, tris = 14000, size = 1024, which] = process.argv.slice(2);
+const [from, to, tris = 14000, size = 1024, which, turned] = process.argv.slice(2);
 
 // keeps one figure: the loose pieces are found by the points their triangles share, small ones go with the nearest big one
 function pick(prim, n) {
@@ -29,7 +30,11 @@ function pick(prim, n) {
   const doc = await new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder }).read(from), root = doc.getRoot();
   const count = () => root.listMeshes().flatMap(m => m.listPrimitives()).reduce((n, p) => n + (p.getIndices() || p.getAttribute('POSITION')).getCount() / 3, 0);
   const was = count();
-  if (which) root.listMeshes().forEach(m => m.listPrimitives().forEach(p => pick(p, +which)));
+  if (+which) root.listMeshes().forEach(m => m.listPrimitives().forEach(p => pick(p, +which)));
+  if (+turned) { // round a new node over everything
+    const a = -turned * Math.PI / 360, over = doc.createNode('turned').setRotation([0, Math.sin(a), 0, Math.cos(a)]);
+    root.listScenes().forEach(sc => { sc.listChildren().forEach(n => { over.addChild(n); }); sc.addChild(over); });
+  }
   // the map draws flat colours with ink round them, so only the colours are kept
   root.listMaterials().forEach(m => { m.setNormalTexture(null).setMetallicRoughnessTexture(null).setOcclusionTexture(null); m.listExtensions().forEach(e => m.setExtension(e.extensionName, null)); });
   root.listMeshes().forEach(m => m.listPrimitives().forEach(p => p.setAttribute('TANGENT', null)));
