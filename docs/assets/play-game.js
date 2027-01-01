@@ -286,6 +286,12 @@ window.KSBDGame = (function () {
     if (fresh) { bnRound = Date.now(); bnFirst = first; }
     show(" kg-turn kg-turn-" + o.side, (round ? "<small>Round " + o.round + (bnFirst ? " · " + A.esc(G.enc.name) : "") + "</small>" : "") + "<b>" + A.esc(o.name) + (/s$/.test(o.name) ? "’" : "’s") + " turn</b>", Math.round(1250 / A.clamp(UI.setup.speed, 0.5, 3)));
   }
+  // the arena's Doom, rolled as the battle starts
+  function doom(o) {
+    if (UI.screen !== "play" || UI.modal) return;
+    A.sfx(o.name ? "foeturn" : "turn");
+    show(" kg-turn kg-turn-" + (o.name ? "foe" : "pc"), "<small>Doom " + o.of + "% · the dice come up " + o.d + "</small><b>" + (o.name ? A.esc(o.name) + " joins the fight" : "Nobody else comes") + "</b>", Math.round(2500 / A.clamp(UI.setup.speed, 0.5, 3)));
+  }
   function banner(G) {
     var key = G.over || "r" + G.round;
     if (sameFight(G) && S.banner === key) { bnGame = G; return; }
@@ -378,5 +384,5 @@ window.KSBDGame = (function () {
     }).observe(document.body, { childList: true, subtree: true });
   }
 
-  return { icon: icon, crestOf: heroCrest, crestFoe: foeCrest, tab: function (t) { S.tab = t; }, tabNow: function () { return S.tab; }, init: init, title: title, after: after, turn: turn, hush: function () { if (!A.state() || !A.state().over) hush(); }, face: face, crest: crest, resized: resized };
+  return { icon: icon, crestOf: heroCrest, crestFoe: foeCrest, tab: function (t) { S.tab = t; }, tabNow: function () { return S.tab; }, init: init, title: title, after: after, turn: turn, doom: doom, hush: function () { if (!A.state() || !A.state().over) hush(); }, face: face, crest: crest, resized: resized };
 })();
