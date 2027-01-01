@@ -7,12 +7,13 @@ const MODELS = path.join(__dirname, '../../docs/assets/models'), OUT = path.join
 const PAGE = `
 import * as THREE from 'three';
 import { MODELS, figure, load } from './map3d';
+import { turn } from './turn';
 window.keys = ['plain', ...Object.keys(MODELS)];
 const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }), scene = new THREE.Scene(), sun = new THREE.DirectionalLight('#ffe9c8', 2.4);
 r.setSize(900, 900); sun.position.set(-3, 5, 6); scene.add(new THREE.HemisphereLight('#fff0dc', '#6a5560', 1.7), sun);
 window.shot = async key => {
   const m = key === 'plain' ? figure({ side: 'foe', color: '#7d3226', bodies: 0, size: 1 }) : await load('data:model/gltf-binary;base64,' + await window.file(MODELS[key]), 1), box = new THREE.Box3(), at = new THREE.Vector3();
-  m.rotation.y = -0.35; m.updateMatrixWorld(true); scene.add(m); box.setFromObject(m); box.getCenter(at);
+  m.rotation.y = turn(key); m.updateMatrixWorld(true); scene.add(m); box.setFromObject(m); box.getCenter(at);
   const size = box.getSize(new THREE.Vector3()), half = Math.max(size.x, size.y) / 2 * 1.3, c = new THREE.OrthographicCamera(-half, half, half, -half, 0.1, 20);
   c.position.set(at.x, at.y + 2.6, at.z + 8); c.lookAt(at); r.render(scene, c); scene.remove(m);
   return r.domElement.toDataURL('image/png');
