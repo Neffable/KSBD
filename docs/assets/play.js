@@ -1225,9 +1225,9 @@
       gear: gearNow(c.gear), form: c.form || "", clan: CLANS.indexOf(c.clan) >= 0 ? c.clan : "", formText: talentNow(c.form, c.formText || ""), formMore: moreOf(c), abil: (c.abil || []).map(abNamed), loadout: (c.loadout || []).map(abNamed),
       halo3: (c.halo3 || "").replace(OLD_RIPOSTE, RIPOSTE), sig: sigNamed(c.sig), sigText: c.sigText || "", atags: (c.atags || []).slice(), sigGeneric: generic && c.sigSlot === "Strike",
       alts: altForms(c).map(fix), none: fix(noneOf(c)), forms: (c.forms || []).slice(), words: names(c.words, 40), debtMax: c.debtMax || 0, conv: majorConv(c), convText: c.conv || "", plan: c.plan || null, custom: true, saved: c.saved,
-      relic: c.relic || "", resonant: !!c.resonant, noKit: !!c.noKit, acts: dots(c.acts), attrs: dots(c.attrs), specs: (Array.isArray(c.specs) ? c.specs : []).slice(0, 12).map(String),
+      relic: c.relic || "", resonant: !!c.resonant, noKit: !!c.noKit || Array.isArray(c.kit), acts: dots(c.acts), attrs: dots(c.attrs), specs: (Array.isArray(c.specs) ? c.specs : []).slice(0, 12).map(String),
       // what play-items.js needs to change their gear and their XP
-      kit: names(c.kit, 6), relicPw: names(c.relicPw, 20), relicTrait: c.relicTrait ? String(c.relicTrait) : "", relicAt: /^(weapon|armour|worn|held|shield)$/.test(c.relicAt) ? c.relicAt : "", relicsOther: clamp(Math.round(+c.relicsOther) || 0, 0, 9),
+      relicPw: names(c.relicPw, 20), relicTrait: c.relicTrait ? String(c.relicTrait) : "", relicAt: /^(weapon|armour|worn|held|shield)$/.test(c.relicAt) ? c.relicAt : "", relicsOther: clamp(Math.round(+c.relicsOther) || 0, 0, 9),
       off: offNamed(c.off), kinds: Array.isArray(c.kinds) ? names(c.kinds, 5) : null, wpnRelic: !!c.wpnRelic, armRelic: !!c.armRelic, xpLeft: clamp(Math.round(+c.xpLeft) || 0, -999, 999), xpGot: names(c.xpGot, 200), born: +c.born || 0, burden: clamp(Math.round(+c.burden) || 0, 0, 6), gave: names(c.gave, 8), wealth: clamp(Math.round(+c.wealth) || 0, 0, 5)
     };
     if (net) BASE[key].net = true;

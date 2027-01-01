@@ -19,10 +19,10 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   const setup = async () => { await p.evaluate(() => { KSBDPlay.ui.screen = 'setup'; KSBDPlay._t.render(); }); };
   const S = () => p.evaluate(() => JSON.parse(localStorage['ksbd-play-v1']));
 
-  // ---- a character made in the creator, with one-use items on the sheet
+  // ---- a character made in the creator, saved when a sheet still had one-use items: they're gone, and it starts with none
   await p.goto(U + '/rules/creator/'); await p.locator('[data-act=template]').first().waitFor({ state: 'attached' });
   await p.evaluate(() => { const o = JSON.parse(localStorage['ksbd-creator-v1']); Object.assign(o, { name: 'Vo Ten', consumables: ['Herbal brew', 'Fire dust'] }); localStorage['ksbd-creator-v1'] = JSON.stringify(o); }); await p.reload();
-  const made = await p.evaluate(() => { const r = JSON.parse(localStorage['ksbd-play-roster-v1']); return Object.values(r)[0]; }), id = made.id, key = 'c:' + id; A.deepEqual(made.kit, ['Herbal brew', 'Fire dust']);
+  const made = await p.evaluate(() => { const r = JSON.parse(localStorage['ksbd-play-roster-v1']); return Object.values(r)[0]; }), id = made.id, key = 'c:' + id; A.equal(made.kit, undefined); A.equal(made.noKit, true); A.equal(await p.evaluate(() => JSON.parse(localStorage['ksbd-creator-v1']).consumables), undefined);
 
   // ---- XP and items from the award panel
   await p.goto(U + '/app/'); await tap('[data-game=new]');
@@ -131,9 +131,10 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
     } return [X.bag.spells.length, out];
   }); A(sp[0] > 10); A.deepEqual(sp[1].filter(x => !/nothing to shape|no ally|no fallen|cover|water/.test(x[1])), []);
 
-  // ---- the character's own one-use items come back after a one-off fight
-  await setup(); await start({ [key]: 'me' }); A.deepEqual(await p.evaluate(() => KSBDPlay.state().units[0].bag.map(x => x.id)), ['own:0', 'own:1']);
-  await p.evaluate(() => { KSBDPlay.state().units[0].bag[0].used = true; KSBDPlay._t.gmTool({ op: 'end', how: 'win' }); }); await p.waitForFunction(() => KSBDPlay.state().over); await setup(); A.deepEqual((await pack(key)).gone, []);
+  // ---- a character from the creator starts with no one-use items, even one added to play mode when sheets had them
+  await p.evaluate(k => { KSBDPlay.ui.setup.packs = {}; KSBDPlay._t.saveSetup(); const id = k.slice(2), r = JSON.parse(localStorage['ksbd-play-roster-v1']); Object.assign(r[id], { kit: ['Herbal brew', 'Fire dust'], noKit: false }); localStorage['ksbd-play-roster-v1'] = JSON.stringify(r); }, key); await p.reload();
+  await setup(); await start({ [key]: 'me' }); A.deepEqual(await p.evaluate(() => { const u = KSBDPlay.state().units[0]; return [u.bag, u.noKit]; }), [[], true]);
+  await p.evaluate(() => KSBDPlay._t.gmTool({ op: 'end', how: 'win' })); await p.waitForFunction(() => KSBDPlay.state().over); await setup();
 
   // ---- a campaign: loot in a room, handed out, used up, and put back when a lost fight is tried again
   await p.evaluate(() => { KSBDPlay.ui.setup.packs = { cutter: { items: [{ id: 'iown', k: 'weapon', of: 'Greatsword', n: '' }], on: ['iown'] } }; KSBDPlay._t.saveSetup();

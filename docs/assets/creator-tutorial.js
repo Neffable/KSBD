@@ -198,11 +198,6 @@
         return "<b>Their relic.</b> Choose one from the list under <b>Powers</b>. Its first Tier I power is a gift, so take one now for free. The others cost XP, and you can wake them later.";
       }, more: function () { return !C.relicMaterial() || !C.relicOwned().length; }, pick: pickRelic },
 
-    { tab: "gear", show: ["Consumables"], name: "Supplies", text: function () {
-        return "<b>Up to three things to use up.</b> Each works once, and you can buy more between fights. You can skip this and come back to it.";
-      }, more: function () { return !C.S.consumables.length; },
-      pick: function () { C.shuffle(D.equipment.consumables.filter(function (c) { return !c.rare && c.slot !== "Outside a fight"; })).forEach(function (c) { if (C.S.consumables.length < 3 && C.S.consumables.indexOf(c.name) < 0) C.S.consumables.push(c.name); }); } },
-
     { tab: "loadout", show: ["Stances", "Active abilities", "Your turn at a glance"], name: "Loadout", enter: function () { if (!C.S.loadout.length) C.autoLoadout(); }, text: function () {
         var n = C.loadout().length;
         return "<b>What they bring to a fight.</b> You can ready " + C.maxLoadout + " active abilities at once. " +
