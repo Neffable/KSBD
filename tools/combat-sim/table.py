@@ -124,6 +124,9 @@ TUNE = dict(
     # An Origin's benefit in fights (origins.md), on level.py's Hero only: 'Try Again', or names joined by '+' (see RACES). '' = nobody has
     # one, so the Disciplines are compared on their own.
     race='',
+    # How a human with Try Again fights. 'now': a Declared miss loses half their Flame, and they Declare when anyone would. 'always': the
+    # same rule, but they Declare whenever they can. 'old' (until 1 January 2027): no miss lost anything, so they always did.
+    again='now',
     # You can't parry a lie (31 December 2026): a Strike made with the Art can't be clashed, except by an Art Path hero, and no
     # interrupt in STOPS_ONLY_STEEL works on it. False: as any other Strike. foe_mages: the role whose foes fight with sorcery
     # ('artillery'), to test the heroes' side of it. '' = none, as nearly every foe in the compendium.
@@ -3326,8 +3329,10 @@ class Fight(foe_moves.Moves):
                 self.L(f'    {a.name} {verb(label)} {t.name} (wager {wager}): {r} vs {defend}, miss. Second Intention: Flame kept ({a.F}).')
             elif 'Try Again' in a.race and single:
                 a.F += wager
+                if declare and TUNE['again'] != 'old':
+                    a.F //= 2  # a Declared miss loses half, rounded up
                 use(a, 'race: miss')
-                self.L(f'    {a.name} misses {t.name} and keeps the Flame.')
+                self.L(f'    {a.name} misses {t.name}{" (Declared)" if declare else ""}. Try Again: Flame {a.F}.')
             elif declare:
                 lost = a.F
                 a.F = 0
@@ -5208,7 +5213,7 @@ class Fight(foe_moves.Moves):
     def should_declare(self, u, t, boons=0, bonus=0):
         if t.mob or u.S('Pacified') or getattr(u, 'bare', False) or getattr(u, 'no_declare', False):
             return False
-        if 'Try Again' in u.race:
+        if 'Try Again' in u.race and TUNE['again'] in ('old', 'always'):
             return True
         need = t.defense(u) - u.hit - bonus - (u.will if (u.will and u.has('Voice of Command')) else 0)
         p = max(0, min(1, (21 - need) / 20)) + 0.08 * (self.scale(u, t) + boons)

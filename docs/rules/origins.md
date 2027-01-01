@@ -4,7 +4,7 @@ title: Origins
 
 # Origins
 
-Your Origin is what you were born as. Origins are sorted by the flame each people was made from (see [Peoples](../lore/peoples.md)). Every Origin gives a benefit **in fights**, and all but humans have one **outside them** too. They are always on, from the start of every fight and whatever your Halo is, and never used up, so there's nothing to track. It also gives a **Nature** (the flaw that can take you over) and a rule for **what death means**. Every Origin works as a **foe template** too, so the GM can turn any stat block into a devil or an angel.
+Your Origin is what you were born as. Origins are sorted by the flame each people was made from (see [Peoples](../lore/peoples.md)). Every Origin gives a benefit **in fights**, and all but humans have one **outside them** too. They are always on, from the start of every fight and whatever your Halo is, and never used up, so there's nothing to track. It also gives a **Nature** (the flaw that can take you over) and, for all but humans, a rule for **what death means**. Every Origin works as a **foe template** too, so the GM can turn any stat block into a devil or an angel.
 
 A Servant picks a **species** as well, and each species has its own two benefits. You can [make your own](#make-your-own-species).
 
@@ -18,11 +18,10 @@ A Nature is the worst side of your flame. It **takes over a scene** when you act
 
 Mortal, short-lived, fast-breeding and strong-willed. The people the gods made to perceive, and the ones devils most want to own.
 
-**Plays like:** The one who doesn't stop. A miss costs you nothing, so you can wager big and swing again, but death is final.
+**Plays like:** The one who doesn't stop. A miss costs you little or nothing, so you can wager big and swing again.
 
-- **In fights, Try Again**: when your Strike misses, you keep all the Flame you wagered, even if you Declared it.
+- **In fights, Try Again**: when your Strike misses, you lose no Flame. If you Declared it, you lose half (rounded up) instead of all.
 - **Nature, Hubris**. Trigger: being told you can't, or seeing someone stronger. You overreach: your next Strike must wager all your Flame, so it's Declared (see [Combat](combat.md#declare)), and you refuse to retreat. Ends when you win or are defeated.
-- **Death**: final. Humans don't reincarnate. A human can only cheat death through the Fated Nature, a pact, or mastery of Royalty at Tier V (refuse death once, as a Signature-level event).
 - **As a foe template**: +1 boon on attacks against anyone who has hurt it this fight.
 
 ## Devil (hot black flame)

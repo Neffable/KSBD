@@ -482,7 +482,7 @@ SAMPLE = {
     "name": "Mathra", "path": "Edge", "disc": "Cutter", "tier": "II", "def": 10, "guard": 4, "edge": "+5", "armor": 0,
     "hit": "+1", "hp": 18, "bloodied": 9, "vigor": 4, "flame0": 1, "halo0": 0,
     "conv1": "I will master the cut", "conv2": "Never strike a beggar", "conv3": "Maya was right",
-    "lit1": "Try Again: when my Strike misses, I keep all the Flame I wagered.",
+    "lit1": "Try Again: when my Strike misses, I lose no Flame, or half if I Declared it.",
     "lit3": "Hair-Fine Edge: my Strikes ignore 1 Armor.",
     "lit6": "Final Slash (Strike): can't be clashed, always gets One Cut's bonus. If it hits, it's a crit.",
     "core": "One Cut: my first Strike each round gets +1 damage.",

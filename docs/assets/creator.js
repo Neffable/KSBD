@@ -2768,7 +2768,7 @@
           '" aria-label="' + esc(n.name) + '"><b style="font-size:' + L.wedges[k][1] + "px" + (L.wedges[k][6] ? ";transform:rotate(" + L.wedges[k][6] + "deg)" : "") + '">' + L.wedges[k][2].map(esc).join("<br>") + "</b></button>";
         return;
       }
-      var label = k === "root" ? (isSide(t.name) ? "Practice" : L.shape === "flake" ? "Start here" : "Form") : k === "cap" ? "Capstone" : n.keystone ? "Keystone" : n.ring ? n.clan : n.free ? "Free" : "";
+      var label = k === "root" ? (isSide(t.name) ? "Practice" : "Form") : k === "cap" ? "Capstone" : n.keystone ? "Keystone" : n.ring ? n.clan : n.free ? "Free" : "";
       h += '<button type="button" class="kc-mnode ' + q.state + (k === "root" ? " root" : k === "cap" ? " cap" : n.keystone ? " key" : "") + (inside(k) ? " in" : "") + (sel === k ? " sel" : "") + '"' + spot(L.boxes[k]) +
         attrs("sel", k, ' data-t="' + esc(t.name) + '"') + ' title="' + esc(n.name + ": " + n.text) + '">' +
         (L.names ? (label ? '<span class="k">' + label + "</span>" : "") + "<b>" + esc(n.name) + (cross ? '<span class="x">\u00a0★</span>' : "") + "</b>" + (L.disc ? "" : needBox(n))
@@ -3353,7 +3353,7 @@
   // the Scars this character carries, by name (combat.md, Scars)
   function scarsCarried() { var l = S.play && S.play.scars; return Array.isArray(l) ? l.filter(function (x) { return D.scars.some(function (s) { return s.name === x; }); }) : []; }
   function maxHpNow() { var st = stats(), w = S.play ? S.play.wounds : 0, b = S.play && S.play.soul || 0; return Math.max(0, st.hp - b - w * Math.floor(st.hp / 4)); }
-  function burnsSoul() { return Object.keys(S.nodes).some(function (t) { return tree(t) && tree(t).price && !/^What it costs/.test(tree(t).price.name) && has(t, "root"); }); }
+  function burnsSoul() { return Object.keys(S.nodes).some(function (t) { return t === KRAYU && tree(t) && has(t, "root"); }); }
   function addFlame(n) {
     var P = S.play, f = P.flame + n;
     if (f > 10) { P.halo = Math.min(10, P.halo + Math.floor((f - 10) / 2)); f = 10; }
@@ -3492,7 +3492,7 @@
     h += '<div class="kc-prow"><span class="kc-plbl">Wounds</span>';
     for (var w = 1; w <= 4; w++) h += '<span class="kc-pbox' + (w <= P.wounds ? " on" : "") + '"></span>';
     h += (P.wounds ? pb("unwound", "Heal a Wound", "sm") : "") + pb("catchbreath", "Heal after a fight", "sm", "HP climbs to the next quarter, or to half if you're at a quarter or lower; Wounds stay") + pb("longrest", "Long rest", "sm", "Full HP, clears one Wound, and Halo goes out") + pb("downtime", "Downtime", "sm", "Between adventures: full HP, clears every Wound, and Halo goes out") + (P.scar ? pb("newsession", "New session", "sm", "Your Scar is ready again") : "") + "</div>" +
-      (burnsSoul() || P.soul ? '<div class="kc-prow"><span class="kc-plbl">Soul burned away: max HP −' + (P.soul | 0) + "</span>" + pb("soul:-1", "−1", "sm") + pb("soul:1", "+1", "sm") + pb("soul:5", "+5", "sm") + '<span class="kc-plbl">a long rest brings back ' + S.tier + ", up to half your HP can burn</span></div>" : "") + "</section>";
+      (burnsSoul() || P.soul ? '<div class="kc-prow"><span class="kc-plbl">Aguray Mat has lowered your max HP by ' + (P.soul | 0) + "</span>" + pb("soul:-1", "−1", "sm") + pb("soul:1", "+1", "sm") + pb("soul:5", "+5", "sm") + '<span class="kc-plbl">a long rest brings back ' + S.tier + ", and it can't go below half</span></div>" : "") + "</section>";
     // Flame
     h += '<section class="kc-pcard"><header><h3>Flame</h3><span class="kc-pbig">' + P.flame + "<small> / 10</small></span><span class=\"kc-plbl\">over 10: 2 = 1 Halo</span></header><div class=\"kc-ptrack\">";
     for (var f = 0; f <= 10; f++) h += '<span class="' + (f <= P.flame && f ? "on" : "") + '">' + f + "</span>";

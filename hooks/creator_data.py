@@ -659,8 +659,8 @@ def parse_trees(docs, fname, kind):
         om = re.search(r"^\*\*(The oath: .+?|Miles and Lessons\.|Drift and weight\.|The curse\.|Vertigo\.|The mount\.|The five seals\.|The Quarry\.|Judgment and the held draw\.|The still centre\.|The true form\.|At your lowest\.|The furnace\.|The head that won't die\.|The eye that can't close\.|Pride\.|Clans, tricks and obsession\.)\*\*\s*(.+)\n(?:\{.*\}\n)?\n((?:- .+\n)+)", body, flags=re.M)
         if om:
             t["oath"] = {"name": plain(om.group(1)), "text": plain(om.group(2)), "rules": [plain(x[2:]) for x in om.group(3).strip().split("\n")]}
-        # and what a second block costs (Aguray Mat)
-        bm = re.search(r"^\*\*(Burning your soul\.|What it costs\.|The circle\.)\*\*\s*(.+)\n(?:\{.*\}\n)?\n((?:- .+\n)+)", body, flags=re.M)
+        # and what a second block costs (Twenty Five Purities)
+        bm = re.search(r"^\*\*(What it costs\.|The circle\.)\*\*\s*(.+)\n(?:\{.*\}\n)?\n((?:- .+\n)+)", body, flags=re.M)
         if bm:
             t["price"] = {"name": plain(bm.group(1)), "text": plain(bm.group(2)), "rules": [plain(x[2:]) for x in bm.group(3).strip().split("\n")]}
         # The hidden clans: what each one does by Tier I, III and V, and whose trick a node is
