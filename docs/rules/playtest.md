@@ -5064,6 +5064,52 @@ Four ways of buying through the shard were played against four through the old b
 
 `python3 tools/combat-sim/diamond_shard.py 1000` runs the table for both trees. `diamond_soul.py` still plays the branches.
 
+## Diamond Soul with thirty-two abilities
+
+On 1 January 2027 the 19 facets of [Diamond Soul](styles.md#diamond-soul) became [32 smaller abilities](styles/diamond-soul.md#the-diamond). Gem Skin used to give +3 Armor the moment you took it. Ethan asked for +1, with other abilities adding to it, so that nobody takes the Form just for a cheap +3.
+
+What Armor costs now, with the Form:
+
+| Armor while hard | What you need | XP | From Tier |
+| --- | --- | --- | --- |
+| +1 | *Gem Skin* | 3 | I |
+| +2 | and *Hardness* | 6 | I |
+| +3 | and *Glittering Guard*, by way of *Thrown Skin* or *Turn the Word* | 13 | II |
+| +4 | and *Adamant*, by the shortest way down | 25 | III |
+
+Four ways of buying through the new tree were played with the same XP as before: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form. Wins in 100, in 1,200 fights of each kind. Differences of 2 or 3 points are mostly luck. "Before" is the lowest and the highest of four ways through the 19 facets.
+
+| In a party | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Hard, and foes break on you | 63 | 80 | 81 | 84 | 87 |
+| Hard, then lets go | 61 | 69 | 71 | 83 | 93 |
+| Lends the skin | 62 | 69 | 76 | 75 | 86 |
+| All against sorcery | 54 | 74 | 67 | 63 | 82 |
+| Gem Skin and nothing else | 47 | 55 | 51 | 56 | 69 |
+| Before | 54 to 62 | 66 to 78 | 67 to 77 | 77 to 80 | 86 to 88 |
+| Sword Law | 67 | 72 | 72 | 73 | 86 |
+| No style | 50 | 60 | 56 | 58 | 72 |
+
+| Alone | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Hard, and foes break on you | 76 | 84 | 89 | 95 | 93 |
+| Hard, then lets go | 67 | 70 | 76 | 94 | 97 |
+| Lends the skin | 77 | 70 | 80 | 82 | 90 |
+| All against sorcery | 69 | 73 | 65 | 60 | 62 |
+| Gem Skin and nothing else | 52 | 48 | 52 | 50 | 47 |
+| Before | 66 to 80 | 71 to 83 | 72 to 84 | 86 to 94 | 83 to 92 |
+| Sword Law | 87 | 83 | 83 | 81 | 89 |
+| No style | 61 | 64 | 57 | 55 | 52 |
+
+- **The Form alone is no bargain any more.** It wins less than having no style, because you still hit for half and can't wear armour.
+- **The best way through is level with before, or a few points ahead.** That holds at every Tier, in a party and alone.
+- **Going all in against sorcery is for a party that needs it.** These fights hold few sorcerers. Alone, with sorcery from half the foes, it wins 75 at Tier III and 67 at Tier IV.
+- ***Stone Shoulder* hurts each foe once a fight.** On every Press it was worth about 20 points alone at Tier I.
+- **The quickest way to the capstone is 45 XP** with the Form. It was 41.
+- **Not played by the script:** distance, pushes, statuses on heroes, *Shatter the Blade*, *Break the Storm*, *Nothing Gets Past* and the capstone.
+
+`python3 tools/combat-sim/diamond_thirty.py 300 t=34` plays Tiers III and IV.
+
 ## Medicine Palm as one plant
 
 On 31 December 2026 the three branches of [Medicine Palm](styles.md#medicine-palm) became [one plant](styles/medicine-palm.md#the-plant): 14 leaves and flowers above the ground, and 7 roots below it. It had 33 abilities. Nine are part of another ability now, some from a later Tier, and three are gone.

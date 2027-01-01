@@ -877,7 +877,6 @@ SAID = {
     "Only one Last Press works in a fight, however many doctors are in it": NOTE,
     "The first time you use it on each foe, you can leave it Dazed instead": NOTE,  # play.js, palmKnee()
     "It also hits foes at Short to you, for half damage": [rider("Scatter the Field", areaR=1)],
-    "While nobody else wears your skin, you wear a second one yourself: +1 Armor in Gem Skin": [P("armor", n=1, **iff("form:Gem Skin", "noLoan"))],
     "A Press that gives no Flame and leaves the target Immobile": [A(kind="press", dry=1, knee=1, st=["Immobile"])],
     "A Press that gives no Flame": [A(kind="press", dry=1)],
     "Press and break an improvised weapon": [A(kind="press")],
@@ -900,42 +899,47 @@ SAID = {
     "A bloodied foe of your Tier or lower dies, unless it's a Legend": NOTE,
 
     # ---- Diamond Soul
-    "In Gem Skin, you have +1 Armor, and your Armor can't be ignored or lowered":
-        [P("armor", n=1, **iff("form:Gem Skin")), tag("adamant", **iff("form:Gem Skin"))],
+    "Gem Skin gives you 1 more Armor": [P("armor", n=1, **iff("form:Gem Skin"))],  # Hardness and Adamant, and gemArmor() in play.js for a lent skin
+    "In Gem Skin, a Press against one foe at Close": [A(kind="press", close=1, shoulder=1)],
+    "The first time you use it on each foe in a fight, that foe also takes damage equal to your Armor, minus its own": NOTE,  # "shoulder"
+    "In Gem Skin, your Armor can't be ignored or lowered": [tag("adamant", **iff("form:Gem Skin"))],
     "While in Gem Skin, you can't be Dazed or Pacified": [P("immune", st=["Dazed", "Pacified"], **iff("form:Gem Skin"))],
-    "You also get +1 HP per Tier": NOTE,  # the same
     "You have +1 HP per Tier": NOTE,  # in the creator's numbers
     "Once a session, learn one true thing from the Worldstone (GM's answer)": STORY,
     "While you're in Gem Skin, you and allies at Close can't be pushed or knocked Prone":
         [P("immune", st=["push", "Prone"], **iff("form:Gem Skin")), P("immune", st=["push", "Prone"], aura=0, **iff("form:Gem Skin"))],
-    "Once a fight, ignore a clash of wills you'd lose": [tag("facet", once="fight")],
     "Once a fight, when a foe clashes your Blunt Strike, you win the clash, and the Flame it bid is added to your damage": [tag("openPalm", once="fight")],  # clashOut() in play.js
     "If it hits, the target is then Vulnerable until the end of its next turn": [A(st=["Vulnerable"])],
-    "Once a fight, after a Strike hits you in Gem Skin, you get +1 boon on your next Strike": [trig("hit", "strikeUp", once="fight", **iff("form:Gem Skin"))],
+    # letting go: slipSkin() in play.js
+    "When you let the skin go, your next Strike this turn gets +1 boon": [tag("patience")],
+    "On a turn you let the skin go, your free move ignores Withdraw": [P("freeWithdraw", n=1, **iff("letGo"))],
+    "When you let the skin go, it flies off in splinters: every foe at Close takes damage equal to your Tier, minus its Armor": [tag("shed")],
+    "Once a fight, in Gem Skin, hurl all your hardness at a foe within Short: it takes damage equal to twice your Armor, minus its own": [P("foe", r=1, dmg="2armor")],
+    "This lets the skin go, and you can't turn it back on until your next turn": [me("letgo")],
     "In Gem Skin, a foe at Close to you must pay 2 Flame to Withdraw": [tag("toll", **iff("form:Gem Skin"))],
     "You and allies at Close get +1 Armor while you're in Gem Skin": [P("armor", n=1, **iff("form:Gem Skin")), P("aura", what="armor", n=1, r=0, **iff("form:Gem Skin"))],
     "Once a turn, in Gem Skin, clear one status from yourself or from a willing ally at Close": [me("steady")],
     "If it was an ally's, you have it instead, unless you can't be given it": NOTE,
     "You start a fight with it on": NOTE,
-    "In Gem Skin, when a Strike hits an ally at Close, they use your Armor against it instead of theirs":
-        [P("int", on="hit", k="strike", who="any", r=0, do=[dict(e="skin")], **iff("form:Gem Skin"))],
-    "When a Strike hits you, your Armor counts twice against it": NOTE,
+    "In Gem Skin, when a Strike hits you, your Armor counts twice against it":
+        [P("int", on="hit", k="strike", who="self", do=[dict(e="skin")], **iff("form:Gem Skin"))],
+    "You can also use Thrown Skin when a Strike hits an ally at Close": [irider("Thrown Skin", set={"who": "any", "r": 0})],
+    "They use your Armor against it instead of theirs": NOTE,
     "In Gem Skin, when sorcery would touch you or an ally at Close, it breaks on your hardness and does nothing to that person":
         [P("int", on="hit", who="any", r=0, tierCost=1, do=[dict(e="miss")], **iff("form:Gem Skin", "sorcery"))],
     "It costs 1 more Flame for each Tier its maker is above you": NOTE,
     "In Gem Skin, sorcery aimed at you takes a curse": [P("curseIn", n=1, **iff("form:Gem Skin", "sorcery"))],
-    "Thrown Skin and Turn the Word reach allies within Short": [irider("Thrown Skin", set={"r": 1}), irider("Turn the Word", set={"r": 1})],
-    "When sorcery covers an area, one Turn the Word protects you and every ally in its reach, and it costs no more against a maker above your Tier": [tag("wideWall"), tag("wordFlat")],
-    "Once a fight, when you use Thrown Skin against a Strike made with a weapon, the weapon chips and the foe is Disarmed": [tag("chip", once="fight")],
+    "Turn the Word and Your Skin for Theirs reach allies within Short": [irider("Thrown Skin", set={"r": 1}), irider("Turn the Word", set={"r": 1})],
+    "When sorcery covers an area, one Turn the Word protects you and every ally in its reach": [tag("wideWall")],
+    "Once a fight, in Gem Skin, gain vigor equal to your Armor": [me("layer")],
+    "In Gem Skin, a foe that hits you with a Strike from Close takes damage equal to your Armor, minus its own": [tag("splint", **iff("form:Gem Skin"))],
+    "Once a fight, in Gem Skin, when a Strike made with a weapon hits you, the weapon chips and the foe is Disarmed":
+        [P("int", on="hit", k="strike", who="self", once="fight", do=[dict(e="chip")], **iff("form:Gem Skin"))],
     "In Gem Skin, once a fight: until the start of your next turn, sorcery does nothing to you or to allies within Short": [me("ward")],
-    # what these three techniques give all the time from a later Tier: lasts() in play.js
-    "Once a turn, in Gem Skin, give a willing ally at Close a gem skin of their own: +3 Armor, and their Strikes deal half damage": [give("skin", 1, "ally", 0, me=1)],
+    "Once a turn, in Gem Skin, give a willing ally at Close a gem skin of their own": [give("skin", 1, "ally", 0)],
     "It lasts until the fight ends, you fall, or you lend it to someone else": NOTE,
-    "Or grow a fresh layer on yourself": NOTE,
-    "The first time each fight you do this for someone, you included, they gain vigor equal to half your Tier (rounded up)": NOTE,
     "Lend the Skin reaches allies within Short": [tag("lendFar")],
-    "While hard, you and whoever wears your skin can't be Dazed, Pacified, Weakened or pushed":
-        [P("immune", st=["Dazed", "Pacified", "Weakened", "push"], **iff("form:Gem Skin"))],
+    "Whoever wears your skin can't be Dazed or Pacified": NOTE,  # gimmune() in play.js
     "In Gem Skin, once a fight: every willing ally within Short wears your skin until the start of your next turn": [me("onestone")],
     "Until then, whoever hits you or one of them with a Strike takes damage equal to your Tier": NOTE,
 

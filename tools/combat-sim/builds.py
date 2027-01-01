@@ -842,7 +842,7 @@ def pc(path, T, cfg, mods):
     c.stone = bool(m.get('stone') or m.get('gem'))  # Diamond Soul: in Gem Skin
     c.bare_armor = c.Armor
     if c.stone:
-        c.Armor = min(sim.ARMOR_CAP, c.Armor + 3 + (m.get('gem') or {}).get('more', 0))
+        c.Armor = min(sim.ARMOR_CAP, c.Armor + (m.get('gem') or {}).get('base', 3) + (m.get('gem') or {}).get('more', 0))
     c.cancels = m.get('cancel', 0)
     c.F_start = c.F
     if m.get('eye') and m['eye'].get('shield'):
@@ -1350,7 +1350,7 @@ def weigh(c, solid):
 def in_stone(c, on):
     """Diamond Soul: into Gem Skin or out of it. The old tree's `stone` and the `gem` it is now."""
     c.stone = on
-    c.Armor = min(sim.ARMOR_CAP, c.bare_armor + (3 + ((c.m.get('gem') or {}).get('more', 0)) + getattr(c, 'spare', 0) if on else 0))
+    c.Armor = min(sim.ARMOR_CAP, c.bare_armor + ((c.m.get('gem') or {}).get('base', 3) + ((c.m.get('gem') or {}).get('more', 0)) + getattr(c, 'spare', 0) if on else 0))
 
 
 SORCERY = [0.1]  # how many foes fight with sorcery (about the compendium's share)
@@ -1361,7 +1361,7 @@ GEM = dict(keep=2, soft=True, bold=0.3)  # Flame kept for throwing; whether it e
 def lend(q, giver):
     """Lend the Skin: Gem Skin for someone else, price and all (None: it's over)."""
     q.lent, q.hard = giver, bool(giver)
-    q.Armor = min(sim.ARMOR_CAP, q.unlent + (3 if q.hard else 0))
+    q.Armor = min(sim.ARMOR_CAP, q.unlent + (giver.m['gem'].get('lent', 3) if q.hard else 0))
 
 
 def drops_it(a, tgts):
@@ -1377,7 +1377,7 @@ def loan_turn(a, tgts):
     if not a.lent.alive():
         return lend(a, None)
     a.hard = not (drops_it(a, tgts) or a.HP > a.maxHP * GEM['bold'] and a.F + 2 >= min(e.guard for e in tgts))
-    a.Armor = min(sim.ARMOR_CAP, a.unlent + (3 if a.hard else 0))
+    a.Armor = min(sim.ARMOR_CAP, a.unlent + (a.lent.m['gem'].get('lent', 3) if a.hard else 0))
 
 
 def gem_turn(a, allies, tgts):
@@ -4214,6 +4214,17 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     drifted(t)
             a.F = min(10, a.F)
             pressed = True
+            if a.side == 'pc' and a.stone and (m.get('gem') or {}).get('shoulder'):
+                x = m['gem'].get('sd') or a.Armor - (getattr(t, 'Armor', 0) or 0)
+                if m['gem'].get('sm') == 'half': x = (x + 1) // 2
+                if m['gem'].get('sm') == 'first' and ('ss', id(t)) in a.used: x = 0
+                if m['gem'].get('sm') == 'flame':
+                    x = x if a.F >= t.guard + 1 or a.F < t.guard - 2 else 0
+                    a.F -= x > 0 and a.F > 0
+                a.used.add(('ss', id(t)))
+                if x > 0:
+                    take(t, x)
+                    a.drops += not t.alive()
         else:
             break
         acts -= 1

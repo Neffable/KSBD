@@ -1,0 +1,11 @@
+## Martial arts
+- **Diamond Soul** has 32 smaller abilities now instead of 21, and each does one thing. It's still a diamond: start at the top, and each facet opens the ones it touches.
+- *Gem Skin* gives +1 Armor instead of +3. *Hardness*, *Glittering Guard* and *Adamant* each add 1 more.
+- A skin you lend gives your friend the Armor *Gem Skin*, *Hardness* and *Adamant* give you.
+- Your hardness can hurt people. *Stone Shoulder* is a Press that hits with your Armor, *Splinters* hurts foes who hit you from Close, and *Cast the Stone* throws all of it at one foe.
+- There are reasons to let the skin go. *Shed the Skin* hits every foe at Close, *Patience of Stone* gives your next Strike a boon, and *Out of the Stone* lets you walk away from foes.
+- *Thrown Skin* guards you for 1 Flame. *Your Skin for Theirs* lets it guard a friend.
+- *Shatter the Blade* works without *Thrown Skin*, but uses your interrupt.
+- *Thirty Thousand Years* wins you every stand-off, but no longer turns a lost clash into a win.
+- *One Stone* no longer gives you a second skin, and *Lend the Skin* no longer gives vigor. *Grow a Layer* gives you vigor instead.
+- If you already know Diamond Soul, you keep Gem Skin and get back the XP you spent on the rest, so you can choose again.
