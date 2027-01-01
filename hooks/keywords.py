@@ -24,9 +24,9 @@ WORDS = {
     "Crit": ["crit", "crits"], "Debt": ["Debt"], "Declared": ["Declared"], "Defense": ["Defense"], "Doom": ["Doom"], "Guard": ["Guard"], "Halo": ["Halo"],
     "Interrupt": ["interrupt", "interrupts"], "Mob, elite, Legend": ["mob", "mobs", "elite", "elites", "Legend", "Legends"], "Scale": ["Scale"], "Scar": ["Scar", "Scars"],
     "Capstone": ["capstone", "capstones"], "Core trait": ["Core trait", "core trait"], "Form": ["Form", "Forms"], "Gambit": ["gambit", "gambits"],
-    "Keystone": ["keystone", "keystones"], "Loadout": ["loadout"], "Long rest": ["long rest", "Long rest"], "Mastery": ["Mastery", "mastery", "masteries"], "Nature": ["Nature"],
+    "Keystone": ["keystone", "keystones"], "Loadout": ["loadout"], "Long rest": ["long rest", "Long rest"], "Mastery": ["Mastery", "mastery", "masteries"],
     "Push, pull": ["push", "pushes", "pushed", "pull", "pulls", "pulled"], "Resonant": ["Resonant", "resonant"], "Rung": ["Rung", "rung"], "Signature": ["Signature"],
-    "Sorcery": ["sorcery", "Sorcery"], "Stance": ["stance", "Stance"], "Talent": ["talent", "talents", "Talents"], "Threshold": ["threshold"], "Creed": ["Creed"], "Conviction": ["Conviction", "Convictions"],
+    "Sorcery": ["sorcery", "Sorcery"], "Stance": ["stance", "Stance"], "Talent": ["talent", "talents", "Talents"], "Threshold": ["threshold"], "Ideal": ["Ideal", "Ideals"], "Burden": ["Burden", "Burdens"],
     "Vigor": ["Vigor", "vigor"], "Wager": ["wager", "wagers", "wagered"], "Will": ["your Will", "Your Will", "their Will", "second Will"], "Wound": ["Wound", "Wounds"],
 }
 # on nearly every line, so they're underlined once a page
@@ -69,7 +69,7 @@ STYLES = {
         ("Hide", ["Hide"], [("Cursed Flesh", 3, 1)], 0), ("Savage", ["savage"], "Savage", 2), ("Beast", ["beast"], "Cursed Flesh", 2), ("Trigger", ["trigger"], "Changing", 2), ("Craving", ["craving"], "The craving", 2)],
     "Vertigo Bullet": [("Vertigo", ["Vertigo"], [("Counting it", 1, 0), ("Barrel to the Chest", 2, 1)], 0), ("Circle", ["circle", "circling"], "Circling", 2)],
     "Rider of the Endless Path": [("Speed", ["Speed"], "Two Bodies, One Road", 3), ("Mount", ["mount"], "The bond", 2)],
-    "Invincible Heavy Crashing Wave": [("Depth", ["Depth"], [("Depth", 3, 0), ("The wave", 2, 1)], 0), ("Burden", ["Burden"], "Burden", 1), ("Drink", ["Drink"], "Drink", 2), ("The wave", ["the wave", "The wave", "wave"], "The wave", 3)],
+    "Invincible Heavy Crashing Wave": [("Depth", ["Depth"], [("Depth", 3, 0), ("The wave", 2, 1)], 0), ("Baggage", ["Baggage"], "Baggage", 1), ("Drink", ["Drink"], "Drink", 2), ("The wave", ["the wave", "The wave", "wave"], "The wave", 3)],
     "Five Elements Internal Technique": [(f"Seal: {e}", [e], e, 1) for e in ("Wood", "Fire", "Earth", "Metal", "Water")],
     "Fierce Horse Soul": [("Quarry", ["Quarry"], "Relentless Pursuit", 1)],
 }

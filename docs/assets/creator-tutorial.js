@@ -106,7 +106,7 @@
 
     { tab: "origin", show: ["Origin"], name: "Origin", text: function () {
         var o = C.origin(), more = o.species ? " Servants also pick a <b>species</b>, or make their own." : o.orders ? " Angels also pick an <b>order</b>." : "";
-        return "<b>What are they?</b> Tap a card, then read what's under it: they have a gift that's always on <b>in fights</b>, most have one <b>outside them</b> too, and their <b>Nature</b> is the flaw that gets them into trouble." + more;
+        return "<b>What are they?</b> Tap a card, then read what's under it: they have a gift that's always on <b>in fights</b>, and most have one <b>outside them</b> too." + more;
       }, pick: function () { var o = C.pick(D.origins.filter(originFits)); if (!o) return; C.S.origin = o.name; if (o.species) C.S.people = C.pick(o.species).name; if (o.orders) C.S.order = C.pick(o.orders).name; } },
 
     { tab: "discipline", show: ["Path"], name: "Path", nums: true, text: function () {
@@ -170,14 +170,10 @@
         return "<b>What do they cast through?</b> An <b>implement</b> is the thing a sorcerer focuses their will with. It's free, and it never needs a spare hand. Each has a small gift outside fights. If they lose it in a fight, their magic suffers until they get it back.";
       }, need: function () { return C.S.implement ? "" : "Pick an implement"; }, pick: function () { if (!C.S.implement) C.S.implement = C.pick(D.art.implements).name; } },
 
-    { tab: "life", show: ["Convictions"], name: "Convictions", text: function () {
-        return "<b>What would they fight for?</b> Write one big belief and two smaller ones: a person, a place or a promise. Acting on one in a fight gives you 1 Flame, and it's hard to talk you out of them.";
-      }, more: function () { return C.S.convictions.some(function (c) { return !c.trim(); }); },
-      pick: function () { var cs = C.shuffle(C.convictions); C.S.convictions = C.S.convictions.map(function (c) { return c.trim() ? c : cs.filter(function (x) { return C.S.convictions.indexOf(x) < 0; }).pop(); }).map(function (c, i, all) { return all.indexOf(c) === i ? c : cs[i]; }); } },
-
-    { tab: "life", show: ["Creed"], name: "Creed", text: function () {
-        return "<b>Their Creed</b> is the philosophy they live by. <b>XP</b> is what earns you more of it, so pick something you'd enjoy doing at the table. <b>Fight</b> is a small bonus in every fight.";
-      }, need: function () { return C.S.creed ? "" : "Pick a Creed"; }, pick: function () { C.S.creed = guide().creed; } },
+    { tab: "life", show: ["Ideals"], name: "Ideals", text: function () {
+        return "<b>What do they do because of who they are?</b> Write three <b>Ideals</b>, each something you could say they did: “I talked first and drew second”. At the end of a session, acting on one earns you <b>XP</b>, and two or more earn double. Pick things you'd enjoy doing at the table.";
+      }, more: function () { return C.S.ideals.some(function (t) { return !t.trim(); }); },
+      pick: function () { C.S.ideals = C.S.ideals.map(function (t, i) { return t.trim() ? t : C.someIdeal(i); }); } },
 
     { tab: "life", show: ["Merits"], name: "Merits", text: function () {
         return "<b>Who and what can they call on?</b> Spend " + plural(C.meritFree(), "point") + " on friends, money and favours. When one helps, add its dots to your roll. <b>Artifact</b> is different: at 2 dots you own a relic, a magic item with powers of its own.";

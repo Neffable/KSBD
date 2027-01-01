@@ -3734,7 +3734,7 @@ One hunter alone, against a single Legend. It's a Tier lower than the hunter, ex
 
 ## Crashing Wave, tidied up
 
-[Invincible Heavy Crashing Wave](styles.md#invincible-heavy-crashing-wave) kept its Depth, its Burden, its cups and its wave, and got rules of its own for the rest: weakness is power, owning things holds you back, throw people into people, everything is a weapon, one lone foe is your bad day, and it's funny before it's frightening. Small gains of Flame and favours from friends made way for things that use your Depth or throw somebody. *Roll Them Back* and *Breakers* are gone.
+[Invincible Heavy Crashing Wave](styles.md#invincible-heavy-crashing-wave) kept its Depth, its Baggage (then called Burden), its cups and its wave, and got rules of its own for the rest: weakness is power, owning things holds you back, throw people into people, everything is a weapon, one lone foe is your bad day, and it's funny before it's frightening. Small gains of Flame and favours from friends made way for things that use your Depth or throw somebody. *Roll Them Back* and *Breakers* are gone.
 
 One fighter who owns nothing, played up one branch, in fights with bands, pushes and foes that use their moves: how many more fights in 100 are won than with a fighter who has no style. Before / after, 1,920 fights a cell. Differences of 2 points are mostly luck.
 
@@ -4630,7 +4630,7 @@ At the end of December 2026 [Scars](combat.md#scars) got costs you feel in a fig
 | Maimed leg | 2.5 | 5.2 | 3.9 |
 | Maimed eye | 1.1 | 4.8 | 3.0 |
 | Forgotten technique | 1.7 | 4.7 | 3.2 |
-| Broken vow | 1.7 | 5.2 | 3.5 |
+| Broken vow | 1.6 | 6.3 | 3.9 |
 | Shaken nerve | 2.2 | 5.6 | 3.9 |
 | Known weakness | 2.1 | 4.9 | 3.5 |
 | *A Wound, to compare* | 2.7 | 9.8 | 6.3 |
@@ -4638,7 +4638,7 @@ At the end of December 2026 [Scars](combat.md#scars) got costs you feel in a fig
 - **Having a Scar ready is worth 6.5 wins in 100**, about twice what carrying one costs. So taking one is a good trade the first time, and a poor one by the third.
 - **With martial trees they cost less**, 2 to 3.3 on average (320 fights each), because everyone wins more.
 - **It depends a little on who you are.** Picking the cheapest Scar for their Discipline, a hero loses 2 on average, and at least 1.1.
-- **The broken vow is partly a guess.** The test's heroes have no Convictions, so it takes it that one gives Flame on 60% of turns.
+- **The broken vow changed in January 2027**, when Convictions left the rules. It used to take their Flame away. Now a Declared Strike adds half your Tier to its damage instead of all of it. Adding none cost 4.6 wins.
 - **Tried and dropped**: losing your Signature (8 for the Mystic, nothing for the Cutter), choosing which ability to forget (free for some), no interrupts, no Attribute perks, starting at 0 Flame, and a first Strike that misses.
 
 ```

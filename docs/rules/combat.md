@@ -7,7 +7,7 @@ title: Combat
 New to the game? Read [Learn to play](learn.md) first: it takes you through one turn with real numbers. This page has every combat rule, in the order you'll need them.
 
 - **For your first fight**: from [Rounds and turns](#rounds-and-turns) to [Defeat and injury](#defeat-and-injury).
-- **Once that feels easy**: [Halo](#halo), [Convictions](#convictions-in-a-fight), [Declare](#declare) and the [clash of wills](#clash-of-wills).
+- **Once that feels easy**: [Halo](#halo), [Declare](#declare) and the [clash of wills](#clash-of-wills).
 - **Look up when it comes up**: [turn slots](#turn-slots), [height](#height), [mounts](#mounts) and the [fine print](#fine-print).
 
 ## Rounds and turns
@@ -260,11 +260,11 @@ Choose one from the table. Its cost starts with your **next** fight, and lasts u
 | **A maimed leg** | −3 Defense. | A new leg, or a healer who can regrow it. |
 | **A maimed eye** | −2 to hit. | A new eye, or a healer who can regrow it. |
 | **A forgotten technique** | Roll for one of your Discipline's abilities, passives and interrupts included: you can't use it. From Tier IV, roll for two. | Find a teacher, or relearn it in downtime. |
-| **A broken vow** | Your Convictions give you no Flame, and you have −1 to hit. | Make peace with the vow, or swear a new one. |
+| **A broken vow** | Your word carries less weight: −1 to hit, and a [Declared](#declare) Strike adds only half your Tier (rounded down) to its damage. | Make peace with the vow, or swear a new one. |
 | **A shaken nerve** | The first time you're bloodied in each fight, you lose the actions on your next turn. You keep your free move. | Face whatever nearly killed you. |
 | **A known weakness** | The first Strike against you in each fight can't miss. | Silence whoever is spreading it. |
 
-- You can't take a Scar you already have, or the broken vow if your Convictions already give you no Flame.
+- You can't take a Scar you already have.
 - Nothing cancels a Scar's cost: a shaken nerve isn't a status, and *Iron Will* doesn't stop it.
 - A Scar clears when the story does what the table says. You also clear one, of your choice, each time you climb a Tier.
 - If something else gives you a Scar, choose it from the table too.
@@ -289,10 +289,6 @@ Halo is a 0–10 track for how brightly your atum is burning. Elites and Legends
 
 So a fight visibly heats up: the Signature and the big Tier IV and V powers come out when the fight earns them (around round 2 or 3) rather than in the first turn.
 
-## Convictions in a fight
-
-Acting on one of your [Convictions](beyond-combat.md#convictions) gives **+1 Flame**, at most once per character per round.
-
 ## Declare
 
 Will decides fights in KSBD. When you wager **all** your Flame on a Strike, it's **Declared**: there's nothing to decide, you just say out loud what your will makes true ("this blow ends him").
@@ -300,7 +296,6 @@ Will decides fights in KSBD. When you wager **all** your Flame on a Strike, it's
 - **Hit**: add your Tier to the damage again.
 - **Miss**: lose **all** your Flame, not just 1.
 - Some techniques make a Strike count as Declared without going all in.
-- Characters with the Royalty Creed get 2 Flame back when a Declared Strike hits (see [Creeds](beyond-combat.md#creeds)).
 
 ## Clash of wills
 

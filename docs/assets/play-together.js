@@ -345,7 +345,7 @@ window.KSBDTogether = function (NET, A) {
   function saveRoom() {
     if (!RELAY || !NET.host) return;
     var party = {}; Object.keys(netHeroes).forEach(function (k) { party[k] = UI.setup.party[k]; });
-    store(localStorage, ROOM_KEY, JSON.stringify({ code: code, key: hostKey, players: players, seats: seats, heroes: netHeroes, party: party, conv: UI.setup.convOn || {}, gm: UI.setup.gm || "", camp: UI.setup.camp ? UI.setup.camp.id : "", fight: inFight(), at: Date.now() }));
+    store(localStorage, ROOM_KEY, JSON.stringify({ code: code, key: hostKey, players: players, seats: seats, heroes: netHeroes, party: party, gm: UI.setup.gm || "", camp: UI.setup.camp ? UI.setup.camp.id : "", fight: inFight(), at: Date.now() }));
     store(sessionStorage, ROOM_KEY, JSON.stringify(code));
   }
   function savedRoom() {
@@ -360,7 +360,6 @@ window.KSBDTogether = function (NET, A) {
       A.registerOne(k, netHeroes[k]);
       if (!HEROES[k]) { delete netHeroes[k]; return; }
       HEROES[k].net = true; UI.setup.party[k] = r.party[k] || "off";
-      if (r.conv[k]) (UI.setup.convOn = UI.setup.convOn || {})[k] = r.conv[k];
     });
     if (r.gm) UI.setup.gm = r.gm;
     if (UI.screen === "title") UI.screen = "setup"; // where the room shows
@@ -372,8 +371,8 @@ window.KSBDTogether = function (NET, A) {
   // the setup without the heroes guests brought: what this browser remembers
   NET.ownSetup = function (s) {
     var out = Object.assign({}, s);
-    ["party", "wounds", "halo", "scars", "scarred", "seen", "debt", "kiss", "convOn", "lieut", "packs", "xp", "oath", "mounts", "soul", "hp"].forEach(function (f) {
-      if (!s[f] || s.camp && f !== "party" && f !== "convOn") return; // a campaign remembers what its guests carry
+    ["party", "wounds", "halo", "scars", "scarred", "seen", "debt", "kiss", "lieut", "packs", "xp", "oath", "mounts", "soul", "hp"].forEach(function (f) {
+      if (!s[f] || s.camp && f !== "party") return; // a campaign remembers what its guests carry
       out[f] = {}; Object.keys(s[f]).forEach(function (k) { if (!netHeroes[k]) out[f][k] = s[f][k]; });
     });
     if (s.gm && s.gm !== HOST) out.gm = "";
@@ -470,7 +469,7 @@ window.KSBDTogether = function (NET, A) {
     });
   }
   // what a guest needs to take over
-  var KEPT = ["party", "wounds", "halo", "scars", "scarred", "seen", "debt", "kiss", "packs", "oath", "mounts", "soul", "hp", "xp", "gave", "convOn", "lieut", "mode", "enc", "lastEnc", "qsTier", "fb", "netLimit", "gm", "tier", "camp", "hideFoes"];
+  var KEPT = ["party", "wounds", "halo", "scars", "scarred", "seen", "debt", "kiss", "packs", "oath", "mounts", "soul", "hp", "xp", "gave", "lieut", "mode", "enc", "lastEnc", "qsTier", "fb", "netLimit", "gm", "tier", "camp", "hideFoes"];
   function sendKeep() {
     if (!RELAY || !altId) return;
     var f = inFight() && !G().over ? A.saved() : null, setup = {};
@@ -642,7 +641,6 @@ window.KSBDTogether = function (NET, A) {
       if (!HEROES[key]) { delete netHeroes[key]; return "That hero couldn't be read."; }
       A.CAMP.known(key);
       HEROES[key].net = true;
-      if (m.convOn) (UI.setup.convOn = UI.setup.convOn || {})[key] = String(m.convOn);
     }
     UI.setup.party[key] = "me"; seats[key] = from; A.saveSetup();
     return "";
@@ -902,7 +900,7 @@ window.KSBDTogether = function (NET, A) {
     else if (k === "sit") {
       note = "";
       var id = ds.key.slice(2), own = ds.own ? A.roster()[id] : null;
-      link.send({ k: "sit", key: ds.key, hero: own || undefined, convOn: own ? A.convOnOf(ds.key) : undefined });
+      link.send({ k: "sit", key: ds.key, hero: own || undefined });
     }
   };
   root.addEventListener("keydown", function (ev) { if (ev.key === "Enter" && ev.target.classList.contains("kp-netname")) { ev.preventDefault(); joinRoom(ev.target.value); } });

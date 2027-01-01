@@ -3,7 +3,7 @@
 python3 tools/combat-sim/scars.py FIGHTS cfg cfg ... [--trees] [--d Disc,Disc] [--tiers]
 cfg = 'a+b' of the marks below; the first is the yardstick, 'spent' (this session's Scar is used, and costs nothing).
 The nine in combat.md: dmg=h; low_atk; hp=T1; def=3; hit=2; forget=tier;
-hit=1 against conv=0.6 as the yardstick (test heroes have no Convictions); nerve=stun; sure=1. wound is a Wound.
+hit=1+hollow=T; nerve=stun; sure=1. wound is a Wound.
 """
 import sys, random, statistics as st, math, re, json, os
 from collections import defaultdict, Counter
@@ -96,6 +96,12 @@ def attack_roll(self, a, t, extra_boons=0, art=False):
     return r, nat
 F.attack_roll = attack_roll
 
+sm0 = F.pc_strike_mods
+def pc_strike_mods(self, a, t, d, pen, notes, declare, *r, **k):
+    if hero(a) and declare: d -= amt('hollow', a.T)  # a Declared Strike without its extra damage
+    return sm0(self, a, t, d, pen, notes, declare, *r, **k)
+F.pc_strike_mods = pc_strike_mods
+
 st0 = F.start_turn
 def start_turn(self, u):
     if hero(u) and 'conv' in MARK and random.random() < float(MARK['conv']): self.add_flame(u, 1)
@@ -187,4 +193,5 @@ if __name__ == '__main__':
             line += ' | ' + ', '.join(f'{d} {v:.1f}' for v, d in each[:3]) + ' ... ' + ', '.join(f'{d} {v:.1f}' for v, d in each[-3:])
             if tiers: line += ' | ' + ' '.join(f'{pd(discs, [T]):5.1f}' for T in range(1, 6))
         print(line, flush=True)
+    os.makedirs('/home/user/scars', exist_ok=True)
     json.dump({'|'.join(map(str, k)): sum(v) / len(v) for k, v in R.items()}, open(f'/home/user/scars/r_{"T" if trees else "N"}_{abs(hash(tuple(cfgs)))%99999}.json', 'w'))

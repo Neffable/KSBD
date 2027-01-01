@@ -25,7 +25,7 @@ const ATTRS = ['Might', 'Grace', 'Wits', 'Presence', 'Guile', 'Resolve'];
   const roster = await c.evaluate(() => {
     const K = KSBDCreator, out = {};
     K.D.paths.forEach(p => K.discsFor(p.name).forEach(d => {
-      const b = K.blank(); Object.assign(b, { name: d.name, path: p.name, discipline: d.name, tier: 5, xpEarned: 500, convictions: ['I keep my word', '', ''] }); K.use(b);
+      const b = K.blank(); Object.assign(b, { name: d.name, path: p.name, discipline: d.name, tier: 5, xpEarned: 500 }); K.use(b);
       d.abilities.forEach(a => { b.abilities[a.name] = K.newAbility(); }); K.normalize(); K.S.loadout = K.autoLoadout ? K.S.loadout : [];
       const id = 'd' + Object.keys(out).length; out[id] = Object.assign(K.snapshot(), { id, name: d.name });
     }));
@@ -55,9 +55,9 @@ const ATTRS = ['Might', 'Grace', 'Wits', 'Presence', 'Guile', 'Resolve'];
   await same('weapon', { edge: was.edge - 2 }); await same('leg', { Def: was.Def - 3 }); await same('eye', { hit: was.hit - 2 }); await same('vow', { hit: was.hit - 1 });
   await same('debt', { HP: was.HP - 4 }); await same('name', { net: was.net - 1 }); await same('nerve', {}); await same('weak', {});
 
-  // no Conviction Flame
-  const conv = s => run(s, async ({ u, f, T, said }) => { u.F = 0; u.roundFlags = {}; u.convOn = 'declared'; f.Def = -40; u.F = 4; await T.strike(u, f, 4, { noReact: true, noClash: true, declared: true }); return said(); });
-  A.match(await conv([]), /acts on a Conviction/); const vow = await conv([{ id: 'vow' }]); A.match(vow, /rings hollow/); A.doesNotMatch(vow, /acts on a Conviction/);
+  // going all in adds half their Tier, rounded down, and not all of it (a Tier III hero)
+  const vowed = s => run(s, async ({ u, f, T }) => { const o = []; f.Def = -40; f.armor = 0; for (const declared of [false, true]) { u.F = declared ? 3 : 9; u.roundFlags = {}; const h = f.HP, r = Math.random; Math.random = () => 0.5; await T.strike(u, f, 3, { noReact: true, noClash: true, declared }); Math.random = r; o.push(h - f.HP); } return o[1] - o[0]; });
+  A.equal(await vowed([]) - await vowed([{ id: 'vow' }]), 2);
 
   // the first Strike can't miss, and only the first
   const weak = await run([{ id: 'weak' }], async ({ u, f, T, said }) => {
@@ -92,8 +92,7 @@ const ATTRS = ['Might', 'Grace', 'Wits', 'Presence', 'Guile', 'Resolve'];
   A.equal(ai, 9);
   const undone = await run([], ({ u, f, T, S, key }) => { const old = JSON.stringify(u.scarred); T.takeScar(u, 'debt'); const had = [S.scarred[key].length, S.debt[key]]; u.scarred = JSON.parse(old); u.once.scar = false; T.scarSync(); return had.concat(S.scarred[key] || 0, S.debt[key], S.scars[key] || 0); });
   A.deepEqual(undone, [1, 1, 0, 0, 0]);
-  // no Convictions to break, nothing more to take
-  A.deepEqual(await run([], ({ T, key }) => { const h = KSBDPlay.heroes[key], c = h.conv, o = []; h.conv = ''; o.push(T.scarsFor(key).some(s => s.id === 'vow')); h.conv = c; h.gave = ['Joy']; o.push(T.scarsFor(key).some(s => s.id === 'vow')); delete h.gave; o.push(T.scarsFor(key).some(s => s.id === 'vow'), T.scarsFor(key, T.SCARS.map(s => ({ id: s.id }))).length); return o; }), [false, false, true, 0]);
+  A.equal(await run([], ({ T, key }) => T.scarsFor(key, T.SCARS.map(s => ({ id: s.id }))).length), 0);
   console.log('ok: taking one, and what can be taken');
 
   // ---- forgetting: every ability of every Discipline, at Tier V

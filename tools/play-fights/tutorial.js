@@ -83,15 +83,15 @@ const ok = (c, what) => { if (!c) { bad++; console.log('FAIL', what); } };
     ok(refused > 3, name + ' tried to break out');
     ok(holds === 3, name + ' stops three times on the thug\'s turns: ' + holds);
     const all = said.join('\n');
-    for (const w of ['HP', 'Defense', 'damage bonus', 'actions', 'wager', 'Creed', 'Conviction', 'Declared']) ok(all.includes(w), name + ' explains ' + w);
+    for (const w of ['HP', 'Defense', 'damage bonus', 'actions', 'wager', 'Declared']) ok(all.includes(w), name + ' explains ' + w);
     ok(/has Guard 3 and you have 1 Flame/.test(all) && /from 1 to 3 Flame/.test(all) && /from 3 to 2/.test(all), name + ' Press numbers');
     // the hit chance: the roll it names, the bonus and the percentage have to agree
     const odds = /add (\d+) for your sword\. The thug's Defense is (\d+), so a roll of (\d+) or more hits: that's (\d+)%.*The thug adds (\d+) too, so to reach your Defense of (\d+) it has to roll (\d+) or more/.exec(all);
     ok(odds, name + ' says how a Strike hits');
     if (odds) { const [add, def, roll, pc, fadd, mydef, froll] = odds.slice(1).map(Number); ok(roll + add === def && pc === (21 - roll) * 5 && froll + fadd === mydef, name + ' hit chance sums: ' + odds[0]); }
     // and the Flame has to add up from the Strike to the start of round 2
-    ok(run.wager === 'last' ? /so you have 1 Flame left/.test(all) : /You wagered it all, yet you have 3 Flame/.test(all), name + ' Flame after the Strike');
-    ok(/Mathra gains 1 Flame when a foe's attack misses/.test(all) && all.includes('so you have ' + (run.wager === 'last' ? 3 : 5) + ' Flame. Press again'), name + ' Flame into round 2');
+    ok(run.wager === 'last' ? /so you have 1 Flame left/.test(all) : /Your wager is spent, so you have 0 Flame left/.test(all), name + ' Flame after the Strike');
+    ok(/Mathra gains 1 Flame when a foe's attack misses/.test(all) && all.includes('so you have ' + (run.wager === 'last' ? 3 : 2) + ' Flame. Press again'), name + ' Flame into round 2');
     ok(/wagered all its Flame, so the miss lost the lot/.test(all), name + ' round 1');
     const want = { win: /hit back for \d+ damage/, tie: /stopped its Strike cold/, lose: /It won the clash and hit you/, no: /You let it come/ }[run.clash];
     ok(want.test(all), name + ' clash result: ' + said[said.length - 2]);

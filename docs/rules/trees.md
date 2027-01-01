@@ -15,9 +15,9 @@ Characters grow a little at a time, not only when they climb a Tier. You earn **
 | Deed | XP |
 | --- | --- |
 | Fought a fight with real stakes | 1 (at most 2 a session) |
-| Acted on your Creed or a Conviction when it cost you something | 1 (at most 2 a session) |
+| Acted on one of your [Ideals](beyond-combat.md#ideals) | 1 (2 for two or more) |
 | The group reached a goal it set itself | 1 |
-| You took a Scar, or your Nature took over a scene | 1 |
+| You took a Scar, or let a [Burden](beyond-combat.md#burdens) get you into trouble | 1 |
 
 That comes to about 3–5 XP a session.
 

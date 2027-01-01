@@ -45,14 +45,14 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
     // a style's own words mean what that style says, on its tree, on the card beside it and on the badges
     const own = async (tree, word, re, where) => { await p.evaluate(t => { const K = KSBDCreator; K.S.treeView = 'list'; K.S.tab = 'trees'; K.render(); [...document.querySelectorAll('.kc-titem')].find(x => x.textContent.includes(t)).click(); document.querySelectorAll('.kc-tview details').forEach(d => { d.open = true; }); }, tree);
       const w = p.locator((where || '.kc-tview') + ' .kw[data-kw="' + word + '"]:visible').first(); await point(p, w); const t = await tip(p); A.ok(t && t.in, tree + ': ' + word); A.match(t.text, re, tree); await p.mouse.move(2, 2); };
-    for (const [tree, word, re, where] of [['Flying Snow', 'Drift', /^Drift You gain 1 for each band you move/], ['Crashing Wave', 'Depth', /^Depth .*sunk/], ['Crashing Wave', 'Burden', /^Burden .*own/], ['Pilgrim Fist', 'Miles', /^Mile Moving a band/], ['Leisure Kicks', 'Contempt', /^Contempt Starts at 0/],
+    for (const [tree, word, re, where] of [['Flying Snow', 'Drift', /^Drift You gain 1 for each band you move/], ['Crashing Wave', 'Depth', /^Depth .*sunk/], ['Crashing Wave', 'Baggage', /^Baggage .*own/], ['Pilgrim Fist', 'Miles', /^Mile Moving a band/], ['Leisure Kicks', 'Contempt', /^Contempt Starts at 0/],
       ['Demon Flips', 'Fuel', /^Fuel .*belly/], ['Art of Cutting', 'The Line', /^The Line .*stack/], ['Pattram', 'breath', /^Breath .*Might/], ['Fierce Horse', 'breath', /^Stored breath .*Quarry/], ['Pattram', 'winded', /^Winded /], ['Howl', 'Hide', /^Hide The beast has a Hide/],
       ['Howl', 'Passive', /^Passive .*always on/, '.kc-type'], ['Pankrash', 'Strike', /^Turn slot: Strike /, '.kc-slotb'], ['Art of Cutting', 'Bladed', /^Bladed An edge.*attack tag/, '.kx-need']]) {
       await own(tree, word, re, where); }
     await p.evaluate(() => { KSBDCreator.S.treeView = 'map'; KSBDCreator.render(); });
     if (url === '/app/creator/') { await own('Flying Snow', 'Drift', /^Drift You gain 1 for each band/); await shot(p, 'drift'); }
     // every word players asked about has a note
-    const list = 'Drift,Depth,Miles,Contempt,Fuel,Burden,The Line,breaths,winded,Bladed,Unarmed,Blunt,Pulling,Point-Blank,Withdraw,Sprint,Rush,Ready,Guard Up,gambit,Form,capstone,mastery,Signature,loadout,rung,cover,high ground,Difficult ground,hazard,Concealment,Press,Strike,Flame,Tier'.split(',');
+    const list = 'Drift,Depth,Miles,Contempt,Fuel,Baggage,Ideal,Burden,The Line,breaths,winded,Bladed,Unarmed,Blunt,Pulling,Point-Blank,Withdraw,Sprint,Rush,Ready,Guard Up,gambit,Form,capstone,mastery,Signature,loadout,rung,cover,high ground,Difficult ground,hazard,Concealment,Press,Strike,Flame,Tier'.split(',');
     A.deepEqual(await p.evaluate(l => { const all = JSON.parse(document.getElementById('ksbd-keywords').textContent).flatMap(k => k.w); return l.filter(w => !all.includes(w)); }, list), []);
     A.equal(odd.join('\n'), '', 'a word is styled apart from its sentence');
     A.deepEqual(bad.out, []); A.ok(bad.n > 20, 'only ' + bad.n + ' words');
