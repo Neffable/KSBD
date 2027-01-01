@@ -81,7 +81,7 @@
       wings: 1, newWings: false, // Krayu Mat as a way out, and whether to say so (see newWings)
       fire: 2, newFire: false, // Demon Flips the Cart as one climbing fire (2: with 31 abilities), and whether to say so (see newFire)
       wall: 2, newWall: false, // Head of John as a cracking wall (2: with 31 abilities), and whether to say so (see newWall)
-      heart: 1, newHeart: false, // Murderous Blade as a heart, and whether to say so (see newHeart)
+      heart: 2, newHeart: false, // Murderous Blade as a heart (2: with 31 abilities), and whether to say so (see newHeart)
       moon: 1, newMoon: false, // Howl of the Cursed as a moon, and whether to say so (see newMoon)
       rain: 1, newRain: false, // Sword Souls as a rain of swords, and whether to say so (see newRain)
       spiral: 1, newSpiral: false, // Vertigo Bullet as a spiral, and whether to say so (see newSpiral)
@@ -139,7 +139,7 @@
     if (s.wings !== 1) b.wings = 0; // and an angel of Krayu Mat theirs (newWings)
     if (s.fire !== 2) b.fire = 0; // and a Demon Flips the Cart theirs (newFire)
     if (s.wall !== 2) b.wall = 0; // and a Head of John theirs (newWall)
-    if (s.heart !== 1) b.heart = 0; // and whoever carries a Murderous Blade theirs (newHeart)
+    if (s.heart !== 2) b.heart = 0; // and whoever carries a Murderous Blade theirs (newHeart)
     if (s.moon !== 1) b.moon = 0; // and a beast theirs (newMoon)
     if (s.rain !== 1) b.rain = 0; // and a sword soul theirs (newRain)
     if (s.spiral !== 1) b.spiral = 0; // and a gunfighter theirs (newSpiral)
@@ -675,10 +675,10 @@
     S.wings = 1; S.newWings = onlyNeeded(KRAYU);
   }
 
-  // Murderous Blade's three branches became a heart. The same again
+  // Murderous Blade's three branches became a heart, and on 1 January 2027 its 18 abilities became 31 (heart: 2). The same again
   function newHeart() {
-    if (S.heart === 1) return;
-    S.heart = 1; S.newHeart = onlyNeeded(BLADE);
+    if (S.heart === 2) return;
+    S.heart = 2; S.newHeart = onlyNeeded(BLADE);
   }
 
   // Demon Flips the Cart's three branches became one fire, and on 1 January 2027 its 20 abilities became 31 (fire: 2). The same again
@@ -2697,7 +2697,7 @@
     if (t.name === KRAYU && S.newWings) v += '<div class="kc-needs kc-respread"><b>Krayu Mat is a way out of the armour now</b><p>Climb the middle, one stage at a time, and each stage opens the two wings beside it. Aguray Mat goes the other way, down into your own soul. This angel can choose their way again: they keep Resplendent Soul and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newwings", "", "Got it") + "</div>";
     if (t.name === CARTS && S.newFire) v += '<div class="kc-needs kc-respread"><b>Demon Flips the Cart has 31 abilities now</b><p>Each one does one thing. Start with any of the eight flames at the bottom, and each one lights the flames its tips touch. This character can choose their way up again: they keep Kindled Flesh and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newfire", "", "Got it") + "</div>";
     if (t.name === JOHN && S.newWall) v += '<div class="kc-needs kc-respread"><b>Head of John has 31 abilities now</b><p>Each one does one thing. Your head stays hard in every stance, and Unbreakable Head stops crits. Start a crack from any of the three studs, and each ability opens the ones its cracks run on to. This character can choose their way up again: they keep Studded Skull and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newwall", "", "Got it") + "</div>";
-    if (t.name === BLADE && S.newHeart) v += '<div class="kc-needs kc-respread"><b>Murderous Blade is a heart now</b><p>Pay the weapon or starve it on the left, and it feeds you on the right. Each ability opens the ones its veins reach on the other side of the blade. This character can choose their way down again: they keep Drinking Edge, and the XP they spent on the rest is back.</p>' + chip(false, "newheart", "", "Got it") + "</div>";
+    if (t.name === BLADE && S.newHeart) v += '<div class="kc-needs kc-respread"><b>Murderous Blade has 31 abilities now</b><p>Each one does one thing. Start with any of the five on the left, where you pay the weapon or starve it, and it feeds you on the right. Each ability opens the ones its veins reach on the other side of the blade. This character can choose their way up again: they keep Drinking Edge and anything another style needs, and the XP they spent on the rest is back.</p>' + chip(false, "newheart", "", "Got it") + "</div>";
     if (t.name === HOWL && S.newMoon) v += '<div class="kc-needs kc-respread"><b>Howl of the Cursed is a moon now</b><p>Start anywhere in the crescent, and each ability opens the ones it\'s joined to. This character can choose their way across again: they keep Cursed Flesh, and the XP they spent on the rest is back.</p>' + chip(false, "newmoon", "", "Got it") + "</div>";
     if (t.name === VERTIGO && S.newSpiral) v += '<div class="kc-needs kc-respread"><b>Vertigo Bullet is a spiral now</b><p>Start at the gun and follow a groove outward. Each ability opens the next, and a white arrow is a shortcut to another groove. This character can choose their way out again: they keep Barrel to the Chest, and the XP they spent on the rest is back.</p>' + chip(false, "newspiral", "", "Got it") + "</div>";
     if (t.name === SNOW && S.newFlake) v += '<div class="kc-needs kc-respread"><b>Flying Snow is a snowflake now</b><p>Start in the middle and grow outward: each ability opens the ones it\u2019s joined to. This character can choose their arms again: they keep Light Body, and the XP they spent on the rest is back.</p>' + chip(false, "newflake", "", "Got it") + "</div>";

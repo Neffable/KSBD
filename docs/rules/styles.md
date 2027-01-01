@@ -1726,7 +1726,7 @@ Blood tastes of iron. Wake the iron in your weapon and it drinks from everyone i
 - **A drink** is HP equal to your Tier + 1. Vigor and Armor don't stop it.
 - **Feeding it at rest.** At every long rest someone has to give it a drink, and starts the next day down that much HP.
 
-**The heart.** Start on the left with either Tier I ability. Each opens the ones its veins reach across the blade, and any two keystones open the capstone.
+**The heart.** Start on the left with any of the five Tier I abilities there. Each opens the ones its veins reach across the blade, and any two keystones open the capstone.
 { #the-heart }
 
 ??? note "Design note"
@@ -1734,6 +1734,8 @@ Blood tastes of iron. Wake the iron in your weapon and it drinks from everyone i
     The lore only says that the blade drinks and must be fed. Iron, the bond and Hunger are this game's own. Blood isn't enough for it: only a death feeds it, so every turn without a kill makes you stronger and brings the drink closer. One measure, a drink, runs through the whole tree: it's what the weapon takes from you, and what you take from everyone else.
 
     The tree used to have three branches, so you could learn to drink and never pay. On 31 December 2026 it became [a heart with the weapon through it](playtest.md#murderous-blade-as-a-heart), where every step crosses the blade, and 34 abilities became 18. *Embers in the Steel* went because a friend's kill counted as yours, and *Borrowed Blood* because in this tree your friends are food. Nothing here dodges or blocks.
+
+    On 1 January 2027 those 18 [became 31](playtest.md#murderous-blade-with-thirty-one-abilities), because several did two or three things at once. *Scent of Blood*, *Soul Draw*, *Hundred Hells* and *Thirsting Steel* were split up. *Thirsting Steel* and *Never Sated* became bigger moves, *Wicked Reputation* went because frightening people has nothing to do with feeding a blade, and *Blood Answers Blood*, *Friends Are Food*, *It Won't Let Go*, *Still Hungry*, *Let It Starve* and *It Moves by Itself* are new.
 
 ???+ info "Tree diagram"
 
@@ -1744,35 +1746,46 @@ Blood tastes of iron. Wake the iron in your weapon and it drinks from everyone i
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Blood Price** | Active · Free | Form | Once a round, spend HP instead of Flame for a Strike or a gambit (2 HP per Flame). |
-| II | **Wicked Reputation** | Passive | Scent of Blood | Foes of a lower Tier take a curse to attack you. |
+| I | **Fresh Kill** | Passive | Form | A foe you've slain since your last long rest counts as feeding the weapon. |
 | II | **Cheap Blood** | Upgrade of *Blood Price* | Blood Price | Blood Price costs 1 HP per Flame while you're above half HP. |
-| III | **Feed the Blade** | Active · Action | Sip the Flame or Soul Draw | The weapon drinks from you now, and you gain that much Flame. It doesn't drink again this turn, and Hunger stays where it is. |
-| IV | **Thirsting Steel** | Passive | Deep Cut or Feed Now | Once a fight, when the weapon would drink from you or an ally, it drinks from a foe at Close instead, and you regain that much HP. A foe you've slain since your last long rest counts as feeding it. |
+| II | **Blood Answers Blood** | Upgrade of *Blood Price* | Blood Price | You can pay for a clash with Blood Price too. |
+| II | **Friends Are Food** | Passive | Taste or Red Mouth | When the weapon drinks from an ally, you regain that much HP. |
+| III | **Feed the Blade** | Active · Action | Sip the Flame or Drink the Dying | The weapon drinks from you now, and you gain that much Flame. It doesn't drink again this turn. |
+| III | **Drink Them Instead** | Passive | Drink the Dying or Soul Draw | Once a fight, when the weapon would drink from you or an ally, it drinks from a foe at Close instead. |
+| IV | **Thirsting Steel** | Active · Free | Deep Cut or Feed Now | Once a fight, when your Strike hits, give the weapon up to three drinks of your own blood. The Strike deals twice that much extra damage. |
 
 **Branch: Starve It** (left of the blade: the hungrier it is, the harder it hits). Keystone **Never Sated**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Starve the Blade** | Upgrade of *Drinking Edge* | Form | You start each fight at Hunger 2. |
-| II | **Bargain in Red** | Passive | Taste or Red Mouth | Once a fight, when you become bloodied, Hunger rises to 3. The next time the weapon would drink from you or an ally at the end of your turn, it doesn't. |
-| II | **Frenzy** | Upgrade of *Drinking Edge* | Red Mouth or Scent of Blood | Your Strikes get +3 damage for each point of Hunger, not +2. |
-| III | **Loose the Leash** | Active · Strike | Soul Draw | A Strike that deals +2 damage for each point of Hunger, on top of what Drinking Edge gives. Hit or miss, Hunger then falls to 0. |
-| IV | **Never Sated** | Passive | Feed Now or Hundred Hells | Once a turn, when your Strike drops a foe, Strike another foe in reach at once. This second Strike ignores Guard, costs no Flame, and wagers half of what the first one did, rounded up. |
+| I | **It Won't Let Go** | Passive | Form | You can't be Disarmed of your bonded weapon. |
+| I | **It Pulls You On** | Passive | Form | Your free move toward a bloodied foe ignores Withdraw. |
+| II | **Bargain in Red** | Passive | Red Mouth or Scent of Blood | Once a fight, when you become bloodied, Hunger rises to 3. The next time the weapon would drink from you or an ally at the end of your turn, it doesn't. |
+| II | **Frenzy** | Upgrade of *Drinking Edge* | Scent of Blood | Your Strikes get +3 damage for each point of Hunger, not +2. |
+| II | **Still Hungry** | Upgrade of *Drinking Edge* | Scent of Blood or Follow the Trail | When you drop a foe, Hunger falls to 1, not to 0. |
+| III | **Let It Starve** | Upgrade of *Drinking Edge* | Soul Draw | Hunger can rise to 5. From 3 up, the weapon still takes only one drink a turn. |
+| III | **Loose the Leash** | Active · Strike | Soul Draw or It Won't Close | A Strike that deals +2 damage for each point of Hunger, on top of what Drinking Edge gives. Hit or miss, Hunger then falls to 0. |
+| III | **It Moves by Itself** | Interrupt | It Won't Close | While Hunger is 3 or more, when a foe comes to Close to you, the weapon cuts it: it takes damage equal to your damage bonus, minus Armor. |
+| IV | **Never Sated** | Passive | Feed Now or Hundred Hells | Once a turn, when your Strike drops a foe, Strike another foe in reach at once. This second Strike ignores Guard, costs no Flame, and wagers half of what the first one did, rounded up. Hunger doesn't fall until the second Strike is over. |
 
 **Branch: It Feeds You** (right of the blade: take back more than you gave). Keystone **Fading Flame**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Taste** | Passive | Blood Price | The first time your Strike hits each foe, regain HP equal to a drink. |
+| I | **Taste** | Passive | Fresh Kill or Blood Price | The first time your Strike hits each foe, regain HP equal to a drink. |
 | I | **Red Mouth** | Upgrade of *Drinking Edge* | Blood Price or Starve the Blade | The blade drinks as it cuts: when your Strike deals damage, regain vigor equal to a drink. |
-| I | **Scent of Blood** | Passive | Starve the Blade | +1 to hit bloodied foes. Your free move toward a bloodied foe ignores Withdraw. You can follow the trail of anyone you've cut, across any distance, for a day. |
-| II | **Sip the Flame** | Gambit (2 Flame) | Bargain in Red or Frenzy | The blade drinks the target's fire: it loses Flame equal to a drink, and you gain what it lost. |
-| II | **Soul Draw** | Upgrade of *Drinking Edge* | Frenzy or Wicked Reputation | When you drop a foe, regain HP equal to twice your Tier, not your Tier. Once a fight, when you drop a foe while bloodied, regain all your HP. |
-| III | **Deep Cut** | Active · Strike (2 Flame) | Feed the Blade | A Strike that also takes a drink from the target: on a hit it loses that much HP, whatever its Armor or vigor, and you regain it. |
-| III | **Feed Now** | Active · Strike | Feed the Blade or Loose the Leash | A Strike that ignores Guard against a bloodied foe. |
-| III | **Hundred Hells** | Passive | Loose the Leash | A foe your Strike leaves bloodied takes a curse on its next attack. The Strike that first leaves a foe bloodied also leaves it Bleeding. |
+| I | **Scent of Blood** | Passive | Starve the Blade or It Won't Let Go | +1 to hit bloodied foes. |
+| I | **Follow the Trail** | Passive | It Won't Let Go or It Pulls You On | You can follow the trail of anyone you've cut, across any distance, for a day. |
+| II | **Sip the Flame** | Gambit (2 Flame) | Friends Are Food or Bargain in Red | The blade drinks the target's fire: it loses Flame equal to a drink, and you gain what it lost. |
+| II | **Drink the Dying** | Upgrade of *Drinking Edge* | Bargain in Red | When you drop a foe, regain HP equal to twice your Tier, not your Tier. |
+| II | **Soul Draw** | Passive | Bargain in Red or Frenzy | Once a fight, when you drop a foe while bloodied, regain all your HP. |
+| II | **It Won't Close** | Passive | Frenzy or Still Hungry | The Strike that first leaves a foe bloodied also leaves it Bleeding. |
 | III | **Drink Past Full** | Upgrade of *Red Mouth* | Red Mouth | Healing from this tree above your max HP becomes vigor. |
-| IV | **Fading Flame** | Upgrade of *Drinking Edge* | Thirsting Steel or Never Sated | Every time a foe's death feeds you while you're bloodied, regain all your HP. |
+| III | **Deep Cut** | Active · Strike (2 Flame) | Feed the Blade or Drink Them Instead | A Strike that also takes a drink from the target: on a hit it loses that much HP, whatever its Armor or vigor, and you regain it. |
+| III | **Feed Now** | Active · Strike | Drink Them Instead or Let It Starve or Loose the Leash | A Strike that ignores Guard against a bloodied foe. |
+| III | **Hundred Hells** | Passive | Loose the Leash or It Moves by Itself | A foe your Strike leaves bloodied takes a curse on its next attack. |
+| IV | **Fading Flame** | Passive | Thirsting Steel or Never Sated | Every time a foe's death feeds you while you're bloodied, regain all your HP. |
 
 **Capstone (Tier V, two keystones):** **Ten Thousand Fed** · Free: once a fight, Hunger rises to 3 and stays there until the fight ends, even when you drop a foe. At the end of each of your turns the weapon drinks from a foe at Close, and you regain that much HP. It drinks from you or an ally only if no foe is at Close.
 
@@ -1781,6 +1794,12 @@ Blood tastes of iron. Wake the iron in your weapon and it drinks from everyone i
     - **What it can be.** It has to touch the wound: a sword, a spear, a claw, a chain, a hammer or a club studded with nails works. Bows and guns don't, and neither do wood, stone, silver or bare hands.
     - **The bond.** Your weapon wakes the first time you feed it your own blood, and only one can be awake at a time. To bond another you have to let the old one starve, and it won't go quietly (the GM decides how).
     - **At a long rest** anyone's blood will do, yours included. If nobody feeds the weapon, it feeds on you, and you lose a Wound's worth of HP instead.
+    - **Whose blood it is.** *Feed the Blade* and *Thirsting Steel* are you giving it your own, so *Drink Them Instead* doesn't change them, and neither heals you.
+    - **Feed the Blade** leaves Hunger where it is. Only a death brings it down.
+    - **Thirsting Steel** pays after you see the Strike hit. Each drink is HP equal to your Tier + 1, and you can't give more than you have. A drink worth 3 HP adds 6 damage.
+    - **Blood Answers Blood** uses up your Blood Price for that round.
+    - **Never Sated.** The second Strike gets the Hunger the first one had. *Loose the Leash* gives its own extra damage only to the first.
+    - **Ten Thousand Fed with Let It Starve.** If Hunger is already past 3, it stays where it is, and it doesn't rise any more.
     - **Forbidden.** Whoever you kill with it is drunk to the last flame of their soul. They can't be raised, called back as a shade or laid to rest. Once priests and healers know what you carry, they turn you away.
 
 

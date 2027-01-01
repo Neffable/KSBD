@@ -1079,10 +1079,18 @@ SAID = {
     "A Strike that deals +2 damage for each point of Hunger, on top of what Drinking Edge gives": [A(kind="strike", dmg="2blade", unleash=1)],
     "Hit or miss, Hunger then falls to 0": NOTE,
     "The weapon drinks from you now, and you gain that much Flame": [me("feed")],
-    "It doesn't drink again this turn, and Hunger stays where it is": NOTE,
-    "Once a fight, when the weapon would drink from you or an ally, it drinks from a foe at Close instead, and you regain that much HP":
-        [tag("drinkFoe", once="fight")],
-    "A foe you've slain since your last long rest counts as feeding it": STORY,
+    "It doesn't drink again this turn": NOTE,
+    "Once a fight, when the weapon would drink from you or an ally, it drinks from a foe at Close instead": [tag("drinkFoe", once="fight")],
+    "A foe you've slain since your last long rest counts as feeding the weapon": STORY,
+    "When the weapon drinks from an ally, you regain that much HP": [tag("friendFood")],
+    "Once a fight, when your Strike hits, give the weapon up to three drinks of your own blood": [tag("gulp", once="fight")],  # openVeins
+    "The Strike deals twice that much extra damage": NOTE,
+    "You can't be Disarmed of your bonded weapon": [P("immune", st=["Disarmed"], **iff("iron"))],
+    "When you drop a foe, Hunger falls to 1, not to 0": [tag("stillHungry")],
+    "Hunger can rise to 5": [tag("letStarve")],
+    "From 3 up, the weapon still takes only one drink a turn": NOTE,
+    "While Hunger is 3 or more, when a foe comes to Close to you, the weapon cuts it: it takes damage equal to your damage bonus, minus Armor":
+        [dict(x="int", on="foeMove", who="self", tag="toward", do=[dict(e="bladeCut")], **iff("aWithin:0", "blade:3"))],
     "You can follow the trail of anyone you've cut, across any distance, for a day": STORY,
     "Once a round, spend HP instead of Flame for a Strike or a gambit (2 HP per Flame)": [tag("bloodPrice")],  # "Pay in blood"
     "The first time your Strike hits each foe, regain HP equal to a drink": [trig("strikeHit", "hp", "T+1", taste=1)],
@@ -1098,9 +1106,11 @@ SAID = {
     "The Strike that first leaves a foe bloodied also leaves it Bleeding": [trig("strikeBloodied", "stSrc", ["Bleeding"], foeOnce=1)],
     "Once a turn, when your Strike drops a foe, Strike another foe in reach at once": [tag("neverSated")],
     "This second Strike ignores Guard, costs no Flame, and wagers half of what the first one did, rounded up": NOTE,
+    "Hunger doesn't fall until the second Strike is over": NOTE,
     "Once a fight, when you become bloodied, Hunger rises to 3": [trig("bloodied", "bargain", once="fight", **iff("iron"))],
     "The next time the weapon would drink from you or an ally at the end of your turn, it doesn't": NOTE,
     "Blood Price costs 1 HP per Flame while you're above half HP": [tag("bloodCheap")],
+    "You can pay for a clash with Blood Price too": [tag("bloodClash")],
 
     # ---- Howl of the Cursed. The change, the Hide and being savage are in play.js
     # (beastChange, savage, claws). compile_all adds the "beast" condition to this tree's

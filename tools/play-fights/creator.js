@@ -268,13 +268,13 @@ const srv = http.createServer((q, s) => {
   old = await oldSave({ [DF]: ['root'] }, DF, [], { fire: undefined }); A.equal(old.newFire, false);
   old = await oldSave({ [DF]: BLAZE }, DF); A.deepEqual(old.nodes[DF], BLAZE); A.equal(old.newFire, false); // two keystones open the capstone
   A.deepEqual((await oldSave({ [DF]: ['root', 'Steaming Body', 'Hurl a Man', 'Hot to Touch', 'Dead Men and Horses'] }, DF)).nodes[DF], ['root', 'Steaming Body', 'Hot to Touch']); // no tips touch
-  // Murderous Blade as a heart (31 December 2026): the same
-  const MB = 'Murderous Blade', THROUGH = ['root', 'Blood Price', 'Red Mouth', 'Frenzy', 'Soul Draw', 'Feed the Blade', 'Feed Now', 'Thirsting Steel', 'Fading Flame', 'cap'];
-  old = await oldSave({ [MB]: ['root', 'Taste', 'Soul Draw', 'Deep Cut', 'Bloodhound'] }, MB, ['t:' + MB + ':Deep Cut'], { heart: undefined });
+  // Murderous Blade as a heart (31 December 2026, and with 31 abilities from 1 January 2027): the same
+  const MB = 'Murderous Blade', THROUGH = ['root', 'Blood Price', 'Red Mouth', 'Bargain in Red', 'Drink the Dying', 'Feed the Blade', 'Drink Them Instead', 'Feed Now', 'Thirsting Steel', 'Fading Flame', 'cap'];
+  old = await oldSave({ [MB]: ['root', 'Taste', 'Soul Draw', 'Deep Cut', 'Bloodhound'] }, MB, ['t:' + MB + ':Deep Cut'], { heart: 1 });
   A.deepEqual(old.nodes[MB], ['root']); A.deepEqual(old.loadout, []); A.equal(old.newHeart, true); A.equal(old.play.form, 'Drinking Edge');
   old = await oldSave({ [MB]: ['root'] }, MB, [], { heart: undefined }); A.equal(old.newHeart, false);
   old = await oldSave({ [MB]: THROUGH }, MB); A.deepEqual(old.nodes[MB], THROUGH); A.equal(old.newHeart, false); // two keystones open the capstone
-  A.deepEqual((await oldSave({ [MB]: ['root', 'Starve the Blade', 'Taste', 'Red Mouth', 'Wicked Reputation'] }, MB)).nodes[MB], ['root', 'Starve the Blade', 'Red Mouth']); // no vein between them
+  A.deepEqual((await oldSave({ [MB]: ['root', 'Starve the Blade', 'Taste', 'Red Mouth', 'Frenzy'] }, MB)).nodes[MB], ['root', 'Starve the Blade', 'Red Mouth']); // no vein between them
   // Sword Souls as a rain of swords (31 December 2026): the Form stays. Each sword opens the two below it
   const SS = 'Sword Souls', FALL = ['root', 'Spinning Ward', 'Quick Whistle', 'Red God', 'Drive Into the Sea', 'Blades in Orbit', 'Woven Steel', 'Turn All Edges', 'Crushing Weight', 'cap'];
   old = await oldSave({ [SS]: ['root', 'Quick Whistle', 'A Lifted Hand', 'Ride the Blade', 'Drive Into the Sea'] }, SS + '::Ride the Blade', ['t:' + SS + ':Drive Into the Sea'], { rain: undefined });

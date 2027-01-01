@@ -3,7 +3,7 @@
 python3 tools/combat-sim/blade_thirty.py N [t=12345] [plans] [@word] [key=value]    python3 ... cheapest
 
 Settings to try: gulp=3 (the most drinks Thirsting Steel takes), twice=2 (it deals double), max=5 (how hungry Past Hungry gets), two=2 (the drinks it takes past 3)
-Not played: It Moves by Itself, Blood for Blood, It Won't Let Go, It Pulls You On, Follow the Trail, Fresh Kill.
+Not played: It Moves by Itself, Blood Answers Blood, It Won't Let Go, It Pulls You On, Follow the Trail, Fresh Kill.
 """
 import heapq, random, statistics as st, sys
 from multiprocessing import Pool
@@ -43,7 +43,7 @@ def blood_price(a, t, g, need, armor_t, m):
     n = price(a, t, g, need, armor_t, m) if g.get('bp') else 0
     if t.mob is not None: return n
     blow = 1.17 * (a.F + n) + a.Edge + a.hungry * g['per'] - max(0, armor_t - m.get('pen', 0))
-    if g.get('gulp') and 'gulp' not in a.used and t.HP > blow:
+    if g.get('gulp') and 'gulp' not in a.used and t.HP > blow and b.ROUND[0] >= b.HALO_ROUND:  # a once-a-fight Tier IV active needs Halo 6
         most = min(g['gulp'], int((a.HP - .35 * a.maxHP) // g['drink'])); need = -int(-(t.HP - blow) // (g['drink'] * OPT.get('twice', 2)))
         k = need if 0 < need <= most else most if t.turns > 1 and most == g['gulp'] else 0
         if k > 0:

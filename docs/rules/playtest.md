@@ -4369,6 +4369,33 @@ Wins in 100, in the same fights. Each fighter fought 1,400 times in each kind of
 
 `python3 tools/combat-sim/demon_thirty.py 1400` runs the table for both trees.
 
+## Murderous Blade with thirty-one abilities
+
+On 1 January 2027 the heart of [Murderous Blade](styles.md#murderous-blade) went from 18 abilities to 31. Abilities that did two or three things were split, so each does one, and two keystones became bigger moves. The Form and the capstone are as they were. The test compares fighters with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form.
+
+Wins in 100, in the same fights. Each fighter fought 1,200 times in each kind of fight, which is good to about 2 points.
+
+| Fighter | Party I | II | III | IV | V | Alone I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Drinking first | 67 | 78 | 76 | 81 | 91 | 85 | 88 | 86 | 82 | 94 |
+| Paying first | 65 | 78 | 76 | 78 | 89 | 85 | 85 | 82 | 78 | 90 |
+| Starving first | 66 | 79 | 75 | 82 | 90 | 85 | 90 | 91 | 91 | 91 |
+| Starving, then drinking | 67 | 79 | 76 | 79 | 92 | 85 | 89 | 81 | 78 | 94 |
+| Fear first | 66 | 76 | 73 | 82 | 89 | 85 | 85 | 87 | 89 | 89 |
+| Drinking first, before | 65 | 78 | 78 | 83 | 93 | 85 | 87 | 86 | 90 | 92 |
+| Starving first, before | 66 | 79 | 79 | 84 | 90 | 85 | 89 | 90 | 91 | 89 |
+| Fear first, before | 66 | 76 | 73 | 80 | 90 | 86 | 85 | 88 | 88 | 93 |
+| No style | 52 | 61 | 54 | 57 | 73 | 63 | 64 | 59 | 55 | 53 |
+
+- **In a party it's level with the old tree,** within 2 at most Tiers and 5 behind at worst.
+- **Alone, the ways up that lean on *Thirsting Steel* dip at Tier IV,** to 78 where the lowest was 85. It costs up to three drinks of your own blood, and it waits for Halo 6. They catch up again at Tier V.
+- **Starving alone is as strong as it was,** 91 at Tiers III to V.
+- ***Let It Starve* is worth about nothing here.** Most of the fights are over before Hunger gets to 5.
+- **The quickest way to the capstone is 50 XP** with the Form, the same as before. The whole tree is 146.
+- **Not played by the script:** *It Moves by Itself*, *Blood Answers Blood*, *It Won't Let Go*, *It Pulls You On*, *Follow the Trail* and *Fresh Kill*.
+
+`python3 tools/combat-sim/blade_thirty.py 1200` runs the table for both trees, and `blade_thirty.py cheapest` counts the XP.
+
 ## Head of John as a cracking wall
 
 The tree has changed since (see [Head of John with thirty-one abilities](#head-of-john-with-thirty-one-abilities)).
@@ -4424,6 +4451,8 @@ Wins in 100, in the same fights. Each fighter fought 1,000 times in each kind of
 
 ## Murderous Blade as a heart
 
+(The tree has changed since: see [Murderous Blade with thirty-one abilities](#murderous-blade-with-thirty-one-abilities)).
+
 On 31 December 2026 [Murderous Blade](styles.md#murderous-blade) became a heart with the weapon driven through it, where every step crosses the blade. Of its 34 abilities 18 are left: ten went into others and six are gone. That gives more for the same XP, so the test compares fighters with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form.
 
 Wins in 100, in the same fights. Each fighter fought 1,500 times in each kind of fight, which is good to about 2 points.
@@ -4442,7 +4471,7 @@ Wins in 100, in the same fights. Each fighter fought 1,500 times in each kind of
 - **Drinking alone improves most.** The old Drain branch faded from 85 at Tier I to 72 at Tier V, and now it stays between 84 and 92. The old figure has no capstone, because that branch couldn't afford one by then.
 - **Starve the Blade is Tier I now,** because starting with only *Blood Price* or *Bargain in Red* was about 5 behind.
 - **If it's too strong at the table,** take the twice-your-Tier healing out of *Soul Draw* first. It's worth about 2.
-- **The quickest way to the capstone is 53 XP** with the Form, the same as before.
+- **The quickest way to the capstone is 50 XP** with the Form, the same as before. An earlier count here said 53, because the script counted the Form as 6 and it costs 3.
 - **Not played by the script:** following a trail or walking past Withdraw, never being Dazed or Pacified, *Wicked Reputation* against lower Tiers, and feeding the weapon at rests.
 
 `python3 tools/combat-sim/blade_heart.py 1500` runs the table for both trees. `murderous_blade.py` still plays the branches one by one.
