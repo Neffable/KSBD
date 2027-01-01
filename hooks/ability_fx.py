@@ -294,6 +294,7 @@ ATK_OK = {"weight", "leapIn", "fist", "blast", "flat", "halo6", "take", "kind", 
           # styles
           "asTier1", "asDrawn", "hitMove", "proneDmg", "knives", "crashHaz", "clashHurt", "unleash", "like", "sip", "deep", "lit", "pullIn",
           "sleep", "eachFoe", "stopHeart", "noHeal", "vert", "vertClear", "turnRound", "pressSlot", "ram", "ramTwo",
+          "bounce",  # Throw Your Own Head
           "sprintIn", "farBoon",  # Lunge
           "chargeIn", "bleed",  # Bloody Charge
           "anyDir",  # Drive the Prey

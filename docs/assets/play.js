@@ -5414,17 +5414,22 @@
       var cb = showFlame(t, rollFlame(dt - at, t), "counter-Strike"), dmg = counterDmg(t, a, dt - at, undefined, cb.n);
       if (cb.rolls.length) { log("roll", "Counter-Strike: " + flameTxt(cb.w) + " [" + cb.says + "] = <b>" + cb.n + "</b>."); await pause(250); }
       if (!dmg) { log("info", nm(t) + " wins the clash by " + (dt - at) + " and turns the " + what + " aside; the counter-Strike doesn't get past " + nm(a) + "'s Armor."); return true; }
+      if (gtag(a, "browAnswer") && seesComing(a, t, {})) { // the head again: it meets the counter-Strike
+        log("pc", nm(t) + " wins the clash by " + (dt - at) + ", and the counter-Strike rings off " + nm(a) + "'s brow: no damage (Brow Takes the Answer).");
+        rang(a, t); scalped(a, t); await settleScars();
+        return;
+      }
       var sbrow = stoneBrow(t, a), sdmg = sbrow ? stoneDmg(t, a) : 0;
       log("info", nm(t) + " wins the clash by " + (dt - at) + ", and their counter-Strike lands" + (sbrow ? ": a Headbutt (Stone Brow)" : "") + ".");
       if (t.side === "foe") book(t).e = 1;
       var ca = sbrow ? 0 : armorOf(a), cwhy = [ca ? "Armor −" + ca : "", S(t, "Weakened") ? "Weakened, half" : "", isLight(t) ? "light, half" : "", S(a, "Vulnerable") ? "Vulnerable +2" : ""];
-      whyLine([cb.rolls.length ? "" : "Won by " + cb.n, bonusSays(t), sbrow ? "Stone Brow +" + sdmg : ""].concat(secret(a) ? cwhy.slice(1) : cwhy));
+      whyLine([cb.rolls.length ? "" : "Won by " + cb.n, bonusSays(t), sdmg ? "with your head +" + sdmg : ""].concat(secret(a) ? cwhy.slice(1) : cwhy));
       shotFired(t, a);
       stat(t, "counter", dmg);
       var hp1 = a.HP;
-      damage(a, dmg, t, { math: ["Counter-Strike: " + t.name + " → " + a.name, "Won by " + cb.w + ": " + cb.txt, bonusMath(t)].concat(sbrow ? ["Stone Brow +" + sdmg] : [], cwhy.filter(Boolean), "= " + dmg + " damage") });
+      damage(a, dmg, t, { math: ["Counter-Strike: " + t.name + " → " + a.name, "Won by " + cb.w + ": " + cb.txt, bonusMath(t)].concat(sdmg ? ["With the head +" + sdmg] : [], cwhy.filter(Boolean), "= " + dmg + " damage") });
       if (a.HP < hp1) tearSilk(a);
-      if (sbrow) { butted(t, a); if (alive(a)) await gApply(t, a, { label: "Headbutt", push: 1 }); }
+      if (sbrow) { butted(t, a); if (alive(a) && t.has["Iron Brow"]) await gApply(t, a, { label: "Headbutt", push: 1 }); }
       await settleScars();
     } else if (spell) {
       log("info", nm(a) + " wins the clash, and the power goes ahead.");
@@ -5834,7 +5839,7 @@
       if (shell === "half" && !ho.half) { ho.half = true; ho.halfWhy = "The shell (Stone Beetle)"; }
       // interrupts that answer the hit, before its damage
       var hx, onHead = null, onBrow = null;
-      if (r.crit && a.side !== t.side && gtag(t, "headCrit") && seesComing(t, a, ho)) { hx = { t: t, r: r, after: [], zero: "Studded Skull", head: 1 }; log("pc", "The perfect blow comes down on " + nm(t) + "'s brow, and " + nm(t) + " is still there (Studded Skull)."); }
+      if (r.crit && a.side !== t.side && gtag(t, "headCrit") && seesComing(t, a, ho)) { hx = { t: t, r: r, after: [], zero: "Unbreakable Head", head: 1 }; log("pc", "The perfect blow comes down on " + nm(t) + "'s brow, and " + nm(t) + " is still there (Unbreakable Head)."); }
       else hx = await gIntHit(a, t, "strike", ho, r, w, ro);
       r = hx.r;
       if (hx.miss) r = Object.assign({}, r, { hit: false, crit: false });
@@ -8420,8 +8425,8 @@
   function given(u, by, n) { return aloof(u, by) ? 0 : u !== by && n > 1 && gaveUp(u, "Comfort") ? Math.ceil(n / 2) : n; }
 
   // ---- Head of John, the head that won't die (Studded Skull)
-  // Only the head is hard. A crit you can see coming lands on it and does
-  // nothing (strikeNow), Take It on the Brow puts it in the way (gIntHit), and
+  // Only the head is hard, in any Form. With Unbreakable Head a crit you can see coming
+  // lands on it and does nothing (strikeNow), Take It on the Brow puts it in the way (gIntHit), and
   // when the body goes down the head goes on: one thing at the end of each
   // round, out of reach of everything. See styles.md#the-head-that-wont-die.
   var SKULL = "Studded Skull";
@@ -8432,13 +8437,13 @@
   // a blow you can meet: not from hiding, not while you can't look, not an Area
   function seesComing(p, a, o) { return !(o && (o.area || o.wasConcealed)) && !S(a, "Concealed") && !S(p, "Blinded") && !S(p, "Stunned"); }
   // Strikes made with the head: these always, and any Unarmed Strike at Close
-  function headMove(u, t, ctx) { return ctx.kind === "strike" && (["Headbutt", "Forehead Beam", "Teeth"].indexOf(ctx.label) >= 0 || (u.atags || []).indexOf("Unarmed") >= 0 && !!t && band(u, t) === 0); }
+  function headMove(u, t, ctx) { return ctx.kind === "strike" && (["Headbutt", "Forehead Beam", "Throw Your Own Head", "Teeth"].indexOf(ctx.label) >= 0 || (u.atags || []).indexOf("Unarmed") >= 0 && !!t && band(u, t) === 0); }
   // does the brow stop all of it? Only your own: an ally you cover always takes half
   function browStops(p, t, a, kind, o, r) { return p === t && gtag(p, "flatStuds") && !!r && r.total >= 15; }
   function breaksOn(p, a) { return gtag(p, "browBreak") && !a.brokenW && (a.atags || []).length > 0 && armed(a) && !isSorcery(a, "strike", {}); }
   // a Strike met the head and did nothing
   function rang(p, a) {
-    if (alive(a) && breaksOn(p, a)) { a.brokenW = true; a.edge -= 2; log("pc", nm(a) + "'s weapon breaks on it: −2 damage for the fight (Callused Scalp)."); }
+    if (alive(a) && breaksOn(p, a)) { a.brokenW = true; a.edge -= 2; log("pc", nm(a) + "'s weapon breaks on it: −2 damage for the fight (Swords Break on It)."); }
   }
   // a Strike from Close met the head, all of it or half: Callused Scalp hurts whoever threw it
   function scalped(p, a) {
@@ -8448,7 +8453,7 @@
   }
   // Stone Brow: a clash won at Close is answered with the head, as a Headbutt
   function stoneBrow(t, a) { return gtag(t, "stoneBrow") && band(t, a) === 0; }
-  function stoneDmg(t, a) { return t.T + (t.form === SKULL ? 2 : 0) + (t.has["Crack Bone"] && unbutted(t, a) ? t.T : 0); }
+  function stoneDmg(t, a) { return (t.form === SKULL ? 2 : 0) + (t.has["Crack Bone"] && unbutted(t, a) ? t.T : 0); }
   function unbutted(u, t) { return !(t.butted && t.butted[u.id]); }
   function butted(u, t) { (t.butted = t.butted || {})[u.id] = 1; }
   function fallenBy(u) { return heroes().filter(function (x) { return x.down && !x.inRoom && band(x, u) === 0; }); }
@@ -8522,9 +8527,9 @@
     var r = gtag(u, "headThrow") && sideOf("pc").some(function (x) { return !x.summon && band(x, u) === 0; }) ? 1 : 0;
     var near = enemies(u).filter(function (f) { return band(f, u) <= r; }).sort(function (a, b) { return (a.kind === "mob") - (b.kind === "mob") || guardOf(a, u) - guardOf(b, u); });
     var pals = gtag(u, "headShout") ? sideOf("pc").filter(function (x) { return !x.crew && !x.summon && band(x, u) <= 1; }).sort(function (a, b) { return !!a.nextBoon - !!b.nextBoon || b.edge - a.edge; }) : [];
-    var weeks = gtag(u, "headWeeks"), opts = [];
+    var gnaw = gtag(u, "headGnaw"), opts = [];
     near.forEach(function (f) {
-      if (weeks && u.F >= minWager(u, f)) opts.push({ label: "Strike " + f.name, text: "With your teeth: choose what to wager", v: { f: f, w: 1 } });
+      if (gnaw && u.F >= minWager(u, f)) opts.push({ label: "Strike " + f.name, text: "With your teeth: choose what to wager", v: { f: f, w: 1 } });
       if (!coverStops(u, f)) opts.push({ label: "Bite " + f.name, text: "A Press" + (gtag(u, "headBite") ? " that leaves it Immobile" : "") + (band(f, u) ? ", thrown by an ally" : ""), v: { f: f } });
     });
     pals.forEach(function (x) { opts.push({ label: "Shout advice at " + x.name, text: "+1 boon on their next attack", v: { a: x } }); });
@@ -11695,6 +11700,17 @@
       var r3 = await strike(u, others[j], w, Object.assign({}, x, { half: !fullO, area: true, noPay: true, splash: true }));
       if (r3 && r3.hit) hits.push(others[j]);
     }
+    // Throw Your Own Head: off the first one and on to the nearest others, each with a roll of its own
+    if (at.bounce && r1 && r1.hit && !r1.clashed) {
+      var hit1 = r1.on || t, off = enemies(u).filter(function (f) { return f !== hit1 && band(f, hit1) <= 1; }).sort(function (a, b) { return (guardOf(a, u) > w) - (guardOf(b, u) > w) || band(a, hit1) - band(b, hit1) || a.HP - b.HP; }).slice(0, at.bounce);
+      for (var bi = 0; bi < off.length && alive(u) && !G.over; bi++) {
+        if (!alive(off[bi])) continue;
+        log("pc", nm(u) + "'s head bounces on to " + nm(off[bi]) + ".");
+        await strike(u, off[bi], w, Object.assign({}, x, { half: true, noPay: true, second: true, reach: 4 }));
+        await settleScars();
+      }
+      log("pc", nm(u) + " catches their own head.");
+    }
     if (at.area && [t].concat(others).some(function (f) { return !alive(f); })) { await secondHelping(u, t, w); await skullOn(u, t, w); }
     // Through Many: the cut goes on into others in the same band or in the line, if it landed
     if (at.alsoMax && r1 && r1.hit) {
@@ -13212,6 +13228,7 @@
       if (at.unleash && (u.thirst || 0) < 2) continue; // keep the Hunger until it's worth spending
       if (phase === "strike" && at.area === "sweep" && gCost(u, name, t) && foesAtClose(u).length < 2) continue; // Wrecking Ball: a plain Strike does for one foe
       if (name === "Every Blade at Once" && foesAtClose(u).length < 2) continue; // keep it for a crowd
+      if (at.bounce && t && enemies(u).filter(function (f) { return f !== t && band(f, t) <= 1; }).length < 1 && enemies(u).length > 1) continue; // Throw Your Own Head: keep it until it has someone to bounce to
       if (name === "Total Life Obliteration") { // keep it for a crowd, or for two it would end outright
         var tlo = enemies(u).filter(function (f) { return band(f, u) <= 1; });
         if (tlo.length < 3 && tlo.filter(function (f) { return f.kind === "mob" || f.T <= u.T - 2; }).length < 2) continue;

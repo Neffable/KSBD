@@ -4342,6 +4342,8 @@ Wins in 100, in the fights of *Demon Flips the Cart, tidied up*. Each figure com
 
 ## Head of John as a cracking wall
 
+The tree has changed since (see [Head of John with thirty-one abilities](#head-of-john-with-thirty-one-abilities)).
+
 On 31 December 2026 [Head of John](styles.md#head-of-john) became a temple wall that cracks from three studs. Of its 34 abilities 19 are left: eleven went into others and four are gone. That gives more for the same XP, so the test compares fighters with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form.
 
 Wins in 100, in the same fights. Each fighter fought 1,500 times in each kind of fight, which is good to about 2 points.
@@ -4358,10 +4360,38 @@ Wins in 100, in the same fights. Each fighter fought 1,500 times in each kind of
 
 - **Nearly every figure is within 2 of what it was.** The exception is the middle stud at Tier III, 5 or 6 better, because *Callused Scalp* now also breaks weapons from there.
 - **If the middle is too strong at the table,** let weapons break from Tier IV instead.
-- **The quickest way to the capstone is 46 XP** with the Form, and it was 49.
+- **The quickest way to the capstone is 43 XP** with the Form. An earlier count here said 46, because the script counted the Form twice.
 - **Not played by the script:** pushes, Prone, stuns, the immunities, *Ring the Skull*, a lost clash with *Stone Brow*, how far *Forehead Beam* reaches, and the capstone.
 
 `python3 tools/combat-sim/john_wall.py 1500` runs the table for both trees. `head_of_john.py` still plays the branches one by one.
+
+## Head of John with thirty-one abilities
+
+On 1 January 2027 the wall of [Head of John](styles.md#head-of-john) went from 19 abilities to 31. Abilities that did two or three things were split, so each does one. The hard head left the Form and became a passive, *Unbreakable Head*, that works in every stance. The test compares fighters with the same XP: 12, 20, 37, 55 and 76 at Tiers I to V, with the Form.
+
+Wins in 100, in the same fights. Each fighter fought 1,000 times in each kind of fight, which is good to about 2 points.
+
+| Fighter | Party I | II | III | IV | V | Alone I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Left stud first | 66 | 74 | 74 | 79 | 88 | 87 | 82 | 82 | 88 | 92 |
+| Middle stud first | 67 | 75 | 72 | 81 | 90 | 86 | 83 | 79 | 90 | 93 |
+| Middle stud, *Headbutt* late | 66 | 74 | 72 | 80 | 91 | 87 | 83 | 79 | 84 | 93 |
+| Right stud first | 67 | 74 | 73 | 81 | 90 | 84 | 82 | 75 | 79 | 87 |
+| Right stud, no *Headbutt* | 65 | 73 | 72 | 80 | 90 | 84 | 78 | 75 | 79 | 86 |
+| Left and right | 68 | 75 | 75 | 83 | 90 | 84 | 82 | 82 | 85 | 90 |
+| Left stud first, before | 67 | 73 | 76 | 81 | 89 | 88 | 82 | 84 | 90 | 93 |
+| Middle stud first, before | 66 | 73 | 79 | 83 | 90 | 87 | 83 | 85 | 90 | 93 |
+| Right stud first, before | 68 | 73 | 70 | 79 | 89 | 87 | 83 | 76 | 84 | 89 |
+| Sword Law | 65 | 73 | 70 | 72 | 85 | 85 | 83 | 84 | 82 | 89 |
+
+- **In a party it's level with the tree before it,** within 3 at every Tier, except for the middle stud at Tier III.
+- **The middle stud is 7 behind at Tier III,** and still level with Sword Law. Stopping crits and breaking weapons used to come free with the Form and *Callused Scalp*, and now each is bought.
+- **Alone, the right stud is 5 behind at Tier IV.** *Throw Your Own Head* needs a crowd, and *Gnaw* only works once your body has fallen and a friend is still standing.
+- **Full damage on every bounce** of *Throw Your Own Head* lifts the right stud by 1 to 3 in a party at Tiers IV and V, and hardly at all alone, so the bounces stay at half. Giving *Stone Brow* back its Tier in damage changes nothing you'd notice.
+- **The quickest way to the capstone is 43 XP** with the Form, the same as before. The whole tree is 148.
+- **Not played by the script:** pushes, Prone, stuns, the immunities, *Ring the Skull*, *Go On, Hit It*, a lost clash with *Brow Takes the Answer*, how far *Forehead Beam* reaches, and the capstone.
+
+`python3 tools/combat-sim/john_thirty.py 1000` runs the table for both trees.
 
 ## Murderous Blade as a heart
 

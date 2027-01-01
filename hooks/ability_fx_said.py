@@ -583,35 +583,45 @@ SAID = {
     # ---- Head of John
     # A crit on the head, what meeting a blow with it does, and the head's one act a round once its
     # body falls are in play.js: browStops, rang, headsAct. Its extra damage is 2.
-    "a crit from a Strike you can see coming lands on your brow and deals no damage, and Strikes with your head get +2 damage":
-        [tag("headCrit"), P("edge", n=2, on="strike", **iff("headMove"))],
+    "Strikes with your head get +2 damage": [P("edge", n=2, on="strike", **iff("headMove"))],
+    "In any stance, a crit from a Strike you can see coming lands on your brow and deals no damage": [tag("headCrit")],
     "When your body falls, your head doesn't (below)": NOTE,
     "A Strike at Close with your head": [A(kind="strike", close=1)],
-    "Headbutt also ignores cover, pushes the target one band, and can destroy one feature at Close: a door, a pillar, a temple wall":
-        [rider("Headbutt", ignCover=1, push=1, breakFeat="cover")],
-    "While Skull Charge is in your loadout, a Rush doesn't leave you Overextended": [tag("steadyRush")],
+    "Headbutt goes through whatever is in the way: it ignores cover, and can destroy one feature at Close, such as a door, a pillar or a temple wall":
+        [rider("Headbutt", ignCover=1, breakFeat="cover")],
+    "Headbutt pushes the target one band": [rider("Headbutt", push=1)],
+    "A Rush doesn't leave you Overextended": [tag("steadyRush")],
+    "Skull Charge also knocks Prone a second foe at Close to the target": [rider("Skull Charge", nearSt=["Prone"])],
     # the counter-Strike itself is in play.js: stoneBrow, counterDmg
-    "When you win a clash with a foe at Close, your counter-Strike is a Headbutt, so it ignores Armor": [tag("stoneBrow")],
-    "It deals your Tier in extra damage": NOTE,
+    "When you win a clash with a foe at Close, your counter-Strike is a Headbutt": [tag("stoneBrow")],
     "A Strike with your head that reaches Long": [A(kind="strike", reach=3)],
     "It doesn't ignore Armor": NOTE,
     "The skin of your head and neck can't be cut, burned or choked, and blades slide off your open eyes: you can't be Blinded or Dazed": [P("immune", st=["Blinded", "Dazed"])],
     "When your head stops all or part of a Strike from Close, the attacker takes half your Tier in damage (round up)": [tag("scalp")],
+    # also in play.js, where the clash is settled
+    "When a foe wins a clash against your Strike, its counter-Strike meets your head and deals no damage": [tag("browAnswer")],
+    "Point at your head": NOTE,
     "A good blow aims for the head": NOTE,
     "If the Strike's total was 15 or more, you take no damage from it": [tag("flatStuds")],
     "When a Strike with a weapon meets your head and deals no damage, the weapon breaks: that foe's Strikes deal 2 less damage for the rest of the fight":
         [tag("browBreak")],
     "A foe has one weapon to break": NOTE,
     "They always take half": NOTE,
+    "At the start of each scene, pick a creature you can see and learn what it wants most": STORY,
+    "In a fight, that includes who it means to attack first": NOTE,
     "You can't be surprised, and you act normally in the first round of an ambush": NOTE,
+    "At the start of each session, a body you've been sewn onto tells you one thing its owner knew: a language, a trade, a face, the way through a house": STORY,
     "Your meridians are closed to everyone but you": NOTE,
     "You can't be Sealed, Stunned or Pacified": [P("immune", st=["Sealed", "Stunned", "Pacified"])],
     "While you're just a head, you can shout at the end of the round instead": [tag("headShout")],
     "Advice gives an ally within Short +1 boon on its next attack, and an insult gives a foe within Short a curse on its next one": NOTE,
     "While you're just a head, a foe your teeth hit is Immobile": [tag("headBite")],
     "While you're just a head and an ally is at Close, they can throw you: your teeth reach a foe at Short, and you bounce back": [tag("headThrow")],
-    "Your head can live for four weeks on its own, not three days": STORY,
-    "While you're just a head, you can also Strike a foe your teeth can reach at the end of the round": [tag("headWeeks")],
+    "While you're just a head, you can also Strike a foe your teeth can reach at the end of the round": [tag("headGnaw")],
+    # the bounces are in play.js (at.bounce)
+    "Once a fight, take off your own head and throw it: a Strike with your head at a foe within Medium": [A(kind="strike", reach=2)],
+    "If it hits, it bounces to up to two more foes within Short of that one: roll for each, and a hit deals half the damage": [A(bounce=2)],
+    "Then you catch it": NOTE,
 
     # ---- Demon Flips the Cart
     "Thrown objects reach Medium": [P("reach", n=2, on="strike")],

@@ -1118,9 +1118,9 @@ def brow(p, t, d, src):
     if not d or random.random() < UNSEEN:
         return d
     STAT['met'] += 1
-    if p is t and src.total >= 20:
+    if p is t and src.total >= 20 and h.get('hard', True):  # hard: Unbreakable Head, which was the Form's until 2027
         STAT['crit'] += 1
-        return rang(p, src)  # Studded Skull: a crit goes for the head
+        return rang(p, src)  # a crit goes for the head
     if getattr(p, 'brow_round' if h.get('free_int') else 'intr_round', 0) == ROUND[0] or h['brow'] is None:
         return d
     left = t.HP + getattr(t, 'vig', 0)
