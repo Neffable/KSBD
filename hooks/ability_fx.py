@@ -1204,7 +1204,6 @@ LINKS = [
     (r"Marching Song reaches allies within Medium", frider("Marching Song", on="give", set={"r": 2})),
     # Murderous Blade (the rest is in ability_fx_said.py)
     (r"Your free move toward a bloodied foe ignores Withdraw", P("pursuit", n=1, of="bloodied")),
-    (r"Foes of a lower Tier take a curse to attack you", P("curseIn", n=1, **iff("lower"))),
     # Invincible Heavy Crashing Wave (most of it is written out in play.js: see CODED)
     (r"Pushes move one extra band", P("pushMore", n=1)),
     (r"Your pushes ignore Scale", tag("pushScale")),
@@ -1506,12 +1505,12 @@ def _trig_effects(rest, ev, c, once):
 # foe moves), clash (your Strike is clashed), crewHit (a hit on your lackeys, its damage known),
 # hurt (a Strike has damaged you).
 INT_ON = {"attacked", "hit", "missed", "defeat", "bloodied", "foeLeaves", "foeMove", "clash", "allyTurnEnd", "foeTurn", "pushed", "area", "signature", "crewHit", "focus", "hurt"}
-INT_DO = {"hurlBack", "throwSrc", "def", "curse", "worse", "miss", "cancel", "redirect", "half", "zero", "cut", "move", "conceal", "flame",
+INT_DO = {"hurlBack", "bladeCut", "throwSrc", "def", "curse", "worse", "miss", "cancel", "redirect", "half", "zero", "cut", "move", "conceal", "flame",
           "pushSrc", "stSrc", "noIntSrc", "drainSrc", "strike", "press", "follow", "reroll", "reflect", "stay1", "heal",
           "selfSt", "eyeClear", "kettle", "moveTgt", "overbear", "after", "hurtSrc", "clashWin", "stop", "halt", "turn", "act", "takeHalf",
           "shadePress", "hammer", "boonVs", "hold", "curseNext", "healTgt", "startFlame", "disarm", "skin", "debt",
           "vigor2", "hook", "lackey", "soldier", "clearSelf", "flameTgt", "haloWager", "vigor", "nextStrike", "noAtk", "reflectHalf", "clashFor", "absorb", "outMiss", "shout", "vertSrc", "vertHit", "mount", "speed", "seal", "drift", "focus", "brow", "with", "bridle"}
-INT_IF = {"solid", "sorcery", "cutSpell", "form", "lesson", "adrift", "aVert", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "aPet", "devil", "aBreached", "tDebt", "mounted", "seal", "focused", "seen", "tJudged", "shown"}
+INT_IF = {"solid", "blade", "sorcery", "cutSpell", "form", "lesson", "adrift", "aVert", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "aPet", "devil", "aBreached", "tDebt", "mounted", "seal", "focused", "seen", "tJudged", "shown"}
 
 # (pattern, what it says about the moment)
 INT_TRIG = [

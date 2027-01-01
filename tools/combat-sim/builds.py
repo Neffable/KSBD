@@ -3893,6 +3893,10 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     if deep:
                         t.HP -= hg['deep']
                         drinks_in(a, hg['deep'], hg)
+                    if getattr(a, 'owed', 0):  # Thirsting Steel: paid once the Strike has hit
+                        up, a.HP, a.owed = a.HP > a.maxHP // 2, a.HP - a.owed, 0
+                        if up and a.HP <= a.maxHP // 2:
+                            bargain(a)
                     if getattr(a, 'feast', False) == 'old':
                         a.HP = min(a.maxHP, a.HP + d)
                     if t.mob is None and not was_bl and t.alive() and t.HP <= t.maxHP // 2:
