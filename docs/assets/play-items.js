@@ -360,13 +360,13 @@ window.KSBDItems = function (api) {
     if (HEROES[k] !== b) HEROES[k].from = b; // the same hero, dressed the same way, needs no second look
     return true;
   }
-  // every hero in what they wear now (in the lesson, in what they started with)
+  // every hero in what they wear now (in a lesson, in what they started with, or what it gives them: TUT.wear)
   function regear() {
     var p = packs();
     Object.keys(BASE).forEach(function (k) {
       if (!HEROES[k]) { delete BASE[k]; return; }
       if (HEROES[k].net) BASE[k].net = true;
-      put(k, !TUT.on && p[k] ? wearOf(k) : null);
+      put(k, TUT.on ? TUT.wear && TUT.wear[k] || null : p[k] ? wearOf(k) : null);
     });
   }
   // a fight that was saved, or comes from the host: its heroes in what they wore for it

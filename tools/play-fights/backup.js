@@ -12,7 +12,7 @@ const serve = () => http.createServer((q, s) => {
   if (!fs.existsSync(p)) { s.writeHead(404); return s.end(); }
   s.writeHead(200, { 'content-type': TYPES[path.extname(p)] || 'text/html' }); fs.createReadStream(p).pipe(s);
 }).listen(0);
-const KEYS = ['ksbd-creator-v1', 'ksbd-play-roster-v1', 'ksbd-play-maps-v1', 'ksbd-play-fights-v1', 'ksbd-play-campaigns-v1', 'ksbd-play-runs-v1', 'ksbd-play-monsters-v1', 'ksbd-play-xp-v1', 'ksbd-play-arena-v1', 'ksbd-play-v1', 'ksbd-play-fight-v3', 'ksbd-play-tutorial-v1', 'ksbd-play-smarter-v1', 'ksbd-play-intro-v1', 'ksbd-play-notes-v1', 'ksbd-creator-tutorial-v1', 'ksbd-play-name', 'ksbd-creator-look'];
+const KEYS = ['ksbd-creator-v1', 'ksbd-play-roster-v1', 'ksbd-play-maps-v1', 'ksbd-play-fights-v1', 'ksbd-play-campaigns-v1', 'ksbd-play-runs-v1', 'ksbd-play-monsters-v1', 'ksbd-play-xp-v1', 'ksbd-play-arena-v1', 'ksbd-play-v1', 'ksbd-play-fight-v3', 'ksbd-play-tutorial-v1', 'ksbd-play-smarter-v1', 'ksbd-play-hands-v1', 'ksbd-play-intro-v1', 'ksbd-play-notes-v1', 'ksbd-creator-tutorial-v1', 'ksbd-play-name', 'ksbd-creator-look'];
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 
 (async () => {
@@ -47,7 +47,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     M.open({ id: 'm:abc', name: 'Étage <b>', map: M.clean(e.map) });
     const C = KSBDPlay.campaigns; C.store(C.clean({ id: 'k:abc', name: 'Étage', scenes: [{ t: 'story' }] })); C.enter('k:abc'); C.leave(); KSBDPlay.monsters.store(KSBDPlay.monsters.clean({ id: 'mo_abc', base: 'rog', name: 'Étage' }));
     KSBDPlay.bag.give([Object.keys(KSBDPlay.heroes).find(k => /^c:/.test(k))], 4, 'Étage');
-    localStorage['ksbd-play-tutorial-v1'] = '1'; localStorage['ksbd-play-smarter-v1'] = '1'; localStorage['ksbd-play-intro-v1'] = '0'; localStorage['ksbd-creator-tutorial-v1'] = '1'; localStorage['ksbd-play-name'] = 'Kay'; localStorage['ksbd-creator-look'] = 'ledger'; localStorage['ksbd-play-arena-v1'] = JSON.stringify({ r1: { id: 'r1', name: 'Étage', n: 7, T: 2, at: 5 } });
+    localStorage['ksbd-play-tutorial-v1'] = '1'; localStorage['ksbd-play-smarter-v1'] = '1'; localStorage['ksbd-play-hands-v1'] = '1'; localStorage['ksbd-play-intro-v1'] = '0'; localStorage['ksbd-creator-tutorial-v1'] = '1'; localStorage['ksbd-play-name'] = 'Kay'; localStorage['ksbd-creator-look'] = 'ledger'; localStorage['ksbd-play-arena-v1'] = JSON.stringify({ r1: { id: 'r1', name: 'Étage', n: 7, T: 2, at: 5 } });
     const s = JSON.parse(localStorage['ksbd-play-v1'] || '{}');
     localStorage['ksbd-play-v1'] = JSON.stringify(Object.assign({ party: { cutter: 'me', monk: 'me' }, enc: 'bridge', ask: true, speed: 1 }, s, { wounds: { monk: 2 }, halo: { cutter: 4 } }));
   });

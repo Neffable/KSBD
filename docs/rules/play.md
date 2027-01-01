@@ -41,7 +41,9 @@ Pick a party of quick-start heroes from the [character creator](creator.md) at T
 
     **[Fight smarter](../app/index.md#tutorial-2)**: the second battle tutorial, against two foes. It covers range, cover, statuses, the Feint and Shove gambits, hazards and Halo.
 
-    All three tutorials are under Tutorial on the app's title screen. The battle tutorials are also at the top of the setup screen, and nothing from them carries over: your party, Wounds and any fight in progress stay as they were.
+    **[What you hold](../app/index.md#tutorial-3)**: the third battle tutorial, with borrowed gear. It covers your two hands, shields, Paired weapons, swapping what you hold, and throwing a weapon and picking it up again.
+
+    All four tutorials are under Tutorial on the app's title screen. The battle tutorials are also at the top of the setup screen, and nothing from them carries over: your party, Wounds and any fight in progress stay as they were.
 
 ## What the computer handles
 
