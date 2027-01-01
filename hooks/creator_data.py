@@ -114,7 +114,6 @@ def weapon_box(node, nodes):
 # that says "In <its Form>, ..." is one of these too.
 OWN_WORDS = {
     "Pankrash Circle Fighting": r"\bStill\b|\bturn(?:ed)? a blow\b|\bsend a blow back\b",
-    "Krayu Mat": r"\bWings show\b|\bWhole Form\b",
     "Demon Flips the Cart": r"\bthe fire (?:is lit|out)\b|\bFuel\b|\bburning empty\b|\byou Eat\b",
     "Ki Rata": r".",  # all of it needs Single Point's Total Concentration
     "Leisure Kicks": r"\bContempt\b|\bkilling blow\b",

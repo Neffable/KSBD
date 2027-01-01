@@ -48,8 +48,8 @@ STYLES = {
     "Pankrash Circle Fighting": [("Still", ["Still", "Stillness"], "Stillness", 2), ("The Turn", ["the Turn", "The Turn", "a Turn"], [("The Turn", 1, 0), ("Enough", 2, 0), ("Too little", 1, 0)], 0)],
     "Empty Palms": [("Palm of air", ["palm of air", "palms of air"], "Aligned Meridians", 4)],
     "Krayu Mat": [
-        ("True form", ["true form", "stage", "stages"], "The true form", 2), ("Wings", ["Wings"], "1. Wings", 2), ("Burning Crown", ["Burning Crown"], "2. Burning Crown", 3),
-        ("Whole Form", ["Whole Form"], "3. Whole Form", 3)],
+        ("True form", ["true form", "stage", "stages"], "The true form", 3), ("Wings", ["Wings"], "1. Wings", 1), ("Eyes", ["your Eyes"], "2. Eyes", 1), ("Crown", ["your Crown"], "3. Crown", 1),
+        ("Soul", ["your Soul"], "4. Soul", 2), ("Whole Form", ["Whole Form"], "5. Whole Form", 1)],
     "Pattram Sword Hand": [("Breath", ["breath", "breaths"], [("Sword Hand", 3, 1)], 0), ("Winded", ["winded"], "Winded", 1)],
     "Leisure Kicks": [("Contempt", ["Contempt"], "Contempt", 4), ("The killing blow", ["killing blow", "killing blows"], "The killing blow", 2)],
     "Head of John": [("Just a head", ["just a head"], "Just a head", 4), ("With your head", ["with your head"], "With your head", 1)],
