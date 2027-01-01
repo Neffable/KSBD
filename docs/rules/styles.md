@@ -117,7 +117,7 @@ A Form you get for free, such as an heirloom style, has no extra cost.
 
     Until 31 December 2026 only the biggest style's bonus counted. Ethan thought it more fun if they stack, and it's one rule less to remember. The price of a mix is XP: every style you add costs its Form first, and that XP would have gone deeper into your own style. The [mock fights](playtest.md#cross-style-combos) compare the two.
 
-**Trees with a shape of their own.** Twenty Five Purities is [an eye inside an eye](styles/twenty-five-purities-path.md#eyes-within-eyes), four deep: any two abilities in one open the next, and each time you look deeper you give up something for good. Pilgrim Fist is six roads that never meet again. Flying Snow is [a snowflake](styles/flying-snow.md#the-snowflake): start in the middle and grow outward along six matching arms. Crashing Wave is currents that meet and split on their way down, and each level works only once you've sunk that far. Shivering Arrow is [a bow](styles/shivering-arrow.md#the-drawn-bow): you pull the string down one Tier at a time, and it takes one ability with each hand. Rider of the Endless Path is [a road like an 8](styles/rider-of-the-endless-path.md#the-figure-of-eight): start where it crosses and ride round the rider's loop, the mount's, or both. Vertigo Bullet is [three grooves](styles/vertigo-bullet.md#the-grooves) that spiral out from the gun, with shortcuts between them. Sword Law is [six swings of one sword](styles/sword-law.md), back and forth and each further forward: step forward to the next column, or follow the swing the way it's going. Sword Souls is [a rain of swords](styles/sword-souls.md#the-rain): one at the top, and each opens the two below it. Krayu Mat is [an angel coming out of its armour](styles/krayu-mat-and-aguray-mat.md#the-way-out): you climb the middle, each stage opens two wings, and Aguray Mat goes down the other way. Pattram Sword Hand is [a low oak](styles/pattram-sword-hand.md#the-oak): the lower the limb, the earlier in a fight it helps you. Leisure Kicks is [a staircase](styles/leisure-kicks.md#the-staircase): every step opens the next two, so you can always skip one. Empty Palms is [an open hand](styles/empty-palms.md#the-hand): an ability for each of its 27 bones, from the wrist out along the fingers, and three keystones above. The Shadow Arts is [a web](styles/the-shadow-arts.md#the-web): thirteen clans in a ring, and you start in yours. Diamond Soul is [a shard](styles/diamond-soul.md#the-shard) cut into facets, and each one opens every facet it touches. Medicine Palm is [one plant](styles/medicine-palm.md#the-plant): grow up from the ground to heal, or dig down to harm. Five Elements Internal Technique is [a circle](styles/five-elements-internal-technique.md#the-circle): start at any element, and each one opens the next. Fierce Horse Soul is [a gate](styles/fierce-horse-soul.md#the-gate): climb any of its three pillars, and any one Tier III ability opens both of the Tier IV ones.
+**Trees with a shape of their own.** Twenty Five Purities is [an eye inside an eye](styles/twenty-five-purities-path.md#eyes-within-eyes), four deep: any two abilities in one open the next, and each time you look deeper you give up something for good. Pilgrim Fist is six roads that never meet again. Flying Snow is [a snowflake](styles/flying-snow.md#the-snowflake): start in the middle and grow outward along six matching arms. Crashing Wave is currents that meet and split on their way down, and each level works only once you've sunk that far. Shivering Arrow is [a bow](styles/shivering-arrow.md#the-drawn-bow): you pull the string down one Tier at a time, and it takes one ability with each hand. Rider of the Endless Path is [a road like an 8](styles/rider-of-the-endless-path.md#the-figure-of-eight): start where it crosses and ride round the rider's loop, the mount's, or both. Vertigo Bullet is [three grooves](styles/vertigo-bullet.md#the-grooves) that spiral out from the gun, with shortcuts between them. Sword Law is [six swings of one sword](styles/sword-law.md), back and forth and each further forward: step forward to the next column, or follow the swing the way it's going. Sword Souls is [a rain of swords](styles/sword-souls.md#the-rain): one at the top, and each opens the two below it. Krayu Mat is [an angel coming out of its armour](styles/krayu-mat-and-aguray-mat.md#the-way-out): you climb the middle, each stage opens two wings, and Aguray Mat goes down the other way. Pattram Sword Hand is [a low oak](styles/pattram-sword-hand.md#the-oak): the lower the limb, the earlier in a fight it helps you. Leisure Kicks is [a staircase](styles/leisure-kicks.md#the-staircase): every step opens the next three, and the colours repeat all the way up. Empty Palms is [an open hand](styles/empty-palms.md#the-hand): an ability for each of its 27 bones, from the wrist out along the fingers, and three keystones above. The Shadow Arts is [a web](styles/the-shadow-arts.md#the-web): thirteen clans in a ring, and you start in yours. Diamond Soul is [a shard](styles/diamond-soul.md#the-shard) cut into facets, and each one opens every facet it touches. Medicine Palm is [one plant](styles/medicine-palm.md#the-plant): grow up from the ground to heal, or dig down to harm. Five Elements Internal Technique is [a circle](styles/five-elements-internal-technique.md#the-circle): start at any element, and each one opens the next. Fierce Horse Soul is [a gate](styles/fierce-horse-soul.md#the-gate): climb any of its three pillars, and any one Tier III ability opens both of the Tier IV ones.
 
 ??? note "Design note"
 
@@ -710,7 +710,7 @@ Pride with legs. You fight with your hands in your sleeves, because nobody here 
 - **Torn silk.** When a foe's Strike makes you lose HP, you lose 2 Contempt.
 - **The killing blow.** When you Strike a bloodied foe at Close and have any Contempt, you can use your hands. The blow needs no Guard, can't be clashed, and deals 2 extra damage for each Contempt. If it doesn't drop the foe, you lose all your Contempt.
 
-**The staircase.** Start on either of the first two steps. Every step opens the next two, up to the capstone at the top.
+**The staircase.** The colours repeat all the way up: red, violet, gold. Start on any of the first three steps. Every step opens the next three, up to the capstone at the top, so you can climb on one colour or mix them.
 { #the-staircase }
 
 ???+ info "Tree diagram"
@@ -721,51 +721,63 @@ Pride with legs. You fight with your hands in your sleeves, because nobody here 
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Flicker Kick** | Passive · Unarmed | Form | None of your Presses can be answered by an interrupt. Your first Press each fight gives 1 more Contempt. |
-| I | **Long Legs** | Passive · Unarmed | Flicker Kick or Is That All? | Your Presses reach Short. |
-| II | **Two Kicks** | Active · Press | Fine Silk or The Sleeve Falls Back | Make two Presses. The second gives no Flame. |
-| II | **Sweep** | Active · Press | Two Kicks or Mock the Fallen | A Press that also knocks the target Prone on a hit. You can't be knocked Prone yourself, and difficult features never slow you. |
-| II | **Longer Than They Look** | Upgrade of *Long Legs* | Long Legs | After a Press hit this turn, your kicks also reach Short when you Strike, and a Press that hits from Short pulls the target to Close. |
-| III | **Kick the Head Off** | Passive · Unarmed | Pour Another or They All Saw That | When your kicks hit the same foe twice in a turn, you may push it one band. Once a fight for each foe, it's also Dazed. |
-| III | **Heel on the Neck** | Passive | Kick the Head Off or Den of Sin | A foe you've knocked Prone needs an action, not its free move, to stand. You get +2 to hit Prone foes. |
-| IV | **Rain of Heels** | Active · Press | Don't Touch the Silk or Nobody Gets Up | Make a Press against every foe at Close, then move one band. |
+| I | **Flicker Kick** | Passive · Unarmed | Form | While you have any Contempt, Strikes with your kicks deal +1 damage. |
+| I | **Long Legs** | Passive · Unarmed | Flicker Kick or Is That All? or Walk In Slowly | Your Presses reach Short. |
+| I | **Sure Feet** | Passive | Long Legs or Fine Silk or The Sleeve Falls Back | You can't be knocked Prone, and difficult features never slow you. |
+| II | **Two Kicks** | Active · Press | Sure Feet or Too Angry to Aim or Take a Bow | Make two Presses. The second gives no Flame. |
+| II | **Sweep** | Active · Press | Two Kicks or Mock the Fallen or They All Saw That | A Press that also knocks the target Prone on a hit. |
+| II | **Longer Than They Look** | Passive · Unarmed | Sweep or Kick Their Pride or Swat the Flies | After a Press hit this turn, your kicks also reach Short when you Strike. |
+| III | **Hooked Heel** | Active · Press | Longer Than They Look or Pour Another or On Their Knees | Press a foe at Close or Short. If it's at Short, pull it to Close. |
+| III | **Kick the Head Off** | Passive · Unarmed | Hooked Heel or Den of Sin or Kneel | Once a fight for each foe, when your kicks hit it twice in a turn, it's Dazed. |
+| III | **Heel on the Neck** | Passive | Kick the Head Off or You Started This or Nobody Gets Up | A foe you've knocked Prone needs an action, not its free move, to stand. |
+| IV | **Rain of Heels** | Active · Press | Heel on the Neck or Don't Touch the Silk or Wipe Your Hands | Make a Press against every foe at Close, then move one band. |
 
 **Branch: Den of Sin** (the violet steps: how you taunt). Keystone **Shame**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Is That All?** | Passive | Form | A foe whose attack misses you gains Hatred of you until the end of its next turn. |
-| I | **Fine Silk** | Passive | Is That All? or Long Legs | The first time each fight that a Strike would cost you Contempt, it doesn't. You had the good robe on. |
-| II | **Mock the Fallen** | Passive | The Sleeve Falls Back or Two Kicks | When a foe misses you, it can't clash with you or use an interrupt against you until the end of your next turn. |
-| II | **Pour Another** | Active · Action | Mock the Fallen or Sweep | Once a fight, stop for a drink: gain 2 Contempt. Every foe within Short gains Hatred of you. |
-| II | **Kick Their Pride** | Upgrade · Unarmed of *Is That All?* | Is That All? | A foe you Press also gains Hatred of you until the end of its next turn, and foes with Hatred of you take a curse on Strikes against you. |
-| III | **Den of Sin** | Passive | They All Saw That or Kick the Head Off | At the start of your turn, gain 1 Contempt if two or more foes are at Close. Your Strikes deal +2 damage to foes with Hatred of you. |
-| III | **Don't Touch the Silk** | Interrupt | Den of Sin or Heel on the Neck | When hit by a foe at Close, push it one band and move one band away. |
-| IV | **Shame** | Passive | Nobody Gets Up or Rain of Heels | The first time each foe misses you in a fight, it can't attack anyone but you until the end of its next turn. |
+| I | **Fine Silk** | Passive | Is That All? or Walk In Slowly or Long Legs | The first time each fight that a Strike would cost you Contempt, it doesn't. You had the good robe on. |
+| I | **Too Angry to Aim** | Passive | Fine Silk or The Sleeve Falls Back or Sure Feet | Foes with Hatred of you take a curse on Strikes against you. |
+| II | **Mock the Fallen** | Interrupt | Too Angry to Aim or Take a Bow or Two Kicks | When a foe at Close misses you, put out a foot: it falls Prone. |
+| II | **Kick Their Pride** | Passive · Unarmed | Mock the Fallen or They All Saw That or Sweep | A foe you Press gains Hatred of you until the end of its next turn. |
+| II | **Pour Another** | Active · Action | Kick Their Pride or Swat the Flies or Longer Than They Look | Once a fight, stop for a drink: gain 2 Contempt. Every foe within Short gains Hatred of you. |
+| III | **Den of Sin** | Passive | Pour Another or On Their Knees or Hooked Heel | At the start of your turn, gain 1 Contempt if two or more foes are at Close. |
+| III | **You Started This** | Passive | Den of Sin or Kneel or Kick the Head Off | Your Strikes deal +2 damage to foes with Hatred of you. |
+| III | **Don't Touch the Silk** | Interrupt | You Started This or Nobody Gets Up or Heel on the Neck | When hit by a foe at Close, push it one band and move one band away. |
+| IV | **Shame** | Passive | Don't Touch the Silk or Wipe Your Hands or Rain of Heels | The first time each foe misses you in a fight, it can't attack anyone but you until the end of its next turn. |
 
-**Branch: Unworthy of My Fists** (the gold steps: the killing blow, and everyone who saw it). Keystone **Both Hands**.
+**Branch: Unworthy of My Fists** (the gold steps: how you finish them, and everyone who saw it). Keystone **Both Hands**.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **The Sleeve Falls Back** | Upgrade of *Beneath My Feet* | Long Legs or Fine Silk | Your killing blow gets +1 boon. The first time a foe misses you each fight, gain 2 Halo. |
-| II | **They All Saw That** | Passive | Sweep or Pour Another | When your killing blow drops a foe, every other foe within Short of you loses 1 Guard, as if a Press had hit it. |
-| III | **Nobody Gets Up** | Upgrade of *Beneath My Feet* | Heel on the Neck or Don't Touch the Silk | Before you roll a killing blow, you can bet more. It deals 4 extra damage for each Contempt instead of 2. If the foe is still standing, you're also Exposed. When a killing blow drops a foe, gain Flame equal to half your Contempt (rounded up). |
-| IV | **Both Hands** | Passive | Rain of Heels or Shame | Once a turn, when your killing blow drops a foe, your other hand can hit another bloodied foe at Close for half that damage, with no roll. If that one is still standing, you lose all your Contempt. |
+| I | **Walk In Slowly** | Passive | Form | You start each fight with 2 Contempt. |
+| I | **The Sleeve Falls Back** | Upgrade of *Beneath My Feet* | Walk In Slowly or Long Legs or Fine Silk | Your killing blow gets +1 boon. |
+| I | **Take a Bow** | Passive | The Sleeve Falls Back or Sure Feet or Too Angry to Aim | When your killing blow drops a foe, gain 1 Halo for each Contempt you hold. |
+| II | **They All Saw That** | Passive | Take a Bow or Two Kicks or Mock the Fallen | When your killing blow drops a foe, every other foe within Short of you loses 1 Guard, as if a Press had hit it. |
+| II | **Swat the Flies** | Active · Strike | They All Saw That or Sweep or Kick Their Pride | Flick your sleeve at a mob at Close. There's no roll and no Flame: it loses one body for each Contempt you hold. If any are left, you lose all your Contempt. |
+| II | **On Their Knees** | Passive | Swat the Flies or Longer Than They Look or Pour Another | You get +2 to hit Prone foes. |
+| III | **Kneel** | Active · Action | On Their Knees or Hooked Heel or Den of Sin | Once a fight for each foe, tell a bloodied foe within Short to kneel. The GM decides. If it kneels, it's out of the fight, alive. If it won't, your next killing blow against it hits with no roll. |
+| III | **Nobody Gets Up** | Upgrade of *Beneath My Feet* | Kneel or Kick the Head Off or You Started This | Before you roll a killing blow, you can bet more. It deals 4 extra damage for each Contempt instead of 2. If the foe is still standing, you're also Exposed. |
+| III | **Wipe Your Hands** | Passive | Nobody Gets Up or Heel on the Neck or Don't Touch the Silk | When your killing blow drops a foe, gain Flame equal to half your Contempt (rounded up). |
+| IV | **Both Hands** | Passive | Wipe Your Hands or Rain of Heels or Shame | Once a turn, when your killing blow drops a foe, your other hand can hit another bloodied foe at Close for half that damage, with no roll. If that one is still standing, you lose all your Contempt. |
 
 **Capstone (Tier V, needs Shame or Both Hands):** **The Head Leaves the Body** · Strike: once a fight, while you hold as much Contempt as you can, a killing blow against any foe at Close, bloodied or not. If it leaves the target bloodied, the target is defeated.
 
 ??? note "Fine print"
 
     - **The killing blow** isn't a kick, so Contempt doesn't help it hit. You can't use it on a mob. Failing to drop the foe costs you your Contempt whether the blow hits or misses.
-    - **Silk and wine.** With 2 or more dots of Resources (see [Merits](beyond-combat.md#merits)), you start each fight with 1 Contempt.
+    - **Silk and wine.** With 2 or more dots of Resources (see [Merits](beyond-combat.md#merits)), you start each fight with 1 more Contempt.
     - **Reviled.** Knights of the old orders may treat a known student as an enemy.
-    - **Skipped steps** never close: go back down for one whenever you like. You can climb on any two colours and skip the third all the way up.
+    - **Skipped steps** never close: go back down for one whenever you like. One colour is enough to climb all the way, though it takes *Shame* or *Both Hands* to open the door.
 
 ??? note "Design note"
 
     This style used to follow every kick with a punch, every turn, and the lore says the opposite. The hands are for killing blows only. So now they're the rarest thing in the style, and using them on someone who survives costs you everything. The oath and the wine are Kin Kiran's own, from the lore. Contempt, the torn silk and what they do in a fight are our reading. It's a mirror of [Invincible Heavy Crashing Wave](#invincible-heavy-crashing-wave), the style that threw her off her mountain: that one is strongest at its lowest and is weakened by wealth, while this one is strongest untouched and likes a little luxury (see the [mock fights](playtest.md#pride)).
 
-    One idea runs up all three colours: *nobody here deserves my hands*. The red steps are how you kick. The violet ones are how you get under their skin: a miss is what sets them off, so none of them costs you your Strike. The gold ones are the finish. A staircase suits someone who decides, all day long, what's beneath them: what you choose here is which steps to skip. The [tests](playtest.md#leisure-kicks-as-a-staircase) compare it with the branches it had before.
+    One idea runs up all three colours: *nobody here deserves my hands*. The red steps are how you kick, the violet ones how you get under their skin, and the gold ones the finish. A staircase suits someone who decides, all day long, what's beneath them: what you choose here is which steps to skip.
+
+    Until January 2027 there were 20 abilities, and several did two or three things at once. Now each does one, and there are 30. A clash should be possible against nearly everything, so only the killing blow still stops one. The [tests](playtest.md#leisure-kicks-with-thirty-steps) compare the two trees.
 
 ## Head of John
 
