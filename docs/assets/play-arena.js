@@ -241,7 +241,7 @@ window.KSBDArena = function (api, camp) {
   function coords(s) { return (s || "").split(" ").map(function (c) { return "h" + "ABCDEFGHIJ".indexOf(c.charAt(0)) + "_" + (c.charAt(1) - 1); }); }
   // floor f as drawn (n = 0), or with its nth shift
   function floorMap(f, n) {
-    var rows = f.rows.map(function (r) { return r.split(""); }), walls = f.walls || "", s = f.shifts[n - 1], W = rows[0].length;
+    var rows = f.rows.map(function (r) { return r.split(""); }), walls = f.walls || "", s = n && f.shifts[n - 1], W = rows[0].length;
     if (s && /\|/.test(s[1])) walls = s[1];
     else if (s) s[1].split(" ").forEach(function (e) { rows[e.charAt(1) - 1]["ABCDEFGHIJ".indexOf(e.charAt(0))] = e.charAt(2).replace("_", " "); });
     var m = { bg: f.bg || "wall", grid: [W, rows.length], zones: [], pcs: [], foes: [], cut: walls.split(" ").map(function (w) { return coords(w.replace("|", " ")); }) };
@@ -249,7 +249,7 @@ window.KSBDArena = function (api, camp) {
     rows.forEach(function (row, y) {
       row.forEach(function (c, x) {
         if (c === " ") return;
-        var id = "h" + x + "_" + y, z = Object.assign({ id: id, h: [x, y], name: f.ground[0], t: f.ground[1] }, copy(HEX[c]));
+        var id = "h" + x + "_" + y, z = Object.assign({ id: id, h: [x, y], name: f.ground[0], t: f.ground[1] }, copy(f.hex && f.hex[c] || HEX[c]));
         z.name += " " + "ABCDEFGHIJ"[x] + (y + 1); m.zones.push(z);
       });
     });
@@ -1351,7 +1351,7 @@ window.KSBDArena = function (api, camp) {
     }
   });
 
-  return { floor: function (i, n) { return floorMap(FLOORS[i], n || 0); }, floors: FLOORS, shiftOf: shiftOf, greatOdds: greatOdds, run: run, tune: tune, clean: clean, register: register, over: over, begin: begin, doomRoll: doomRoll, climb: climb, picking: picking, introHtml: introHtml, introGo: introGo, setupHtml: setupHtml, goHtml: goHtml, overHtml: overHtml, partyHtml: partyHtml, lobby: lobby, note: note, open: open, start: start, modeHtml: modeHtml, legalHtml: legalHtml, lookOver: lookOver, looked: looked, stale: stale, gains: gains, saveBack: saveBack, putBack: putBack, spendFor: spendFor, standing: standing, wave: wave, ready: ready, budget: budget, busy: function () { return busy; },
+  return { draw: function (f) { return floorMap(f, 0); }, floor: function (i, n) { return floorMap(FLOORS[i], n || 0); }, floors: FLOORS, shiftOf: shiftOf, greatOdds: greatOdds, run: run, tune: tune, clean: clean, register: register, over: over, begin: begin, doomRoll: doomRoll, climb: climb, picking: picking, introHtml: introHtml, introGo: introGo, setupHtml: setupHtml, goHtml: goHtml, overHtml: overHtml, partyHtml: partyHtml, lobby: lobby, note: note, open: open, start: start, modeHtml: modeHtml, legalHtml: legalHtml, lookOver: lookOver, looked: looked, stale: stale, gains: gains, saveBack: saveBack, putBack: putBack, spendFor: spendFor, standing: standing, wave: wave, ready: ready, budget: budget, busy: function () { return busy; },
     fromFriend: fromFriend, fromHost: fromHost, cut: cut, guestHero: guestHero, guestReady: guestReady,
     shopOver: shopOver, shelf: shelf, wares: wares, buy: buy, sell: sell, sellList: sellList, retag: retag, coins: coins, purseOf: purseOf,
     pick: pick, trophy: trophy, vote: vote, count: count, voting: voting, ringNow: ringNow,

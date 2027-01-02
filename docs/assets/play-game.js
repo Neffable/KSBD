@@ -168,17 +168,18 @@ window.KSBDGame = (function () {
   // ------------------------------------------------------------ party and fight select
   var TABS = [["party", "Party"], ["fight", "Fight"], ["friends", "Friends"], ["options", "Options"]];
   var thumbs = {};
+  function tabs() { var c = UI.setup.camp; return c && c.solo ? TABS.filter(function (t) { return t[0] !== "friends"; }).map(function (t) { return t[0] === "party" ? [t[0], "Hero"] : t; }) : TABS; } // a story for one hero
   function campAt() { var c = UI.setup.camp; return c && c.arena && c.arena.over ? "The run is over" : c ? c.scenes[c.i] ? A.CAMP.label(c.scenes[c.i]) : "The end" : ""; }
   function setup(el) {
     if (A.SETUP.on()) { S.tab = A.SETUP.draw(el, S.tab); return; }
-    S.tab = S.tab === "map" ? "fight" : S.tab === "board" ? "party" : S.tab; // those two are only in the three looks (play-setup.js)
+    S.tab = S.tab === "map" ? "fight" : S.tab === "board" || S.tab === "friends" && UI.setup.camp && UI.setup.camp.solo ? "party" : S.tab; // those two are only in the three looks (play-setup.js)
     var box = el.querySelector(".kp-setup"), sec = { party: [], fight: [], friends: [], options: [] }, at = "party";
     // the screen is one long page: each heading starts a step
     Array.prototype.slice.call(box.children).forEach(function (c) {
       if (c.tagName === "H3") { at = c.id === "kp-together" ? "friends" : /^2/.test(c.textContent) ? "fight" : /^3/.test(c.textContent) ? "options" : "party"; if (at !== "friends") c.remove(); }
       if (c.parentNode) sec[at].push(c);
     });
-    TABS.forEach(function (t) {
+    tabs().forEach(function (t) {
       var d = document.createElement("section");
       d.className = "kg-sec kg-sec-" + t[0]; d.hidden = t[0] !== S.tab;
       sec[t[0]].forEach(function (c) { d.appendChild(c); });
@@ -186,7 +187,7 @@ window.KSBDGame = (function () {
     });
     var bar = document.createElement("nav");
     bar.className = "kg-tabs"; bar.setAttribute("aria-label", "Setup");
-    bar.innerHTML = TABS.map(function (t) { return '<button type="button" data-game="tab" data-k="' + t[0] + '"' + (t[0] === S.tab ? ' class="kg-on" aria-current="step"' : "") + ">" + ui(t[0]) + "<span>" + (t[0] === "fight" && (A.CAMP.arena.run() || A.CAMP.arena.picking()) ? "Arena" : t[0] === "fight" && UI.setup.camp ? "Story" : t[1]) + "</span></button>"; }).join("");
+    bar.innerHTML = tabs().map(function (t) { return '<button type="button" data-game="tab" data-k="' + t[0] + '"' + (t[0] === S.tab ? ' class="kg-on" aria-current="step"' : "") + ">" + ui(t[0]) + "<span>" + (t[0] === "fight" && (A.CAMP.arena.run() || A.CAMP.arena.picking()) ? "Arena" : t[0] === "fight" && UI.setup.camp ? "Story" : t[1]) + "</span></button>"; }).join("");
     el.insertBefore(bar, el.querySelector(".kpa-scroll"));
 
     box.querySelectorAll(".kp-hero").forEach(function (h) {

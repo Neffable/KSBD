@@ -80,6 +80,8 @@ window.KSBDSpeech = (function () {
   // most speaks; a foe that isn't here says nothing, and nor does one renamed by its maker.
   var TAUNTS = {
     "King of the Broken Bridge": ["My bridge. My *toll.*", "The toll just *doubled!*"],
+    "Ossun Vell": ["You smell *frightened.* Good.", "That is going on your *account!*"],
+    "Kesh": ["Look *up* when I'm biting you!", "I used to be *TALL!*"],
     "Oscar": ["Nothing *personal.* Well. A little.", "We can still talk about this!"],
     "Omun Vash": ["Let's keep this *professional.*", "They told me you'd be *easy.*"],
     "KILL BOSS": ["Who's first? I bill by the *head.*", "This is coming out of somebody's *pay!*"],
