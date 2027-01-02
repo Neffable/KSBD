@@ -12,6 +12,10 @@ pointed at. The meanings are read from the rules, so they're written once:
 A new status, tag or gambit needs nothing here. Another word from the quick
 reference is added to WORDS, and a style's word to STYLES, each with the
 spellings to look for. The build stops if the rule it's read from has gone.
+
+gear() has the words on a weapon in the app's shop and bags: its size, tags, kind and
+colour, from equipment.md. When the app's fights start or stop doing what a weapon tag
+says, change IN_APP (and TAGS in play-items.js, for what the arena sells).
 """
 import os
 import re
@@ -93,6 +97,14 @@ SAID = [
 ]
 # their row already says when they end
 OWN_END = ("Bleeding", "Concealed", "Disarmed", "Exposed", "Overextended", "Poison of the Hilt", "Poisoned", "Total Concentration")
+# weapon tags the app's fights don't run, or not as the rules have them
+IDLE = "It does nothing in the app's fights yet."
+IN_APP = {
+    "Chopping": IDLE, "Concealable": IDLE, "Defensive": IDLE, "Worn": IDLE,
+    "Gun": "In the app's fights nobody turns bullets aside this way.",
+    "Hooked": "In the app's fights the Hook gambit still costs the full 3 Flame.",
+    "Pulling": "In the app's fights a melee weapon with it still reaches only Close.",
+}
 LASTS = "Lasts until the end of the target's next turn, unless the ability says otherwise."
 
 
@@ -190,4 +202,30 @@ def load(docs):
             add(name, "own", " ".join(_rule(said, a, n, style, skip) for a, n, skip in parts), spellings, **{"in": style})
     for name, spellings, where, text in SAID:
         add(name, "own" if where else "word", text, spellings, **{"in": where})
+    return out
+
+
+def gear(docs):
+    """The words on a weapon or an item's label in the app, which mean something else
+    in a sentence (Medium, Flame). a: what the app's fights do differently."""
+    out = []
+
+    def add(name, text, last, **more):
+        out.append({"n": name, "k": "gear", "c": "gear", "t": _plain(text), "w": [name], "l": last, **more})
+
+    reach = {"Light": "Medium", "Medium": "Long", "Heavy": "Long"}
+    for name, c in _rows(docs, "equipment.md", "| Size | Examples |").items():
+        add(name, f"{c[1]} to hit and {c[2]} damage. A ranged one reaches {reach[name]}.", "A weapon's size.")
+    add("ranged", "It attacks from a distance, but can't Press or Strike a foe at Close unless it's Point-Blank, Flame or Scattershot.", "")
+    tags = _rows(docs, "equipment.md", "| Tag | Effect |")
+    for name in IN_APP:
+        if name not in tags:
+            raise ValueError(f"keywords: rules/equipment.md has no weapon tag called {name!r}")
+    for name, c in tags.items():
+        add(name, c[0], "A weapon tag.", **({"a": IN_APP[name]} if name in IN_APP else {}))
+    kinds = _rows(docs, "equipment.md", "| Tag | Attacks that carry it |")
+    for name in ("Bladed", "Unarmed", "Bow"):
+        add(name, kinds[name][0], "The kind of attack it makes. Some abilities only work with one kind.")
+    for name, c in _rows(docs, "equipment.md", "| Colour | What has it |").items():
+        add(re.match(r"\w+", name).group(0), c[0], "How special an item is. It changes nothing about what the item does.")
     return out
