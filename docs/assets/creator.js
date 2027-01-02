@@ -1959,8 +1959,8 @@
     // Builds saved before attack tags: read the kind off the weapon's name.
     var n = (w.name || "").toLowerCase(), s = byName(D.equipment.samples, w.name || "");
     if (s) return s.kinds.slice();
-    if (/sword|blade|knife|knives|dagger|axe|spear|jian|cleaver|halberd|sabre|saber|katana|glaive|needle|scythe|edge/.test(n)) return ["Bladed"];
-    if (/fist|hand|unarmed|bare|knuckle|feet|kick|claw/.test(n)) return ["Unarmed"];
+    if (/sword|blade|knife|knives|dagger|axe|hatchet|spear|harpoon|jian|cleaver|halberd|sabre|saber|katana|glaive|needle|scythe|edge/.test(n)) return ["Bladed"];
+    if (/fist|hand|unarmed|bare|knuckle|gauntlet|feet|kick|claw/.test(n)) return ["Unarmed"];
     return /bow/.test(n) ? ["Bow"] : [];
   }
   // A weapon has one kind at most. Until 1 January 2027 it could have several: keep the one

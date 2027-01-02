@@ -4,7 +4,7 @@ title: Relic catalogue
 
 # Relic catalogue
 
-Sample relics for the [Relics](relics.md) rules, grouped by Path and by faction. **The groups are for finding ideas, not rules.** Anyone can attune to any relic. How well it fits you is handled by [resonance](relics.md#resonance), and where it comes from is handled by the story: carrying a knightly order's relic works for anyone, but the order will want to know how you got it.
+Sample relics for the [Relics](relics.md) rules, grouped by Path and faction first, then by the kind of thing they are. **The groups are for finding ideas, not rules.** Anyone can attune to any relic. How well it fits you is handled by [resonance](relics.md#resonance), and where it comes from is handled by the story: carrying a knightly order's relic works for anyone, but the order will want to know how you got it.
 
 Each relic's powers are a short tree, with a card for each. The number on a card is the power's Tier, and the line under its name gives its type and any power it needs first. Every relic also has its [material's](relics.md#materials) trait for free. Take one as written, or use it as a model for your own.
 
@@ -18,6 +18,12 @@ Each relic's powers are a short tree, with a card for each. The number on a card
 | [Angels and their orders](#angels-and-their-orders) | Thorn-plate, A Root Knight's halo-ring, The comb of Prim |
 | [Guilds and gangs](#guilds-and-gangs) | A gang coat that says EVIL, The Holy Ledger, A Gun Witch's pair, A stoker's Everflame lamp |
 | [Devils, the dead and the Seven](#devils-the-dead-and-the-seven) | A devil-bound chain, A chain-blade of the Count, A crown of grave-iron, A veil of the Eye Revealed |
+| [Hammers, axes and hooks](#hammers-axes-and-hooks) | A gatebreaker's fist, A butcher's great axe, A bellfounder's maul, A goblin's pair of hatchets, A harpoon for something large |
+| [Bows and crossbows](#bows-and-crossbows) | A bow strung with an angel's hair, A poacher's horn bow, A siege crossbow off a wall, A bow with a devil for a string |
+| [Fists and claws](#fists-and-claws) | A pair of winter claws, A champion's hand-wraps, A mason's stone gauntlets, A pair of wolf-bone knuckles, A hand from a thousand-armed idol |
+| [Armour and shields](#armour-and-shields) | A dead god's breastbone, A coat of ten thousand prayers, A river pilot's mail, A coat of someone else's skin, A cartwheel shield |
+| [Someone inside](#someone-inside) | A mace with a dead sorcerer in it, A sword that wants the next one, A box of paper generals, A drill sergeant's helmet, A collar with no hound in it |
+| [Charms and oddments](#charms-and-oddments) | A last messenger's sandals, A drum with a thunderclap in it, A mask that was everyone, A strongman's belt, A cloak of ten thousand moths, A splinter of the Wheel |
 
 ## Iron Path
 
@@ -508,3 +514,477 @@ The temple that rules a demiurge's worlds for her travels with her and guards he
 | II | **Unveil** | Gambit (3 Flame) | Eye Revealed | The target is Exposed, and any Concealment or disguise it has ends. |
 | II | **Repose** | Interrupt | Behind the Veil | When a foe makes a Declared Strike against you, it takes a curse. |
 | III | **Infinite Repose** | Active · Action | Unveil or Repose | Once a fight, a foe within Short is Stunned. Resonant: also Sealed. |
+
+## Hammers, axes and hooks
+
+Big things with a handle, for anyone who would rather go through than around.
+
+### A gatebreaker's fist
+
+*Great relic: heavy hammer, Smashing, Two-handed, with a head cast as a closed fist. Made of war-relic iron. Resonates with the Juggernaut.*
+
+Somebody thought a locked gate should know what was knocking. The fist remembers every blow it lands, and it doesn't like to hold them for long.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Hold the Blow** | Passive | — | When your Press hits, the hammer stores a charge, up to 3. Your next Strike with it spends them all and deals +1 damage for each. |
+| I | **Wider Than the Door** | Passive | — | Your Shove costs 1 less Flame (to a minimum of 1). |
+| II | **Ground Slam** | Active · Strike | Hold the Blow | Once a fight, Strike in a Sweep area, at full damage. The charges count against every foe it hits. |
+| II | **Flat of the Fist** | Passive | Wider Than the Door | When your Shove hits, the foe also takes damage equal to your Tier. |
+| III | **Full to Bursting** | Passive | Ground Slam | While the hammer holds 3 charges, a Strike with it that hits also knocks the target Prone. Resonant: and pushes it one band. |
+| IV | **Bring Down the House** | Active · Strike | Full to Bursting or Flat of the Fist | Once a fight, Strike. It ignores Armor and removes one feature at the target's band. |
+| V | **Aftershock** | Passive | Bring Down the House | Once a round, when your Strike deals damage, another foe at Close to the target takes damage equal to your Tier. |
+| IV | **Every Gate at Once** | Legend · Strike | Bring Down the House + Full to Bursting | Once a story, Strike every foe within Short, at full damage. Each foe hit is pushed one band and is Prone. Every door, wall and gate in sight comes down with them. |
+
+### A butcher's great axe
+
+*Great relic: heavy axe, Chopping, Two-handed. Made of war-relic steel. Resonates with the Belligerent Knight.*
+
+A general of the Universal War came home and opened a butcher's shop, and never saw a reason to buy new tools. The axe has never been sharpened. It has never needed to be.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Through the Joint** | Passive | — | +1 damage against bloodied foes. |
+| I | **Meat Is Meat** | Passive | — | Once a round, when you defeat a foe, regain HP equal to your Tier. |
+| II | **Open It Up** | Gambit (2 Flame) | Through the Joint | The target is Bleeding. |
+| II | **Carry It Through** | Passive | Meat Is Meat | Once a round, when your Strike drops a foe, another foe at Close to it takes damage equal to your Tier. |
+| III | **Along the Grain** | Passive | Open It Up | Your Strikes with it ignore 2 Armor against Bleeding foes. |
+| IV | **Split the Carcass** | Active · Strike | Along the Grain or Carry It Through | Once a fight, Strike against a bloodied foe, with your wager counted one and a half times. |
+| V | **Red Apron** | Passive | Split the Carcass | +1 damage. |
+| IV | **The Whole Herd** | Legend · Strike | Split the Carcass + Open It Up | Once a story, Strike every foe within Short, at full damage. Every foe it hits is Bleeding. |
+
+### A bellfounder's maul
+
+*Relic: medium hammer, Smashing. Made of angel-stuff, cast into bronze. Resonates with the Wall of Throne.*
+
+It made the bells for a hundred temples, and broke them again when the temples stopped paying. What it hits goes on ringing for a while.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Struck Like a Bell** | Passive | — | Once a fight on each foe, when your Press hits, it takes a curse on its next attack. |
+| I | **Good Bronze** | Passive | — | Out of a fight, knock on anything and hear what's wrong with it: a false wall, a bad coin, a cracked beam. |
+| II | **Ring Their Skull** | Gambit (3 Flame) | Struck Like a Bell | The target is Dazed. |
+| II | **Loosen the Clapper** | Passive | Good Bronze | When your Shove hits, the foe also falls Prone. |
+| III | **Toll for Everyone** | Active · Action | Ring Their Skull or Loosen the Clapper | Once a fight, every foe within Short takes a curse on its next attack and can't use interrupts until its next turn. Resonant: and loses 1 Flame. |
+
+### A goblin's pair of hatchets
+
+*Relic: two light axes, Thrown, Paired (one in each hand). Made of deed-steel. Resonates with the Cutter.*
+
+Two small axes that used to be one big one. The goblin who did it will explain why this is better, at length, while throwing them.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Good Arm** | Passive | — | Your Strikes with them reach Medium, and they come back to your hands afterwards. |
+| I | **That One Didn't Count** | Passive | — | When a Strike of yours misses, keep 1 of the Flame you wagered. |
+| II | **One Each** | Active · Strike | Good Arm | Once a fight, Strike. If it hits, the other hatchet Strikes another foe within Short of the first, for half damage. |
+| II | **Short Legs** | Interrupt | That One Didn't Count | When a foe at Close misses you, move one band, ignoring Withdraw. |
+| III | **Right in the Gap** | Passive | One Each or Short Legs | Your Strikes with them ignore 2 Armor from Short or further. |
+
+### A harpoon for something large
+
+*Relic: medium spear, Hooked, Thrown. Made of heartsblood bone. Resonates with the Hunter.*
+
+It was carved from a rib of the beast it was made to kill. The beast got away. So did most of the crew, by then.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Good Rope** | Passive | — | Your Hook reaches Short, and when it hits, the foe is dragged to Close with you. |
+| I | **Big Game** | Passive | — | +1 damage against foes of a higher Tier. |
+| II | **Made Fast** | Passive | Good Rope | Immobile foes take +1 damage from your Strikes. |
+| II | **Blood in the Water** | Gambit (2 Flame) | Big Game | The target is Bleeding. |
+| III | **The One That Got Away** | Active · Strike | Made Fast or Blood in the Water | Once a fight, Strike. It ignores Scale and 2 Armor. Resonant: it ignores all Armor. |
+
+## Bows and crossbows
+
+Relics for people who prefer to settle things from over there.
+
+### A bow strung with an angel's hair
+
+*Great relic: medium ranged bow, Piercing. Made of angel-stuff. Resonates with Shivering Arrow.*
+
+The string is a single white hair, and it hums the name of whoever the arrow is for. Nobody has heard it hum their own name and told the story afterwards.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **It Knows the Way** | Passive | — | Your attacks with it ignore cover. |
+| I | **Steady Hum** | Passive | — | You can Aim without giving up your free move. |
+| II | **As Far as Heaven** | Passive | It Knows the Way | Your attacks with it reach Extreme. |
+| II | **Hum the Name** | Gambit (3 Flame) | Steady Hum | The target is Exposed. |
+| III | **Loose at the Sky** | Active · Action | As Far as Heaven or Hum the Name | Once a fight, every foe in a Burst area within Medium takes damage equal to twice your Tier. Resonant: and is Blinded. |
+| IV | **White Arrow** | Active · Strike | Loose at the Sky | Once a fight, Strike. It ignores Armor and can't be clashed. |
+| V | **Never Out of Tune** | Passive | White Arrow | Your first attack each round gets +1 to hit. |
+| IV | **The Last Note** | Legend · Strike | White Arrow + Hum the Name | Once a story, Strike a foe anywhere in the scene. It can't miss, and it ignores Armor and Scale. The hair snaps, and the angel it came from knows where you are. It grows back by the next story. |
+
+### A poacher's horn bow
+
+*Relic: light ranged bow, Concealable. Made of heartsblood horn. Resonates with the Hunter.*
+
+Unstrung, it's a walking stick. It fed a whole street on a rich man's deer, and the rich man never found out which street.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Off the Path** | Passive | — | Once a fight, when you Aim, also become Concealed. |
+| I | **Everybody Eats** | Passive | — | Out of a fight, you never go hungry outdoors, and nobody finds your snares. |
+| II | **Barbed Heads** | Gambit (2 Flame) | Off the Path | The target is Bleeding. |
+| II | **Gone Already** | Interrupt | Off the Path | Once a fight, when an attack misses you, move one band and become Concealed. |
+| III | **Two on the String** | Active · Strike | Barbed Heads or Gone Already | Once a fight, Strike. It also deals half damage to every foe at Close to the target. |
+
+### A siege crossbow off a wall
+
+*Relic: heavy ranged crossbow, Two-handed. Made of war-relic iron. Resonates with the Wall of Throne.*
+
+It was bolted to a fortress until someone asked whether it had to be. Nobody who has been hit by it has asked anything since.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Meant for Gates** | Passive | — | Once a round, a Strike with it that hits also pushes the target one band. |
+| I | **Set Your Feet** | Passive | — | +1 damage on a turn you haven't moved. |
+| II | **Pinned to the Wall** | Gambit (3 Flame) | Meant for Gates | The target is pinned down: Immobile. |
+| II | **One More Turn of the Crank** | Active · Strike | Set Your Feet | Once a fight, Strike with +Tier damage, ignoring cover. |
+| III | **Through All of Them** | Active · Strike | Pinned to the Wall or One More Turn of the Crank | Once a fight, Strike in a Wave out to Long, at full damage. Resonant: each foe hit is pushed one band. |
+
+### A bow with a devil for a string
+
+*Relic: medium ranged bow. Made of devil-bound sinew. Resonates with the Refined.*
+
+It groans when it's drawn and laughs when it's loosed. It will aim for you, for a price, and it writes the price down.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **The String Bites** | Passive | — | When your Strike hits a bloodied foe, it's also Poisoned. |
+| I | **Everyone Has a Price** | Passive | — | Out of a fight, once a session, ask the string what someone you can see would sell. It tells you, and how much for. |
+| II | **Let It Aim** | Active · Strike | The String Bites | Once a fight, take 1 Debt to the devil: Strike, and it can't miss. Resonant: no Debt. |
+| II | **Laughing Shot** | Gambit (3 Flame) | Everyone Has a Price | The target is Blinded. |
+| III | **Off the Bow** | Active · Action | Let It Aim or Laughing Shot | Once a fight, take 1 Debt to the devil: it leaves the bow and fights beside you until the end of the next round, making one Press at your band on each of your turns. |
+
+## Fists and claws
+
+Relics for people who fight with their hands. All but the idol's hand are weapons whose blows count as [Unarmed](equipment.md#attack-tags), so a style that wants empty hands still works with them on.
+
+### A pair of winter claws
+
+*Great relic: two light claws, Paired, Worn (one in each hand). Made of Art-worked ice. Resonates with Flying Snow.*
+
+A White Hand sorcerer folded a whole winter very small and gave it to a friend who liked to punch people. They have never melted. Nobody has ever wanted to shake hands.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Cold Hands** | Passive | — | Once a fight on each foe, when your Press hits, it loses 1 Flame. |
+| I | **Hoarfrost** | Passive | — | Once a round, a foe that Strikes you from Close takes 1 damage. |
+| II | **Freeze the Blood** | Gambit (3 Flame) | Cold Hands | The target is Immobile. |
+| II | **Black Ice** | Active · Action | Hoarfrost | Once a fight, a Burst area within Short becomes difficult and everyone in it is Prone. |
+| III | **Shatter** | Passive | Freeze the Blood | Immobile foes take +2 damage from your Strikes. |
+| IV | **Avalanche Hands** | Active · Strike | Shatter or Black Ice | Once a fight, Strike in a Sweep that reaches Short, at full damage. Each foe hit is pushed one band. |
+| V | **Heart of Winter** | Passive | Avalanche Hands | +1 Defense. |
+| IV | **The Long Night** | Legend · Action | Avalanche Hands + Freeze the Blood | Once a story, unfold the winter: every foe within Medium takes damage equal to twice your Tier and is Immobile until the end of its next turn. Every fire in the scene goes out. |
+
+### A champion's hand-wraps
+
+*Relic: linen wraps, light fist weapons, Defensive, Worn. Made of deed-steel thread. Resonates with Pankrash Circle Fighting.*
+
+They were worn for two hundred bouts by someone who lost the first forty. They smell of liniment, and they have opinions about your footwork.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Hands Up** | Passive | — | When you Guard Up, your next Strike gets +1 boon. |
+| I | **Regular at the Ringside** | Passive | — | Out of a fight, any gym, pit or fighting hall gives you a bed, a meal and a bout. |
+| II | **Made You Miss** | Interrupt | Hands Up | Once a fight, when a foe at Close misses you, the foe is Exposed to your next Strike. |
+| II | **Body Blow** | Gambit (3 Flame) | Hands Up | The target is Weakened. |
+| III | **The Fifteenth Round** | Passive | Made You Miss or Body Blow | While Bloodied, +1 damage. Resonant: and +1 Defense. |
+
+### A mason's stone gauntlets
+
+*Relic: heavy gauntlets, Smashing, Worn. Made of heartsblood granite. Resonates with Diamond Soul.*
+
+Somebody built Throne, and some of them kept their gloves. These know how every wall is holding itself up, and how it would rather fall.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Load-Bearing** | Passive | — | When you Guard Up, also get +1 Defense until your next turn, and you can't be pushed. |
+| I | **Ask the Wall** | Passive | — | Out of a fight, touch a building to learn its plan: every room, every hidden door, and the one stone it can't do without. |
+| II | **Raise a Wall** | Active · Action | Load-Bearing | Once a fight, raise cover at a band within Short that blocks movement through it. |
+| II | **Borrow a Brick** | Active · Strike | Ask the Wall | Once a fight, Strike with +Tier damage, reaching Medium. |
+| III | **Shrug** | Active · Action | Raise a Wall or Borrow a Brick | Once a fight, the ground jumps: every foe within Short takes damage equal to your Tier (resonant: twice your Tier) and is Prone. |
+
+### A pair of wolf-bone knuckles
+
+*Relic: two light knuckles, Paired, Worn (one in each hand). Made of heartsblood bone. Resonates with Howl of the Cursed.*
+
+A hunter carved them out of a wolf. Most days of the month, the wolf had been a neighbour.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Tooth and Nail** | Passive | — | Once a fight on each foe, when your Press hits, it's Bleeding. |
+| I | **Smells Like a Friend** | Passive | — | Out of a fight, dogs and wolves take you for one of their own, and tell you who's been here. |
+| II | **The Long Chase** | Active · Press + Move | Tooth and Nail | Once a fight, Rush two bands instead of one, without becoming Overextended. |
+| II | **Bite Back** | Interrupt | Tooth and Nail | When hit by a foe at Close, Press it at once. |
+| III | **Lick Your Wounds** | Passive | The Long Chase or Bite Back | Once a round, when your Strike hits a Bleeding foe, regain HP equal to your Tier. |
+
+### A hand from a thousand-armed idol
+
+*Relic: a bronze hand that floats at your shoulder (worn). Made of angel-stuff, beaten into bronze. Resonates with Empty Palms.*
+
+The idol lost one of its thousand hands, and the temple didn't notice for a century. It hangs open at your shoulder, waiting to be told what to do.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Long Arm of the Temple** | Passive | — | Your Presses reach Short. |
+| I | **Third Hand** | Passive | — | You can use items as if you had an empty hand. |
+| II | **Caught It** | Interrupt | Third Hand | Once a fight, a ranged Strike against you misses. |
+| II | **Open Palm** | Gambit (3 Flame) | Long Arm of the Temple | The target is pushed one band and can't use interrupts until its next turn. |
+| III | **Call the Other Nine Hundred** | Active · Action | Caught It or Open Palm | Once a fight, every foe within Short takes damage equal to your Tier and is pushed one band. Resonant: and loses 1 Flame. |
+
+## Armour and shields
+
+Relics to stand behind, or inside.
+
+### A dead god's breastbone
+
+*Great relic: heavy armour of carved god-bone. Made of war-relic bone. Resonates with the Juggernaut.*
+
+Throne is built out of dead gods, and this is a piece of one with holes drilled for the straps. On quiet nights it remembers having a heart.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Older Than Swords** | Passive | — | Crits against you count as normal hits. |
+| I | **Deep Breath** | Passive | — | When you Guard Up, also gain vigor equal to your Tier. |
+| II | **Ribs Like Rafters** | Interrupt | Older Than Swords | Once a fight, when hit, reduce the damage by your Tier + 2. |
+| II | **It Had a Heart** | Active · Action | Deep Breath | Once a fight, regain vigor equal to twice your Tier. |
+| III | **In the Doorway** | Passive | Ribs Like Rafters or It Had a Heart | Foes can't move past you at Close without spending an action. |
+| IV | **Still Holy** | Active · Action | In the Doorway | Once a fight, every foe within Short is Weakened until the end of its next turn. |
+| V | **Bone of the World** | Passive | Still Holy | +1 Armor. |
+| IV | **The God Turns Over** | Legend · Free | Still Holy + Ribs Like Rafters | Once a story, the god stirs in its sleep: nothing can damage you until the end of your next turn. |
+
+### A coat of ten thousand prayers
+
+*Relic: light armour of folded paper scales. Made of Art-worked paper. Resonates with the White Hand.*
+
+Each scale is a prayer that somebody paid a temple to burn. The temple sold them on instead, and most of them are still waiting for an answer.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **One for Arrows, One for Knives** | Passive | — | The first hit on you each round deals 1 less damage. |
+| I | **Read the Small Scales** | Passive | — | Out of a fight, once a session, find a prayer about the place you're in. It says what somebody here was afraid of. |
+| II | **Burn One** | Active · Action | Read the Small Scales | Once a fight, clear one status from yourself or an ally at Close, who also regains HP equal to your Tier. |
+| II | **Answered, at Last** | Interrupt | One for Arrows, One for Knives | Once a fight, when a Strike targets you, the attacker rolls twice and keeps the lower result. |
+| III | **Ten Thousand at Once** | Active · Action | Burn One or Answered, at Last | Once a fight, you and allies at Close gain vigor equal to twice your Tier. |
+
+### A river pilot's mail
+
+*Relic: light armour of blued rings. Made of deed-steel. Resonates with Invincible Heavy Crashing Wave.*
+
+Its pilot went into the black canals every night to bring back the drowned. Every morning but one, they came home.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Work With the Current** | Passive | — | When you Sprint, get +1 Defense until your next turn. |
+| I | **Pilot's Lungs** | Passive | — | Out of a fight, you can swim in this mail, and hold your breath for a whole scene. |
+| II | **Pull Them Under** | Gambit (2 Flame) | Work With the Current | The target is Prone. |
+| II | **Let It Carry You** | Interrupt | Work With the Current | Once a fight, when hit, move one band away and halve the damage. |
+| III | **High Water** | Passive | Pull Them Under or Let It Carry You | +1 damage after moving two or more bands. Resonant: +2 damage instead. |
+
+### A coat of someone else's skin
+
+*Great relic: light armour of red hide. Made of devil-bound leather. Resonates with the Refined. Dissonant with angels.*
+
+It was a devil, then it was a rug in a moneylender's office, and now it's a coat. It still flinches, and it still holds grudges.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **It Flinches** | Passive | — | While Bloodied, the first attack against you each round takes a curse. |
+| I | **It Remembers Faces** | Passive | — | When you're first bloodied, every foe at Close to you takes damage equal to your Tier. |
+| II | **Shed** | Interrupt | It Flinches | Once a fight, when a hit would defeat you, regain HP equal to your Tier instead. |
+| II | **Nurse a Grudge** | Gambit (2 Flame) | It Remembers Faces | The target takes 2 damage and gains Hatred of you. |
+| III | **Water off a Devil's Back** | Passive | Nurse a Grudge | Attacks from foes with Hatred of you deal 1 less damage. |
+| IV | **It Gets Up** | Active · Action | Shed or Water off a Devil's Back | Once a fight, take 1 Debt to the coat: it gets up and fights beside you for the rest of the fight, making one Press at your band on each of your turns. |
+| V | **Comfortable Now** | Passive | It Gets Up | +2 HP per Tier. |
+| IV | **Both of You** | Legend · Free | It Gets Up + Shed | Once a story, the devil takes one sleeve and you take the other: take a full extra turn. |
+
+### A cartwheel shield
+
+*Relic: a cartwheel with the hub worn smooth (held in a hand, as a shield). Made of heartsblood oak. Resonates with Rider of the Endless Path.*
+
+It came off a caravan in the middle of an ambush and rolled into the path of an axe. The driver knows a good omen when one saves her neck.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Keep Rolling** | Passive | — | A Rush doesn't leave you Overextended. |
+| I | **Caught in the Spokes** | Passive | — | Once a round, when a foe at Close misses you, it takes a curse on its next attack. |
+| II | **Roll With It** | Interrupt | Caught in the Spokes | When a foe at Close misses you, push it one band. |
+| II | **Bowl Them Over** | Active · Strike | Keep Rolling | Once a fight, Strike in a Wave out to Short, and all foes in it are Prone. |
+| III | **Circle the Wagons** | Passive | Roll With It or Bowl Them Over | You and allies at Close to you get +1 Defense against ranged attacks. |
+
+## Someone inside
+
+Relics with a person, or what's left of one, still in them. They have their own ideas.
+
+### A mace with a dead sorcerer in it
+
+*Great relic: medium mace, Smashing. Made of Art-worked iron. Resonates with the Red Hand.*
+
+Her name was Tirzah Oll, and she was going to live for ever. Now she's a skull on a stick. She is still cleverer than you, and she'll trade a little of what she knows for a little of what you have.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **She Has Notes** | Passive | — | When a Strike of yours misses, she tells you why: your next Strike gets +1 boon. |
+| I | **Ask the Skull** | Passive | — | Out of a fight, once a session, ask her one question about the Art, the dead, or anyone who died owing her. She answers truly, and wants a small favour for it. |
+| II | **Borrow the Servants** | Active · Action | Ask the Skull | Once a fight, take 1 Debt to her: two of her dead servants fight beside you until the end of the next round, making one Press between them on each of your turns. |
+| II | **Sorcerer's Spite** | Gambit (3 Flame) | She Has Notes | The target takes 2 damage and is Weakened. |
+| III | **Better Terms** | Upgrade of *Borrow the Servants* | Borrow the Servants | The servants stay for the rest of the fight. Resonant: and they cost no Debt. |
+| IV | **Let Her Talk** | Active · Strike | Better Terms or Sorcerer's Spite | Once a fight, take 1 Debt to her: Strike in a Wave out to Medium, at full damage. |
+| V | **Professional Respect** | Passive | Let Her Talk | The first Strike against you each round takes a curse. |
+| IV | **What She Wanted All Along** | Legend · Free | Let Her Talk + Ask the Skull | Once a story, take 1 Debt to her and lend her your hands: for the rest of the fight, your Strikes deal +2 damage and your attacks get +1 boon. Afterwards, she gives them back. |
+
+### A sword that wants the next one
+
+*Great relic: heavy sword, Two-handed. Made of devil-bound steel. Resonates with Murderous Blade.*
+
+The devil in it was a sculptor, and thinks of living people as unfinished work. It sulks when it's put away clean, and it has ways of letting you know.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Turned to Stone** | Passive | — | When you defeat a foe, it turns to stone and its hex gets light Cover. Your next Strike after that gets +1 boon. |
+| I | **It Sulks** | Passive | — | Your Strikes with it deal +1 damage. But if you end your turn with a foe at Close and haven't attacked, it bites you: take damage equal to your Tier. |
+| II | **Stone to the Knee** | Gambit (3 Flame) | Turned to Stone | The target is Immobile. |
+| II | **On to the Next** | Passive | Turned to Stone | Once a round, when you defeat a foe, you may move one band. |
+| III | **Chisel Here** | Passive | Stone to the Knee | Your Strikes against Immobile foes ignore 3 Armor. |
+| IV | **Gallery** | Active · Action | Chisel Here or On to the Next | Once a fight, every foe within Short takes damage equal to your Tier and is Immobile until the end of its next turn. |
+| V | **Never Finished** | Passive | Gallery + It Sulks | When you defeat a foe, gain 2 Flame and 1 Halo. |
+| IV | **Masterpiece** | Legend · Strike | Gallery | Once a story, Strike. It ignores Guard, ignores Armor and leaves the target Immobile. If it defeats them, the statue stands there for a thousand years, and people will ask who made it. |
+
+### A box of paper generals
+
+*Relic: a lacquered box of paper soldiers (held). Made of Art-worked paper. Resonates with the Boss.*
+
+A general folded them to plan a battle with, and then lost it. They've been arguing about whose fault it was ever since.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Council of War** | Passive | — | Your first attack each fight gets +1 boon. |
+| I | **Lay It Out** | Passive | — | Out of a fight, the soldiers fold themselves into a model of any building you've walked through, with its guards. |
+| II | **Deploy** | Active · Action | Council of War | Once a fight, summon one paper soldier (one hit); it acts on your turn and makes one Press, giving you the Flame. |
+| II | **Die for the Flag** | Interrupt | Lay It Out | Once a fight, when hit, take half the damage. |
+| III | **The Reserves** | Upgrade of *Deploy* | Deploy | Deploy summons two soldiers, who make one Press between them. Resonant: it summons three. |
+
+### A drill sergeant's helmet
+
+*Relic: a dented helmet (worn). Made of war-relic tin. Resonates with the Master.*
+
+She drilled recruits for the Legions through two wars and one death, and doesn't see why the last of those should stop her.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Elbows In** | Passive | — | While your Guard is Up, the first Strike against you each round takes a curse. |
+| I | **Breathe From the Belly** | Passive | — | When you Gather, also gain vigor equal to your Tier. |
+| II | **Pick Your Feet Up** | Passive | Breathe From the Belly | Once a fight, Sprint without spending an action. |
+| II | **Again** | Active · Press | Elbows In | Once a fight, make two Presses against one foe. |
+| III | **You Call That a Swing** | Passive | Again or Pick Your Feet Up | Once a fight, reroll one of your d20 rolls and keep either result. |
+
+### A collar with no hound in it
+
+*Relic: a worn leather collar with a name on the tag (worn). Made of heartsblood leather. Resonates with Fierce Horse Soul.*
+
+The hound died thirty years ago and hasn't let it affect her work. She comes when the tag is rung, and she has never bitten anyone who didn't need it.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **She Doesn't Like You** | Passive | — | Once a fight on each foe, when your Press hits, she bites it too: it takes 2 damage. |
+| I | **Good Nose** | Passive | — | Out of a fight, she can follow any trail less than a month old, and growls at whoever is lying. |
+| II | **Ring the Tag** | Active · Action (3 Flame) | She Doesn't Like You | Once a fight, the hound fights beside you until the end of the next round, making one Press at your band on each of your turns. |
+| II | **Don't Run** | Interrupt | Good Nose | Once a fight, when a foe within Short moves, Press it at once. |
+| III | **Stay, Girl** | Upgrade of *Ring the Tag* | Ring the Tag | The hound stays for the rest of the fight. |
+
+## Charms and oddments
+
+Small relics that change how you do something you already do.
+
+### A last messenger's sandals
+
+*Relic: a pair of sandals (worn). Made of deed-steel nails and old rope. Resonates with Leisure Kicks.*
+
+The city they ran from fell before they got where they were going, and so did the one they were running to. They kept up the pace anyway.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Already Running** | Passive | — | On your first turn each fight, your free move covers two bands. |
+| I | **No Rest for the Post** | Passive | — | Out of a fight, you can run for a day and a night without stopping, and a letter you carry always arrives dry. |
+| II | **Don't Stop to Talk** | Passive | Already Running | Withdrawing from a foe at Close costs your free move, not an action. |
+| II | **Where You Were** | Interrupt | Already Running | Once a fight, when a foe at Close attacks you, move one band away. If that takes them out of its reach, the attack misses; if not, it takes a curse. |
+| III | **Special Delivery** | Active · Strike | Don't Stop to Talk or Where You Were | Once a fight, Sprint and Strike as one action. The Strike gets +Tier damage. |
+
+### A drum with a thunderclap in it
+
+*Great relic: a war drum (held). Made of war-relic hide. Resonates with the Boss.*
+
+It was struck once, on the last day of the Universal War, and it has been holding its breath ever since.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **They Know That Drum** | Passive | — | At the start of a fight, every foe takes a curse on its next attack. |
+| I | **Marching Beat** | Passive | — | Out of a fight, anyone marching to it covers twice the ground and isn't tired. |
+| II | **Sound the Charge** | Active · Action | Marching Beat | Once a fight, you and allies within Short gain 1 Flame. |
+| II | **Clap** | Gambit (4 Flame) | They Know That Drum | Every foe at Close is Dazed. |
+| III | **Long Roll** | Passive | Clap or Sound the Charge | When your Strike leaves a foe bloodied, every other foe at Close to it loses 1 Flame. |
+| IV | **The Sky Answers** | Active · Action | Long Roll | Once a fight, every foe within Medium takes damage equal to your Tier and is pushed one band. |
+| V | **In Time With Your Heart** | Passive | The Sky Answers | +1 Guard. |
+| IV | **Let It Breathe Out** | Legend · Action | The Sky Answers + Clap | Once a story, let the thunder finish: every foe you can see takes damage equal to three times your Tier and is Prone. |
+
+### A mask that was everyone
+
+*Relic: a white porcelain mask (worn). Made of Art-worked porcelain. Resonates with the Refined.*
+
+Gog-Agog's players have passed it round since before there was a stage. Every face it has worn is still in there, and some of them are looking for the door.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Every Face Lies** | Passive | — | Your Feint costs 1 less Flame (to a minimum of 1). |
+| I | **Somebody Else's Face** | Passive | — | Out of a fight, once a session, wear the face of anyone you've spoken to, until somebody who loves them sees you. |
+| II | **The Wrong One** | Passive | Every Face Lies | Once a fight, when your Feint hits, also become Concealed. |
+| II | **Your Mother's Face** | Gambit (3 Flame) | Somebody Else's Face | The target loses 2 Flame and can't use interrupts until its next turn. |
+| III | **Understudy** | Active · Action | The Wrong One or Your Mother's Face | Once a fight, summon an illusory double you can swap places with. A foe that attacks the double loses 1 Flame. |
+
+### A strongman's belt
+
+*Relic: a belt with a brass buckle the size of a plate (worn). Made of deed-steel. Resonates with Pattram Sword Hand.*
+
+Seven circuses went bankrupt looking for something the wearer couldn't lift.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Put Them Over There** | Passive | — | Your Shove pushes the target one band further. |
+| I | **Lift the Ox** | Passive | — | Out of a fight, a boon on rolls to lift, break, carry or hold something up. |
+| II | **Squeeze** | Gambit (3 Flame) | Lift the Ox | The target takes 2 damage and is Immobile. |
+| II | **And Stay There** | Passive | Put Them Over There | When your Shove hits, get +1 Defense until your next turn. |
+| III | **Bowling for Devils** | Passive | And Stay There or Squeeze | When you push a foe into a band that holds another foe, both take damage equal to your damage bonus. |
+
+### A cloak of ten thousand moths
+
+*Relic: a grey cloak that breathes (worn). Made of Art-worked silk. Resonates with The Shadow Arts.*
+
+Ten thousand grey moths agreed to be a cloak for one winter. Nobody has told them it's over.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Grey on Grey** | Passive | — | At the start of a fight, you may begin Concealed. |
+| I | **Somebody Left a Light On** | Passive | — | Out of a fight, a moth goes to the nearest lamp and comes back to tell you who is sitting by it. |
+| II | **Out of the Dark** | Passive | Grey on Grey | +1 damage while you're Concealed. |
+| II | **Scatter** | Interrupt | Grey on Grey | Once a fight, when a hit lands on you, take half the damage and become Concealed. |
+| III | **The Whole Winter** | Active · Action | Out of the Dark or Scatter | Once a fight, fill a hex within Short with wings: it has Concealment until the end of the fight. Resonant: and you become Concealed. |
+
+### A splinter of the Wheel
+
+*Great relic: a splinter of black wood on a thread (worn). Made of heartsblood wood. Resonates with the Atru Mystic.*
+
+The story is that it broke off the Wheel the first time the Wheel turned. It swings a little ahead of you, toward whatever happens next.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **A Little Ahead** | Passive | — | +1 Defense in rounds 1-3. |
+| I | **Turn and Turn About** | Passive | — | Once a fight, a Strike of yours that misses costs you no Flame, even a Declared one. |
+| II | **Seen This Before** | Interrupt | A Little Ahead | Once a fight, when a hit lands on you, it must reroll and keep the lower. |
+| II | **Between the Spokes** | Interrupt | Turn and Turn About | Once a fight, take one action at the start of any foe's turn. |
+| III | **Rim Speed** | Passive | Seen This Before or Between the Spokes | Your free move covers two bands. |
+| IV | **What Goes Round** | Active · Strike | Rim Speed | Once a fight, Strike that rolls twice and keeps the better, with +Tier damage. |
+| V | **Hub of the Wheel** | Passive | What Goes Round | +1 Guard. |
+| IV | **Back One Spoke** | Legend · Free | What Goes Round + Seen This Before | Once a story, turn it back to how you were when the fight began: regain all your HP and end every status on yourself. |
