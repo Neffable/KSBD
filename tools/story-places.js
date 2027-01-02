@@ -8,7 +8,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const b = await chromium.launch();
-  for (const i of ONLY ? ONLY.split(',') : ['bridge', 'gorun', 'under', 'sorting', 'vault', 'lane', 'cages', 'block', 'well']) {
+  for (const i of ONLY ? ONLY.split(',') : ['bridge', 'gorun', 'under', 'sorting', 'vault', 'lane', 'cages', 'block', 'well', 'roofs', 'third', 'beasts', 'racks', 'couple', 'engine', 'stall', 'dining']) {
     const p = await b.newPage({ viewport: { width: 1600, height: 900 } });
     await p.addInitScript(() => { window.KSBD_RELAY = ''; localStorage.setItem('ksbd-play-map3d', 'on'); });
     await p.goto('http://localhost:' + srv.address().port + '/app/');

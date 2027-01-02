@@ -1837,9 +1837,9 @@
     });
     pairLeaders(enc.built);
     if (enc.tilt) { // what came of earlier choices in a story (play-campaign.js)
-      var big = sideOf("foe").sort(function (a, b) { return b.maxHP - a.maxHP; })[0], lead = G.units[0];
+      var big = sideOf("foe").sort(function (a, b) { return b.maxHP - a.maxHP; })[0], lead = sideOf("pc").filter(function (u) { return !u.crew && !u.summon; });
       if (big && enc.tilt.cut) { big.HP = Math.max(1, big.HP - enc.tilt.cut * big.T); log("pc", nm(big) + " starts hurt, at " + big.HP + " HP, because of what you did earlier."); }
-      if (enc.tilt.flame) { lead.F = Math.min(10, lead.F + enc.tilt.flame); log("pc", nm(lead) + " starts with " + enc.tilt.flame + " more Flame, because of what you did earlier."); }
+      if (enc.tilt.flame) { lead.forEach(function (u) { u.F = Math.min(10, u.F + enc.tilt.flame); }); log("pc", (lead.length > 1 ? "Everyone" : nm(lead[0])) + " starts with " + enc.tilt.flame + " more Flame, because of what you did earlier."); }
     }
     if (enc.built) foeSetting(enc);
     log("info", "<b>" + esc(enc.name) + "</b>. " + esc(enc.text));
@@ -19234,7 +19234,7 @@
       '<p class="kp-hint">' + esc(h.disc) + " · " + esc(h.path) + " Path · " + esc(BAG.gearSays(BAG.ready(h))) + "</p>" + (v !== "off" ? "<p>" + BAG.pill(k) + "</p>" : "") + (CAMP.arena.picking() ? "" : scarsHtml(k)) + (h.buys ? '<p class="kp-hint">Since Tier I: ' + esc(h.buys) + "</p>" : "") + "</div>" +         '<div class="kp-seg">' + [["off", "Out"], ["me", NET.host && v === "me" && NET.seat(k) !== NET.me ? NET.name(NET.seat(k)) : "You"], ["ai", "AI"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + (v === o[0] ? " kp-on" : "") + '" data-party="' + k + '" data-v="' + o[0] + '">' + esc(o[1]) + "</button>"; }).join("") + "</div>" + (CAMP.arena.picking() ? CAMP.arena.legalHtml(k) : "") + "</div>";
   }
   function setupHtml() {
-    var s = UI.setup, camp = CAMP.run(), tale = camp && camp.solo; // tale: for one hero, with no game master
+    var s = UI.setup, camp = CAMP.run(), tale = camp && camp.solo && !camp.crew, pals = camp && camp.crew; // tale: for one hero, with no game master. pals: for a crew, with none either
     registerRoster();
     var qsT = CAMP.arena.picking() ? 1 : clamp(+s.qsTier || 1, 1, 3);
     var heroRows = templateKeys().filter(function (k) { return (HEROES[k].T || 1) === qsT; }).map(heroRow).join("");
@@ -19258,14 +19258,14 @@
     if (camp && !(sv && sv.camp && sv.camp.id === camp.id)) svEnc = null;
     var arena = CAMP.arena.picking(), inArena = !!CAMP.arena.run();
     if (arena) { svEnc = null; anyWounds = anyHalo = anyScar = anySeen = anyFall = false; burned = oaths = []; }
-    var foesBy = (NET.foesHtml && !arena && (!camp || CAMP.tag() && !(inArena && camp.arena.over)) ? '<div class="kp-row kp-mode kp-foesby"><span>Who runs the foes</span>' + NET.foesHtml() + "</div>" + (s.gm ? '<p class="kp-hint">' + (s.gm === NET.HOST ? "You move the foes, pick their attacks" : esc(NET.name(s.gm)) + " moves the foes, picks their attacks") + ", and " + (s.gm === NET.HOST ? "are" : "is") + " asked before a foe interrupts. The computer can finish any foe's turn.</p>" : "") : ""); // in the arena it's with the options
+    var foesBy = (NET.foesHtml && !arena && !pals && (!camp || CAMP.tag() && !(inArena && camp.arena.over)) ? '<div class="kp-row kp-mode kp-foesby"><span>Who runs the foes</span>' + NET.foesHtml() + "</div>" + (s.gm ? '<p class="kp-hint">' + (s.gm === NET.HOST ? "You move the foes, pick their attacks" : esc(NET.name(s.gm)) + " moves the foes, picks their attacks") + ", and " + (s.gm === NET.HOST ? "are" : "is") + " asked before a foe interrupts. The computer can finish any foe's turn.</p>" : "") : ""); // in the arena it's with the options
     return '<div class="kp-setup">' +
       (GAME.title || camp ? "" : '<p><button type="button" class="kp-btn kp-sm" data-camp="list">Campaigns</button> ' + (arena ? '<button type="button" class="kp-btn kp-sm" data-arena="cancel">Back to single fights</button>' : '<button type="button" class="kp-btn kp-sm" data-arena="open">Arena</button>') + ' <span class="kp-hint">Play a story in scenes, or build one. Or fight waves of foes until you fall.</span></p>') +
-      (tale ? '<p class="kp-hint">Pick who you\'ll be in <b>' + esc(camp.name) + "</b>.</p>" : camp && !inArena ? '<p class="kp-hint">This party is for <b>' + esc(camp.name || "your campaign") + "</b>. It keeps its Wounds, Halo, Scars and Debt to itself.</p>" : "") +
+      (pals ? '<p class="kp-hint">Pick two to four heroes for <b>' + esc(camp.name) + "</b>. Play them all on this screen, open a room in the Friends step so that everybody plays their own, or let the computer play some of them.</p>" : tale ? '<p class="kp-hint">Pick who you\'ll be in <b>' + esc(camp.name) + "</b>.</p>" : camp && !inArena ? '<p class="kp-hint">This party is for <b>' + esc(camp.name || "your campaign") + "</b>. It keeps its Wounds, Halo, Scars and Debt to itself.</p>" : "") +
       (svEnc ? '<div class="kp-resume"><b>A fight in progress:</b> ' + esc(svEnc.name) + ", round " + sv.round + '. <button type="button" class="kp-btn kp-main kp-sm" data-cmd="resume">Resume it</button> <button type="button" class="kp-btn kp-sm" data-cmd="discard">Discard</button></div>' : "") +
-      (inArena ? CAMP.arena.partyHtml() : '<h3>1. Your ' + (tale ? "hero" : "party") + '</h3>' + CAMP.arena.modeHtml() + (tale ? "" : '<div class="kp-row kp-mode"><span>Play</span>' + [["party", "A party (up to four)"], ["solo", "Solo (one hero)"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + ((solo ? "solo" : "party") === o[0] ? " kp-on" : "") + '" data-playmode="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div>") +
+      (inArena ? CAMP.arena.partyHtml() : '<h3>1. Your ' + (tale ? "hero" : "party") + '</h3>' + CAMP.arena.modeHtml() + (tale || pals ? "" : '<div class="kp-row kp-mode"><span>Play</span>' + [["party", "A party (up to four)"], ["solo", "Solo (one hero)"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + ((solo ? "solo" : "party") === o[0] ? " kp-on" : "") + '" data-playmode="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div>") +
       (solo ? '<p class="kp-hint">Pick one hero. Fighting alone, they are a <b>Lone Hero</b>: +' + SOLO.hp + " max HP and +" + SOLO.flame + " starting Flame. The foes are the one-hero version of each fight, and an elite acts once a round instead of twice." :
-        '<p class="kp-hint"><span class="kp-say">Pick up to four heroes: the quick-start heroes' + (arena ? "" : " at Tier I, II or III") + ', or your own. Play them yourself, or let the computer play some of them. With just one hero you get the solo rules.</span>') +
+        '<p class="kp-hint"><span class="kp-say">Pick up to four heroes: the quick-start heroes' + (arena ? "" : " at Tier I, II or III") + ', or your own. Play them yourself, or let the computer play some of them. ' + (pals ? "This story needs at least two." : "With just one hero you get the solo rules.") + '</span>') +
       (anyHalo ? ' Halo still burning from the last fight carries into the next one (it cools by 2 after each fight).' + (anyWounds ? "" : ' <button type="button" class="kp-btn kp-sm" data-cmd="rest">Long rest</button> puts it out.') : "") +
       (anyWounds ? ' Heroes still have Wounds from earlier fights. <button type="button" class="kp-btn kp-sm" data-cmd="rest">Long rest</button> clears one each, <button type="button" class="kp-btn kp-sm" data-cmd="downtime">Downtime</button> clears them all, and both put out Halo.' : "") +
       (oaths.length ? " " + oaths.map(function (k) { return esc(HEROES[k].name) + (s.oath[k] === "broken" ? " broke the doctors' oath and can't heal until a long rest." : ' renounced the doctors\' oath. <button type="button" class="kp-btn kp-sm" data-oath="' + esc(k) + '">Take that back</button>'); }).join(" ") +
@@ -19274,7 +19274,7 @@
       (anySeen ? " Ki Rata has been seen this session, so it won't give the GM Doom again until the next one." : "") +
       (anyFall ? " Nowhere Left to Fall has been used this session." : "") +
       (anyScar || anySeen || anyFall ? (anyScar ? " A hero who took a Scar can't take another this session." : "") + ' <button type="button" class="kp-btn kp-sm" data-cmd="newsession">New session</button>' : "") + "</p>" +
-      (n && !arena && !tale ? '<p class="kp-row">' + BAG.awardBtn() + ' <span class="kp-hint">For the game master. What a hero carries is in their bag.</span></p>' : "") +
+      (n && !arena && !tale && !pals ? '<p class="kp-row">' + BAG.awardBtn() + ' <span class="kp-hint">For the game master. What a hero carries is in their bag.</span></p>' : "") +
       '<h4>Your characters</h4>' + (mine.length ? '<p class="kp-hint">Builds from the <a href="' + esc(creatorHref) + '">character creator</a> on this device, at their own Tier. Their numbers, Form, Discipline abilities and loadout come across; abilities play mode doesn\'t know yet are marked on their stat card, and a Strike Signature plays as a Signature Strike.</p>' + tidyHtml() + '<div class="kp-heroes">' + mine.map(heroRow).join("") + "</div>"
         : '<p class="kp-hint">None yet. Name a character in the <a href="' + esc(creatorHref) + '">character creator</a> and it shows up here, at its own Tier, ready to fight.</p>') +
       '<h4>Quick-start heroes</h4>' + (arena ? "" : '<div class="kp-row kp-mode"><span>Tier</span>' + [1, 2, 3].map(function (t) { return '<button type="button" class="kp-btn kp-sm' + (qsT === t ? " kp-on" : "") + '" data-qstier="' + t + '">' + ROMAN[t] + "</button>"; }).join("") + "</div>") +
