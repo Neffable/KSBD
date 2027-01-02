@@ -36,6 +36,14 @@ theme:
     - toc.follow
     - content.action.edit
 
+# Our own working pages: never published, in no menu and not in the search. They show
+# up only in `mkdocs serve` on your own computer (at /dev/ and /rules/to-do/).
+# Don't link to them from a published page: the link would be dead, and the build only
+# mentions it ("excluded from the built site") without stopping.
+draft_docs: |
+  /dev/
+  /rules/to-do.md
+
 validation:
   anchors: warn
 
@@ -210,68 +218,5 @@ nav:
           - Character sheet: rules/character-sheet.md
       - Behind the rules:
           - Design status: rules/design-status.md
-          - Developers' to-do: rules/to-do.md
           - Mock fights: rules/playtest.md
           - Simulated playtest: rules/simulated-playtest.md
-  - Developer resources:
-      - dev/index.md
-      - Broken Worlds:
-          - dev/broken-worlds/index.md
-          - Core rules: dev/broken-worlds/core-rules.md
-          - Characters: dev/broken-worlds/characters.md
-          - Basic moves: dev/broken-worlds/moves.md
-          - Combat and harm: dev/broken-worlds/combat.md
-          - Playbooks: dev/broken-worlds/playbooks.md
-          - Equipment: dev/broken-worlds/equipment.md
-          - Optional rules: dev/broken-worlds/optional-rules.md
-          - GM toolkit: dev/broken-worlds/gm-toolkit.md
-      - ICON:
-          - dev/icon/index.md
-          - Narrative play: dev/icon/narrative-play.md
-          - Characters: dev/icon/characters.md
-          - Bonds: dev/icon/bonds.md
-          - Expeditions and camp: dev/icon/expeditions.md
-          - Tactical combat: dev/icon/tactical-combat.md
-          - Jobs and relics: dev/icon/jobs.md
-          - Expedition types: dev/icon/expedition-types.md
-          - GM toolkit: dev/icon/gm-toolkit.md
-      - Exalted Essence:
-          - dev/exalted-essence/index.md
-          - Core rules: dev/exalted-essence/core-rules.md
-          - Characters: dev/exalted-essence/characters.md
-          - The Exalted: dev/exalted-essence/the-exalted.md
-          - Social influence: dev/exalted-essence/social-influence.md
-          - Combat: dev/exalted-essence/combat.md
-          - Ventures: dev/exalted-essence/ventures.md
-          - Charms and sorcery: dev/exalted-essence/charms-and-sorcery.md
-          - Storyteller toolkit: dev/exalted-essence/storyteller-toolkit.md
-          - Panoply: dev/exalted-essence/panoply.md
-      - Exalted 3e Charm trees:
-          - dev/exalted-3e/index.md
-          - Combat Abilities: dev/exalted-3e/combat.md
-          - Body, senses and travel: dev/exalted-3e/body-and-travel.md
-          - Social Abilities: dev/exalted-3e/social.md
-          - Knowledge and making: dev/exalted-3e/knowledge-and-craft.md
-          - Martial arts styles: dev/exalted-3e/martial-arts.md
-          - Dragon-Blooded:
-              - dev/exalted-3e/dragon-blooded/index.md
-              - Combat Abilities: dev/exalted-3e/dragon-blooded/combat.md
-              - Body, senses and travel: dev/exalted-3e/dragon-blooded/body-and-travel.md
-              - Social Abilities: dev/exalted-3e/dragon-blooded/social.md
-              - Knowledge and making: dev/exalted-3e/dragon-blooded/knowledge-and-craft.md
-              - Martial arts styles: dev/exalted-3e/dragon-blooded/martial-arts.md
-              - Heirloom Evocations: dev/exalted-3e/dragon-blooded/evocations.md
-          - Lunars:
-              - dev/exalted-3e/lunars/index.md
-              - Physical Attributes: dev/exalted-3e/lunars/physical.md
-              - Social Attributes: dev/exalted-3e/lunars/social.md
-              - Mental Attributes: dev/exalted-3e/lunars/mental.md
-              - Martial arts styles: dev/exalted-3e/lunars/martial-arts.md
-              - Moonsilver Evocations: dev/exalted-3e/lunars/evocations.md
-          - Miracles of the Solar Exalted: dev/exalted-3e/miracles/index.md
-          - Arms of the Chosen:
-              - dev/exalted-3e/arms-of-the-chosen/index.md
-              - Weapons: dev/exalted-3e/arms-of-the-chosen/weapons.md
-              - Armour: dev/exalted-3e/arms-of-the-chosen/armor.md
-              - Wonders and hearthstones: dev/exalted-3e/arms-of-the-chosen/wonders.md
-              - Warstriders: dev/exalted-3e/arms-of-the-chosen/warstriders.md

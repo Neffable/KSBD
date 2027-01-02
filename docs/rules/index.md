@@ -91,7 +91,6 @@ There's also a blank [character sheet](character-sheet.md) and a reference card 
 | Page | What's in it |
 | --- | --- |
 | [Design status](design-status.md) | Where the rules come from, the decisions made and what's still to build |
-| [Developers' to-do](to-do.md) | Problems and ideas to cover in the future |
 | [Mock fights](playtest.md) and the [simulated playtest](simulated-playtest.md) | Thousands of computer-run fights used to tune the numbers |
 
 <p class="kx-credit">Pictures by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>.</p>
