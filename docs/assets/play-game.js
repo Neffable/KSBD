@@ -170,6 +170,8 @@ window.KSBDGame = (function () {
   var thumbs = {};
   function campAt() { var c = UI.setup.camp; return c && c.arena && c.arena.over ? "The run is over" : c ? c.scenes[c.i] ? A.CAMP.label(c.scenes[c.i]) : "The end" : ""; }
   function setup(el) {
+    if (A.SETUP.on()) { S.tab = A.SETUP.draw(el, S.tab); return; }
+    S.tab = S.tab === "map" ? "fight" : S.tab === "board" ? "party" : S.tab; // those two are only in the three looks (play-setup.js)
     var box = el.querySelector(".kp-setup"), sec = { party: [], fight: [], friends: [], options: [] }, at = "party";
     // the screen is one long page: each heading starts a step
     Array.prototype.slice.call(box.children).forEach(function (c) {
@@ -312,7 +314,7 @@ window.KSBDGame = (function () {
     if (UI.screen === "setup" && S.toTitle) { S.toTitle = false; UI.screen = "title"; title(); return; }
     el.kgDone = true;
     S.music = false; // its volume is shut when you come back to the title
-    if (UI.screen === "maps" || UI.screen === "monsters") S.tab = "fight"; // where the builder's own way back leads
+    if (UI.screen === "maps" || UI.screen === "monsters") S.tab = UI.screen === "maps" ? "map" : "fight"; // where the builder's own way back leads
     var home = el.querySelector(".kpa-home"), play = !!el.querySelector(".kpa-main"), n = document.createElement("button");
     n.type = "button"; n.className = "kg-round kpa-home";
     var camp = !play && UI.screen === "setup" && UI.setup.camp && !UI.setup.camp.arena && !A.NET.guest;
@@ -330,7 +332,7 @@ window.KSBDGame = (function () {
   function click(ev) {
     var b = ev.target.closest("[data-game]"), t = ev.target.closest("button, a");
     // anything picked from the menu closes it, except its own switches
-    if (S.menu && t && t.closest(".kg-menu") && !b && t.dataset.speedset === undefined && !t.dataset.diceset && !t.dataset.lowset && !t.dataset.figset && !t.dataset.soundset && !t.dataset.musicset) {
+    if (S.menu && t && t.closest(".kg-menu") && !b && t.dataset.speedset === undefined && !t.dataset.diceset && !t.dataset.lowset && !t.dataset.figset && !t.dataset.setupset && !t.dataset.soundset && !t.dataset.musicset) {
       S.menu = false;
       // leaving works in the middle of a question too
       if (t.dataset.cmd === "setup") { S.toTitle = !A.NET.guest; if (!A.NET.guest) UI.modal = UI.pushPick = null; }
@@ -347,7 +349,7 @@ window.KSBDGame = (function () {
     else if (k === "notes") { S.notes = !S.notes; if (S.notes) NOTES.open(); A.render(); root.querySelector(S.notes ? ".kn-head h1" : ".kg-notes").focus(); }
     else if (k === "feedback") { if (S.menu) { S.menu = false; A.render(); } FEEDBACK.open(); }
     else if (k === "begin") open();
-    else if (k === "new") { UI.screen = "setup"; S.tab = "party"; A.render(); }
+    else if (k === "new") { UI.screen = "setup"; S.tab = A.SETUP.first(); A.render(); }
     else if (k === "title") { UI.screen = "title"; A.render(); }
     else if (k === "camps") A.CAMP.open();
     else if (k === "menu") { S.menu = !S.menu; A.render(); }
@@ -359,6 +361,7 @@ window.KSBDGame = (function () {
     }
     else if (k === "tab") {
       S.tab = b.dataset.k;
+      if (A.SETUP.on()) { A.SETUP.turned(); A.render(); return; }
       root.querySelectorAll(".kg-sec").forEach(function (s) { s.hidden = !s.classList.contains("kg-sec-" + S.tab); s.classList.add("kg-new"); });
       root.querySelectorAll(".kg-tabs button").forEach(function (x) { var on = x === b; x.classList.toggle("kg-on", on); if (on) x.setAttribute("aria-current", "step"); else x.removeAttribute("aria-current"); });
       root.querySelector(".kpa-scroll").scrollTop = 0;
@@ -387,5 +390,5 @@ window.KSBDGame = (function () {
     }).observe(document.body, { childList: true, subtree: true });
   }
 
-  return { icon: icon, crestOf: heroCrest, heroPic: heroPic, crestFoe: foeCrest, tab: function (t) { S.tab = t; }, tabNow: function () { return S.tab; }, init: init, title: title, after: after, turn: turn, doom: doom, hush: function () { if (!A.state() || !A.state().over) hush(); }, face: face, crest: crest, resized: resized };
+  return { icon: icon, ui: ui, crestOf: heroCrest, heroPic: heroPic, crestFoe: foeCrest, tab: function (t) { S.tab = t; }, tabNow: function () { return S.tab; }, init: init, title: title, after: after, turn: turn, doom: doom, hush: function () { if (!A.state() || !A.state().over) hush(); }, face: face, crest: crest, resized: resized };
 })();

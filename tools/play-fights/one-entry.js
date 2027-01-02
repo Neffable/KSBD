@@ -70,7 +70,7 @@ const R = 'ksbd-play-roster-v1', C = 'ksbd-creator-v1', FULL = 'A guy in a trenc
     if (shots) await p.screenshot({ path: path.join(shots, 'done-' + tag + '.png') });
     await p.locator('[data-tidy=back]').click(); A.deepEqual(await list(p), had, 'put back as they were');
     // one that's in the party starts unticked
-    await p.locator('[data-party="c:' + ticked[0] + '"][data-v=me]').click(); await p.locator('[data-tidy=open]').click(); A.equal(await p.locator('[data-tidypick="' + ticked[0] + '"]').isChecked(), false);
+    await p.locator('.ks-slot .ks-x').first().click(); await p.locator('[data-party="c:' + ticked[0] + '"][data-v=me]').click(); await p.locator('[data-tidy=open]').click(); A.equal(await p.locator('[data-tidypick="' + ticked[0] + '"]').isChecked(), false);
     await p.context().close();
   }
   A.deepEqual(errs, []); console.log('ok'); await b.close(); srv.close();

@@ -39,7 +39,7 @@ async function tap(b) {
   await p.locator('.kpo-made').nth(1).locator('[data-mon-made=shove]').selectOption('push1'); await t('[data-mon=make][data-id=sig]'); A.equal(await p.locator('[data-mon=make][data-id=sig]').isDisabled(), true); A.equal(await p.locator('[data-mon=make][data-id=phase]').count(), 0, 'only a Legend has phases');
   await wide(); await p.reload(); m = await rec(); A.deepEqual(m.made.map(x => x.p), ['gambit', 'strike', 'sig']); A.equal(m.made[0].st, 'Stunned');
   // into a fight, where its token has the model's picture
-  await p.evaluate(id => { KSBDPlay.ui.setup.fb = { foes: [], map: 'alley', lvl: 'standard' }; KSBDPlay.monsters.open(id); }, m.id); await t('[data-mon=use]'); A.match(await p.locator('.kpf-top').innerText(), /The Brass Judge/); await shot(p, 'fight');
+  await p.evaluate(id => { KSBDPlay.ui.setup.fb = { foes: [], map: 'alley', lvl: 'standard' }; KSBDPlay.monsters.open(id); }, m.id); await t('[data-mon=use]'); A.match(await p.locator('.ks-rows').innerText(), /The Brass Judge/); await shot(p, 'fight');
   await p.evaluate(() => KSBDPlay.setup({ party: { cutter: 'me', monk: 'me' }, ask: true, speed: 0, hideFoes: false })); await waits(p);
   const f = await foe(p); A.equal(f.key, m.id); A.deepEqual(f.tags, ['Smashing']); A.deepEqual(f.list, ['Objection', 'Cruel Blow', 'Everything It Has']); A.equal(await p.locator('.kp-board .kp-facepic').count(), 1); await shot(p, 'token');
   // what someone wrote into a saved one is cut down to what the lists have
@@ -56,8 +56,8 @@ async function looks(b) {
   have.forEach(k => A(fs.existsSync(path.join(R, 'assets/models/' + k + '.webp')), 'no picture of ' + k + ': run tools/map3d/pictures.js'));
   const got = () => p.evaluate(() => performance.getEntriesByType('resource').map(r => (/models\/([\w-]+)\.glb/.exec(r.name) || [])[1]).filter(Boolean).sort());
   await p.evaluate(() => { Object.assign(KSBDPlay.ui.setup, { party: { cutter: 'me', monk: 'ai' }, enc: 'fb', fb: { foes: [['rog', 2], ['axe', 1]], map: 'bridge', lvl: 'standard' } }); KSBDPlay.ui.screen = 'setup'; KSBDPlay._t.render(); });
-  await p.locator('[data-game=tab][data-k=fight]').click(); await p.locator('[data-kpfopen=mrog] summary').click(); await p.locator('[data-look=fb][data-id=rog][data-look-m=saar]').click(); await shot(p, 'built');
-  A.match(await p.locator('[data-kpfopen=mrog] summary').innerText(), /Red Tusked Saar/); await p.locator('[data-kpf=save]').click(); A.deepEqual(await p.evaluate(() => KSBDPlay.fights.saved()[0].looks), { rog: { m: 'saar', z: 1 } });
+  await p.locator('[data-game=tab][data-k=fight]').click(); await p.locator('.ks-row [data-ks=info][data-k=rog]').click(); await p.locator('[data-kpfopen=mrog] summary').click(); await p.locator('[data-look=fb][data-id=rog][data-look-m=saar]').click(); await shot(p, 'built');
+  A.match(await p.locator('[data-kpfopen=mrog] summary').innerText(), /Red Tusked Saar/); await p.keyboard.press('Escape'); await p.locator('[data-kpf=save]').click(); A.deepEqual(await p.evaluate(() => KSBDPlay.fights.saved()[0].looks), { rog: { m: 'saar', z: 1 } });
   await p.evaluate(() => KSBDPlay.setup({ ask: false, speed: 0, gm: '', hideFoes: false })); await waits(p); if (await p.locator('[data-pick]').count()) await p.locator('[data-pick]').first().click();
   await p.waitForFunction(() => KSBDPlay.d3.now, null, { timeout: 30000 }); await p.waitForFunction(() => performance.getEntriesByType('resource').some(r => /saar\.glb/.test(r.name))); await calm(); A.deepEqual(await got(), ['commander', 'saar']); await shot(p, '3d');
   // in the fight: one of them, then all like it, then a hero; the round goes on and Undo keeps the model

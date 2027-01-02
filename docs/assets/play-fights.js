@@ -273,19 +273,27 @@ window.KSBDFights = function (api) {
   function select(name, label, opts) {
     return '<select data-kpffind="' + name + '" aria-label="' + label + '"><option value="">' + label + "</option>" + opts.map(function (o) { return '<option value="' + esc(String(o[0])) + '"' + (String(find[name]) === String(o[0]) ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") + "</select>";
   }
-  function setupHtml() {
-    var b = cur(), wheres = [];
+  function findHtml() {
+    var wheres = [];
     catalogue().forEach(function (k) { if (wheres.indexOf(FOES[k].where) < 0) wheres.push(FOES[k].where); });
+    return '<div class="kpf-find"><input type="search" data-kpffind="q" placeholder="Search by name, role or move" aria-label="Search foes" value="' + esc(find.q) + '">' +
+      select("T", "Any Tier", [1, 2, 3, 4, 5, 6].map(function (t) { return [t, "Tier " + ROMAN[t]]; })) + select("kind", "Any kind", [["mob", "Mobs"], ["standard", "Standard"], ["elite", "Elites"], ["Legend", "Legends"]]) + select("where", "Anywhere", wheres.sort().map(function (w) { return [w, w]; })) + "</div>";
+  }
+  function keepHtml(b) {
+    return '<div class="kpf-keep"><input type="text" data-kpfname maxlength="60" aria-label="Name of the fight" placeholder="' + esc(autoName(b)) + '" value="' + esc(b.name) + '">' + btn('data-kpf="save"' + (b.foes.length ? "" : " disabled"), "Save this fight") + '<span class="kp-hint" role="status" data-kpfsaid>' + esc(said) + "</span></div>";
+  }
+  function setupHtml() {
+    var b = cur();
     return '<div class="kpf"><p class="kp-hint">Pick any foes from the compendium and a map, or roll a fight that suits your party. Foes fight with the numbers in their stat blocks.</p>' +
       '<div class="kpf-top">' + topHtml() + "</div>" +
-      '<h4>Add foes</h4><p>' + btn('data-mon="open"', "Enemy builder") + '</p><div class="kpf-find"><input type="search" data-kpffind="q" placeholder="Search by name, role or move" aria-label="Search foes" value="' + esc(find.q) + '">' +
-      select("T", "Any Tier", [1, 2, 3, 4, 5, 6].map(function (t) { return [t, "Tier " + ROMAN[t]]; })) + select("kind", "Any kind", [["mob", "Mobs"], ["standard", "Standard"], ["elite", "Elites"], ["Legend", "Legends"]]) + select("where", "Anywhere", wheres.sort().map(function (w) { return [w, w]; })) + "</div>" +
+      '<h4>Add foes</h4><p>' + btn('data-mon="open"', "Enemy builder") + "</p>" + findHtml() +
       '<div class="kpf-list" tabindex="0" role="region" aria-label="Foes you can add">' + listHtml() + "</div>" +
       '<h4>Map</h4><div class="kpf-mapbox">' + mapsHtml() + "</div>" +
-      '<h4>Keep it</h4><div class="kpf-keep"><input type="text" data-kpfname maxlength="60" aria-label="Name of the fight" placeholder="' + esc(autoName(b)) + '" value="' + esc(b.name) + '">' + btn('data-kpf="save"' + (b.foes.length ? "" : " disabled"), "Save this fight") + '<span class="kp-hint" role="status" data-kpfsaid>' + esc(said) + "</span></div></div>";
+      '<h4>Keep it</h4>' + keepHtml(b) + "</div>";
   }
   // redraw what a pick changes, and leave the search box, the lists' scroll and the focus alone
   function refresh(parts) {
+    if (api.looks && api.looks(parts)) return; // the app's own setup screens (play-setup.js) draw themselves
     var box = root.querySelector(".kpf"); if (!box) return;
     var el = document.activeElement, mark = el && box.contains(el) && el.dataset.kpf ? [el.closest(".kpf-list, .kpf-top, .kpf-mapbox"), '[data-kpf="' + el.dataset.kpf + '"]' + (el.dataset.k ? '[data-k="' + el.dataset.k + '"]' : "")] : null;
     if (parts.top !== false) box.querySelector(".kpf-top").innerHTML = topHtml();
@@ -340,5 +348,7 @@ window.KSBDFights = function (api) {
     else if (!ev.target.querySelector(".kpf-block")) ev.target.insertAdjacentHTML("beforeend", block(id.slice(1)));
   }, true);
 
-  return { dress: dress, adopt: adopt, clean: clean, saved: saved, title: title, names: names, withOwnMap: withOwnMap, encounter: encounter, pack: pack, unpack: shape, setupHtml: setupHtml, ready: function () { return cur().foes.length > 0; }, moves: moves, slot: function (s) { return SLOT[s] || s; }, pick: function (k) { act("more", k); }, roll: roll, turns: turns, single: single, lineup: lineup, catalogue: catalogue, cost: cost, budget: budget, total: total, party: party };
+  // what the app's setup screens are made of (play-setup.js)
+  var parts = { LEVELS: LEVELS, MAPNAMES: MAPNAMES, cur: cur, budget: budget, levelOf: levelOf, notes: notes, listed: listed, tokens: tokens, full: function (b) { return tokens(b.foes) >= MAXFOES; }, MAXFOES: MAXFOES, points: points, kindName: kindName, block: block, gapNote: gapNote, lookHtml: lookHtml, savedHtml: savedHtml, findHtml: findHtml, keepHtml: keepHtml, mapOf: mapOf, mapFor: mapFor };
+  return { parts: parts, dress: dress, adopt: adopt, clean: clean, saved: saved, title: title, names: names, withOwnMap: withOwnMap, encounter: encounter, pack: pack, unpack: shape, setupHtml: setupHtml, ready: function () { return cur().foes.length > 0; }, moves: moves, slot: function (s) { return SLOT[s] || s; }, pick: function (k) { act("more", k); }, roll: roll, turns: turns, single: single, lineup: lineup, catalogue: catalogue, cost: cost, budget: budget, total: total, party: party };
 };

@@ -25,7 +25,7 @@
 
   // A: { esc, base (the assets folder), known(key), wears(u): model keys, best first, dress(u), crest(u), own(u): a hero's own icon or "", changed() }
   window.KSBDFigures = function (A) {
-    var KEY = "ksbd-play-figures", self = { on: true, LEND: LEND, DISC: DISC };
+    var KEY = "ksbd-play-figures", self = { on: true, LEND: LEND, DISC: DISC, own: A.own };
     try { self.on = localStorage.getItem(KEY) !== "icons"; } catch (e) { /* no storage */ }
     self.set = function (on) {
       if (on === self.on) return;

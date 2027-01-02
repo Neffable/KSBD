@@ -119,14 +119,14 @@ const ATTRS = ['Might', 'Grace', 'Wits', 'Presence', 'Guile', 'Resolve'];
   await run([{ id: 'nerve' }, { id: 'weak' }, { id: 'leg' }, { id: 'debt' }], ({ T }) => { T.render(); }, null, { setup: {} }); A.equal(await p.locator('.kp-st.kp-scar').count(), 4); await shot(p, 'panel');
   const key = await p.evaluate(() => { const s = KSBDPlay.ui.setup, k = Object.keys(s.scarred)[0]; s.debt = { [k]: 2 }; s.scars = { [k]: 'a maimed leg' }; s.qsTier = 3; KSBDPlay.ui.modal = null; KSBDPlay.ui.screen = 'setup'; KSBDPlay._t.render(); return k; });
   const own = () => p.evaluate(k => [(KSBDPlay.ui.setup.scarred[k] || []).map(e => e.id).join(), KSBDPlay.ui.setup.debt[k]], key), clear = id => p.locator('[data-clearscar="' + key + '"][data-id="' + id + '"]').click();
-  await p.locator('.kp-scars').scrollIntoViewIfNeeded(); await shot(p, 'setup');
   await p.locator('[data-cmd=newsession]').click();
   await p.waitForTimeout(100); A.deepEqual(await own(), ['nerve,weak,leg,debt', 2]); A.equal(await p.evaluate(() => Object.keys(KSBDPlay.ui.setup.scars).length), 0);
-  await clear('leg'); A.deepEqual(await own(), ['nerve,weak,debt', 2]); await clear('debt'); A.deepEqual(await own(), ['nerve,weak', 1]);
+  await p.locator('.ks-slot [data-ks=info]').first().click(); await p.locator('.kp-scars').scrollIntoViewIfNeeded(); await shot(p, 'setup');
+  await clear('leg'); A.deepEqual(await own(), ['nerve,weak,debt', 2]); await clear('debt'); A.deepEqual(await own(), ['nerve,weak', 1]); await p.keyboard.press('Escape');
   await p.evaluate(k => { KSBDPlay._t.keepScar(k, { id: 'debt' }); KSBDPlay._t.render(); }, key); await p.locator('[data-paydebt="' + key + '"]').click(); A.deepEqual(await own(), ['nerve,weak,debt', 1]); await p.locator('[data-paydebt="' + key + '"]').click(); A.deepEqual(await own(), ['nerve,weak', 0]);
   // what's owed a devil for power has its own button, and paying everyone else clears the Scar's Debt
   const pays = () => p.locator('[data-paydebt="' + key + '"]').allInnerTexts(), pay = n => p.locator('[data-paydebt="' + key + '"]').filter({ hasText: n }).click();
-  await p.evaluate(k => { const s = KSBDPlay.ui.setup; s.debt[k] = 1; s.kiss = { [k]: 1 }; KSBDPlay._t.keepScar(k, { id: 'debt' }); KSBDPlay._t.render(); }, key); A.deepEqual(await pays(), ['Pay 1', 'Pay a devil']); A.match(await p.locator('.kp-hero', { has: p.locator('[data-paydebt="' + key + '"]') }).innerText(), /Debt 2 of \d+ \(1 to a devil\)/); await shot(p, 'debts');
+  await p.evaluate(k => { const s = KSBDPlay.ui.setup; s.debt[k] = 1; s.kiss = { [k]: 1 }; KSBDPlay._t.keepScar(k, { id: 'debt' }); KSBDPlay._t.render(); }, key); A.deepEqual(await pays(), ['Pay 1', 'Pay a devil']); A.match(await p.locator('.ks-slot', { has: p.locator('[data-paydebt="' + key + '"]') }).innerText(), /Debt 2 of \d+ \(1 to a devil\)/); await shot(p, 'debts');
   await pay('Pay 1'); A.deepEqual(await own(), ['nerve,weak', 1]); A.deepEqual(await pays(), ['Pay a devil']); await pay('Pay a devil'); A.deepEqual(await own(), ['nerve,weak', 0]); A.deepEqual(await pays(), []);
   await p.reload(); await p.waitForFunction(() => window.KSBDPlay); A.deepEqual(await own(), ['nerve,weak', 0]);
   // a Scar from before they had costs is only the session's
