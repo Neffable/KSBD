@@ -1001,6 +1001,9 @@
 #ksbd-play .kpt-art > img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
 #ksbd-play .kpt-art > .kpt-who { position: absolute; right: 4%; bottom: 0; width: auto; height: 94%; object-fit: contain; object-position: bottom; filter: drop-shadow(0 0 0.7rem rgba(0, 0, 0, 0.75)); }
 #ksbd-play .kpt-gifts { margin: 0.5rem 0 1rem; }
+#ksbd-play .kpt-news { margin: 0 0 0.7rem; font-style: italic; color: var(--kp-accent, #e0b060); }
+#ksbd-play .kpt-helps { margin: 0.4rem 0 0.7rem; padding: 0.5rem 0.8rem 0.5rem 1.8rem; border-left: 3px solid var(--kp-accent, #e0b060); background: var(--kp-surface); }
+#ksbd-play .kpt-came li, #ksbd-play .kpt-helps li { margin: 0.2rem 0; line-height: 1.5; }
 #ksbd-play .kpt-card { display: grid; gap: 0.3rem 1rem; }
 #ksbd-play .kpt-card .kpt-art { margin: 0; align-self: start; }
 @media (min-width: 46em) { #ksbd-play .kpt-card { grid-template-columns: minmax(12rem, 2fr) 3fr; } }
