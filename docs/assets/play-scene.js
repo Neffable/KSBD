@@ -792,6 +792,18 @@
       layer({ flat: false, look: e.map.look, ink: 1, bg: e.map.bg || "wall", grid: e.map.grid, odd: e.map.odd || 0, own: true, bare: true, walls: [], w: W, h: HH, zones: (dry.length ? dry : e.Z).map(function (z) { return { x: z.cx / e.hw, y: z.cy / e.hw, t: z.t, name: "", prop: "", feats: [] }; }) }, [-past, -past, W + past, HH + past], ppu, W, HH);
       jobs[id].done = done;
     },
+    // the whole of map e as it stands when a fight begins, for the pictures on the screens before one
+    // (play-setup.js). `past` is how many hexes of what lies round it come along; done gets the canvas
+    picture: function (e, past, ppu, done) {
+      if (!this.can(e)) return false;
+      boot(); if (broken) return false;
+      var hw = e.hw, W = 1000 / hw, HH = e.H / hw, id = next;
+      layer({ flat: false, look: e.map.look, ink: 1, bg: e.map.bg || "wall", grid: e.map.grid, odd: e.map.odd || 0, own: !!e.map.own, walls: e.map.own ? (e.map.cut || []).map(function (c) { return c.map(function (z) { return e.zid[z]; }); }) : [], w: W, h: HH, zones: e.Z.map(function (z) {
+        var now = (z.feats || []).filter(function (f) { return !f.from; }).map(function (f) { return { type: f.type, name: f.name, grade: f.grade, ev: f.ev }; }); // no fire that only breaks out later
+        return { x: z.cx / hw, y: z.cy / hw, t: z.t, name: z.name, prop: z.propIf && !now.some(function (f) { return f.type === z.propIf; }) ? "" : z.prop, feats: now };
+      }) }, [-past, -past, W + past, HH + past], ppu, W, HH);
+      jobs[id].done = done; return true;
+    },
     // a square of water, sky or mist, `size` hexes a side, for what lies under the 3D map
     patch: function (t, size, ppu, done) {
       boot(); if (broken) return;

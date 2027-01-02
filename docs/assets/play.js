@@ -18902,19 +18902,21 @@
         (look ? "" : '<button type="button" class="kp-btn kp-sm" data-clearscar="' + esc(k) + '" data-id="' + e.id + '" aria-label="Clear ' + esc(h.name) + "'s Scar: " + esc(s.name) + '" title="When the story clears it, or as the one Scar you clear at a Tier climb">Clear</button>') + "</li>";
     }).join("") + "</ul>";
   }
+  // one hero on the party screen. The app's setup screens (play-setup.js) take it apart and lay it out their own way
+  function heroRow(k) {
+    var s = UI.setup;
+    var h = HEROES[k], v = s.party[k] || "off";
+    var wd = woundsOf(k), sc = scarOf(k);
+    return '<div class="kp-hero"><div><b>' + esc(h.name) + "</b>, " + esc(h.title) + (h.base ? ' <span class="kp-pill">Tier ' + ROMAN[h.T] + "</span>" : "") + (h.custom ? ' <span class="kp-pill">Tier ' + ROMAN[h.T] + '</span> <button type="button" class="kp-btn kp-sm kp-forget" data-forget="' + esc(k) + '" title="Remove from this list (the creator keeps the build)">Remove</button>' : "") + (wd && !CAMP.arena.picking() ? ' <span class="kp-wound">' + (wd >= 4 ? "4 Wounds: out of the story" : wd + " Wound" + (wd > 1 ? "s" : "") + ", max HP " + (h.HP - wd * Math.floor(h.HP / 4)) + "/" + h.HP) + "</span>" : "") +
+      (sc && !CAMP.arena.picking() ? ' <span class="kp-pill" title="A Scar is once a session: this hero can\'t take another until a new one">Scar used</span>' : "") +
+      (haloCarried(k) > h.halo ? ' <span class="kp-pill kp-halocarry" title="Halo cools by 2 after a fight; a long rest puts it out">✦ Halo ' + haloCarried(k) + " still lit</span>" : "") +
+      (debtOf(k) ? ' <span class="kp-pill" title="Debt stays between fights. At the limit every roll takes a curse.">Debt ' + debtOf(k) + " of " + (debtBase(h) + (h.abil.indexOf("Good Credit") >= 0 ? 2 : 0)) + kissSays(kissOf(k)) + "</span>" + (debtOf(k) > kissOf(k) ? ' <button type="button" class="kp-btn kp-sm" data-paydebt="' + esc(k) + '" title="A service, a treasure, a Burden or a Scar pays off 1 Debt">Pay 1</button>' : "") +
+        (kissOf(k) ? ' <button type="button" class="kp-btn kp-sm" data-paydebt="' + esc(k) + '" data-devil="1" title="A treasure, a Burden, a Scar or mending its mask pays off 1 Debt for the Black Flame. A service won\'t">Pay a devil</button>' : "") : "") +
+      '<p class="kp-hint">' + esc(h.disc) + " · " + esc(h.path) + " Path · " + esc(BAG.gearSays(BAG.ready(h))) + "</p>" + (v !== "off" ? "<p>" + BAG.pill(k) + "</p>" : "") + (CAMP.arena.picking() ? "" : scarsHtml(k)) + (h.buys ? '<p class="kp-hint">Since Tier I: ' + esc(h.buys) + "</p>" : "") + "</div>" +         '<div class="kp-seg">' + [["off", "Out"], ["me", NET.host && v === "me" && NET.seat(k) !== NET.me ? NET.name(NET.seat(k)) : "You"], ["ai", "AI"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + (v === o[0] ? " kp-on" : "") + '" data-party="' + k + '" data-v="' + o[0] + '">' + esc(o[1]) + "</button>"; }).join("") + "</div>" + (CAMP.arena.picking() ? CAMP.arena.legalHtml(k) : "") + "</div>";
+  }
   function setupHtml() {
     var s = UI.setup, camp = CAMP.run();
     registerRoster();
-    var heroRow = function (k) {
-      var h = HEROES[k], v = s.party[k] || "off";
-      var wd = woundsOf(k), sc = scarOf(k);
-      return '<div class="kp-hero"><div><b>' + esc(h.name) + "</b>, " + esc(h.title) + (h.base ? ' <span class="kp-pill">Tier ' + ROMAN[h.T] + "</span>" : "") + (h.custom ? ' <span class="kp-pill">Tier ' + ROMAN[h.T] + '</span> <button type="button" class="kp-btn kp-sm kp-forget" data-forget="' + esc(k) + '" title="Remove from this list (the creator keeps the build)">Remove</button>' : "") + (wd && !CAMP.arena.picking() ? ' <span class="kp-wound">' + (wd >= 4 ? "4 Wounds: out of the story" : wd + " Wound" + (wd > 1 ? "s" : "") + ", max HP " + (h.HP - wd * Math.floor(h.HP / 4)) + "/" + h.HP) + "</span>" : "") +
-        (sc && !CAMP.arena.picking() ? ' <span class="kp-pill" title="A Scar is once a session: this hero can\'t take another until a new one">Scar used</span>' : "") +
-        (haloCarried(k) > h.halo ? ' <span class="kp-pill kp-halocarry" title="Halo cools by 2 after a fight; a long rest puts it out">✦ Halo ' + haloCarried(k) + " still lit</span>" : "") +
-        (debtOf(k) ? ' <span class="kp-pill" title="Debt stays between fights. At the limit every roll takes a curse.">Debt ' + debtOf(k) + " of " + (debtBase(h) + (h.abil.indexOf("Good Credit") >= 0 ? 2 : 0)) + kissSays(kissOf(k)) + "</span>" + (debtOf(k) > kissOf(k) ? ' <button type="button" class="kp-btn kp-sm" data-paydebt="' + esc(k) + '" title="A service, a treasure, a Burden or a Scar pays off 1 Debt">Pay 1</button>' : "") +
-          (kissOf(k) ? ' <button type="button" class="kp-btn kp-sm" data-paydebt="' + esc(k) + '" data-devil="1" title="A treasure, a Burden, a Scar or mending its mask pays off 1 Debt for the Black Flame. A service won\'t">Pay a devil</button>' : "") : "") +
-        '<p class="kp-hint">' + esc(h.disc) + " · " + esc(h.path) + " Path · " + esc(BAG.gearSays(BAG.ready(h))) + "</p>" + (v !== "off" ? "<p>" + BAG.pill(k) + "</p>" : "") + (CAMP.arena.picking() ? "" : scarsHtml(k)) + (h.buys ? '<p class="kp-hint">Since Tier I: ' + esc(h.buys) + "</p>" : "") + "</div>" +         '<div class="kp-seg">' + [["off", "Out"], ["me", NET.host && v === "me" && NET.seat(k) !== NET.me ? NET.name(NET.seat(k)) : "You"], ["ai", "AI"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + (v === o[0] ? " kp-on" : "") + '" data-party="' + k + '" data-v="' + o[0] + '">' + esc(o[1]) + "</button>"; }).join("") + "</div>" + (CAMP.arena.picking() ? CAMP.arena.legalHtml(k) : "") + "</div>";
-    };
     var qsT = CAMP.arena.picking() ? 1 : clamp(+s.qsTier || 1, 1, 3);
     var heroRows = templateKeys().filter(function (k) { return (HEROES[k].T || 1) === qsT; }).map(heroRow).join("");
     var otherT = templateKeys().filter(function (k) { return (HEROES[k].T || 1) !== qsT && s.party[k] && s.party[k] !== "off"; }).map(function (k) { return HEROES[k].name + " (Tier " + ROMAN[HEROES[k].T || 1] + ")"; });
@@ -18944,7 +18946,7 @@
       (svEnc ? '<div class="kp-resume"><b>A fight in progress:</b> ' + esc(svEnc.name) + ", round " + sv.round + '. <button type="button" class="kp-btn kp-main kp-sm" data-cmd="resume">Resume it</button> <button type="button" class="kp-btn kp-sm" data-cmd="discard">Discard</button></div>' : "") +
       (inArena ? CAMP.arena.partyHtml() : '<h3>1. Your party</h3>' + CAMP.arena.modeHtml() + '<div class="kp-row kp-mode"><span>Play</span>' + [["party", "A party (up to four)"], ["solo", "Solo (one hero)"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + ((solo ? "solo" : "party") === o[0] ? " kp-on" : "") + '" data-playmode="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div>" +
       (solo ? '<p class="kp-hint">Pick one hero. Fighting alone, they are a <b>Lone Hero</b>: +' + SOLO.hp + " max HP and +" + SOLO.flame + " starting Flame. The foes are the one-hero version of each fight, and an elite acts once a round instead of twice." :
-        '<p class="kp-hint">Pick up to four heroes: the quick-start heroes' + (arena ? "" : " at Tier I, II or III") + ', or your own. Play them yourself, or let the computer play some of them. With just one hero you get the solo rules.') +
+        '<p class="kp-hint"><span class="kp-say">Pick up to four heroes: the quick-start heroes' + (arena ? "" : " at Tier I, II or III") + ', or your own. Play them yourself, or let the computer play some of them. With just one hero you get the solo rules.</span>') +
       (anyHalo ? ' Halo still burning from the last fight carries into the next one (it cools by 2 after each fight).' + (anyWounds ? "" : ' <button type="button" class="kp-btn kp-sm" data-cmd="rest">Long rest</button> puts it out.') : "") +
       (anyWounds ? ' Heroes still have Wounds from earlier fights. <button type="button" class="kp-btn kp-sm" data-cmd="rest">Long rest</button> clears one each, <button type="button" class="kp-btn kp-sm" data-cmd="downtime">Downtime</button> clears them all, and both put out Halo.' : "") +
       (oaths.length ? " " + oaths.map(function (k) { return esc(HEROES[k].name) + (s.oath[k] === "broken" ? " broke the doctors' oath and can't heal until a long rest." : ' renounced the doctors\' oath. <button type="button" class="kp-btn kp-sm" data-oath="' + esc(k) + '">Take that back</button>'); }).join(" ") +
@@ -18968,7 +18970,7 @@
       '' + (NET.setupHtml ? NET.setupHtml() : "") + '<h3>3. Options</h3>' + (inArena ? foesBy : "") + '<label class="kp-chk"><input type="checkbox" data-ask ' + (s.ask ? "checked" : "") + "> Ask me before my heroes react (clash, Plant the Staff, Fold Away…)</label>" +
       '<label class="kp-chk"><input type="checkbox" data-confirm ' + (s.confirm !== false ? "checked" : "") + "> Show what an action does before using it (untick and one that needs no target starts on the first tap)</label>" +
       '<label class="kp-chk"><input type="checkbox" data-hidefoes ' + (hidesFoes() ? "checked" : "") + "> Hide the foes' stats: players see only Flame, Guard and whether a foe is bloodied. Its moves show once it has used them, and your attacks narrow down its Defense and Armor" + (NET.on ? ". Whoever runs the foes still sees everything" : "") + "</label>" +
-      speedRow() + diceRow() + LOW.row() + FIG.row() +
+      speedRow() + diceRow() + LOW.row() + FIG.row() + SETLOOK.row() +
       '<div class="kp-row">' + (camp ? CAMP.goHtml() : arena ? CAMP.arena.introGo() : '<button type="button" class="kp-btn kp-main" data-cmd="start"' + (n && (!built || FIGHTS.ready()) ? "" : " disabled") + ">Start the fight</button>") + "</div>" +
       '<p class="kp-hint">Your characters, maps, fights and campaigns are saved only in this browser. <a href="' + (APP ? "backup/" : "../../app/backup/") + '">Back them up or load a backup</a>.</p></div>';
   }
@@ -19549,13 +19551,13 @@
     function pet3(u) { return { id: petId(u), zone: u.pet.c, side: "pc", up: 0, color: DICE.color(u), size: 1, bodies: 0, down: false, looks: ["hound"], ring: "", pet: true }; }
     // and a pair with one stat block, told apart by name. Nameless Pursuers take turns: the ring dancer, the archer, the frog
     function twin(u) {
-      if (u.key === "pursuer") return ["", "archer", "frog"][G.units.filter(function (x) { return x.key === u.key; }).indexOf(u) % 3];
+      if (u.key === "pursuer" && G) return ["", "archer", "frog"][G.units.filter(function (x) { return x.key === u.key; }).indexOf(u) % 3];
       var m = /^(?:Blue Bellied (Meng)|Red Tusked (Saar))\b/.exec(u.name); return m ? (m[1] || m[2]).toLowerCase() : "";
     }
     // in this fight models are lent: Jagganoth's to the King of the Broken Bridge, and Allison's to the first of
     // the party if they have none of their own, unless someone of that name is there
     function lent(u) {
-      if (G.enc.id !== "champion") return "";
+      if (!G || G.enc.id !== "champion") return "";
       var h = sideOf("pc").filter(function (x) { return !x.crew; }), here = function (n) { return G.units.some(function (x) { return first(x) === n; }); };
       return u === h[0] && !LOOKS.ALL.some(function (a) { return a[0] === first(u); }) && !here("allison") ? "allison" : u.key === "king" && !here("jagganoth") ? "jagganoth" : "";
     }
@@ -21328,6 +21330,7 @@
     if (ds.confirm !== undefined && el.tagName === "INPUT") { UI.setup.confirm = el.checked; saveSetup(); return; }
     if (ds.musicset) { setMusic(ds.musicset); return; }
     if (ds.soundset) { setVolume(ds.soundset); return; }
+    if (ds.setupset) { SETLOOK.set(ds.setupset); render(); return; }
     if (ds.figset) { FIG.set(ds.figset === "on"); render(); return; }
     if (ds.lowset) { LOW.set(ds.lowset === "on"); render(); return; }
     if (ds.diceset) { try { localStorage.setItem(diceKey(), ds.diceset); } catch (e) { /* no storage */ } render(); return; }
@@ -21434,7 +21437,7 @@
   var MONS = window.KSBDMonsters({ LOOKS: LOOKS, foeBonus: FOE_BONUS, attacks: function (k) { return k ? foeAttacks(k).text : ""; }, tags: function (k) { return k ? foeAttacks(k).tags.slice() : []; },
     worth: function (k) { var p = FIGHTS.party(), c = Math.round(FIGHTS.cost(k, p) * 100) / 100, b = FIGHTS.budget("standard", p.n); return "It costs " + c + (c === 1 ? " point" : " points") + " in a fight. A Standard fight for your party (" + (p.n > 1 ? p.n + " heroes" : "one hero") + " at Tier " + ROMAN[p.T] + ") has " + b + "."; }, esc: esc, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, FOES: FOES, ROMAN: ROMAN, wire: wireFoe, saveSetup: saveSetup, render: render,
     slot: function (s) { return FIGHTS.slot(s); }, pick: function (k) { FIGHTS.pick(k); }, tab: function (t) { if (GAME.tab) GAME.tab(t); }, after: function () { if (GAME.after) GAME.after(); } });
-  var FIGHTS = window.KSBDFights({ LOOKS: LOOKS, MONS: MONS, esc: esc, UI: UI, root: root, FOES: FOES, HEROES: HEROES, ENCOUNTERS: ENCOUNTERS, MAPS: MAPS, ROMAN: ROMAN,
+  var FIGHTS = window.KSBDFights({ LOOKS: LOOKS, MONS: MONS, esc: esc, UI: UI, root: root, FOES: FOES, HEROES: HEROES, ENCOUNTERS: ENCOUNTERS, MAPS: MAPS, ROMAN: ROMAN, looks: function (parts) { return SETLOOK.changed(parts); },
     attacks: function (k) { return foeAttacks(k).text; }, buildMap: buildMap, gatherField: gatherField, saveSetup: saveSetup, render: render });
 
   // XP, bags and loot
@@ -21480,7 +21483,11 @@
       talentNow: talentNow, rulesNow: rulesNow, aiDo: aiDo, beginTurn: beginTurn, breakFocus: breakFocus, focusBack: focusBack, gIntUsable: gIntUsable, gIntHit: gIntHit, disarm: disarm, spendWill: spendWill, usedColour: usedColour, plainWords: plainWords, breathOf: breathOf, aiFree: aiFree, dist: dist, bandName: bandName, farAim: farAim, alt: alt, flies: flies, liftInfo: liftInfo, lift: lift, fall: fall, fallCheck: fallCheck, aiLevel: aiLevel, toward: toward, hazHurt: hazHurt, blackFlame: blackFlame, goesFirst: goesFirst, takeTurn: takeTurn, gBefore: gBefore, askModal: askModal, checkOver: checkOver, gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, foeSignature: foeSignature, runGame: runGame, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, restUp: restUp, freeMove: freeMove, stepUnit: stepUnit, gmChoices: gmChoices, nextFoe: nextFoe, startTurn: startTurn, endTurn: endTurn, bladeThirst: bladeThirst, gIntMove: gIntMove, beastChange: beastChange, savage: savage, claws: claws, given: given, swung: swung, heal: heal, beastVigor: beastVigor, formsOf: formsOf, lastMoon: lastMoon, aiHeroTurn: aiHeroTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, feat: feat, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, gainHalo: gainHalo, payer: payer, purse: purse, lieutCan: lieutCan, answer: answer, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, payDebt: payDebt, kissOf: kissOf, setup: UI.setup, exec: exec, gmTool: gmTool, saveSetup: saveSetup }
   };
 
-  if (GAME.init) GAME.init({ esc: esc, ownPic: ownPic, toolsFor: toolsFor, UI: UI, root: root, APP_HOME: APP_HOME, HEROES: HEROES, FOES: FOES, ENCOUNTERS: ENCOUNTERS, MAPS: MAPS, CAMP: CAMP, NET: NET, TUT: TUT,
+  // the three looks of the screens before a fight (play-setup.js), in the app only
+  var SETLOOK = APP && window.KSBDSetup ? window.KSBDSetup({ esc: esc, UI: UI, root: root, HEROES: HEROES, FOES: FOES, ENCOUNTERS: ENCOUNTERS, ROMAN: ROMAN, MAPS: MAPS, FIGHTS: FIGHTS, CAMP: CAMP, NET: NET, TUT: TUT, SCENE: SCENE, base: LOOKS.base, buildMap: buildMap, findEnc: findEnc, fightTier: fightTier, heroRow: heroRow, templateKeys: templateKeys, isCustom: isCustom, render: render, icon: GAME.icon, crestHero: GAME.crestOf, crestFoe: GAME.crestFoe, crestUi: GAME.ui,
+    // whose picture stands for someone outside a fight: a hero's own, or the model whose cut-out they are
+    who: function (u) { var g = G; G = null; try { return { own: FIG.own(u), key: FIG.of(u) }; } finally { G = g; } } }) : { row: function () { return ""; }, on: function () { return false; }, changed: function () { return false; } };
+  if (GAME.init) GAME.init({ esc: esc, ownPic: ownPic, toolsFor: toolsFor, UI: UI, root: root, APP_HOME: APP_HOME, HEROES: HEROES, FOES: FOES, ENCOUNTERS: ENCOUNTERS, MAPS: MAPS, CAMP: CAMP, NET: NET, TUT: TUT, SETUP: SETLOOK,
     state: function () { return G; }, render: render, wide: wideApp, portrait: portrait, saved: savedFight, encOf: findEnc, soundOn: soundOn, sfx: sfx, speedRow: speedRow, diceRow: diceRow, lowRow: LOW.row, figRow: FIG.row, soundRow: soundRow, musicRow: musicRow, audio: function () { return MUS.play && SND.context && soundOn() && musicLevel() !== "off" ? SND.context() : null; }, saveSetup: saveSetup, reducedMotion: reducedMotion, mapFree: mapFree, clamp: clamp,
     logLines: function (n) { return G.log.slice(-n).map(logText); } }); // as the players see them
   if (NET.guest) CAMP.leave();
