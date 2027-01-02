@@ -5109,7 +5109,33 @@ Four ways of buying through the new tree were played with the same XP as before:
 - **The quickest way to the capstone is 45 XP** with the Form. It was 41.
 - **Not played by the script:** distance, pushes, statuses on heroes, *Shatter the Blade*, *Break the Storm*, *Nothing Gets Past* and the capstone.
 
-`python3 tools/combat-sim/diamond_thirty.py 300 t=34` plays Tiers III and IV.
+`python3 tools/combat-sim/diamond_thirty.py 300 t=34` plays Tiers III and IV. Add `base=1` for the +1 in the tables above.
+
+### Gem Skin at +2
+
+On 3 January 2027 Ethan raised Gem Skin from +1 Armor to +2. *Hardness*, *Glittering Guard* and *Adamant* still add 1 each, so the Form gives +2 for 3 XP, +3 for 6, +4 for 13 and +5 for 25. The same four ways were played at +1 and at +2, in 250 fights against each group of foes. Differences of 3 or 4 points are mostly luck.
+
+| In a party | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Hard, and foes break on you | 64 → 71 | 82 → 88 | 76 → 88 | 86 → 91 | 87 → 90 |
+| Hard, then lets go | 60 → 70 | 66 → 69 | 66 → 69 | 80 → 83 | 88 → 91 |
+| Lends the skin | 63 → 72 | 66 → 78 | 76 → 80 | 74 → 82 | 84 → 85 |
+| All against sorcery | 56 → 62 | 74 → 79 | 65 → 72 | 63 → 68 | 78 → 84 |
+| Gem Skin and nothing else | 46 → 52 | 54 → 56 | 50 → 52 | 56 → 62 | 72 → 71 |
+| Sword Law, from above | 67 | 72 | 72 | 73 | 86 |
+
+| Alone | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Hard, and foes break on you | 73 → 91 | 85 → 91 | 86 → 93 | 94 → 98 | 88 → 96 |
+| Hard, then lets go | 71 → 83 | 64 → 73 | 72 → 82 | 90 → 89 | 92 → 92 |
+| Lends the skin | 76 → 89 | 68 → 85 | 76 → 86 | 79 → 91 | 84 → 91 |
+| All against sorcery | 70 → 85 | 75 → 86 | 66 → 77 | 59 → 69 | 63 → 75 |
+| Gem Skin and nothing else | 53 → 53 | 51 → 55 | 50 → 52 | 51 → 50 | 50 → 51 |
+| Sword Law, from above | 87 | 83 | 83 | 81 | 89 |
+
+- **The Form alone still isn't a bargain.** In a party it wins about as often as no style, and alone it wins less.
+- **Every way through the tree gains.** In a party it's mostly 2 to 11 points, and alone it's up to 18, most of it at Tiers I to III.
+- **Staying hard is ahead of Sword Law now.** In a party it wins 88 to 91 at Tiers II to IV, where Sword Law wins 72 or 73. Alone it wins 91 to 98.
 
 ## Medicine Palm as one plant
 

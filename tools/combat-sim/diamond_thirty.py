@@ -3,7 +3,7 @@
 usage: python3 tools/combat-sim/diamond_thirty.py [fights] [t=345] [@name]   wins in 100, party and alone
        ... graph   which facet touches which, and the cheapest way to the capstone
        ... plans   what each fighter buys at each Tier
-Gem Skin is +1 Armor here, and Hardness, Glittering Guard and Adamant add 1 each ("base", "more" and "lent" in
+Gem Skin is +2 Armor here (base=1 for the +1 it had for two days), and Hardness, Glittering Guard and Adamant add 1 each ("base", "more" and "lent" in
 builds.py); "today" is the tree before, at +3. name=number on the command line changes one thing (see OPT).
 Not played: distance, pushes, statuses on heroes, Shatter the Blade, Break the Storm, Nothing Gets Past, the capstone.
 The results are in docs/rules/playtest.md, "Diamond Soul with thirty-two abilities".
@@ -46,8 +46,8 @@ def buy(order):
 def make(got,T):
     h=lambda n:n in got
     own=h('HD')+h('AD')
-    g=dict(new=1, base=OPT.get('base',1), throw=int(OPT.get('tc',1)) if h('TS') else 99, selfonly=not h('YT'), mult=OPT.get('mult',1), turn=2 if h('TW') else None, twice=h('TS'), far=h('LT'), guard=h('GG'), more=h('GG')*(not OPT.get('nogg'))+own,
-      lend=2 if h('LE') else None, lent=OPT.get('base',1)+own, two=False, whole=h('OS'), all=h('OS'), calm=False, thorn=1,
+    g=dict(new=1, base=int(OPT.get('base',2)), throw=int(OPT.get('tc',1)) if h('TS') else 99, selfonly=not h('YT'), mult=OPT.get('mult',1), turn=2 if h('TW') else None, twice=h('TS'), far=h('LT'), guard=h('GG'), more=h('GG')*(not OPT.get('nogg'))+own,
+      lend=2 if h('LE') else None, lent=int(OPT.get('base',2))+own, two=False, whole=h('OS'), all=h('OS'), calm=False, thorn=1,
       shoulder=h('SS') and not OPT.get('noss'), sm=next((a[3:] for a in sys.argv if a[:3]=='sm='),'first'), splint=h('SP') and not OPT.get('nosp'), shed=h('SH'), patient=h('PS'), throwall=h('TA'), layer2=h('GL'), bold=OPT.get('bold',9))
     return dict(gem=g,hp_t=int(h('HV')),cancel=int(h('UN')),armor=0,facets=h('FA'))
 def today(got,T):

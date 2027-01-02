@@ -1197,7 +1197,7 @@ LINKS = [
     (r"an ally at Close you Press \(no roll\) regains vigor equal to your Tier \+ 1", P("healPress", n="T+1")),
     (r"The ally also regains HP equal to your Tier", irider("Last Press", do=[dict(e="healTgt", n="T")])),
     # Diamond Soul
-    (r"\+1 Armor while active, but your Strikes deal half damage", [P("armor", n=1, **iff("form:Gem Skin")), P("halfOut", n=1, on="strike", **iff("form:Gem Skin"))]),
+    (r"\+2 Armor while active, but your Strikes deal half damage", [P("armor", n=2, **iff("form:Gem Skin")), P("halfOut", n=1, on="strike", **iff("form:Gem Skin"))]),
     (r"Turning the skin off, or back on, is free, once on each of your turns, before you attack", tag("gemToggle")),
     (r"Changing to Gem Skin from another Form, or away from it, still costs an action", "note"),
     # Pilgrim Fist and songs

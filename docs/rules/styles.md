@@ -1529,7 +1529,7 @@ A shard of the shattered Worldstone teaches your body to be as hard as it is. Bl
 
 **Armour:** None. Your own skin is the armour.
 
-**Form:** **Gem Skin** (stance): +1 Armor while active, but your Strikes deal half damage.
+**Form:** **Gem Skin** (stance): +2 Armor while active, but your Strikes deal half damage.
 
 - **On and off.** You start a fight with it on. Turning the skin off, or back on, is free, once on each of your turns, before you attack.
 - **Other Forms.** [Changing](#change-form) to Gem Skin from another Form, or away from it, still costs an action.
