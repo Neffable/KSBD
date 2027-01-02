@@ -9,7 +9,7 @@
  *     have set, as ever, and loot, which they get at the scene with pays: true. @took is whoever chose the way that sets took
  *   choose: "named" is a scene where the crew picks one of them: @named from then on
  *   by: { 2: foes, 3: foes } are a fight's foes for a smaller crew. foes is for four
- * In a text, @crew is everybody's names. Keep the scenes' ids: a run in somebody's browser finds its place by them.
+ * In a text, @crew is everybody's names, and @devil, @angel, @goblin and so on whoever is one: see born(). Keep the scenes' ids: a run in somebody's browser finds its place by them.
  */
 window.KSBDCrewStory = (function () {
   "use strict";
@@ -121,6 +121,7 @@ Nobody says anything for a moment. Then somebody puts down a sandwich and picks 
 It's a long form. Right at the bottom there's a space for your name, and above it some very small print, which @eyes reads aloud.
 *The passenger deposits the above with the Bank, to be returned upon payment of the fare.*
 @eyes: "The above *what?*"
+{angel}The clerk looks @angel up and down, and turns to another page. Angels can go as passengers or as freight. Freight has a better view.
 The clerk: "Just the name, please. Press *hard.*"`,
         ways: [{ text: "Sign your real names. What harm can it do?", to: "third", set: "signed" }, { text: "Sign, but as somebody else", to: "forge" }] },
       { id: "forge", t: "check", title: "Somebody else", act: "Sway", attr: "Guile", job: "face", art: ["dining", ""],
@@ -147,6 +148,8 @@ He shrugs, and goes on up the train, whistling.` },
 It's a town. It's eleven carriages long and the bunks go up to the roof. There are cooking fires, a barber, two temples, and a school. Fourteen hundred people live here, and most of them only meant to go as far as the next bridge. Then they found out what it costs to get off.
 A girl of about nine has decided that you're hers. She's called Wick, because of the lamps. It's what she does, so it's what she's called. She was born between the Shades and the Gate of Apes.
 Wick: "Everybody's got a tag. Mine's blank, 'cause I never had one to give them. What's it like outside? Does it really not *move?*"
+{goblin}She has a good long look at @goblin's ears. Then she asks, very politely, if she can hold one.
+{!goblin+devil}She has a good long look at @devil's teeth. Then she asks, very politely, if they're all real.
 Then the far door bangs open and she's gone, up into the bunks like a mouse. Eight men in top hats have come in. The Axe Gang rents this end of the train.
 The man in front: "Good afternoon, ladies and gentlemen. It's that time *again.*"`,
         ways: [{ text: "Get up, and stand in the way", to: "gang" }, { text: "Have the Face explain that the fare has been abolished", to: "talk" }, { text: "You're here to do a job. Look at the floor", to: "bed", set: "looked" }] },
@@ -250,6 +253,7 @@ Mr. Halcyon: "There's a door behind me, and a little platform. In ten minutes we
       { id: "after", t: "story", title: "In the corridor", to: "door", art: ["dining", ""],
         text: `You meet on the far side, by the coal scuttle. Nobody asks. Everybody looks at everybody else's pockets.
 @face: "Well, I thought that he was *charming.*"
+{devil}@devil doesn't laugh. A devil can always smell what another devil has eaten, and Mr. Halcyon has been eating *people's mothers' names for them.*
 It's the first time that any of you have noticed the quiet. In first class you can't hear the wheels at all. And when you can't hear the wheels, you can hear something else, up ahead, slow and deep. It sounds like somebody breathing in their sleep.` },
       { id: "door", t: "check", title: "The luggage van", act: "Make", job: "hands", art: ["racks", ""],
         text: `The door has nine locks. Eight of them are only expensive. The ninth is a brass face about as big as a plate, and its eyes are shut.
@@ -262,7 +266,7 @@ It has a *wonderful* voice. They must be able to hear it in Spires.
 The lock: "THIEVES! THIEVES IN THE LUGGAGE! THIEVES!"
 @muscle opens the door the other way.`, to: "vault" } },
       { id: "vault", t: "fight", title: "Left luggage", foes: [["mimic-room", 1], ["shades", 1], ["dead-letter-carrier", 2]], by: { 2: [["mimic-room", 1], ["dead-letter-carrier", 1]], 3: [["mimic-room", 1], ["shades", 1], ["dead-letter-carrier", 1]] }, floor: "racks", to: "tags", lose: "vaultx", art: ["racks", "shades"],
-        helps: [{ "if": "sold", text: "Somebody told Halcyon the plan. He has put men in here to wait for you.", add: [["cutpurses", 1]] }, { "if": "loud+!sold", text: "The lock woke the guards, and they're already here.", add: [["cutpurses", 1]] }, { "if": "cats", text: "The Black Cats heard the noise. They've decided that they didn't, and they've given you their lamp oil. Everyone starts with 1 more Flame.", flame: 1 }],
+        helps: [{ "if": "sold", text: "Somebody told Halcyon the plan. He has put men in here to wait for you.", add: [["cutpurses", 1]] }, { "if": "loud+!sold", text: "The lock woke the guards, and they're already here.", add: [["cutpurses", 1]] }, { "if": "cats", text: "The Black Cats heard the noise. They've decided that they didn't, and they've sent a bottle down the corridor. Everyone starts with some Vigor.", vigor: 3 }],
         text: `There's no strongbox. There are trunks, up to the ceiling, with nobody's name on them, and grey porters standing among them with their hands hanging down.
 One of the trunks is breathing.` },
       { id: "vaultx", t: "story", title: "Put away", to: "tags", art: ["racks", ""],
@@ -284,6 +288,7 @@ These belonged to people who couldn't pay, and now there isn't anybody left who 
 The Perpetual: "I can hear you. I can hear *everyone.* I have nine thousand names, and none of them is mine."
 Every name that's hung on a devil makes it smaller. Everybody knows that. The Bank caught something enormous three hundred years ago, and put it in a boiler, and it has been hanging names on it ever since.
 The Perpetual: "They hold me down, and they burn so slowly. I used to eat *stars.* Now I go round."
+{devil}The Perpetual: "There's a little one with you. @devil. I can hear it *rattle.* I knew your people when they were weather."
 The Perpetual: "Take them off me. Say that you will. Nobody has said anything to me since the bolts went in."`,
         ways: [{ text: "Give it your word. You'll let it go", to: "berth", set: "promised" }, { text: "\"We're thieves. We'll see.\"", to: "berth" }] },
       { id: "berth", t: "rest", title: "Nobody looks in the luggage", to: "twoxp", art: ["racks", ""],
@@ -361,9 +366,9 @@ He takes off his cuffs, and puts them in his pocket.` },
         helps: [
           { "if": "bird", text: "Wick's bird wakes up, and it's scared, and it sings. Gilded devils can't bear birdsong. He starts the fight hurt.", cut: 3 },
           { "if": "tail", text: "Third class has come up the train behind you, with ladles. When he calls for help, nobody gets through.", hush: true },
-          { "if": "lovely", text: "Captain Lovely: \"I'll take the ones on the left!\" Everyone starts with 1 more Flame.", flame: 1 },
-          { "if": "promised", text: "The engine leans on him a little. It can't do much, but it has waited a long time. Everyone starts with 1 more Flame.", flame: 1 },
-          { "if": "!took+!sold", text: "He has no hold on any of you. Everyone starts with 1 more Flame.", flame: 1 },
+          { "if": "lovely", text: "Captain Lovely: \"I'll take the ones on the left!\" Everyone starts with some Vigor.", vigor: 3 },
+          { "if": "promised", text: "The engine leans on him a little. It can't do much, but it has waited a long time. Everyone starts with some Vigor.", vigor: 3 },
+          { "if": "!took+!sold", text: "He has no hold on any of you. Everyone starts with some Vigor.", vigor: 2 },
           { "if": "signed", text: "You signed your real names. His clerks have your papers, and they've come to collect.", add: [["cutpurses", 1]] },
           { "if": "took|sold", text: "Somebody took the envelope, so he knew who to expect. He has brought company.", add: [["patkun-sharper", 1]] }],
         text: `He's very strong. He lifted this engine onto its rails himself, one end at a time, in the days before he had people for it.` },
@@ -398,7 +403,7 @@ The sweeper has found a tag. He's holding it a long way from his face, and then 
           { text: "Give the rest back. One of you can stay on as its only name", to: "who", set: "stays" },
           { text: "There's a desk, and a pen, and a railway. Sit down at it", to: "sell", set: "deal" }] },
       { id: "angry", t: "fight", title: "Three hundred years' back pay", foes: [["mo_perpetual", 1]], mons: [PERPETUAL], floor: "engine", to: "stop", lose: "angryx", art: ["engine", "an-ebon-devil"],
-        helps: [{ "if": "tail", text: "Nobody on this train wants to see you eaten. Third class is throwing things. Everyone starts with 2 more Flame.", flame: 2 }],
+        helps: [{ "if": "tail", text: "Nobody on this train wants to see you eaten. Third class is throwing things. Everyone starts with plenty of Vigor.", vigor: 6 }],
         text: `The names go up like a flock of starlings, out through the roof and back along the train. You can hear people start to shout. They're shouting who they are.
 The boiler opens like a flower. What gets out of it keeps on getting out.
 The Perpetual: "*I REMEMBER BEING LARGER.*"` },
@@ -412,6 +417,7 @@ The Perpetual: "I only wanted somebody to be afraid of me. It's been so *long.* 
         text: `A devil needs a name, or it's only weather. But it only needs *one.* One is enough to hold it to a shape, and a promise, and a timetable. And if the name was given, and not taken, it isn't a chain. It's more like a friend.
 The Perpetual: "I would be careful with it."
 It would be gone, though. All of it. Nobody would remember it, and that means everyone here, and everyone who ever called it up a flight of stairs.
+{devil}The eye stops at @devil. Devils come apart without a name. Everybody knows that too. @devil could still do it. It would be a bigger present than anyone else's.
 You look at each other. It goes on for a while. Then one of you takes a tag off the rack, and turns it over to the blank side.
 *Talk it over. Who gives up their name?*` },
 

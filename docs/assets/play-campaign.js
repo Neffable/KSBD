@@ -46,7 +46,8 @@
  * A solo story remembers choices. set, on a way, a roll's end or a scene, is the marks it leaves (a scene's when it's left, a fight's
  * only when it's won); the run keeps them in marks. if, on a way, and {mark} at the start of a paragraph show it only with that mark:
  * "a|b" is either, "a+b" both, "!a" without. helps, on a fight or a check, is what a mark does to it: { if, text, cut (HP the strongest foe starts
- * without, by Tier), flame (more for the hero), hush (nobody answers a foe's call), add and drop (foes), dice }. mend clears Wounds.
+ * without, by Tier), flame (more for the hero, though at Tier I most of it is over the cap), vigor (by Tier, up to half their HP), hush (nobody answers a foe's call), add and drop (foes), dice }. mend clears Wounds.
+ * The hero's Origin and people are marks as well, without being left by anything: human, devil, angel, servant, goblin.
  * says on the campaign is { mark: [what's said when it's left, what came of it, for the last page] }.
  * crew, with solo: a story for two to four heroes and no game master. alone() is true for it as well. play-crew-story.js lists what it has
  * besides (jobs, all, job, each, choose, pays, by). The run keeps job ({ job: hero } as the crew shared them out), each ({ scene: { hero:
@@ -107,16 +108,19 @@ window.KSBDCampaigns = function (api) {
   // what a solo story remembers: the marks, and what they change
   function marked(o, s) { var l = (Array.isArray(s.set) ? s.set : [s.set]).filter(function (x) { return typeof x === "string" && /^\w{1,20}$/.test(x); }).slice(0, 4); if (l.length) o.set = l; if (typeof s["if"] === "string" && /^[\w!|+]{1,80}$/.test(s["if"])) o["if"] = s["if"]; return o; }
   function helped(o, s) {
-    var l = (Array.isArray(s.helps) ? s.helps : []).filter(isObj).slice(0, 8).map(function (h) {
-      var x = marked({ text: line(h.text, 200), cut: int(h.cut, 0, 20), flame: int(h.flame, 0, 5), dice: int(h.dice, 0, 3), hush: h.hush === true }, h);
+    var l = (Array.isArray(s.helps) ? s.helps : []).filter(isObj).slice(0, 14).map(function (h) {
+      var x = marked({ text: line(h.text, 200), cut: int(h.cut, 0, 20), flame: int(h.flame, 0, 5), vigor: int(h.vigor, 0, 20), dice: int(h.dice, 0, 3), hush: h.hush === true }, h);
       if (Array.isArray(h.add)) x.add = h.add.filter(function (e) { return Array.isArray(e) && typeof e[0] === "string"; }).slice(0, 3).map(function (e) { return [e[0], int(e[1], 1, 4)]; });
       if (Array.isArray(h.drop)) x.drop = h.drop.map(String).slice(0, 3);
       return x;
     });
     if (l.length) o.helps = l;
   }
+  // who's playing counts as marks too: a hero's Origin, and a servant's people ("human", "goblin")
+  function bornAs(k) { return [HEROES[k].origin, HEROES[k].species].filter(Boolean).map(function (x) { return String(x).toLowerCase().replace(/\W/g, ""); }); }
+  function born() { return team().reduce(function (l, k) { return l.concat(bornAs(k)); }, []); }
   function holds(cond, r) {
-    var m = (r || run() || {}).marks || [];
+    var m = ((r || run() || {}).marks || []).concat(born());
     return !cond || cond.split("|").some(function (any) { return any.split("+").every(function (x) { return x.charAt(0) === "!" ? m.indexOf(x.slice(1)) < 0 : m.indexOf(x) >= 0; }); });
   }
   function helping(s) { return (s && s.helps || []).filter(function (h) { return holds(h["if"]); }); }
@@ -186,12 +190,12 @@ window.KSBDCampaigns = function (api) {
   function leads(s) { return [[s, "to"]].concat(s.t === "fight" ? [[s, "lose"]] : [], (s.ways || []).map(function (w) { return [w, "to"]; }), s.t === "check" ? Object.keys(ENDS).map(function (k) { return [s[k], "to"]; }) : [], (s.rooms || []).map(function (q) { return [q, "to"]; })); }
   function clean(c) {
     var seen = {}, out = { id: ID.test(c.id) ? c.id : "k:" + newId(), v: 1, at: +c.at || 0, name: line(c.name, 60), about: prose(c.about), scenes: [] };
-    (Array.isArray(c.scenes) ? c.scenes : []).slice(0, MAXSCENES).forEach(function (s) {
+    (Array.isArray(c.scenes) ? c.scenes : []).slice(0, c.solo === true ? 2 * MAXSCENES : MAXSCENES).forEach(function (s) {
       s = cleanScene(s); if (!s) return;
       while (seen[s.id]) s.id = newId();
       seen[s.id] = 1; out.scenes.push(s);
     });
-    if (c.solo === true) { out.solo = true; out.mins = int(c.mins, 0, 999); out.says = {}; if (isObj(c.says)) Object.keys(c.says).slice(0, 60).forEach(function (k) { var v = c.says[k]; if (/^\w{1,20}$/.test(k) && Array.isArray(v)) out.says[k] = [line(v[0], 200), line(v[1], 200)]; }); }
+    if (c.solo === true) { out.solo = true; out.mins = int(c.mins, 0, 999); if (c.xp) out.xp = int(c.xp, 0, 99); out.says = {}; if (isObj(c.says)) Object.keys(c.says).slice(0, 60).forEach(function (k) { var v = c.says[k]; if (/^\w{1,20}$/.test(k) && Array.isArray(v)) out.says[k] = [line(v[0], 200), line(v[1], 200)]; }); }
     if (out.solo && c.crew === true) {
       out.crew = true; out.jobs = {};
       if (isObj(c.jobs)) Object.keys(c.jobs).filter(function (k) { return WORD.test(k) && Array.isArray(c.jobs[k]); }).slice(0, 6).forEach(function (k) { var j = c.jobs[k]; out.jobs[k] = [line(j[0], 40), line(j[1], 120), (Array.isArray(j[2]) ? j[2] : []).filter(function (a) { return has(ACTS, a); })]; });
@@ -360,14 +364,14 @@ window.KSBDCampaigns = function (api) {
   }
   // what the marks change in a fight
   function tilt(fb, l) {
-    var t = { cut: 0, flame: 0, hush: false };
+    var t = { cut: 0, flame: 0, vigor: 0, hush: false };
     l.forEach(function (h) {
-      t.cut += h.cut; t.flame += h.flame; t.hush = t.hush || h.hush;
+      t.cut += h.cut; t.flame += h.flame; t.vigor += h.vigor; t.hush = t.hush || h.hush;
       if (h.drop) fb.foes = fb.foes.filter(function (e) { return h.drop.indexOf(e[0]) < 0; });
       (h.add || []).forEach(function (e) { if (!fb.foes.some(function (x) { return x[0] === e[0]; })) fb.foes.push(e.slice()); });
     });
     if (crew()) t.cut *= team().length; // a Legend's HP goes by the number of heroes, and so does this
-    if (t.cut || t.flame || t.hush) fb.tilt = t;
+    if (t.cut || t.flame || t.vigor || t.hush) fb.tilt = t;
   }
   // the fight the setup screen and newGame() will use. sized: the crew it was made for
   var sized = 0;
@@ -531,7 +535,7 @@ window.KSBDCampaigns = function (api) {
     var r = run(), s = scene(); if (!s) return;
     if (r.solo) ease();
     var done = r.res[s.id] === "done", to = s.to, d = dun();
-    if (d && !skip && d.q.out && clear(d, d.q)) to = d.q.to;
+    if (d && !skip && d.q.out && clear(d, d.q)) to = d.q.to || s.to;
     if (s.t === "fight" && r.snap && r.snap.lost && s.lose) to = s.lose;
     if (s.each && !skip && !eachDone()) return;
     if (way && s.ways && s.ways[way - 1]) mark(s.ways[way - 1].set);
@@ -816,7 +820,7 @@ window.KSBDCampaigns = function (api) {
     var r = run(), j = jobs()[w]; if (j) return HEROES[j].name;
     if (w === "crew") return listed(team().map(function (k) { return HEROES[k].name; }));
     if (w === "named") return r.named ? r.named.name : "one of you";
-    var l = [];
+    var l = team().filter(function (k) { return bornAs(k).indexOf(w) >= 0; }).slice(0, 1).map(function (k) { return HEROES[k].name; });
     r.scenes.forEach(function (s) { if (s.each) team().forEach(function (k) { var x = s.ways[((r.each || {})[s.id] || {})[k] - 1]; if (x && (x.set || []).indexOf(w) >= 0) l.push(HEROES[k].name); }); });
     return listed(l);
   }
@@ -1022,7 +1026,7 @@ window.KSBDCampaigns = function (api) {
     Object.keys(rs).forEach(function (id) { if (ID.test(id) && ids.indexOf(id) < 0 && !story(id)) { var r = runOf(id); if (r && !r.arena) { r.lent = true; cs.push(r); } } });
     var ready = "<h4>Ready to play</h4>" + stories().map(function (c) {
       var r = runOf(c.id), a = 'data-id="' + c.id + '" ';
-      return '<div class="kpc-card kpt-card">' + artHtml(c.art) + "<div><b>" + esc(c.name) + '</b>' + (c.hero ? ' <span class="kp-pill">' + esc(c.hero) + "</span>" : "") + "<p>" + esc(c.about) + '</p><p class="kp-hint">' + (c.hero ? "No extra XP needed, and you earn " + c.scenes.reduce(function (n, s) { return n + (s.xp || 0) + (s.rooms || []).reduce(function (m, q) { return m + q.xp; }, 0); }, 0) + (c.crew ? " each along the way. Heroes of a higher Tier meet tougher foes. " : " along the way. A hero of a higher Tier meets tougher foes. ") : "") + (c.mins ? "About " + (c.mins === 60 ? "an hour" : c.mins % 60 ? c.mins + " minutes" : c.mins / 60 + " hours") + ". " : "") + "" + (c.crew ? "No game master: the computer plays the foes. Share one screen, open a room for your friends, or let the computer play some of the crew." : "One hero, no game master: the computer plays the foes.") + " It saves as you go." + (r ? " You're at: " + esc(r.scenes[r.i] ? label(r.scenes[r.i]) : "The end") + "." : "") + "</p>" +
+      return '<div class="kpc-card kpt-card">' + artHtml(c.art) + "<div><b>" + esc(c.name) + '</b>' + (c.hero ? ' <span class="kp-pill">' + esc(c.hero) + "</span>" : "") + "<p>" + esc(c.about) + '</p><p class="kp-hint">' + (c.hero ? "No extra XP needed, and you earn " + (c.xp || c.scenes.reduce(function (n, s) { return n + (s.xp || 0) + (s.rooms || []).reduce(function (m, q) { return m + q.xp; }, 0); }, 0)) + (c.crew ? " each along the way. Heroes of a higher Tier meet tougher foes. " : " along the way. A hero of a higher Tier meets tougher foes. ") : "") + (c.mins ? "About " + (c.mins === 60 ? "an hour" : c.mins % 60 ? c.mins + " minutes" : c.mins / 60 + " hours") + ". " : "") + "" + (c.crew ? "No game master: the computer plays the foes. Share one screen, open a room for your friends, or let the computer play some of the crew." : "One hero, no game master: the computer plays the foes.") + " It saves as you go." + (r ? " You're at: " + esc(r.scenes[r.i] ? label(r.scenes[r.i]) : "The end") + "." : "") + "</p>" +
         '<div class="kp-row">' + btn(a + 'data-camp="play"', r ? "Continue" : "Play", "kp-main") + (r ? btn(a + 'data-camp="restart"', del === "r" + c.id ? "Start over? Progress is lost" : "Start over", del === "r" + c.id ? "kpf-sure" : "") : "") + btn(a + 'data-camp="copy"', "Make a copy to change") + "</div></div></div>";
     }).join("");
     // somebody with campaigns of their own sees those first

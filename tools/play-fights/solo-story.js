@@ -65,11 +65,12 @@ async function play(b, name, size, o) {
       const t = c.scenes[i], to = [x.to, x.lose].concat((x.ways || []).map(w => w.to), ['ok', 'cost', 'bad'].map(k => x[k] && x[k].to)).filter(Boolean);
       to.forEach(k => { if (k !== 'end' && !ids.includes(k)) lost.push(x.id + ' leads to ' + k); });
       const same = (a, e, w) => { if (a.text !== e.text || a.title !== e.title || (e.src || '') !== (a.src || '') || e.fb && JSON.stringify(a.fb.foes) !== JSON.stringify(e.fb.foes)) lost.push(w + ' changed when cleaned'); if (/—|–/.test(JSON.stringify(e))) lost.push(w + ' has a long dash'); if (e.has === 'fight' || e.t === 'fight') fights.push(w); ['ok', 'cost', 'bad'].forEach(k => { if (e[k] && e[k].text !== a[k].text) lost.push(w + ' ' + k); }); };
+      if (t && (t.helps || []).length !== (x.helps || []).length) lost.push(x.id + ' lost helps');
       if (!t || t.id !== x.id) lost.push(x.id + ' is gone'); else { same(t, x, x.id); (x.rooms || []).forEach((r, j) => { same(t.rooms[j], r, x.id + '_' + r.id); if ((r.loot || []).length !== t.rooms[j].loot.length) lost.push(r.id + ' loot'); }); }
       if (!x.to && !(x.ways || []).length && x.t !== 'check') lost.push(x.id + ' leads nowhere of its own');
     });
     const set = [], used = [], walk = o => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') Object.keys(o).forEach(k => { if (k === 'set') set.push(...[].concat(o[k])); else if (k === 'if') used.push(...o[k].split(/[|+]/)); else if (k !== 'fb' && k !== 'mons') walk(o[k]); }); else if (typeof o === 'string') (o.match(/\{[\w!|+]+\}/g) || []).forEach(m => used.push(...m.slice(1, -1).split(/[|+]/))); }; walk(s.scenes);
-    used.map(k => k.replace('!', '')).forEach(k => { if (!set.includes(k)) lost.push('nothing leaves the mark ' + k); }); set.forEach(k => { if (!(s.says || {})[k] || !s.says[k][1]) lost.push('no last word for ' + k); });
+    used.map(k => k.replace('!', '')).forEach(k => { if (!set.includes(k) && !['human', 'devil', 'angel', 'servant', 'goblin'].includes(k)) lost.push('nothing leaves the mark ' + k); }); set.forEach(k => { if (!(s.says || {})[k] || !s.says[k][1]) lost.push('no last word for ' + k); });
     if (JSON.stringify(c.says) !== JSON.stringify(s.says)) lost.push('says changed when cleaned');
     while (q.length) { const k = q.shift(), x = s.scenes.find(y => y.id === k); if (!x || reach[x.id]) continue; reach[x.id] = 1; [x.to, x.lose].concat((x.ways || []).map(w => w.to), ['ok', 'cost', 'bad'].map(k => x[k] && x[k].to)).filter(Boolean).forEach(k => q.push(k)); }
     return { id: s.id, lost, fights, alone: ids.filter(k => !reach[k]) };
@@ -85,9 +86,9 @@ async function play(b, name, size, o) {
   const fights = d[0].fights, all = [];
   const runs = [
     ['phone, all goes well', PHONE, { hero: 'cutter', rolls: 'ok', lose: () => false, pick: (k, n) => k === 'after' ? 2 : k === 'home' ? n - 1 : 0, shots: SHOTS && 'phone' }],
-    ['computer, all goes badly, and lost fights are let go', WIDE, { hero: 'monk', rolls: 'bad', lose: () => true, giveUp: true, pick: (k, n) => n - 1, shots: SHOTS && 'wide' }],
-    ['computer, a cost for everything', WIDE, { hero: 'hunter', rolls: 'cost', lose: k => k === 'foreclose', pick: (k, n) => k === 'vellx' || k === 'cry' ? 0 : Math.min(1, n - 1) }],
-    ['phone, a fight with the king', PHONE, { hero: 'white', rolls: 'bad', lose: () => false, pick: (k, n) => k === 'bridge' ? 1 : k === 'plan' ? 0 : k === 'lane' ? 1 : 0 }]
+    ['computer, all goes badly, and lost fights are let go', WIDE, { hero: 'boss', rolls: 'bad', lose: () => true, giveUp: true, pick: (k, n) => n - 1, shots: SHOTS && 'wide' }],
+    ['computer, a cost for everything', WIDE, { hero: 'hunter', rolls: 'cost', lose: k => k === 'foreclose', pick: (k, n) => ['vellx', 'cry', 'stalls'].includes(k) ? 0 : Math.min(1, n - 1) }],
+    ['phone, a fight with the king', PHONE, { hero: 'angel', rolls: 'bad', lose: () => false, pick: (k, n) => k === 'bridge' ? 1 : k === 'plan' ? 0 : k === 'lane' ? 1 : 0 }]
   ];
   const res = await Promise.all(runs.map(r => play(b, r[0], r[1], Object.assign({ fights }, r[2])))); res.forEach(s => all.push(...s));
   const never = fights.filter(f => !all.includes(f)); ok(!never.length, 'every fight was met in one run or another ' + never.join(', '));

@@ -60,7 +60,7 @@ window.KSBDFights = function (api) {
       seen[e[0]] = 1; foes.push([e[0], single(f) ? 1 : Math.max(1, Math.min(MAXFOES, Math.round(+e[1]) || 1))]);
     });
     var looks; foes.forEach(function (e) { var o = b.looks && Object.prototype.hasOwnProperty.call(b.looks, e[0]) && api.LOOKS.clean(b.looks[e[0]]); if (o) (looks = looks || {})[e[0]] = o; });
-    return { looks: looks, mons: MONS.recs(foes.map(function (e) { return e[0]; })), id: /^f:\w+$/.test(b.id) ? b.id : "", name: String(b.name || "").slice(0, 60), foes: foes, map: String(b.map || "bridge"), lvl: LEVELS.some(function (l) { return l[0] === b.lvl; }) ? b.lvl : "standard", rise: b.rise === true || undefined, tilt: b.tilt ? { cut: Math.max(0, Math.min(40, +b.tilt.cut || 0)), flame: Math.max(0, Math.min(10, +b.tilt.flame || 0)), hush: b.tilt.hush === true } : undefined, own: b.own && b.own.map ? { name: String(b.own.name || "").slice(0, 40), map: MAPS.clean(b.own.map) } : undefined };
+    return { looks: looks, mons: MONS.recs(foes.map(function (e) { return e[0]; })), id: /^f:\w+$/.test(b.id) ? b.id : "", name: String(b.name || "").slice(0, 60), foes: foes, map: String(b.map || "bridge"), lvl: LEVELS.some(function (l) { return l[0] === b.lvl; }) ? b.lvl : "standard", rise: b.rise === true || undefined, tilt: b.tilt ? { cut: Math.max(0, Math.min(40, +b.tilt.cut || 0)), flame: Math.max(0, Math.min(10, +b.tilt.flame || 0)), vigor: Math.max(0, Math.min(20, +b.tilt.vigor || 0)), hush: b.tilt.hush === true } : undefined, own: b.own && b.own.map ? { name: String(b.own.name || "").slice(0, 40), map: MAPS.clean(b.own.map) } : undefined };
   }
   function cur() { return (UI.setup.fb = clean(UI.setup.fb)); }
   // the map picked: a set fight's, or one of your own while it's still there and playable
