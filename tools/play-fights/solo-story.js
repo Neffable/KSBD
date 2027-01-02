@@ -24,7 +24,7 @@ async function play(b, name, size, o) {
   await tap('.kg-tabs [data-k="fight"]');
   let n = 0, end = false, was = '', stuck = 0;
   while (n++ < 260 && !end) {
-    const st = await p.evaluate(() => { const C = KSBDPlay.campaigns, r = C.run(), s = C.scene(), m = s && r.maps && r.maps[s.id], q = m && s.rooms.find(x => x.id === m.at); return { id: s ? s.id : 'end', room: q && q.id, screen: KSBDPlay.ui.screen, lost: !!(r.snap && r.snap.lost), wounds: Object.values(KSBDPlay.ui.setup.wounds || {}), wide: document.documentElement.scrollWidth > innerWidth + 1, gm: /game master|the party|each hero|\*/i.test(document.querySelector('.kpt') ? document.querySelector('.kpt').innerText : '') ? document.querySelector('.kpt').innerText.match(/.{0,40}(game master|the party|each hero|\*).{0,20}/i)[0] : '' }; });
+    const st = await p.evaluate(() => { const C = KSBDPlay.campaigns, r = C.run(), s = C.scene(), m = s && r.maps && r.maps[s.id], q = m && s.rooms.find(x => x.id === m.at); return { id: s ? s.id : 'end', room: q && q.id, screen: KSBDPlay.ui.screen, lost: !!(r.snap && r.snap.lost), wounds: Object.values(KSBDPlay.ui.setup.wounds || {}), wide: document.documentElement.scrollWidth > innerWidth + 1, gm: /game master|the party|each hero|[*{}]/i.test(document.querySelector('.kpt') ? document.querySelector('.kpt').innerText : '') ? document.querySelector('.kpt').innerText.match(/.{0,40}(game master|the party|each hero|[*{}]).{0,20}/i)[0] : '' }; });
     const key = st.id + (st.room ? '_' + st.room : ''); if (seen[seen.length - 1] !== key) { seen.push(key); if (o.shots && st.screen === 'setup') await p.screenshot({ path: path.join(SHOTS, o.shots + '-' + String(seen.length).padStart(2, '0') + '-' + key + '.png') }); }
     if (st.wide) errs.push('too wide at ' + key); if (st.gm) errs.push('at ' + key + ': ' + st.gm);
     const sig = JSON.stringify(st) + await p.evaluate(() => document.querySelector('.kpt') ? document.querySelector('.kpt').innerText.length : 0); stuck = sig === was ? stuck + 1 : 0; was = sig; if (stuck > 4) { errs.push('stuck at ' + key); break; }
@@ -51,6 +51,7 @@ async function play(b, name, size, o) {
   const xp = await p.evaluate(() => KSBDPlay.campaigns.run().xp); ok(xp === 13, name + ': 13 XP earned (' + xp + ')');
   const words = await p.evaluate(({ seen, rolls }) => { const c = KSBDPlay.campaigns.byId('k:story_letter'); let n = 0; new Set(seen).forEach(k => { const i = k.match(/^(.*)_(r\d+)$/), s = c.scenes.find(x => x.id === (i ? i[1] : k)), q = i ? s.rooms.find(x => x.id === i[2]) : s; if (q) n += (q.text + ' ' + (q.act ? q[rolls].text : '') + ' ' + (q.ways || []).map(w => w.text).join(' ')).split(/\s+/).length; }); return n; }, { seen, rolls: o.rolls });
   console.log('      ' + words + ' words to read, ' + seen.filter(k => o.fights.includes(k)).length + ' fights');
+  const came = await p.evaluate(() => [KSBDPlay.campaigns.run().marks.join(' '), document.querySelectorAll('.kpt-came li').length]); ok(came[1] === came[0].split(' ').length && came[1] > 4, name + ': the last page says what came of it (' + came[0] + ')');
   if (o.shots) await p.screenshot({ path: path.join(SHOTS, o.shots + '-end.png') });
   await tap('[data-campgo]'); ok(await p.evaluate(() => KSBDPlay.ui.screen === 'campaigns' && !KSBDPlay.campaigns.run()), name + ': finished, back at the list');
   await p.context().close(); return seen;
@@ -67,6 +68,9 @@ async function play(b, name, size, o) {
       if (!t || t.id !== x.id) lost.push(x.id + ' is gone'); else { same(t, x, x.id); (x.rooms || []).forEach((r, j) => { same(t.rooms[j], r, x.id + '_' + r.id); if ((r.loot || []).length !== t.rooms[j].loot.length) lost.push(r.id + ' loot'); }); }
       if (!x.to && !(x.ways || []).length && x.t !== 'check') lost.push(x.id + ' leads nowhere of its own');
     });
+    const set = [], used = [], walk = o => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') Object.keys(o).forEach(k => { if (k === 'set') set.push(...[].concat(o[k])); else if (k === 'if') used.push(...o[k].split(/[|+]/)); else if (k !== 'fb' && k !== 'mons') walk(o[k]); }); else if (typeof o === 'string') (o.match(/\{[\w!|+]+\}/g) || []).forEach(m => used.push(...m.slice(1, -1).split(/[|+]/))); }; walk(s.scenes);
+    used.map(k => k.replace('!', '')).forEach(k => { if (!set.includes(k)) lost.push('nothing leaves the mark ' + k); }); set.forEach(k => { if (!(s.says || {})[k] || !s.says[k][1]) lost.push('no last word for ' + k); });
+    if (JSON.stringify(c.says) !== JSON.stringify(s.says)) lost.push('says changed when cleaned');
     while (q.length) { const k = q.shift(), x = s.scenes.find(y => y.id === k); if (!x || reach[x.id]) continue; reach[x.id] = 1; [x.to, x.lose].concat((x.ways || []).map(w => w.to), ['ok', 'cost', 'bad'].map(k => x[k] && x[k].to)).filter(Boolean).forEach(k => q.push(k)); }
     return { id: s.id, lost, fights, alone: ids.filter(k => !reach[k]) };
   }));
@@ -80,9 +84,9 @@ async function play(b, name, size, o) {
   ok(up[0][1] === 1 && up[1][1] === 3 && up[1][2] > up[0][2], 'foes rise with the hero: ' + JSON.stringify(up)); await p.context().close();
   const fights = d[0].fights, all = [];
   const runs = [
-    ['phone, all goes well', PHONE, { hero: 'cutter', rolls: 'ok', lose: () => false, pick: () => 0, shots: SHOTS && 'phone' }],
+    ['phone, all goes well', PHONE, { hero: 'cutter', rolls: 'ok', lose: () => false, pick: (k, n) => k === 'after' ? 2 : k === 'home' ? n - 1 : 0, shots: SHOTS && 'phone' }],
     ['computer, all goes badly, and lost fights are let go', WIDE, { hero: 'monk', rolls: 'bad', lose: () => true, giveUp: true, pick: (k, n) => n - 1, shots: SHOTS && 'wide' }],
-    ['computer, a cost for everything', WIDE, { hero: 'hunter', rolls: 'cost', lose: k => k === 'foreclose', pick: (k, n) => k === 'vellx' || k === 'under' ? 0 : Math.min(1, n - 1) }],
+    ['computer, a cost for everything', WIDE, { hero: 'hunter', rolls: 'cost', lose: k => k === 'foreclose', pick: (k, n) => k === 'vellx' || k === 'cry' ? 0 : Math.min(1, n - 1) }],
     ['phone, a fight with the king', PHONE, { hero: 'white', rolls: 'bad', lose: () => false, pick: (k, n) => k === 'bridge' ? 1 : k === 'plan' ? 0 : k === 'lane' ? 1 : 0 }]
   ];
   const res = await Promise.all(runs.map(r => play(b, r[0], r[1], Object.assign({ fights }, r[2])))); res.forEach(s => all.push(...s));

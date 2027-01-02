@@ -1836,6 +1836,11 @@
       G.units.push(f);
     });
     pairLeaders(enc.built);
+    if (enc.tilt) { // what came of earlier choices in a story (play-campaign.js)
+      var big = sideOf("foe").sort(function (a, b) { return b.maxHP - a.maxHP; })[0], lead = G.units[0];
+      if (big && enc.tilt.cut) { big.HP = Math.max(1, big.HP - enc.tilt.cut * big.T); log("pc", nm(big) + " starts hurt, at " + big.HP + " HP, because of what you did earlier."); }
+      if (enc.tilt.flame) { lead.F = Math.min(10, lead.F + enc.tilt.flame); log("pc", nm(lead) + " starts with " + enc.tilt.flame + " more Flame, because of what you did earlier."); }
+    }
     if (enc.built) foeSetting(enc);
     log("info", "<b>" + esc(enc.name) + "</b>. " + esc(enc.text));
     G.doom = G.camp && CAMP.arena.doomRoll(); // the arena's Doom
@@ -16923,7 +16928,8 @@
     if (me.move) foeSlip(f, me.move);
     if (me.hide) f.st.Concealed = { left: 99 };
     if (me.openNext) f.openNext = true;
-    if (s.spawn) spawnFoe(s.spawn[0], s.spawn[1], f.pos, "pour out");
+    if (s.spawn && G.enc.tilt && G.enc.tilt.hush) log("pc", nm(f) + " calls for help, and nobody comes: your friends are keeping them busy.");
+    else if (s.spawn) spawnFoe(s.spawn[0], s.spawn[1], f.pos, "pour out");
     if (s.allies) {
       var pals = allies(f);
       if (s.allies.clear) pals.forEach(function (p) { Object.keys(p.st).filter(bad).forEach(function (k) { clearStatus(p, k); }); });
