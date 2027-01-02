@@ -25,7 +25,8 @@ async function run(b, [name, opt, d3, url]) {
     for (const [i, j] of at) { const x = r.left + r.width * i, y = r.top + r.height * j, h = document.elementFromPoint(x, y); if (h && (kind === 'on' ? (h.closest('.kp-tok') || { dataset: {} }).dataset.unit === id : h === e)) return [x, y]; }
     return null;
   }, [kind, id]);
-  const box = () => p.evaluate(() => { const r = document.querySelector('.kp-askbox').getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, r: r.right, b: r.bottom, vw: innerWidth, vh: innerHeight }; });
+  // (once it has finished popping up, which a busy computer can take a while over)
+  const box = () => p.evaluate(async () => { await Promise.all(document.querySelector('.kp-askbox').getAnimations().map(a => a.finished.catch(() => 0))); const r = document.querySelector('.kp-askbox').getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, r: r.right, b: r.bottom, vw: innerWidth, vh: innerHeight }; });
   const open = () => p.evaluate(() => !!KSBDPlay.ui.modal);
   // ask it outright, on the hero's turn, as an ability would
   const ask = kind => p.evaluate(kind => {
