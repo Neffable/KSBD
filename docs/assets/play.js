@@ -1843,6 +1843,10 @@
       if (enc.tilt.flame) { lead.forEach(function (u) { u.F = Math.min(10, u.F + enc.tilt.flame); }); log("pc", (lead.length > 1 ? "Everyone" : nm(lead[0])) + " starts with " + enc.tilt.flame + " more Flame, because of what you did earlier."); }
       if (enc.tilt.vigor) { lead.forEach(function (u) { u.vig = Math.min(Math.max(u.vigmax || 0, Math.ceil(u.maxHP / 2)), (u.vig || 0) + enc.tilt.vigor * u.T); }); log("pc", lead.length > 1 ? "Everyone starts with " + enc.tilt.vigor * lead[0].T + " more Vigor, because of what you did earlier." : nm(lead[0]) + " starts with " + lead[0].vig + " Vigor, because of what you did earlier."); }
     }
+    if (enc.tilt && enc.tilt.front) { // whoever said they would stand in front
+      var ahead = G.units.filter(function (u) { return u.side === "pc" && u.key === enc.tilt.front; })[0];
+      if (ahead) { ahead.vig = Math.max(ahead.vig || 0, Math.ceil(ahead.maxHP / 2)); log("pc", nm(ahead) + " stands in front, and starts with " + ahead.vig + " Vigor."); }
+    }
     if (enc.built) foeSetting(enc);
     log("info", "<b>" + esc(enc.name) + "</b>. " + esc(enc.text));
     G.doom = G.camp && CAMP.arena.doomRoll(); // the arena's Doom
@@ -7227,6 +7231,42 @@
     });
   }
 
+  // ---- a fight with a goal of its own (enc.ride, from a story's scene: play-crew-story.js says what it can have)
+  function goalSays(r) { return r.hold ? "Hold out until the end of round " + r.hold : r.rout && FOES[r.rout] ? "Beat " + FOES[r.rout].name + " and the rest give up" : ""; }
+  function onTop(u) { return alive(u) && !u.inRoom && featsAt(u.pos, 0).some(function (f) { return f.type === "high"; }); }
+  function goalStart() {
+    var r = G.enc.ride; if (!r) return;
+    if (G.round === 1 && goalSays(r)) log("scene", "<b>" + esc(goalSays(r)) + ".</b>" + (r.hold ? " Beating everybody works as well." : ""));
+    (r.waves || []).forEach(function (w) {
+      if (w[0] !== G.round || !FOES[w[1]]) return;
+      if (G.enc.tilt && G.enc.tilt.hush) { log("pc", "Somebody is keeping the rest of them out."); return; }
+      for (var i = 0; i < w[2]; i++) {
+        var u = mkFoe(w[1], 4, "", tierUp(G.enc, G.tier), G.pcCount), same = G.units.filter(function (x) { return x.key === u.key; }).length;
+        if (same) u.name += " " + (same + 1);
+        place(u, G.enc.zid[G.enc.map.foes[i % G.enc.map.foes.length]], true); G.units.push(u);
+        log("foe", nm(u) + " " + (u.kind === "mob" ? "arrive" : "arrives") + "."); moment(u.name + " joined the fight."); fx("scene", { zone: u.pos, ev: "smoke", text: u.name });
+      }
+    });
+    if ((r.low || []).indexOf(G.round) >= 0) { log("scene", "<b>A low bridge is coming!</b> Anybody still up on high ground when this round ends will be hit by it."); fx("scene", { zone: (G.enc.Z.filter(function (z) { return z.feats.some(function (f) { return f.type === "high"; }); })[0] || G.enc.Z[0]).i, ev: "", text: "Low bridge!" }); }
+  }
+  function goalEnd() {
+    var r = G.enc.ride; if (!r || G.over) return;
+    if ((r.low || []).indexOf(G.round) >= 0) {
+      var hit = G.units.filter(onTop); moment("The train went under a low bridge.");
+      log("scene", "The low bridge goes over" + (hit.length ? "." : ", and everybody has the sense to be lying down."));
+      hit.forEach(function (u) { log("dmg", nm(u) + " meets the bridge."); damage(u, 3 * (G.tier || 1), null); });
+      checkOver();
+    }
+    if (!G.over && r.hold && G.round >= r.hold) { log("round", esc(r.end || "You held out long enough.")); foesLeave(); checkOver(); }
+  }
+  function foesLeave() { G.units.forEach(function (u) { if (u.heldBy) releaseHold(u); }); sideOf("foe").forEach(function (u) { u.gone = u.routed = true; }); }
+  // the one they followed has fallen
+  function goalRout() {
+    var r = G.enc.ride; if (!r || !r.rout || !sideOf("foe").length) return;
+    var l = G.units.filter(function (u) { return u.side === "foe" && u.key === r.rout; }); if (!l.length || l.some(alive)) return;
+    log("round", esc(r.end || "Nobody is left to tell them what to do, so they give up.")); foesLeave();
+  }
+
   async function runGame(resume, cont) {
     givenDepth = 0;
     var myToken = G.token;
@@ -7245,6 +7285,7 @@
       G.units.forEach(function (u) { u.acted = 0; u.roundFlags = {}; });
       log("round", "Round " + G.round);
       sceneChanges();
+      goalStart();
       }
       render();
       if (!resume && G.round === 1) SAY.open();
@@ -7305,6 +7346,7 @@
       }
       await headsAct(myToken);
       if (G.token !== myToken) return;
+      goalEnd();
       checkOver();
     }
     render();
@@ -7328,6 +7370,7 @@
   function checkOver(called) {
     if (G.over) return;
     spaceCheck();
+    if (!called) goalRout();
     if (called === "lose") G.over = "lose"; else
     if (!sideOf("foe").length) { G.units.forEach(function (u) { if (u.giant) { u.giant = 0; if (u.side === "pc") { u.wounds = (u.wounds || 0) + 1; u.newWounds = (u.newWounds || 0) + 1; log("dmg", nm(u) + " is their own size again, and it hurts: a <b>Wound</b> (Storey High)."); } } if (u.undFell && !u.down) { u.down = true; u.wounds = (u.wounds || 0) + 1; u.newWounds = (u.newWounds || 0) + 1; log("dmg", "The fight is over, and " + nm(u) + " falls at last: a <b>Wound</b>."); } }); G.over = "win"; log("round", "Victory in " + G.round + " round" + (G.round > 1 ? "s" : "") + "."); }
     else if (heroes().filter(alive).every(spent) && !loneHead()) { G.over = "lose"; log("round", "Defeat. The party has fallen."); }
@@ -18334,7 +18377,7 @@
     var pcs = sideOf("pc").filter(function (u) { return !u.crew; }), foes = sideOf("foe");
     var next = G.side === "foe" ? "the foes act" : "your side acts";
     var rr = rangeRef();
-    return '<div class="kp-order"><span class="kp-oh">Round ' + G.round + " · " + next + (rr ? " · ranges from <b>" + esc(rr.name) + "</b>" : "") + "</span>" +
+    return '<div class="kp-order"><span class="kp-oh">Round ' + G.round + (G.enc.ride && goalSays(G.enc.ride) ? " · <em class=\"kp-goal\">" + esc(goalSays(G.enc.ride)) + "</em>" : "") + " · " + next + (rr ? " · ranges from <b>" + esc(rr.name) + "</b>" : "") + "</span>" +
       '<span class="kp-og">' + pcs.map(chip).join("") + '</span><span class="kp-ovs">vs</span><span class="kp-og">' + foes.map(chip).join("") + "</span></div>";
   }
 
@@ -19213,7 +19256,7 @@
     if (G.over && !G.overShown) { G.overShown = true; if (!wide) UI.sheet = "turn"; }
     // a phone has no log on the screen (it's in the menu), but your turn opens on what was done to you, until you act
     var mw = myWait(), told = mw && mw.kind === "act" && G.turn && G.turn.u === mw.u && G.turn.seen === (G.logN || 0) ? recapHtml(mw.u) : "";
-    var top = '<header class="kpa-top"><a class="kpa-home" href="' + esc(APP_HOME) + '" title="Back to the site">‹ KSBD</a><b>' + esc(G.enc.name) + '</b><span class="kp-pill">Round ' + G.round + "</span>" + (G.solo ? '<span class="kp-pill">Solo</span>' : "") +
+    var top = '<header class="kpa-top"><a class="kpa-home" href="' + esc(APP_HOME) + '" title="Back to the site">‹ KSBD</a><b>' + esc(G.enc.name) + '</b><span class="kp-pill">Round ' + G.round + (G.enc.ride && G.enc.ride.hold ? " of " + G.enc.ride.hold : "") + "</span>" + (G.solo ? '<span class="kp-pill">Solo</span>' : "") +
       '<span class="kp-sp"></span>' + soundBtn() + '<button type="button" class="kp-btn kp-sm" data-cmd="setup">' + (NET.guest ? "Leave" : "New fight") + '</button>' + (wide ? topEnd() : "") + '</header>';
     if (wide) {
       return '<div class="kp kpa kpa-wide' + (UI.logOpen ? " kpa-logged" : "") + '">' + top + (NET.on ? NET.barHtml() : "") + orderHtml() + '<div class="kpa-main"><div class="kpa-map">' + boardHtml() + "</div>" + aimBar() + logHtml("kpa-log") +
