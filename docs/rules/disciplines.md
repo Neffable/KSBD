@@ -325,7 +325,7 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 *Red-White (force).* Words of power such as PERISH: a direct blaster.
 
 - **Will rider**: When you drop a foe, your Will rises by your Tier (max 6).
-- **Core trait, *Words of Power***: You learn the verbs Cut and Bind free, and your spells are Words of power, shouted aloud. Your Cut spells (*PERISH* and the rest), *BURN* and *The Great Word* always add your Will or your Tier to the damage, whichever is higher. Your Will then drops to 1, as when you spend it. From Tier II, you know one more verb of your choice.
+- **Core trait, *Words of Power***: You start with both [Words of power](art.md#words-of-power), PERISH and FALL, and you shout every spell you cast. *PERISH*, your Cut spells, *BURN* and *The Great Word* always add your Will or your Tier to the damage, whichever is higher. Your Will then drops to 1, as when you spend it. From Tier II, you also know one verb of your choice.
 - **Halo active, *Thunderous***: Your Words also push the target one band.
 - **Signature, *The Great Word*** · Strike: A Word that hits every foe up to Long, ignoring Guard. Foes of a higher Tier take half damage, since their will resists.
 

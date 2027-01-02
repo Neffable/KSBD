@@ -5500,6 +5500,25 @@ On 1 January 2027 the four Red-White subjects got [arts of their own](art.md#a-s
 
 To run it again: `node tools/play-fights/art-fights.js <built site> <Tier> 100 deadly` with `ART=Flesh`, `Mind`, `Heart` or `Soul`, `HALO=5` for Tier V, and `SOLO=1` for one hero alone.
 
+## Words of power, and three spells for the battlefield
+
+On 2 January 2027 [PERISH and FALL](art.md#words-of-power) became single words, Flesh got two spells in their place, and three [crossings](art.md#crossings) came in that change the field. They were tested like the arts above: 100 fights each or more, give or take about 7, with the computer playing everybody. In a party the fights are Deadly. Alone they're Hard.
+
+| Wins in 100 | Tier III party | Tier III alone | Tier V party | Tier V alone |
+| --- | --- | --- | --- | --- |
+| **Flesh**: none of it | 67 | | 72 | |
+| The upgrades | 66 | 83 | 70 | 100 |
+| *Grasping Hands* | 72 | 88 | 77 | 100 |
+| Its two subjects without it | 66 | 76 | 69 | 99 |
+| *Wall of Flame* | 63 | 57 | 70 | 93 |
+| Its two subjects without it | 64 | 57 | 71 | 94 |
+| *The Drain* | 69 | 55 | 75 | 96 |
+| Its two subjects without it | 67 | 56 | 74 | 95 |
+
+- ***Grasping Hands* no longer hurts when it comes up.** At first everybody it beat took the caster's Tier in damage as well. That won a lone sorcerer 94 fights in 100 at Tier III, against 74 without it. Now the hands knock foes down, and only the ground hurts. It's still the strongest of the three. Its Tier V numbers alone are from before that change.
+- **A wall of fire is easy to put in your own way.** When the computer used it freely it cost a lone sorcerer 23 fights in 100 at Tier III, and its friends with swords had to walk round it. Now it doesn't draw one alone, and it counts its friends' walk as well as the foes'.
+- **What this can't show:** the computer seldom finds a good place for *The Drain*, and few foes in these fights are sorcerers, so *Bend the Lie* was only checked by hand with fixed dice.
+
 ## Where Styles Meet
 
 On 1 January 2027 the abilities that need two styles got [a page of their own](where-styles-meet.md), with twelve new ones. Each was tested on a fighter who knows both halves: once with the ability, once with the same 4 or 5 XP spent elsewhere (which can go deeper into either style), and once with that XP kept. The foes and dice were the same each time, and the computer played everybody. The fights are Deadly, 150 for each number, give or take about 5.

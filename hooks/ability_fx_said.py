@@ -598,6 +598,7 @@ SAID = {
     "An ally within Short takes one action now": [give("act", 1, "ally", 1, wn=2)],
     "Spend your Will to make it two allies": NOTE,
     "A nearby blade leaps at the target: a Strike that reaches Medium, with +1 boon if the target holds a metal weapon": [A(reach=2, boonIf=["aTag:Bladed|Gun"])],
+    "Every wound the target ever had remembers it: a Strike with +1 boon if the target is bloodied": [A(boonIf=["tBloodied"])],
     "The target's metal binds it: it's Immobile, and if it wears armour its next attack takes a curse": [A(st=["Immobile"], curseNext=1, curseIf=["armored"])],
     "Shape any metal at hand into a weapon for you or an ally within Short: until the end of the fight it's a Medium weapon of their choice, or one they hold gains +1 damage":
         [buff("ally", 1, "fight", P("edge", n=1, on="strike"), me=1)],
@@ -613,7 +614,7 @@ SAID = {
     "All your paper unfolds into blades at once: every foe at Short or closer takes your Tier plus your Will in damage, and each of your paper soldiers makes a Strike":
         [P("foes", r=1, dmg="TW"), P("soldiers", n=1)],
     "The air at a band within Short catches fire: Strike one foe there, and every other foe at that band takes your Tier in damage": [A(reach=1, splash="burst")],
-    "The compulsion called SILENCE: the target's own hands bind themselves over its mouth": NOTE,
+    "The air won't carry the target's voice: its mouth moves, and nothing comes out": NOTE,
     "The space around the target knots: it's Immobile and can't teleport": [A(st=["Immobile"], knot=1)],
     "Fill a band within Medium with smoke: it becomes Concealment": [P("terrain", r=2, op="add", types=["conceal"], name="Smoke", wst=["Blinded"])],
     "Spend your Will to also Blind the foes in it until the end of their next turn": NOTE,

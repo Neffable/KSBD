@@ -417,7 +417,7 @@
   function atHome(u, f, z) { return !!u.def && (u.def.swims && (z.t === "water" || /water/i.test(f.name)) || !!(f.tags && (f.tags.indexOf("falling") >= 0 || f.tags.indexOf("pit") >= 0) && u.def.fx && u.def.fx.flies)) || alt(u) > 0; }
   // Living Ground, the Red Hand's Halo active: features they've made are hazards for foes
   function livingAt(c, u) {
-    var f = u.side === "foe" && featsAt(c).filter(function (q) { var m = q.maker && byId(q.maker); return m && m.side === "pc" && m.disc === "Red Hand" && alive(m) && haloLit(m, 3); })[0];
+    var f = u.side === "foe" && featsAt(c).filter(function (q) { var m = q.maker && byId(q.maker); return m && !q.bent && m.side === "pc" && m.disc === "Red Hand" && alive(m) && haloLit(m, 3); })[0];
     return f ? { type: "hazard", name: f.name, dmg: 2, by: "Living Ground" } : null;
   }
   function feat(c, r, type, u, on) {
@@ -539,6 +539,7 @@
     "The other you": "Here and There: you're in both places. Swap which of you moves when you move. Attacks and spells already start from whichever is nearer.",
     "Be in one place": "Here and There: end it, and choose which one was really you.",
     "Break it down": "Break what shuts you in or out: a wall takes one action, a House with No Doors two, and a chain an action and a clash of wills.",
+    "Bend the Lie": "Turn a spell another sorcerer has left standing within Short. Win a clash of wills against whoever cast it, and until the start of your next turn it works for your side and against theirs. One try at each spell in a fight.",
     "Fire the engine": "Siege Works: your Strike, from the engine beside you. It reaches Long, and a hit pushes the target one band. Once a round, whoever fires it.",
     "Shape the weapon": "It Remembers Your Hand: long (it reaches Short), thin (it ignores 1 Armor) or heavy (+1 damage). It keeps the shape until you change it.",
     "Change the weather": "Weather: choose again, for free, once on each of your turns.",
@@ -2731,8 +2732,8 @@
     (G.wards || []).forEach(function (w) {
       var by = byId(w.by);
       if (w.z.indexOf(a.pos) < 0 || !by) return;
-      if (w.boon && a.side === by.side) { b++; why.push(w.name); }
-      if (w.curse && a.side !== by.side) { c++; why.push(w.name); }
+      if (w.boon && a.side === ownSide(w)) { b++; why.push(w.name); }
+      if (w.curse && a.side !== ownSide(w)) { c++; why.push(w.name); }
     });
     if (a.nextCurse) { c++; why.push("cursed on its next attack"); if (!o.preview) a.nextCurse--; }
     var taunt = G.units.filter(function (x) { return x.taunt && alive(x) && x.side !== a.side && x !== t && band(a, x) === 0; })[0];
@@ -5439,6 +5440,7 @@
     if (a.inHand && a.side !== t.side && !a.inHand.due) a.inHand.due = 1; // Heart in Hand
     if (t.noAtkOn && t.noAtkOn.met && t.noAtkOn.id === a.id) { t.noAtkOn = null; log("info", nm(t) + " knows " + nm(a) + " again."); }
     if (a.tether && a.side !== t.side && t.id !== a.tether.by) a.tether.due = 1; // On a Leash
+    if (a.snap && a.side !== t.side && S(a, "Immobile")) a.snap.due = 1; // The Wrong Way
     if (a.has && a.has.Student) (a.taught = a.taught || {})[t.id] = 1;
     halfStep(a, kind);
     if (G.turn && G.turn.u === a && G.turn.stepCut) { G.turn.stepCut = 0; G.turn.moved = true; G.turn.moreMove = 0; } // One Step, One Cut: the extra move was for before this
@@ -6790,6 +6792,7 @@
       tc.drop = high0 && !featU(u, "high"); // Fall Like a Lamp
     }
     if (!up) zoneEnter(u, from0.c, np.c);
+    if (!up && !teleport) flameWalk(u);
     if (!alive(u)) return true;
     if (u.side === "foe" && !teleport && u.term && (u.term.what === "leave" || u.term.what2 === "leave")) breach(u, "leaves its place", "leave");
     if (!alive(u)) return true;
@@ -6877,7 +6880,7 @@
     // Sanctuary: allies who start their turn on holy ground
     (G.wards || []).forEach(function (w) {
       var by = byId(w.by);
-      if (!w.vig || !by || by === u || by.side !== u.side || w.z.indexOf(u.pos) < 0 || !(u.vig < u.vigmax)) return;
+      if (!w.vig || !by || by === u || ownSide(w) !== u.side || w.z.indexOf(u.pos) < 0 || !(u.vig < u.vigmax)) return;
       var wv = given(u, by, w.vig); u.vig = Math.min(u.vigmax, u.vig + wv); log("pc", nm(u) + " gains " + wv + " vigor on holy ground (" + esc(w.name) + ").");
     });
     if (u.def && u.def.drinkingSong && u.bodies >= 6) { addFlame(u, 1); log("foe", nm(u) + " sings: +1 Flame (Drinking Song)."); }
@@ -10256,6 +10259,11 @@
         var l = breakList(u), pick = l.length > 1 && meAsk(u) ? await askModal(u, "Break it down", "What do you break?", l.map(function (q) { return { label: q.label, v: q }; })) : l.filter(function (q) { return q.x.k !== "chain"; })[0] || l[0];
         if (!pick) return; T().acts--; await breakDown(u, pick.x);
       } },
+    { id: "Bend the Lie", group: "other", show: function (u) { return bender(u) && bendList(u).length > 0; }, avail: function (u) { return first(needAct(), S(u, "Sealed") ? "Sealed" : ""); },
+      run: async function (u) {
+        var l = bendList(u), pick = l.length > 1 && meAsk(u) ? await askModal(u, "Bend the Lie", "Whose spell do you turn?", l.map(function (q) { return { label: q.name, text: nm(byId(q.by)) + "'s, " + q.at, v: q }; }), "kp-mgrid") : l.slice().sort(function (a, b) { return bendWorth(u, b) - bendWorth(u, a); })[0];
+        if (!pick) return; T().acts--; await bendIt(u, pick);
+      } },
     { id: "Fire the engine", group: "attack", wager: true, show: function (u) { return !!G.red && !!engineAt(u); },
       avail: function (u, t) { var e = engineAt(u); return first(foeTarget(t), needAct(), strikeSlot(), !e ? "stand beside it" : e.used === G.round ? "already fired this round" : "", t && band(u, t) > 3 ? "out of reach (Long)" : t && band(u, t) < 1 ? "too close for the engine" : "", t && u.F < Math.max(1, guardOf(t, u)) ? "needs " + Math.max(1, guardOf(t, u)) + " Flame (Guard " + guardOf(t, u) + ")" : ""); },
       run: async function (u, t, o) { T().struck = true; T().acts--; await fireEngine(u, t, o.wager === undefined ? u.F : o.wager, engineAt(u)); } },
@@ -13628,6 +13636,7 @@
   // what waits for an attack to be over: a missed attacker sent through the Wrong Door, a heart squeezed
   async function spaceDue() {
     G.units.forEach(function (x) { if (x.tether && x.tether.due) tetherFalls(x, "attacks"); });
+    G.units.forEach(function (x) { if (!x.snap || !x.snap.due) return; var sn = x.snap; x.snap = null; if (alive(x)) { log("pc", "Something in " + nm(x) + " snaps (The Wrong Way)."); damage(x, sn.n, byId(sn.by), { echo: 1 }); } });
     while (G.wrong && G.wrong.length && !G.over) { var w = G.wrong.shift(); if (w.gust) await gustAlong(byId(w.by), byId(w.a), byId(w.t)); else if (w.wall) await raiseWall(byId(w.by), byId(w.a), byId(w.t)); else await wrongDoor(byId(w.by), byId(w.a), byId(w.t)); }
     var hs = G.units.filter(function (a) { return a.inHand && a.inHand.due; });
     for (var i = 0; i < hs.length && !G.over; i++) {
@@ -14175,6 +14184,7 @@
   // no step from c to d: a wall between them, one of them inside a House with No Doors, or up a field that stands on its edge
   function shutWay(c, d) {
     return G.red.some(function (x) {
+      if (bentFor(x, G.turn && G.turn.u)) return false;
       return x.k === "wall" ? x.a === c && x.b === d || x.a === d && x.b === c : x.k === "house" ? x.z === c || x.z === d : x.k === "tilt" ? !(G.turn && flies(G.turn.u)) && downhill(c, d, x.v) < -0.3 : false;
     });
   }
@@ -14182,6 +14192,7 @@
   // nobody at c can see or attack anybody at d
   function shutOff(c, d) {
     return !!(G && G.red && G.red.length) && c !== d && !G.noDist && G.red.some(function (x) {
+      if (bentFor(x, G.turn && G.turn.u)) return false;
       return x.k === "house" ? x.z === c !== (x.z === d) : x.k === "wall" ? !(wallMap(x.a, x.b)[c][d] <= dist(c, d)) : false;
     });
   }
@@ -14227,7 +14238,7 @@
   function fieldFor(u) { return !u || !u.side ? null : reds("field").filter(function (x) { return alive(byId(x.by)); })[0]; }
   function groundSpares(u, type) {
     var x = fieldFor(u); if (!x) return false;
-    var by = byId(x.by), mine = by.side === u.side;
+    var by = byId(x.by), mine = ownSide(x) === u.side;
     return type === "hazard" || type === "difficult" ? mine : !mine && rankOf(u) <= rankOf(by);
   }
   // ---- metal
@@ -14250,16 +14261,17 @@
     if (o.art || castStrike(o.gname || o.gen || o.label) || airForm(a) || isSorcery(a, "strike", o)) return false;
     return ["Bow", "Gun", "Thrown"].some(function (k) { return (a.atags || []).indexOf(k) >= 0; }) || a.side === "foe" && a.reach >= 2;
   }
-  function draftAt(c, d) { return c !== d && reds("draft").some(function (x) { return dist(c, x.z) + dist(x.z, d) === dist(c, d); }); }
-  function draftStops(a, t, o) { return !!(G.red && G.red.length) && draftAt(a.pos, t.pos) && arrowy(a, o); }
-  function weather() { var x = reds("wx")[0]; return x ? x.w : ""; }
+  function draftAt(c, d, a) { return c !== d && reds("draft").some(function (x) { return !bentFor(x, a) && dist(c, x.z) + dist(x.z, d) === dist(c, d); }); }
+  function draftStops(a, t, o) { return !!(G.red && G.red.length) && draftAt(a.pos, t.pos, a) && arrowy(a, o); }
+  // a sky somebody has bent does nothing to their side
+  function weather(u) { var x = reds("wx")[0]; return x && !bentFor(x, u) ? x.w : ""; }
   // curses from what stands on the field: [why, ...]
   function redCurses(a, t, kind, o, sees) {
-    var out = [];
+    var out = [], wx = weather(a), un = function (q, who) { return !(q.side && shamSpares(who, q)); };
     if (!(G.red && G.red.length) && !G.enc.Z.some(function (z) { return (z.feats || []).some(function (f) { return f.pit || f.paper || f.dark; }); })) return out;
-    if (a.pos !== t.pos && kind !== "press" && !alt(a) && !alt(t) && featsWith("pit", a.pos).concat(featsWith("pit", t.pos)).length) out.push("Bottomless");
-    if (weather() === "Gale" && kind !== "press" && band(a, t) >= 1 && arrowy(a, o)) out.push("Gale");
-    if (!S(t, "Concealed") && !sees && kind !== "press" && (weather() === "Fog" && band(a, t) >= 1 || a.pos !== t.pos && featsWith("paper", t.pos).concat(featsWith("dark", t.pos)).length)) out.push(weather() === "Fog" ? "Fog" : "Hidden inside");
+    if (a.pos !== t.pos && kind !== "press" && !alt(a) && !alt(t) && featsWith("pit", a.pos).concat(featsWith("pit", t.pos)).some(function (q) { return un(q, a); })) out.push("Bottomless");
+    if (wx === "Gale" && kind !== "press" && band(a, t) >= 1 && arrowy(a, o)) out.push("Gale");
+    if (!S(t, "Concealed") && !sees && kind !== "press" && (wx === "Fog" && band(a, t) >= 1 || a.pos !== t.pos && featsWith("paper", t.pos).concat(featsWith("dark", t.pos)).some(function (q) { return un(q, t); }))) out.push(wx === "Fog" ? "Fog" : "Hidden inside");
     return out;
   }
   // ---- fire
@@ -14420,7 +14432,8 @@
   }
   // Written Orders and the rest, as a foe's turn starts
   function redFoeStart(f) {
-    if (reds("draft").some(function (x) { return x.z === f.pos; })) { f.upNo = G.turn.no; }
+    unbend(f);
+    if (reds("draft").some(function (x) { return x.z === f.pos && !(x.bent && x.bent.side !== f.side); })) { f.upNo = G.turn.no; }
     var o = f.order; f.order = null;
     if (o) {
       var tear = G.turn.acts > 0 && (o.w === "drop" || o.w === "quiet" && isSorcery(f, "strike", {}));
@@ -14428,11 +14441,12 @@
       else { log("pc", nm(f) + " does what the paper says (Written Orders)."); if (o.w === "drop") disarm(f, byId(o.by)); else setStatus(f, o.w === "sit" ? "Prone" : "Sealed", 1, byId(o.by)); }
     }
     if (waterStops(f) && !G.turn.moved) bareHands(f, true);
+    drained(f);
   }
   async function redTurn(u, bonus) {
     if (bonus || G.still) return;
-    redOver(u);
-    if (reds("draft").some(function (x) { return x.z === u.pos; }) && !flies(u)) { u.upNo = G.turn.no; log("pc", nm(u) + " can fly with this turn's free move (Updraft)."); }
+    redOver(u); unbend(u);
+    if (reds("draft").some(function (x) { return x.z === u.pos && !(x.bent && x.bent.side !== u.side); }) && !flies(u)) { u.upNo = G.turn.no; log("pc", nm(u) + " can fly with this turn's free move (Updraft)."); }
     if (redOf("lib", u)) {
       var c = soldiersOf(u)[0];
       if (c && c.bodies < 4) { log("pc", nm(u) + " folds " + (4 - c.bodies) + " more paper soldiers (The Library at War)."); c.bodies = 4; }
@@ -14440,6 +14454,7 @@
     }
     if (u.hand && !meAsk(u)) pickShape(u);
     var wx = redOf("wx", u); if (wx && !meAsk(u)) setWeather(u, bestWeather(u));
+    drained(u); G.units.slice().forEach(function (c) { if (c.crew && c.owner === u.id) drained(c); });
   }
   // the start of their next turn: what only lasted until then
   function redOver(u) {
@@ -14453,6 +14468,7 @@
   }
   function redCheck() {
     G.units.forEach(function (c) { if (c.summon === "champion" && alive(c) && !alive(byId(c.owner))) { c.gone = true; log("info", nm(c) + " falls to pieces."); } });
+    if (G.bent) G.units.forEach(function (x) { if (x.benton && !alive(x)) unbend(x); });
     if (!G.red) return;
     G.red.slice().forEach(function (x) { var by = byId(x.by); if (!alive(by) && ["field", "wx", "lib", "tilt", "water", "mute"].indexOf(x.k) >= 0 || !alive(by) && x.tmp) { redOver(by || { id: x.by }); redDrop(x); } else if (x.k === "chain" && (!alive(by) || !alive(byId(x.t)))) redDrop(x); });
   }
@@ -14531,12 +14547,12 @@
   function paperOf(u) {
     return [soldiersOf(u).length ? { label: "The paper soldiers", v: "men" } : null, u.birdOn ? { label: "The paper bird", v: "bird" } : null, ZS().some(function (z) { return (z.feats || []).some(function (f) { return f.paper === u.id; }); }) ? { label: "The paper house", text: "It burns down with whoever is inside", v: "house" } : null].filter(Boolean);
   }
-  var RED_HIGH = ["field", "tilt", "champ", "water", "lib", "write", "wx", "mute", "years"], RED_KEYS = RED_HIGH.concat(["ride", "nodoors", "drop", "chain", "phouse", "cross", "draft", "swallow", "eng", "letter"]);
+  var RED_HIGH = ["field", "tilt", "champ", "water", "lib", "write", "wx", "mute", "years"], RED_KEYS = RED_HIGH.concat(["ride", "nodoors", "drop", "chain", "phouse", "cross", "draft", "swallow", "eng", "letter", "flames", "drain", "hands"]);
   function firesNear(u, r) { return ZS().filter(function (z) { return dist(u.pos, z.i) <= r && hotAt(z.i); }); }
   function redWhy(u, t, x, name) {
     if (RED_KEYS.indexOf(x.k) < 0) return "";
     if (RED_HIGH.indexOf(x.k) >= 0 && !haloLit(u, 6)) return "needs Halo 6";
-    if (G.noDist && ["ride", "nodoors", "tilt", "phouse", "draft", "eng", "write"].indexOf(x.k) >= 0) return "there is only one place";
+    if (G.noDist && ["ride", "nodoors", "tilt", "phouse", "draft", "eng", "write", "flames", "drain"].indexOf(x.k) >= 0) return "there is only one place";
     if (x.k === "drop") return enemies(u).some(function (f) { return band(u, f) <= 2 && metalArm(f); }) ? "" : "nobody within Medium holds a metal weapon";
     if (x.k === "chain") return first(foeTarget(t), t && band(u, t) > 1 ? "out of reach (Short)" : "", t && redOf("chain", u) && redOf("chain", u).t === t.id ? "you're chained already" : "");
     if (x.k === "cross") return first(foeTarget(t), t && band(u, t) > 2 ? "out of reach (Medium)" : "", t && !crossable(u, t).length ? "you haven't seen it use an ability" : "");
@@ -14585,6 +14601,24 @@
     } else if (x.k === "wx") setWeather(u, me ? await askWeather(u) : bestWeather(u));
     else if (x.k === "mute") { redPut("mute", u); G.units.forEach(function (q) { if (alive(q) && !S(q, "Sealed")) q.st.Sealed = { left: 99, src: u.id, mute: u.id }; }); log("pc", "<b>There is no sound at all.</b> Until " + nm(u) + "'s next turn everybody is Sealed: no interrupts, no Art, no orders (No Sound at All)."); }
     else if (x.k === "eng") { redPut("eng", u, { z: z, used: 0 }); log("pc", nm(u) + " builds an engine at " + zn(z) + ". Once a round, anybody standing there can fire it as their Strike, out to Long (Siege Works)."); }
+    else if (x.k === "flames") {
+      var ls = flameLines(z), ln = ls[0];
+      if (me && ls.length > 1) ln = await askModal(u, name, "Which way does the fire run from " + zn(z) + "?", ls.map(function (l) { return { label: l.slice(1).map(function (q) { return ZS()[q].name; }).join(", then "), text: flameSays(l), v: l, z: l[l.length - 1] }; }), "kp-mgrid") || ln; else if (!me) ln = bestFlames(u, z).l;
+      dropFeats(function (f) { return f.flames === u.id; });
+      ln.forEach(function (q) { putFeat(q, { type: "hazard", name: "Wall of flame", dmg: u.T, tags: ["lingering"], ev: "fire", by: name, maker: u.id, flames: u.id }); });
+      log("pc", nm(u) + " draws a line of fire through " + ln.map(zn).join(", ") + ". Whoever walks or is pushed into it, or ends their turn in it, takes " + u.T + " (Wall of Flame)."); ln.forEach(fireAt); await settleScars();
+    }
+    else if (x.k === "drain") { redPut("drain", u, { z: z }); log("pc", nm(u) + " opens a hole as small as a pin at " + zn(z) + ". Everybody within Medium of it is dragged one band toward it at the start of their turn (The Drain)."); }
+    else if (x.k === "hands") {
+      dropFeats(function (f) { return f.hands === u.id; });
+      putFeat(z, { type: "hazard", name: "Grasping hands", dmg: u.T, tags: ["lingering"], by: name, maker: u.id, side: u.side, hands: u.id });
+      putFeat(z, { type: "difficult", name: "Grasping hands", by: name, maker: u.id, side: u.side, hands: u.id });
+      log("pc", "Hands come up out of the ground at " + zn(z) + " (Grasping Hands).");
+      rollAll(u, enemies(u).filter(function (f) { return f.pos === z && !alt(f); }), name).forEach(function (f) {
+        setStatus(f, "Prone", 1, u); if (S(f, "Prone") && !u.gonce["hands" + f.id]) { u.gonce["hands" + f.id] = 1; f.st.Prone.act = name; f.st.Prone.left = 99; log("pc", "The hands hold " + nm(f) + " down: getting up takes it an action."); }
+      });
+      await settleScars();
+    }
     else if (x.k === "letter") {
       var ps = paperOf(u), what = me && ps.length > 1 ? await askModal(u, name, "What do you set alight?", ps) : ps[0].v;
       if (what === "men") soldiersOf(u).forEach(function (c) { c.gone = true; }); else if (what === "bird") u.birdOn = 0; else ZS().forEach(function (q) { if ((q.feats || []).some(function (f) { return f.paper === u.id; })) fireAt(q.i); });
@@ -14595,7 +14629,7 @@
       var near = function (q) { return dist(u.pos, q) <= 2; }, gone = 0;
       ZS().forEach(function (q) { if (!near(q.i) || !q.feats) return; var k = q.feats.filter(function (f) { return f.type !== "cover" && !f.paper; }); gone += q.feats.length - k.length; q.feats = k; });
       if (G.traps) { i = G.traps.length; G.traps = G.traps.filter(function (tr) { return !near(tr.z); }); gone += i - G.traps.length; }
-      if (G.red) { i = G.red.length; G.red = G.red.filter(function (q) { return !(q.k === "wall" && (near(q.a) || near(q.b)) || (q.k === "house" || q.k === "eng") && near(q.z)); }); gone += i - G.red.length; }
+      if (G.red) { i = G.red.length; G.red = G.red.filter(function (q) { return !(q.k === "wall" && (near(q.a) || near(q.b)) || (q.k === "house" || q.k === "eng" || q.k === "drain") && near(q.z)); }); gone += i - G.red.length; }
       G.units.filter(function (q) { return alive(q) && dist(u.pos, q.pos) <= 2; }).forEach(function (q) { if (q.summon) { gone++; q.gone = true; } else q.stripBy = u.id; });
       log("pc", "<b>Ten thousand years go by within Medium of " + nm(u) + ".</b> " + (gone ? "What stood there is dust. " : "") + "Everybody there has Armor 0 until their next turn.");
     }
@@ -14623,8 +14657,111 @@
     if (meAsk(u)) { var ch = [{ label: "Hold back", v: 0 }]; for (var k = low; k <= u.F; k++) ch.push({ label: "Wager " + k, v: k }); w = await askModal(u, "The iron champion", "It can Strike " + nm(t) + " with your Flame. You have " + u.F + ".", ch, "kp-mgrid"); if (!w) return; }
     u.F -= w; gainHalo(u); await strike(c, t, w, { noPay: true, label: "Iron Strike" });
   }
+  // ---- Wall of Flame: a line of three hexes, as straight as the map allows, and shorter where it runs out
+  function flameLines(z) {
+    var out = [];
+    ZS()[z].links.forEach(function (n) {
+      var v = wayTo(z, n), on = ZS()[n].links.filter(function (q) { return q !== z && ZS()[z].links.indexOf(q) < 0 && downhill(n, q, v) > 0.6; }).sort(function (p, q) { return downhill(n, q, v) - downhill(n, p, v); })[0];
+      out.push(on === undefined ? [z, n] : [z, n, on]);
+    });
+    var long = out.filter(function (l) { return l.length > 2; }); return long.length ? long : out.length ? out : [[z]];
+  }
+  function flameSays(l) { var q = G.units.filter(function (x) { return alive(x) && !alt(x) && l.indexOf(x.pos) >= 0; }); return q.length ? q.map(function (x) { return x.name; }).join(", ") + (q.length > 1 ? " stand in it" : " stands in it") : "Nobody stands in it"; }
+  // what a line is worth to the computer: foes it catches, and foes with no reach that now have further to walk,
+  // less whatever it puts in the way of friends who have to walk as well
+  function bestFlames(u, z) {
+    var foes = enemies(u), pals = sideOf(u.side).filter(function (a) { return !a.crew && !a.down; }), far = foes.filter(function (f) { return !f.reach && !flies(f) && !pals.some(function (a) { return dist(a.pos, f.pos) < 1; }); });
+    var ours = pals.filter(function (a) { return !reachOf(a) && !flies(a); }), ways = function (shut, who, to) { return who.map(function (f) { var d = {}, q = [f.pos]; d[f.pos] = 0; while (q.length) { var c = q.shift(); links(c).forEach(function (n) { if (d[n] === undefined && shut.indexOf(n) < 0 && !feat(n, 0, "hazard", f)) { d[n] = d[c] + 1; q.push(n); } }); } return Math.min.apply(null, to.map(function (a) { return d[a.pos] === undefined ? 9 : d[a.pos]; })); }); }, w0 = ways([], far, pals), o0 = ways([], ours, foes);
+    return flameLines(z).map(function (l) {
+      var w = ways(l, far, pals), o = ways(l, ours, foes), v = foes.filter(function (f) { return l.indexOf(f.pos) >= 0 && !alt(f); }).length - 4 * pals.filter(function (a) { return l.indexOf(a.pos) >= 0 && !alt(a); }).length;
+      far.forEach(function (f, i) { v += Math.min(3, w[i] - w0[i]) * (f.kind === "mob" ? 0.5 : 1); });
+      ours.forEach(function (a, i) { v -= 2 * Math.min(3, o[i] - o0[i]); }); return { z: z, l: l, v: v };
+    }).sort(function (a, b) { return b.v - a.v; })[0];
+  }
+  function flameWalk(u) {
+    if (!alive(u) || G.noDist) return;
+    var f = featsWith("flames", u.pos)[0]; if (!f || feat(u.pos, rowOf(u), "hazard", u) === null || f.side && shamSpares(u, f)) return;
+    log("dmg", nm(u) + " walks into the wall of flame."); damage(u, hazHurt(u, f.dmg, f), byId(f.maker) && byId(f.maker).side !== u.side ? byId(f.maker) : null);
+  }
+  // ---- The Drain: one band closer, at the start of their turn
+  function drained(u) {
+    reds("drain").slice().forEach(function (x) {
+      var by = byId(x.by), n = dist(u.pos, x.z); if (!alive(u) || G.noDist || bentFor(x, u) || n < 1 || n > 2 || S(u, "Immobile") || u.ironT || by && rankOf(u) > rankOf(by) || ffx(u).rooted) return;
+      var to = nextTo(u.pos).filter(function (z) { return dist(z, x.z) < n; })[0], was = u.pos; if (to === undefined) return;
+      if (u.heldBy) releaseHold(u); setCell(u, to); log(u.side === "pc" ? "info" : "pc", nm(u) + " is dragged to " + zn(to) + " (The Drain)."); shoved(u, by && by.side !== u.side ? by : null); if (alive(u)) zoneEnter(u, was, to);
+    });
+  }
+  // the best place for it: behind the foes, so they lose the ground they gained, with none of ours in reach
+  function bestDrain(u) {
+    var foes = enemies(u).filter(function (f) { return !S(f, "Immobile") && !ffx(f).rooted && rankOf(f) <= rankOf(u); }), pals = sideOf(u.side).filter(function (a) { return !a.crew && !a.down; });
+    var near = function (z) { return Math.min.apply(null, pals.map(function (a) { return dist(a.pos, z); })); };
+    return ZS().filter(function (z) { return dist(u.pos, z.i) <= 2; }).map(function (z) {
+      var v = -2 * pals.filter(function (a) { var n = dist(a.pos, z.i); return n > 0 && n <= 2; }).length;
+      foes.forEach(function (f) { var n = dist(f.pos, z.i); if (n <= 2 && near(z.i) > near(f.pos)) v += f.reach ? 0.5 : 1; if (n > 0 && n <= 2 && feat(z.i, 0, "hazard", f)) v += 1.5; }); return { z: z.i, v: v };
+    }).sort(function (a, b) { return b.v - a.v; })[0];
+  }
+  // ---- Bend the Lie (art.md): a spell that's still standing works for somebody else until the start of their next turn.
+  // A feature that's bent is a copy with a side (see shamSpares) that keeps the old one in .old; in G.red and G.wards it's
+  // .bent = { by, side }
+  function artName(n) { var a = afx(n) || {}; return !!a.col || /^Art/.test(a.src || ""); }
+  function bender(u) { return !!u && !u.crew && (u.side === "foe" ? isSorcery(u, "strike", {}) : artist(u) || u.path === "Art" || (u.gacts || []).some(artName)); }
+  function ownSide(x) { return x.bent ? x.bent.side : (byId(x.by) || {}).side; }
+  function bentFor(x, u) { return !!(x.bent && u && u.side === x.bent.side); }
+  var BEND_RED = { wall: "Rampart", house: "A House with No Doors", wx: "Weather", field: "The Field Obeys", draft: "Updraft", eng: "Siege Works", drain: "The Drain" };
+  function bendList(u) {
+    var out = {}, key, put = function (k, by, name, zs, o) {
+      var w = byId(by); if (!w || w.side === u.side || (u.gonce || {})["bend:" + k] || zs && !zs.some(function (z) { return dist(u.pos, z) <= 1; })) return;
+      out[k] = Object.assign({ key: k, by: by, name: name, zs: zs, at: zs ? "at " + zs.map(function (z) { return ZS()[z].name; }).join(", ") : "over the whole field" }, o);
+    }, feats = {};
+    if (G.noDist) return [];
+    ZS().forEach(function (z) { featsAt(z.i).forEach(function (f) {
+      var w = f.maker && byId(f.maker); if (!w || f.bent || f.tmp || f.dream || w.side === "pc" && !artName(f.by)) return;
+      key = f.maker + ":" + (f.by || f.name); (feats[key] = feats[key] || { by: f.maker, name: f.by || f.name, zs: [] }); if (feats[key].zs.indexOf(z.i) < 0) feats[key].zs.push(z.i);
+    }); });
+    Object.keys(feats).forEach(function (k) { put(k, feats[k].by, feats[k].name, feats[k].zs, { feat: 1 }); });
+    (G.red || []).forEach(function (x) { if (BEND_RED[x.k] && !x.bent && !x.tmp) put(x.by + ":" + BEND_RED[x.k], x.by, BEND_RED[x.k], x.k === "wall" ? [x.a, x.b] : x.z === undefined ? null : [x.z], { red: 1 }); });
+    (G.wards || []).forEach(function (w) { if (!w.bent && artName(w.name)) put(w.by + ":" + w.name, w.by, w.name, w.z, { ward: 1 }); });
+    return Object.keys(out).map(function (k) { return out[k]; });
+  }
+  async function bendIt(u, q) {
+    var by = byId(q.by), cls = u.side === "foe" ? "foe" : "pc"; (u.gonce = u.gonce || {})["bend:" + q.key] = 1;
+    var won = !alive(by) || by.down || (u.side === "pc" ? (await contest(u, [by], "Bend the Lie")).length > 0 : !await foeWills(u, by, "Bend the Lie", "turning " + esc(q.name)));
+    if (!won) { log(cls, esc(q.name) + " stays " + nm(by) + "'s (Bend the Lie)."); return false; }
+    var b = { by: u.id, side: u.side }, mine = function (x) { return x.by === q.by && !x.bent; };
+    if (q.feat) ZS().forEach(function (z) { if (z.feats) z.feats = z.feats.map(function (f) { return f.maker === q.by && !f.bent && (f.by || f.name) === q.name ? Object.assign({}, f, { side: u.side, immune: undefined, name: f.name + " (bent)", bent: b, old: f }) : f; }); });
+    if (q.red) G.red = G.red.map(function (x) { return mine(x) && BEND_RED[x.k] === q.name ? Object.assign({}, x, { bent: b }) : x; });
+    if (q.ward) G.wards = G.wards.map(function (x) { return mine(x) && x.name === q.name ? Object.assign({}, x, { bent: b }) : x; });
+    G.bent = 1; u.benton = 1; log(cls, "<b>" + nm(u) + " finishes the sentence for " + nm(by) + ".</b> Until " + nm(u) + "'s next turn " + esc(q.name) + " works for their side and against " + nm(by) + "'s (Bend the Lie)."); return true;
+  }
+  function unbend(u) {
+    if (!u.benton) return; u.benton = 0;
+    var back = function (x) { if (!x.bent || x.bent.by !== u.id) return x; var o = Object.assign({}, x); delete o.bent; return o; };
+    ZS().forEach(function (z) { if (z.feats) z.feats = z.feats.map(function (f) { return f.bent && f.bent.by === u.id ? f.old : f; }); });
+    if (G.red) G.red = G.red.map(back); if (G.wards) G.wards = G.wards.map(back);
+    log("info", "What " + nm(u) + " bent is as it was again.");
+  }
+  // what turning it is worth to the computer, for either side
+  function bendWorth(u, q) {
+    var us = G.units.filter(function (x) { return alive(x) && !x.down && x.side === u.side; }), them = enemies(u), n = function (l, r) { return l.filter(function (x) { return q.zs.some(function (z) { return dist(x.pos, z) <= r; }); }).length; }, shots = us.filter(function (x) { return arrowy(x); }).length;
+    if (q.feat) {
+      var fs = q.zs.reduce(function (l, z) { return l.concat(featsAt(z)); }, []).filter(function (f) { return f.maker === q.by; }), bad = fs.some(function (f) { return f.type === "hazard" || f.type === "difficult"; }), t = nearestFoe(u);
+      return bad ? 3 * (fs[0].side ? n(us, 0) : Math.max(n(us, 0), 0)) + 2 * n(them, 0) + (t && !u.reach && fs.some(function (f) { return f.type === "hazard"; }) && walkDist(u, t.pos)[u.pos] === undefined ? 4 : 0) : 2 * n(them, 0);
+    }
+    if (q.ward) return 2 * n(them, 0) + n(us, 0);
+    if (q.name === "A House with No Doors") return 4 * n(us, 0);
+    if (q.name === "Rampart") return us.indexOf(u) >= 0 && !them.some(function (f) { return band(u, f) < 20; }) ? 5 : 1;
+    if (q.name === "Weather") return weather() === "Gale" ? 1.5 * shots : weather() === "Fog" ? us.filter(function (x) { return x.reach > 0; }).length : 0;
+    if (q.name === "Updraft") return 1.5 * shots;
+    if (q.name === "The Drain") return 1.5 * us.filter(function (x) { var d0 = dist(x.pos, q.zs[0]); return d0 > 0 && d0 <= 2; }).length;
+    return q.name === "The Field Obeys" ? 5 : 0;
+  }
+  function bendPick(u) { var b = bender(u) && !S(u, "Sealed") ? bendList(u).map(function (q) { return { q: q, v: bendWorth(u, q) }; }).sort(function (a, c) { return c.v - a.v; })[0] : null; return b && b.v >= 4 ? b : null; }
+  async function foeBends(f, tt) {
+    if (tt.acts < 2 || f.F < 1) return false; var b = bendPick(f); if (!b) return false;
+    tt.acts--; await bendIt(f, b.q); return true;
+  }
   // ---- Siege Works and Carbon Copy: Strikes the ordinary button doesn't know
-  function engineAt(u) { return reds("eng").filter(function (x) { return x.z === u.pos; })[0]; }
+  function engineAt(u) { return reds("eng").filter(function (x) { return x.z === u.pos && !(x.bent && x.bent.side !== u.side); })[0]; }
   async function fireEngine(u, t, w, x) {
     G.red = G.red.map(function (q) { return q === x ? Object.assign({}, q, { used: G.round }) : q; });
     var r = await strike(u, t, w, { label: "Siege engine", reach: 3 });
@@ -14632,9 +14769,11 @@
     await settleScars();
   }
   function redMarks(c) {
-    var out = "", m = function (label, why) { out += '<span class="kp-feat kp-fi" title="' + esc(why) + '">' + esc(label) + "</span>"; }, who = function (x) { return (byId(x.by) || {}).name; };
+    var out = "", B = null, m = function (label, why) { if (B) { label += " (bent)"; why = "Bent by " + (byId(B.by) || {}).name + " until their next turn: it does nothing to their side. " + why; } out += '<span class="kp-feat kp-fi" title="' + esc(why) + '">' + esc(label) + "</span>"; }, who = function (x) { return (byId(x.by) || {}).name; };
     if (!G.red) return out;
     G.red.forEach(function (x) {
+      B = x.bent;
+      if (x.k === "drain" && x.z === c) m("The Drain", "Whoever starts their turn within Medium of it is dragged one band toward it, unless they're Immobile or of a higher Tier than " + who(x));
       if (x.k === "wall" && (x.a === c || x.b === c)) m("Wall", "A wall toward " + ZS()[x.a === c ? x.b : x.a].name + ": nobody can walk, see or attack through it. An action breaks it down" + (x.tmp ? " (Write One True Thing)" : " (Rampart)"));
       if (x.k === "house" && x.z === c) m("Shut in stone", "A House with No Doors: nobody walks or attacks in or out until " + x.left + " more action" + (x.left > 1 ? "s are" : " is") + " spent breaking it");
       if (x.k === "draft" && x.z === c) m("Updraft", "Start your turn here and your free move can fly. No arrow, bullet or thrown weapon gets in, out or across");
@@ -14647,6 +14786,7 @@
     var out = [], c = function (n, why) { out.push('<span class="kp-st kp-st-form" title="' + esc(why) + '">' + esc(n) + "</span>"); };
     if (u.tether) c("Blade beside it", "On a Leash: the first time it moves to another band or attacks an ally of " + (byId(u.tether.by) || {}).name + ", it takes " + u.tether.n + " damage");
     if (u.order) c("Written orders", "At the start of its next turn it has to " + { drop: "drop its weapon", sit: "sit down", quiet: "be quiet" }[u.order.w] + ", or spend an action tearing the paper off");
+    if (u.snap) c("Joints locked", "The Wrong Way: if it attacks while it's Immobile, it takes " + u.snap.n + " damage");
     if (u.struckOut) c("Crossed out: " + u.struckOut.n, "Struck Through: it can't use this until the end of its next turn");
     if (u.hand) c("Weapon: " + u.hand.s, "It Remembers Your Hand: long reaches Short, thin ignores 1 Armor, heavy deals +1 damage. It can't be Disarmed or broken");
     if (u.print) c("Carbon copy", "Carbon Copy: before the end of this turn they can make " + u.print.n + "'s Strike themselves");
@@ -14655,7 +14795,8 @@
     var m = G.red && chainMate(u); if (m) c("Chained to " + m.name, "Neither can go more than one band from the other");
     if (G.red) G.red.forEach(function (x) {
       if (x.by !== u.id) return;
-      if (x.k === "field") c("The Field Obeys", "Every feature hinders only their foes and helps only their side");
+      if (x.bent) c(BEND_RED[x.k] + " (bent)", "Bend the Lie: until " + (byId(x.bent.by) || {}).name + "'s next turn it works for the other side");
+      else if (x.k === "field") c("The Field Obeys", "Every feature hinders only their foes and helps only their side");
       if (x.k === "wx") c("Weather: " + x.w, SKY.filter(function (s) { return s[0] === x.w; })[0][1]);
       if (x.k === "lib") c("The Library at War", "At the start of each of their turns they fold soldiers until there are four");
       if (x.k === "water") c("Metal is water", "Until their next turn metal weapons do nothing and metal armour gives no Armor");
@@ -14670,6 +14811,7 @@
       return { w: w, v: v };
     }).sort(function (a, b) { return b.v - a.v; })[0];
   }
+  function featsWithAny(k, u) { return ZS().some(function (z) { return (z.feats || []).some(function (f) { return f[k] === u.id; }); }); }
   function armedBands(u) {
     var by = {}; enemies(u).forEach(function (f) { if (band(u, f) <= 2 && metalArm(f)) by[f.pos] = (by[f.pos] || 0) + (f.kind === "mob" ? 1 : 2) + (f.reach >= 2 ? 1 : 0); });
     return Object.keys(by).map(function (z) { return { z: +z, v: by[z] }; }).sort(function (a, b) { return b.v - a.v; });
@@ -14694,6 +14836,12 @@
       var hz = ZS().map(function (z) { return z.i; }).filter(function (z) { return z !== t.pos && dist(u.pos, z) <= 2 && !sideOf(u.side).some(function (a) { return a.pos === z; }); }).map(function (z) { return { z: z, v: foes.filter(function (f) { return f.pos === z; }).reduce(function (n, f) { return n + (f.kind === "mob" ? 1 : 2); }, 0) }; }).sort(function (a, b) { return b.v - a.v; })[0];
       if (hz && hz.v > 1) await aiDo(u, "A House with No Doors", t, { dest: hz.z });
     }
+    if (has("Grasping Hands") && acts() && early && spare(3) && !featsWithAny("hands", u)) {
+      var gz = ZS().map(function (z) { return z.i; }).filter(function (z) { return dist(u.pos, z) <= 2; }).map(function (z) { return { z: z, v: foes.filter(function (f) { return f.pos === z && !alt(f); }).reduce(function (n, f) { return n + (f.kind === "mob" ? 1 : 2); }, 0) }; }).sort(function (a, b) { return b.v - a.v; })[0];
+      if (gz && gz.v >= 3) await aiDo(u, "Grasping Hands", t, { dest: gz.z });
+    }
+    if (has("Wall of Flame") && pals.length > 1 && acts() && early && spare(3) && !featsWithAny("flames", u)) { var fl = ZS().filter(function (z) { return dist(u.pos, z.i) <= 2; }).map(function (z) { return bestFlames(u, z.i); }).sort(function (a, b) { return b.v - a.v; })[0]; if (fl && fl.v >= 3) await aiDo(u, "Wall of Flame", t, { dest: fl.z }); }
+    if (has("The Drain") && acts() && early && spare(3) && !redOf("drain", u)) { var dr = bestDrain(u); if (dr && dr.v >= 3) await aiDo(u, "The Drain", t, { dest: dr.z }); }
     if (has("Updraft") && acts() && spare(2) && shots > 1 && !redOf("draft", u) && !pals.some(function (a) { return arrowy(a); })) await aiDo(u, "Updraft", t, { dest: u.pos });
     if (has("The Paper House") && acts() && spare(2) && foes.filter(function (f) { return f.reach >= 2 && f.pos !== u.pos; }).length > 1 && !foesAtClose(u).length && !paperOf(u).some(function (q) { return q.v === "house"; })) await aiDo(u, "The Paper House", t, { dest: u.pos });
     if (has("Write One True Thing") && pals.length > 1 && T().acts > 0 && u.F < g && foes.filter(function (f) { return f.reach >= 2 && f.pos !== u.pos; }).length > 1 && !foesAtClose(u).length) await aiDo(u, "Write One True Thing", t);
@@ -14704,6 +14852,11 @@
     }
     if (has("Ten Thousand Years") && acts() && spare(4) && foes.filter(function (f) { return dist(u.pos, f.pos) <= 2; }).reduce(function (n, f) { return n + armorOf(f) + (f.summon ? 2 : 0); }, 0) > 3 && pals.filter(function (a) { return dist(u.pos, a.pos) <= 2; }).reduce(function (n, a) { return n + armorOf(a); }, 0) < 4) await aiDo(u, "Ten Thousand Years", t);
     if (has("Siege Works") && acts() && spare(2) && !redOf("eng", u) && band(u, t) > 2 && !pals.some(function (a) { return a !== u && a.pos === u.pos; }) && reachOf(u) < band(u, t)) await aiDo(u, "Siege Works", t, { dest: u.pos });
+  }
+  async function aiBend(u) {
+    if (!alive(u) || G.over || T().acts < 1) return; var b = bendPick(u), by = b && byId(b.q.by), t = b && nearestFoe(u); if (!t) return;
+    var free = !alive(by), bid = free ? 0 : by.F + 1; if (bid > Math.min(4, u.F) || !free && u.F >= guardOf(t, u) && u.F - bid < guardOf(t, u) && !T().struck) return;
+    await aiDo(u, "Bend the Lie", t);
   }
   // after its attacks, or for whoever is standing beside it: the engine, the copy, what shuts them in
   async function aiRedAny(u) {
@@ -14812,6 +14965,7 @@
     if (u.ironT && u.ironT.no < (G.turnNo || 0)) { u.ironT = null; log("info", nm(u) + " is flesh again."); }
     if (u.eyes && !u.noAtkOn) u.eyes = null;
     if (u.sleepwalk && !S(u, "Pacified")) u.sleepwalk = null;
+    if (u.snap && !S(u, "Immobile")) u.snap = null;
     duoCheck();
   }
   async function duoFoeStart(f) {
@@ -14899,6 +15053,8 @@
     }
     if (!alive(t)) return;
     if (name === "FALL" && knowsArt(u, "STAY DOWN") && S(t, "Prone") && !u.gonce["stay" + t.id]) { u.gonce["stay" + t.id] = 1; t.st.Prone.act = "STAY DOWN"; t.st.Prone.left = 99; log("pc", nm(t) + " stays down until it spends an action getting up (STAY DOWN)."); }
+    else if (name === "Every Old Scar" && knowsArt(u, "Down to the Bone") && bloodied(t)) { log("pc", "Every old scar on " + nm(t) + " opens (Down to the Bone)."); damage(t, u.T, u, { echo: 1 }); }
+    else if (name === "Locked Joints" && knowsArt(u, "The Wrong Way") && S(t, "Immobile")) { t.snap = { by: u.id, n: 2 * u.T }; log("pc", "If " + nm(t) + " attacks while its joints are locked, something snaps: " + 2 * u.T + " damage (The Wrong Way)."); }
     else if (name === "DIE") { if (t.kind !== "Legend" && rankOf(t) <= rankOf(u)) { log("pc", nm(u) + " says the word, and " + nm(t) + " <b>dies</b> (DIE)."); defeat(t, u); } }
     else if (name === "Mind Spike" && knowsArt(u, "A Splinter") && !u.gonce["splinter" + t.id]) { u.gonce["splinter" + t.id] = 1; t.splinter = u.id; log("pc", nm(u) + " leaves a thought in " + nm(t) + ": they choose who its next attack is for (A Splinter)."); }
     else if (name === "Lull" && knowsArt(u, "Sleepwalker") && S(t, "Pacified")) { t.sleepwalk = u.id; log("pc", nm(t) + " is asleep on its feet: it walks where " + nm(u) + " says, until somebody hurts it (Sleepwalker)."); }
@@ -15719,7 +15875,7 @@
     await aiHeroTurnNow(u);
     await aiWhiteLast(u, nearestFoe(u));
     if (alive(u) && !G.over && u.gacts && u.gacts.length && nearestFoe(u) && T().acts > 0) { if (u.gacts.indexOf("Get Up") >= 0 && pairs(u).length && u.F >= 3) await aiDo(u, "Get Up", nearestFoe(u)); }
-    await aiRedAny(u);
+    await aiRedAny(u); await aiBend(u);
   }
   // a weapon in the hand beats one in the air: the computer throws its only one when it can't get to anyone and has the Flame
   async function aiThrow(u, t) {
@@ -16223,7 +16379,7 @@
     foeZones(f, acts, blocked).forEach(function (m) {
       var left = acts - m.cost, risk = zoneRisk(f, m.c);
       heroesUp.forEach(function (t) {
-        var d0 = shutOff(m.c, t.pos) || G.red && draftAt(m.c, t.pos) && arrowy(f) ? 20 : dist(m.c, t.pos), sc;
+        var d0 = shutOff(m.c, t.pos) || G.red && draftAt(m.c, t.pos, f) && arrowy(f) ? 20 : dist(m.c, t.pos), sc;
         if (skyHigh(f, t) || m.c === t.pos && tooClose(f, t, { near: true })) sc = -1; // nor can a bow or a gun do anything at Close
         else if (d0 <= f.reach && !(d0 && skinHid(t)) && (left >= 1 || m.cost === 0)) sc = (d0 && dryAt(f, t, m.c) ? 0.3 : 2) + attackWorth(f, t, m.c, left); // nothing to do to someone in cover without the Flame
         else sc = -0.5 * (toGo(m.c, t) - f.reach) - (d0 > 9 ? 1 : 0) + 0.3 * attackWorth(f, t, t.pos, 2);
@@ -16613,7 +16769,7 @@
       });
       foeShove(a, t, Math.max(x.push || 0, o.fxPush || 0));
       if (x.pull && alive(t) && band(a, t) > 0) pullToward(t, a);
-      if (x.haz) addHaz(t.pos, { name: x.haz[0], dmg: x.haz[1], tags: ["lingering"], until: G.round + 2, immune: [a.key] });
+      if (x.haz) addHaz(t.pos, { name: x.haz[0], dmg: x.haz[1], tags: ["lingering"], until: G.round + 2, immune: [a.key], maker: bender(a) ? a.id : undefined });
     }
     if ((x.burst || x.sweep || x.wave || o.fxBurst) && !o.area && alive(a)) {
       // a Burst catches everyone, a Sweep or a Wave only foes; each takes half (combat.md, Areas)
@@ -16836,7 +16992,7 @@
     f.guard += p.guard || 0; f.edge += p.edge || 0; f.Def += p.Def || 0; f.reach = Math.max(f.reach, p.reach || 0);
     if (p.healNow && f.noHeal) log("pc", nm(f) + " can't regain HP: its blood runs backward.");
     else if (p.healNow) { var h = Math.round(f.maxHP * p.healNow); f.HP = Math.min(f.maxHP, f.HP + h); log("foe", nm(f) + " regains " + h + " HP."); }
-    if (p.meltHaz) addHaz(f.pos, { name: p.meltHaz[0], dmg: p.meltHaz[1], tags: ["lingering"], immune: [f.key] });
+    if (p.meltHaz) addHaz(f.pos, { name: p.meltHaz[0], dmg: p.meltHaz[1], tags: ["lingering"], immune: [f.key], maker: bender(f) ? f.id : undefined });
     if (p.spawnNow) spawnFoe(p.spawnNow[0], p.spawnNow[1], f.pos);
     if (p.boomNow) foeBoom(f, p.boomNow, "explodes out of its armour");
   }
@@ -17638,6 +17794,7 @@
     if (gmRuns(f) && await gmTurn(f, tt, only, blocked) !== "auto") { await settleScars(); if (G.turn === tt) { endTurn(f); G.turn = null; } render(); return; }
     tt.auto = true;
     if (wantsBind(f)) { bindWound(f); render(); toSee = true; await foeBeat(); }
+    if (await foeBends(f, tt)) { render(); toSee = true; await foeBeat(); }
     if (foeSigReady(f) && tt0(f) && foeSigUseful(f)) await foeSignature(f);
     if (!alive(f) || G.over) { endTurn(f); G.turn = null; return; }
     if (!tt.pressed && !tt.struck && await foeOpen(f, tt) || !alive(f) || G.over) { endTurn(f); G.turn = null; render(); return; }
@@ -18438,7 +18595,8 @@
     else return null;
     if (leaving && !fold && foesAtClose(u).some(function (x) { return x.tpl === "cutter"; })) info.notes.push("Parting Cut");
     var hz = feat(c, r, "hazard", u);
-    if (hz && hazOf(hz).lasting) info.notes.push("⚠ " + (hz.dmg || 2) + " damage if you end your turn here");
+    if (hz && hz.flames) info.notes.push("⚠ " + hz.dmg + " damage for walking in, and again if you end your turn here");
+    else if (hz && hazOf(hz).lasting) info.notes.push("⚠ " + (hz.dmg || 2) + " damage if you end your turn here");
     else if (hz && hazOf(hz).slow) info.notes.push(esc(hz.name) + ": slow to get out of");
     var fc = feat(c, r, "cover"); if (fc) info.notes.push(featLabel(fc));
     if (alt(u)) info.notes = info.notes.filter(function (n) { return n === "Parting Cut"; }).concat("Stays " + altName(u));
@@ -21880,7 +22038,7 @@
     state: function () { return G; }, d3: D3, resume: resumeFight, saved: savedFight, ui: UI, campaigns: CAMP, render: render, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS, maps: MAPS, fights: FIGHTS, monsters: MONS, looks: LOOKS, figures: FIG, tut: TUT, net: NET, bag: BAG, base: BASE,
     setup: function (o) { Object.keys(UI.setup.scarred || {}).forEach(clearScars); Object.assign(UI.setup, { wounds: {}, halo: {}, soul: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
-    _t: { mateOf: mateOf, duoCheck: duoCheck, press: press, foePlan: foePlan, sinceMine: sinceMine, foeWills: foeWills, peaceNow: peaceNow, aiDuo: aiDuo, shutOff: shutOff, shutWay: shutWay, feat: feat, coverBonus: coverBonus, flies: flies, metalArm: metalArm, arrowy: arrowy, crossable: crossable, ffx: ffx, foeEngine: foeEngine, fallPath: fallPath, tumble: tumble, reds: reds, aiRed: aiRed, hasWeapon: hasWeapon, hold: hold, armsSync: armsSync, throwWith: throwWith, thrownAt: thrownAt, pickUp: pickUp, counterReach: counterReach, aiThrow: aiThrow, links: links, tiedMate: tiedMate, spaceCheck: spaceCheck, riverPick: riverPick, given: given, gIntBeforeFoe: gIntBeforeFoe, moveAway: moveAway, canMove: canMove, enemies: enemies, alive: alive, takeTurnStart: function (u) { return beginTurn(u, 0, true); }, stTipHtml: stTipHtml, actionById: actionById, coverStops: coverStops, tooClose: tooClose, shotOnly: shotOnly, bareHands: bareHands, handFree: handFree, changeForm: changeForm, afx: afx, aiTooClose: aiTooClose, fireReady: fireReady, rollAttack: rollAttack, summonTurns: summonTurns,
+    _t: { bendList: bendList, bendPick: bendPick, bendIt: bendIt, foeBends: foeBends, flameLines: flameLines, weather: weather, engineAt: engineAt, mateOf: mateOf, duoCheck: duoCheck, press: press, foePlan: foePlan, sinceMine: sinceMine, foeWills: foeWills, peaceNow: peaceNow, aiDuo: aiDuo, shutOff: shutOff, shutWay: shutWay, feat: feat, coverBonus: coverBonus, flies: flies, metalArm: metalArm, arrowy: arrowy, crossable: crossable, ffx: ffx, foeEngine: foeEngine, fallPath: fallPath, tumble: tumble, reds: reds, aiRed: aiRed, hasWeapon: hasWeapon, hold: hold, armsSync: armsSync, throwWith: throwWith, thrownAt: thrownAt, pickUp: pickUp, counterReach: counterReach, aiThrow: aiThrow, links: links, tiedMate: tiedMate, spaceCheck: spaceCheck, riverPick: riverPick, given: given, gIntBeforeFoe: gIntBeforeFoe, moveAway: moveAway, canMove: canMove, enemies: enemies, alive: alive, takeTurnStart: function (u) { return beginTurn(u, 0, true); }, stTipHtml: stTipHtml, actionById: actionById, coverStops: coverStops, tooClose: tooClose, shotOnly: shotOnly, bareHands: bareHands, handFree: handFree, changeForm: changeForm, afx: afx, aiTooClose: aiTooClose, fireReady: fireReady, rollAttack: rollAttack, summonTurns: summonTurns,
       armGone: armGone,
       pendingHtml: pendingHtml,
       pullToward: pullToward,
