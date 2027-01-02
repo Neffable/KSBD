@@ -157,13 +157,13 @@
         return "<b>Now grow the tree.</b> You have <b>" + C.xpLeft() + " XP</b> left. Tap a box to read it, then learn it. Boxes at your Tier cost 3 XP, and some need the one above them first. An <b>Active</b> or <b>Gambit</b> gives you something new to do, and a <b>Passive</b> just works.";
       }, more: function () { return C.xpLeft() >= 3; }, pick: pickNodes },
 
-    { tab: "art", show: ["Subjects"], name: "Subject", when: isArt, text: function () {
-        return "<b>The Art</b> is made of Words. A <b>subject</b> is what your magic works on. Your first one in " + esc(C.homeColour()) + ", your Discipline's colour, is free. Pick one from that list. It also gives you your <b>Form</b>, a bonus that's on all fight.";
+    { tab: "art", show: ["Words of the Art"], name: "Subject", when: isArt, enter: function () { C.artView("wheel"); }, text: function () {
+        return "<b>The Art</b> is made of Words. A <b>subject</b> is what your magic works on. Your first one in " + esc(C.homeColour()) + ", your Discipline's colour, is free, and they're at the top of the wheel. Tap one to read it, then <b>learn it</b> on its card. It also gives you your <b>Form</b>, a bonus that's on all fight.";
       }, need: function () { return C.artColours().length ? "" : "Pick a subject"; },
       pick: function () { if (C.artColours().length) return; C.S.words.push(C.shuffle((guide().words || []).concat(D.art.subjects.map(function (x) { return x.name; }))).filter(function (w) { return D.art.subjects.some(function (x) { return x.name === w && x.colour === C.homeColour(); }) && !C.wordGate(w); })[0]); } },
 
-    { tab: "art", show: ["Verbs", "Subjects", "Your spells"], name: "Spend XP", when: isArt, text: function () {
-        return "<b>Now the verbs:</b> what your magic does. Every verb you know works with every subject you know, and each pair is a spell. You have <b>" + C.xpLeft() + " XP</b> left and most Words cost 3. Two or three verbs is a good start. Your spells are listed at the bottom.";
+    { tab: "art", show: ["Words of the Art"], name: "Spend XP", when: isArt, enter: function () { C.artView("wheel"); }, text: function () {
+        return "<b>Now the verbs,</b> inside the wheel: what your magic does. Every verb you know works with every subject you know. Tap one of each, and the spell they make is in the middle. You have <b>" + C.xpLeft() + " XP</b> left and most Words cost 3. Two or three verbs is a good start.";
       }, more: function () { return C.xpLeft() >= 3; }, pick: pickNodes },
 
     { tab: "art", show: ["Implement"], name: "Implement", when: isArt, text: function () {

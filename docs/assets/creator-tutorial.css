@@ -20,10 +20,11 @@
 .kc-learn .kc-sec > header + .kc-hint, .kc-learn .kc-story, .kc-learn-start .kc-aside,
 .kc-learn .kc-steps, .kc-learn .kc-nav, .kc-learn .kc-phead, .kc-learn .kc-bars, .kc-learn .kc-toolbar, .kc-learn .kc-panel > .kc-hint, .kc-learn .kc-panel > .kc-how, .kc-learn .kc-panel > .kc-todo, .kc-learn .kc-panel > .kc-field,
 .kc-learn .kc-aside .kc-todo, .kc-learn .kc-aside .kc-gm, .kc-learn .kc-aside > .kc-btn, .kc-learn .kc-aside label.kc-xprow { display: none; }
+.kc-learn .kc-artbar { display: none; }
 #ksbd-creator.kc-learn { margin-top: 0.2rem; }
 #ksbd-creator .kc-sec[hidden] { display: none; }
 @media screen and (max-width: 60em) {
-  .kc-learn:not(.kc-learn-nums) .kc-aside { display: none; }
+  #ksbd-creator.kl.kc-learn .kc-steps, #ksbd-creator.kl.kc-learn:not(.kc-learn-nums) .kc-aside { display: none; }
 }
 @media screen and (max-width: 44em) {
   #ksbd-creator .kc-coach { padding: 0.5rem 0.65rem; }
