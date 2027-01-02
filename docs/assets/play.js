@@ -1310,7 +1310,8 @@
   // damage +4 and HP +4.5 a Tier (elites +6.75).
   // how many Tiers a fight's foes are rebuilt up: from the Tier the
   // compendium wrote the fight for to the fight Tier (never down)
-  function tierUp(e, FT) { return Math.max(0, FT - (e.tier || 1)); }
+  // rise: a fight from a story that comes with the app is written for Tier I, and its foes keep up with the hero (play-fights.js)
+  function tierUp(e, FT) { return Math.max(0, FT - (e.tier || 1)) + (e.rise || 0); }
   function fightTier() {
     var t = +UI.setup.tier || 0;
     if (t) return clamp(t, 1, 5);
@@ -18970,7 +18971,7 @@
       '<p class="kp-hint">' + esc(h.disc) + " · " + esc(h.path) + " Path · " + esc(BAG.gearSays(BAG.ready(h))) + "</p>" + (v !== "off" ? "<p>" + BAG.pill(k) + "</p>" : "") + (CAMP.arena.picking() ? "" : scarsHtml(k)) + (h.buys ? '<p class="kp-hint">Since Tier I: ' + esc(h.buys) + "</p>" : "") + "</div>" +         '<div class="kp-seg">' + [["off", "Out"], ["me", NET.host && v === "me" && NET.seat(k) !== NET.me ? NET.name(NET.seat(k)) : "You"], ["ai", "AI"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + (v === o[0] ? " kp-on" : "") + '" data-party="' + k + '" data-v="' + o[0] + '">' + esc(o[1]) + "</button>"; }).join("") + "</div>" + (CAMP.arena.picking() ? CAMP.arena.legalHtml(k) : "") + "</div>";
   }
   function setupHtml() {
-    var s = UI.setup, camp = CAMP.run();
+    var s = UI.setup, camp = CAMP.run(), tale = camp && camp.solo; // tale: for one hero, with no game master
     registerRoster();
     var qsT = CAMP.arena.picking() ? 1 : clamp(+s.qsTier || 1, 1, 3);
     var heroRows = templateKeys().filter(function (k) { return (HEROES[k].T || 1) === qsT; }).map(heroRow).join("");
@@ -18997,9 +18998,9 @@
     var foesBy = (NET.foesHtml && !arena && (!camp || CAMP.tag() && !(inArena && camp.arena.over)) ? '<div class="kp-row kp-mode kp-foesby"><span>Who runs the foes</span>' + NET.foesHtml() + "</div>" + (s.gm ? '<p class="kp-hint">' + (s.gm === NET.HOST ? "You move the foes, pick their attacks" : esc(NET.name(s.gm)) + " moves the foes, picks their attacks") + ", and " + (s.gm === NET.HOST ? "are" : "is") + " asked before a foe interrupts. The computer can finish any foe's turn.</p>" : "") : ""); // in the arena it's with the options
     return '<div class="kp-setup">' +
       (GAME.title || camp ? "" : '<p><button type="button" class="kp-btn kp-sm" data-camp="list">Campaigns</button> ' + (arena ? '<button type="button" class="kp-btn kp-sm" data-arena="cancel">Back to single fights</button>' : '<button type="button" class="kp-btn kp-sm" data-arena="open">Arena</button>') + ' <span class="kp-hint">Play a story in scenes, or build one. Or fight waves of foes until you fall.</span></p>') +
-      (camp && !inArena ? '<p class="kp-hint">This party is for <b>' + esc(camp.name || "your campaign") + "</b>. It keeps its Wounds, Halo, Scars and Debt to itself.</p>" : "") +
+      (tale ? '<p class="kp-hint">Pick who you\'ll be in <b>' + esc(camp.name) + "</b>.</p>" : camp && !inArena ? '<p class="kp-hint">This party is for <b>' + esc(camp.name || "your campaign") + "</b>. It keeps its Wounds, Halo, Scars and Debt to itself.</p>" : "") +
       (svEnc ? '<div class="kp-resume"><b>A fight in progress:</b> ' + esc(svEnc.name) + ", round " + sv.round + '. <button type="button" class="kp-btn kp-main kp-sm" data-cmd="resume">Resume it</button> <button type="button" class="kp-btn kp-sm" data-cmd="discard">Discard</button></div>' : "") +
-      (inArena ? CAMP.arena.partyHtml() : '<h3>1. Your party</h3>' + CAMP.arena.modeHtml() + '<div class="kp-row kp-mode"><span>Play</span>' + [["party", "A party (up to four)"], ["solo", "Solo (one hero)"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + ((solo ? "solo" : "party") === o[0] ? " kp-on" : "") + '" data-playmode="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div>" +
+      (inArena ? CAMP.arena.partyHtml() : '<h3>1. Your ' + (tale ? "hero" : "party") + '</h3>' + CAMP.arena.modeHtml() + (tale ? "" : '<div class="kp-row kp-mode"><span>Play</span>' + [["party", "A party (up to four)"], ["solo", "Solo (one hero)"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + ((solo ? "solo" : "party") === o[0] ? " kp-on" : "") + '" data-playmode="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div>") +
       (solo ? '<p class="kp-hint">Pick one hero. Fighting alone, they are a <b>Lone Hero</b>: +' + SOLO.hp + " max HP and +" + SOLO.flame + " starting Flame. The foes are the one-hero version of each fight, and an elite acts once a round instead of twice." :
         '<p class="kp-hint"><span class="kp-say">Pick up to four heroes: the quick-start heroes' + (arena ? "" : " at Tier I, II or III") + ', or your own. Play them yourself, or let the computer play some of them. With just one hero you get the solo rules.</span>') +
       (anyHalo ? ' Halo still burning from the last fight carries into the next one (it cools by 2 after each fight).' + (anyWounds ? "" : ' <button type="button" class="kp-btn kp-sm" data-cmd="rest">Long rest</button> puts it out.') : "") +
@@ -19010,7 +19011,7 @@
       (anySeen ? " Ki Rata has been seen this session, so it won't give the GM Doom again until the next one." : "") +
       (anyFall ? " Nowhere Left to Fall has been used this session." : "") +
       (anyScar || anySeen || anyFall ? (anyScar ? " A hero who took a Scar can't take another this session." : "") + ' <button type="button" class="kp-btn kp-sm" data-cmd="newsession">New session</button>' : "") + "</p>" +
-      (n && !arena ? '<p class="kp-row">' + BAG.awardBtn() + ' <span class="kp-hint">For the game master. What a hero carries is in their bag.</span></p>' : "") +
+      (n && !arena && !tale ? '<p class="kp-row">' + BAG.awardBtn() + ' <span class="kp-hint">For the game master. What a hero carries is in their bag.</span></p>' : "") +
       '<h4>Your characters</h4>' + (mine.length ? '<p class="kp-hint">Builds from the <a href="' + esc(creatorHref) + '">character creator</a> on this device, at their own Tier. Their numbers, Form, Discipline abilities and loadout come across; abilities play mode doesn\'t know yet are marked on their stat card, and a Strike Signature plays as a Signature Strike.</p>' + tidyHtml() + '<div class="kp-heroes">' + mine.map(heroRow).join("") + "</div>"
         : '<p class="kp-hint">None yet. Name a character in the <a href="' + esc(creatorHref) + '">character creator</a> and it shows up here, at its own Tier, ready to fight.</p>') +
       '<h4>Quick-start heroes</h4>' + (arena ? "" : '<div class="kp-row kp-mode"><span>Tier</span>' + [1, 2, 3].map(function (t) { return '<button type="button" class="kp-btn kp-sm' + (qsT === t ? " kp-on" : "") + '" data-qstier="' + t + '">' + ROMAN[t] + "</button>"; }).join("") + "</div>") +
@@ -19021,8 +19022,8 @@
       '<div class="kp-row kp-mode"><span>Fight Tier</span><button type="button" class="kp-btn kp-sm' + (!+s.tier ? " kp-on" : "") + '" data-tierset="0">Party\'s (' + ROMAN[fightTier()] + ")</button>" + [1, 2, 3, 4, 5].map(function (t) { return '<button type="button" class="kp-btn kp-sm' + (+s.tier === t ? " kp-on" : "") + '" data-tierset="' + t + '">' + ROMAN[t] + "</button>"; }).join("") + "</div>" +
       (fightTier() > 1 ? '<p class="kp-hint">At Tier ' + ROMAN[fightTier()] + " every foe in a fight written for a lower Tier is rebuilt up to it with the foe-building rules: +1 Guard, to hit, starting Flame and mob threshold a Tier, +4 damage a Tier, and +4.5 HP a Tier (elites +6.75).</p>" : "") +
       '<div class="kp-encs">' + encRows + "</div>" + MAPS.setupRow())) +
-      (inArena ? "" : foesBy) +
-      '' + (NET.setupHtml ? NET.setupHtml() : "") + '<h3>3. Options</h3>' + (inArena ? foesBy : "") + '<label class="kp-chk"><input type="checkbox" data-ask ' + (s.ask ? "checked" : "") + "> Ask me before my heroes react (clash, Plant the Staff, Fold Away…)</label>" +
+      (inArena || tale ? "" : foesBy) +
+      '' + (NET.setupHtml && !tale ? NET.setupHtml() : "") + '<h3>3. Options</h3>' + (inArena ? foesBy : "") + '<label class="kp-chk"><input type="checkbox" data-ask ' + (s.ask ? "checked" : "") + "> Ask me before my heroes react (clash, Plant the Staff, Fold Away…)</label>" +
       '<label class="kp-chk"><input type="checkbox" data-confirm ' + (s.confirm !== false ? "checked" : "") + "> Show what an action does before using it (untick and one that needs no target starts on the first tap)</label>" +
       '<label class="kp-chk"><input type="checkbox" data-hidefoes ' + (hidesFoes() ? "checked" : "") + "> Hide the foes' stats: players see only Flame, Guard and whether a foe is bloodied. Its moves show once it has used them, and your attacks narrow down its Defense and Armor" + (NET.on ? ". Whoever runs the foes still sees everything" : "") + "</label>" +
       speedRow() + diceRow() + LOW.row() + FIG.row() + SETLOOK.row() +
