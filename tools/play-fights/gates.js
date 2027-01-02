@@ -46,6 +46,9 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   A(Object.keys(offers.solo).length > 5, 'enough to choose from'); A(Object.keys(offers.party).length > Object.keys(offers.solo).length);
   ['solo', 'party'].forEach(m => { Object.values(offers[m]).forEach(w => A(!/out of a fight|contract|devils|Poisoned/i.test(w.text), m + ': ' + w.name)); ['A contract pen', 'A crown of grave-iron', 'A veil of the Eye Revealed', 'A Peregrine bell'].forEach(n => A(!offers[m][n], n)); });
   A(!offers.solo["A boss's signet ring"]); A.equal(offers.party["A boss's signet ring"].name, 'My People');
+  // great relics are rare before the first boss and likelier after each one, Solomon David leaves them first, and two are always offered
+  const odds = await p.evaluate(k => { const B = KSBDPlay.bag, A = KSBDPlay.campaigns.arena, big = B.D.relics.filter(r => r.rating > 2).map(r => r.name); return [4, 14, 24, 25].map(n => { let g = 0, few = 0; for (let i = 0; i < 300; i++) { const l = B.offer([k], A.greatOdds({ n })); if (l.length !== 2) few++; g += l.filter(x => big.includes(x)).length; } return { chance: A.greatOdds({ n }), got: g / 600, few }; }); }, K);
+  A.deepEqual(odds.map(o => +o.chance.toFixed(2)), [0.05, 0.25, 0.45, 1]); odds.forEach(o => { A.equal(o.few, 0); A(Math.abs(o.got - o.chance) < 0.1, JSON.stringify(o)); });
   // a run saved with a relic that's no longer offered isn't stuck on it
   A.equal(await p.evaluate(() => { const C = KSBDPlay.campaigns.arena, a = C.run().arena; a.trophy = ['A contract pen']; C.setupHtml(); return a.trophy.length; }), 0);
   A(await p.evaluate(k => KSBDPlay.heroes[k].wearing.length > 0, K));

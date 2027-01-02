@@ -34,7 +34,7 @@ const pct = (l, f) => (Math.round(100 * l.filter(f).length / (l.length || 1)) + 
           ks.forEach(k => { a.heroes[k].earned = at; if (L.includes(at)) a.heroes[k].up = true; });
           await A.climb(); await A.spendFor(ks);
         }
-        for (let i = 0; i < 5; i++) { a.trophy = K.bag.offer(ks, false); a.took = []; for (let more = true; more && a.trophy.length;) more = a.trophy.some(t => ks.some(k => A.trophy(k, t))); a.trophy = []; }
+        for (let i = 0; i < 5; i++) { a.trophy = K.bag.offer(ks, A.greatOdds({ n: i * 5 + 4 })); a.took = []; for (let more = true; more && a.trophy.length;) more = a.trophy.some(t => ks.some(k => A.trophy(k, t))); a.trophy = []; }
         ks.forEach(k => {
           const g = K.heroes[k], own = (g.kinds || [])[0]; if (K.bag.packOf(k).items.some(it => it.k === 'weapon')) return;
           a.purse = a.purse || {}; a.purse[k] = 200;
