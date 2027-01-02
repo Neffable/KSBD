@@ -264,7 +264,7 @@ FX_OK = {"edge", "dmg", "boon", "hit", "pierce", "ignGuard", "ignScale", "ignCov
          "buff", "hex", "cost", "critOn", "auraVs", "wall", "pressFlame", "endHurt", "reroll", "gambitCost", "lend",
          "scatter", "retort", "gather", "ram", "haloUp", "ward", "wordReach", "missWord",
          "startWill", "boonIn", "dmgIn", "pierceIn", "feintLess", "swapTwo", "soldiers", "extraInt", "dodge", "stay", "actAt",
-         "first", "cantClash", "trample", "throwHit"}  # the fresh part of a stolen trick; a Strike nobody can clash
+         "first", "cantClash", "trample", "throwHit", "gardenDmg"}  # the fresh part of a stolen trick; a Strike nobody can clash
 TRIG_ON = {"drop", "missed", "hit", "hurt", "strikeHit", "pressHit", "clashWin", "allyDown", "bloodied", "turn",
            "turnEnd", "strikeMiss", "declMiss", "lowRoll", "allyDownAny", "allyDrop", "hookHit", "foeBloodied",
            "strikeBloodied", "fightStart", "press", "teleport", "pressed", "strikeDmg", "allyMiss", "allyCrit", "pacAttack",
@@ -274,10 +274,11 @@ TRIG_WHAT = {"heap", "contempt", "flame", "halo", "haloTo", "vig", "hp", "drain"
              "curseFoes", "drainNear", "teamFlame", "hatredAll", "conceal", "markFoe", "nameFoe",
              "clearSt", "ask", "theirFlame", "nextBoon", "strikeUp", "pushSrc",
              "wise", "points", "readFoe", "sheathe", "doom", "def", "freeRush", "store", "perch", "bell", "orbit", "unhide", "sate", "starve", "calm", "bargain", "miles", "steps", "win", "drift", "hide", "bite", "hurtNear", "poem", "passVertigo", "eyeClear",
-             "charge", "hurtMe", "statue", "haul"}  # relics: Hold the Blow, It Sulks, Turned to Stone, Good Rope
+             "charge", "hurtMe", "statue", "haul",
+             "rival", "season", "splinter", "dayNight", "pickMark", "change", "garden", "gardenGrow", "reload"}  # relics: Hold the Blow, It Sulks, Turned to Stone, Good Rope
 GIVE = {"nextBoon", "vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "armor", "zero", "fetch", "skin", "step", "hymn"}
 SELF = {"act", "clear", "steady", "ward", "onestone", "letgo", "layer", "flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "stepCut", "bloom",
-        "plant", "beg", "shut", "calm", "contempt", "drift", "undying", "cursed", "vanish", "feed", "mount", "snatch", "hide", "burn", "bellows", "nextHit", "nextDmg", "strikeBoon", "wound", "debt"}
+        "plant", "beg", "shut", "calm", "contempt", "drift", "undying", "cursed", "vanish", "feed", "mount", "snatch", "hide", "burn", "bellows", "nextHit", "nextDmg", "strikeBoon", "wound", "debt", "splints", "flower"}
 ATK_OK = {"weight", "leapIn", "fist", "blast", "flat", "halo6", "take", "kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
           "reach", "push", "mult", "wagerMult", "adv", "noClash", "auto", "steal", "st", "edgeFrom", "declared", "guardDrop", "turnDmg",
           "after", "area", "half", "mainFull", "sunder", "hatred", "drain", "gain", "noInt", "move", "slay",
@@ -305,10 +306,11 @@ ATK_OK = {"weight", "leapIn", "fist", "blast", "flat", "halo6", "take", "kind", 
           "hide", "useUp",  # Black Lotus
           "breaths", "breathBack", "same",  # Sever Rock, Thirty Places, Terrible Sight
           "seen",  # Seen That Before
+          "splint", "goose",  # Dig In, Goose
           "shoulder"}  # Stone Shoulder
 FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "hateGuard", "dmg", "need", "hazDmg", "noInt", "at", "rng", "pierce", "curse", "hazx2", "opt",
           "turns", "drain", "if", "pre", "law", "learn", "contest", "brk", "term", "out", "sunder", "dust", "cow", "unbind",
-          "turncoat", "puppet", "noHit", "clearDebt", "path", "perFoe", "hold"}
+          "turncoat", "puppet", "noHit", "rival", "haul", "change", "clearDebt", "path", "perFoe", "hold"}
 COND_OK = {"declared", "scorn", "tMissedMe", "overhead", "bloodied", "tBloodied", "higher", "lower", "mob", "noArmor", "still", "moved2", "concealed",
            "unarmoured", "allyClose", "close", "far", "farDef", "pressHit", "lowFlame", "notActed", "tAllyClose", "tGuilty",
            "tSt", "first", "firstRound", "devil", "tHatesMe", "light", "round<=3", "tag", "area", "aHatred", "aPet",
@@ -318,7 +320,7 @@ COND_OK = {"declared", "scorn", "tMissedMe", "overhead", "bloodied", "tBloodied"
            "noAttackNow", "art", "tAlone", "tMarked", "tFresh", "tHeld", "drawn", "holding",
            "tNew", "firstTurn", "tRound", "tPressed", "crit", "wager", "by", "extraTurn", "headMove", "tUnbutted", "below", "bigger", "legend", "tHolds", "movedLast",
            "sorcery", "bands", "dropped", "aTag", "pressedNow", "onFeature", "usedInt", "fallen", "tier", "lesson", "own", "did",
-           "resonant", "charged", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "used", "usedNow", "isStrike", "notAttacked", "gnext", "hitMe",
+           "resonant", "charged", "tRival", "tChanged", "cutting", "growing", "luck", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "used", "usedNow", "isStrike", "notAttacked", "gnext", "hitMe",
            "word", "stepped", "armored", "tQuarry", "tPet", "petStrike", "tOwes", "@me", "atPost", "tTaught", "round", "always", "movedNow", "tStruck<2", "bleeding",
            "mySt", "tWise", "tRead", "aFirst", "tAtkUs", "tJudged", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "mateClose", "staff", "noShield", "iron", "blade", "vert", "spun", "speed", "rode2", "ride", "slip", "mounted", "beat", "beatNow",
            "hunt", "huntGuilty", "takeable", "adrift", "crash", "drift", "beast", "claws", "winded", "hitBlood", "hideLow", "hideUp", "tBitten", "savage", "focused", "act", "winged", "breath", "tBare",
@@ -1504,7 +1506,7 @@ def _trig_effects(rest, ev, c, once):
 # foe moves), clash (your Strike is clashed), crewHit (a hit on your lackeys, its damage known),
 # hurt (a Strike has damaged you).
 INT_ON = {"attacked", "hit", "missed", "defeat", "bloodied", "foeLeaves", "foeMove", "clash", "allyTurnEnd", "foeTurn", "pushed", "area", "signature", "crewHit", "focus", "hurt"}
-INT_DO = {"hurlBack", "bladeCut", "throwSrc", "def", "curse", "worse", "miss", "cancel", "redirect", "half", "zero", "cut", "move", "conceal", "flame",
+INT_DO = {"keepLuck", "rivalHurt", "hurlBack", "bladeCut", "throwSrc", "def", "curse", "worse", "miss", "cancel", "redirect", "half", "zero", "cut", "move", "conceal", "flame",
           "pushSrc", "stSrc", "noIntSrc", "drainSrc", "strike", "press", "follow", "reroll", "reflect", "stay1", "heal",
           "selfSt", "eyeClear", "kettle", "moveTgt", "overbear", "after", "hurtSrc", "clashWin", "stop", "halt", "turn", "act", "takeHalf",
           "shadePress", "hammer", "boonVs", "hold", "curseNext", "healTgt", "startFlame", "disarm", "skin", "chip", "debt",
@@ -1562,6 +1564,9 @@ INT_FX = [
     (r"(?:leave a shade behind and )?move one band(?: away)?(?:, ignoring Withdraw)?", [dict(e="move", n=1)], None),
     (r"move one band away and halve the damage", [dict(e="move", n=1), dict(e="half")], None),
     (r"become Concealed", [dict(e="conceal")], None),
+    (r"take half the damage, and the sash keeps the other half", [dict(e="half"), dict(e="keepLuck")], None),
+    (r"take half the damage, and your rival takes the other half", [dict(e="half"), dict(e="rivalHurt")], None),
+    (r"it takes damage equal to twice your Tier", [dict(e="hurtSrc", n="2T")], None),
     (r"put out a foot: it falls Prone", [dict(e="stSrc", st=["Prone"])], None),
     (r"(?:your beast gets in the way and )?(?:that attack|it|the attack) takes a curse", [dict(e="curse")], None),
     (r"the foe is Exposed to your next Strike", [dict(e="stSrc", st=["Exposed"])], None),
@@ -1645,6 +1650,9 @@ INT_MORE = [
     (r"Then the clash resolves", "skip"),
     (r"The foe takes your Tier in damage", "hurt"),
     (r"Only for yourself", "skip"),
+    (r"The next foe your Strike hits takes what it kept", "skip"),  # passLuck() in play.js
+    (r"If that hasn't happened by the end of your next turn, you do", "skip"),  # luckDue()
+    (r"Once the attack is done, push the attacker one band", "pushAfter"),
     (r"First time: (halve) it instead", "fresh"),
     (r"First time: it goes back to whoever sent it, for damage equal to your damage bonus, less its Armor", "back"),
     (r"Against a Close attack, add your Will to their Defense instead", "wall"),
@@ -1756,6 +1764,9 @@ def read_interrupt(text):
                     ok = True
                 elif where == "hurt":
                     rec["do"].append(dict(e="hurtSrc", n="T", late=1))
+                    ok = True
+                elif where == "pushAfter":
+                    rec["do"].append(dict(e="after", what="pushSrc"))
                     ok = True
                 elif where == "outMiss":
                     # Fold Away: a miss if they land out of its reach, else a curse

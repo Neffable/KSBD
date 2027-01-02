@@ -15,11 +15,11 @@ Run: python3 hooks/play_items.py docs      (prints every relic and its gear)
 """
 import re
 
-SIZE = re.compile(r"\b(light|medium|heavy) (ranged )?(weapon|fist weapon|sword|spear|staff|axe|hammer|mace|knife|claw|gauntlet|knuckle|bow|crossbow|gun|armour)s?\b", re.I)
+SIZE = re.compile(r"\b(light|medium|heavy) (ranged )?(weapon|fist weapon|sword|spear|staff|axe|hammer|mace|knife|knive|scythe|claw|gauntlet|knuckle|bow|crossbow|gun|armour)s?\b", re.I)
 # the one kind of attack a relic weapon makes (equipment.md#attack-tags): the first of these its line mentions
 KINDS = (("Unarmed", re.compile(r"\b(fist weapon|claw|gauntlet|knuckle)s?\b", re.I)),
          ("Bow", re.compile(r"\b(cross)?bows?\b", re.I)),
-         ("Bladed", re.compile(r"\b(sword|spear|jian|needle|chainsaw|axe)s?\b|blade", re.I)))
+         ("Bladed", re.compile(r"\b(sword|spear|jian|needle|chainsaw|axe|knive|scythe)s?\b|blade", re.I)))
 
 
 def _gear(relic, tags):

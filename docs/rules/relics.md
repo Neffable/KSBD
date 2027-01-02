@@ -111,4 +111,4 @@ Keep these limits:
 
 ## Sample relics
 
-The [relic catalogue](relic-catalogue.md) has sixty sample relics, twenty-one of them great relics. Half are grouped by Path and faction, and half by what they are: hammers and axes, bows, fists and claws, armour, relics with someone inside, and charms. The groups help a GM find ideas. They aren't restrictions: anyone can attune to any relic, and fit is handled by resonance.
+The [relic catalogue](relic-catalogue.md) has seventy sample relics, twenty-six of them great relics. Some are grouped by Path and faction, and the rest by what they are: hammers and axes, bows, fists and claws, knives and staves, armour, relics with someone inside, and charms. The groups help a GM find ideas. They aren't restrictions: anyone can attune to any relic, and fit is handled by resonance.
