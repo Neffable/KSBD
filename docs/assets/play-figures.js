@@ -10,15 +10,15 @@
     imp: "an-ebon-devil", cutpurses: "saar", vash: "gilded-devil-broker", killboss: "blade-witch", ambush: "elemvy-guile", priest: "pursuer", nand: "a-demiurge-s-herald", puppet: "shades",
     "silver-spike-rail-crew": "penitent-labour-brigade", "white-crest-clutch": "peregrine-knight", "dead-letter-carrier": "hunger-ledger-enforcer", "patkun-sharper": "gilded-devil-broker", halitoad: "frog",
     "fragrant-flower-guard": "belligerent-knight", "infinite-mother": "the-widow", "holy-ledger-auditors": "clerk-knight", "mind-jacker": "petal-knight-assassin", swallower: "unbound-devil", "pale-cacodaemon-gang": "unbound-devil",
-    "court-bailiffs": "eye-revealed-acolytes", "concordant-harmony-patrol": "belligerent-knight", "guild-attack-angel": "6-juggernaut-star", "low-number-priest": "twenty-five-purities-monk",
+    "court-bailiffs": "eye-revealed-acolytes", "guild-attack-angel": "6-juggernaut-star", "low-number-priest": "twenty-five-purities-monk",
     "imperial-legion": "golden-army-warlord", "ring-of-power-champion": "night-district-pit-champion", "star-emperor-s-emissary": "a-demiurge-s-herald", "celestial-guard": "golden-army-warlord", "celestial-bowmen": "archer",
-    "golden-army-gun-line": "gun-witch", "hollowed-key-bearer": "shades", "10-vigilant-gaze": "6-juggernaut-star", "2-michael": "6-juggernaut-star", "kierinsaval-of-the-golden-feather": "inquisitor-of-the-eye",
+    "golden-army-gun-line": "gun-witch", "hollowed-key-bearer": "shades", "2-michael": "6-juggernaut-star", "kierinsaval-of-the-golden-feather": "inquisitor-of-the-eye",
     krismayana: "archer", mottom: "judge-of-the-heretic-s-court", incubus: "kiine-shapeshifter", "priests-of-the-count": "eye-revealed-acolytes", tutthug: "night-district-pit-champion", tutcoat: "belligerent-knight", tutbow: "archer", lieut: "city-of-knives-duelist"
   };
   // a hero goes by their Discipline
   var DISC = {
     "Belligerent Knight": "belligerent-knight", "Wall of Throne": "ithiel", Juggernaut: "penitent-labour-brigade", "The Boss": "vorga", Cutter: "sword-law-initiates", "Shadeside Knife": "nix", Duellist: "inquisitor-of-the-eye", "The Hunter": "archer",
-    "Halo-Bearer": "pursuer", "Atru Mystic": "clerk-knight", "Iron Monk": "gub", "The Master": "twenty-five-purities-monk", "White Hand": "seo", "Red Hand": "flayer", "Word-Smith": "eye-revealed-acolytes", "The Refined": "allison"
+    "Halo-Bearer": "pursuer", "Atru Mystic": "clerk-knight", "Iron Monk": "gub", "The Master": "twenty-five-purities-monk", "White Hand": "seo", "Red Hand": "000001", "Word-Smith": "eye-revealed-acolytes", "The Refined": "allison"
   };
   // where a mob's bodies stand on their base, back to front: across and up, in parts of the base's width
   var CROWD = [[], [[0, 0]], [[-0.24, 0.05], [0.24, 0]], [[0, 0.16], [-0.36, 0.02], [0.36, 0]], [[0, 0.24], [-0.38, 0.1], [0.38, 0.1], [0, -0.04]], [[-0.22, 0.26], [0.24, 0.26], [-0.42, 0.06], [0.42, 0.06], [0, -0.04]], [[-0.24, 0.28], [0.24, 0.28], [-0.46, 0.13], [0.46, 0.13], [-0.2, -0.04], [0.22, -0.04]]];

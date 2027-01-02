@@ -21,7 +21,7 @@ const srv = http.createServer((q, s) => { const u = q.url.split('?')[0]; if (u =
 
 async function open(b, o, init) {
   const errs = [], p = await b.newPage(o); p.on('pageerror', e => errs.push(e.stack)); p.errs = errs;
-  await p.addInitScript(() => { window.KSBD_RELAY = ''; }); if (init) await p.addInitScript(init);
+  await p.addInitScript(() => { window.KSBD_RELAY = ''; performance.setResourceTimingBufferSize(5000); /* the picker's pictures alone fill the usual 250 */ }); if (init) await p.addInitScript(init);
   await p.goto('http://localhost:' + srv.address().port + '/app/'); return p;
 }
 const shot = async (p, n) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: path.join(SHOTS, n + '.png') }); } };

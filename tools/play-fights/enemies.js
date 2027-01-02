@@ -9,7 +9,7 @@ const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg
 const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponent(q.url.split('?')[0])); if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html'); if (!fs.existsSync(p)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': TYPES[path.extname(p)] || 'text/html' }); s.end(fs.readFileSync(p)); }).listen(0);
 const errs = [];
 async function open(b, o) {
-  const p = await b.newPage(o); p.setDefaultTimeout(8000); p.on('pageerror', e => errs.push(e.stack)); await p.addInitScript(() => { window.KSBD_RELAY = ''; });
+  const p = await b.newPage(o); p.setDefaultTimeout(8000); p.on('pageerror', e => errs.push(e.stack)); await p.addInitScript(() => { window.KSBD_RELAY = ''; performance.setResourceTimingBufferSize(5000); /* the picker's pictures alone fill the usual 250 */ });
   await p.goto('http://localhost:' + srv.address().port + '/app/'); return p;
 }
 const shot = async (p, n) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await p.waitForTimeout(300); await p.screenshot({ path: path.join(SHOTS, 'enemies-' + n + '.png') }); } };
