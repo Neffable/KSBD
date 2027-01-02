@@ -32,7 +32,7 @@ const start = async (p, enc = 'champion') => {
   await p.waitForFunction(() => { const w = KSBDPlay.state().waiting; return w && w.kind === 'act'; });
 };
 const in3d = p => p.waitForFunction(() => KSBDPlay.d3.now, null, { timeout: 30000 });
-const calm = async p => { await p.waitForFunction(() => !KSBDPlay.d3.view().info().moving); await p.waitForTimeout(60); };
+const calm = async p => { await p.evaluate(() => KSBDPlay.d3.view().loaded()); /* a model that comes late moves the names */ await p.waitForFunction(() => !KSBDPlay.d3.view().info().moving); await p.waitForTimeout(60); };
 const cam = p => p.evaluate(() => KSBDPlay.d3.view().goal());
 const pos = p => p.evaluate(() => KSBDPlay.state().waiting.u.pos);
 // every hex in sight is tapped where it's drawn, and every badge is over its fighter's head
