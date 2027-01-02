@@ -59,6 +59,8 @@
 #ksbd-play.kg .kp-cut .kp-dz:is(.kp-carded, :hover) .kp-cl .kp-zr { color: #6b4a33; text-shadow: none; }
 #ksbd-play .kp-cut:not(.kp-naming) .kp-mv-plain { display: none; }
 #ksbd-play .kp-cut .kp-dz:has(.kp-tok) > .kp-mv { display: none; }
+/* narrow, so that on a phone it stands beside its Hunter and not behind, where no finger reaches it */
+#ksbd-play .kp-dmap.kp-cut .kp-pet { width: 2rem; }
 #ksbd-play .kp-cut .kp-pet .kp-av { width: 1.9rem; height: 1.9rem; }
 #ksbd-play .kp-cut .kp-pet .kp-tn { display: none; }
 
