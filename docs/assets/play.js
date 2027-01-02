@@ -1840,6 +1840,7 @@
       var big = sideOf("foe").sort(function (a, b) { return b.maxHP - a.maxHP; })[0], lead = G.units[0];
       if (big && enc.tilt.cut) { big.HP = Math.max(1, big.HP - enc.tilt.cut * big.T); log("pc", nm(big) + " starts hurt, at " + big.HP + " HP, because of what you did earlier."); }
       if (enc.tilt.flame) { lead.F = Math.min(10, lead.F + enc.tilt.flame); log("pc", nm(lead) + " starts with " + enc.tilt.flame + " more Flame, because of what you did earlier."); }
+      if (enc.tilt.vigor) { lead.vig = Math.min(Math.max(lead.vigmax || 0, Math.ceil(lead.maxHP / 2)), (lead.vig || 0) + enc.tilt.vigor * lead.T); log("pc", nm(lead) + " starts with " + lead.vig + " Vigor, because of what you did earlier."); }
     }
     if (enc.built) foeSetting(enc);
     log("info", "<b>" + esc(enc.name) + "</b>. " + esc(enc.text));
