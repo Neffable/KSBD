@@ -13,8 +13,8 @@ srv.listen(0, async () => {
   const card = () => text('.kc-artside .kc-artd'), says = w => pg.evaluate(w => document.querySelector('.kc-wheel [data-v="' + w + '"]').parentNode.querySelector('.s').textContent, w);
 
   await make(); await tap('Turn'); ok('the pair shows its spell in the middle and on the card', /Turn \+ Flesh/.test(await text('.kc-wheel .mid')) && /Iron\s*Skin/.test(await text('.kc-wheel .mid')) && /Iron Skin/.test(await card()) || await card());
-  ok('the Word-Smith still has a free verb at Tier II, and the page says so', await says('Turn') === 'free pick' && /free verb to pick/.test(await text('.kc-panel')) || await says('Turn'));
-  let a = await xp(); await pg.click('[data-act=learnspell]'); ok('Learn on the spell buys the missing Word, free here', /Turn/.test(await words()) && await xp() === a && await says('Shape') === '3 XP' && !/free verb to pick/.test(await text('.kc-panel')) || [await words(), a, await xp(), await says('Shape')]);
+  ok('the Word-Smith still has a free verb at Tier II, and the page says so', await says('Turn') === 'free pick' && /Free verbs left: 1/.test(await text('.kc-panel')) || await says('Turn'));
+  let a = await xp(); await pg.click('[data-act=learnspell]'); ok('Learn on the spell buys the missing Word, free here', /Turn/.test(await words()) && await xp() === a && await says('Shape') === '3 XP' && !/Free verbs left: 1/.test(await text('.kc-panel')) || [await words(), a, await xp(), await says('Shape')]);
   await tap('Mind'); ok('a second tap changes one half of the pair', /Mirror Image/.test(await card()) || await card());
   await pg.click('.kc-wordc [data-act=word][data-v=Mind]'); ok('Forget gives a subject up', !/Mind/.test(await words()) || await words());
   await make(); ok('a Word-Smith starts with both Words of power and no verb', await pg.evaluate(() => { const S = KSBDCreator.S; return S.words.length === 2 && ['PERISH', 'FALL'].every(w => KSBDCreator.snapshot().words.includes(w)); }) || await pg.evaluate(() => [KSBDCreator.S.words, KSBDCreator.snapshot().words]));

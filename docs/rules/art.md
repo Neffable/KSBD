@@ -6,6 +6,8 @@ title: Words of the Art
 
 The Art is "the Art of Lying to the Face of God": a sorcerer hones their will to a cutting edge and speaks a lie convincingly enough that it becomes true (see [the Art](../lore/powers.md#the-art-making-lies-true) in the lore). So the Art isn't learned as a tree of techniques. It's learned as a language. You learn **verbs** (what the Art does: Cut, Bind, Turn, Shape, Open, Unmake) and **subjects** (what it works on: Space, Stone, Flesh, Mind and others) one at a time, and every verb you know works with every subject you know. Bind and Steel together is *Iron Fetters*. A very few words need no grammar at all: **PERISH** is one word, and you [learn it whole](#words-of-power).
 
+New to this? The [guided lesson](../app/creator.md#tutorial-art) teaches it on a practice sorcerer in about three minutes.
+
 Sorcery comes in two speeds:
 
 - **Spells** are for a fight. You **prepare** a few in your loadout beforehand, and on your turn you pick from those, never from the whole grid of Words.

@@ -42,9 +42,10 @@ const SIZES = { wide: [1440, 900], pad: [768, 1024], phone: [390, 844], small: [
     await tap('a.kg-item'); await p.waitForSelector('.kc-coach'); A.equal(await key('ksbd-creator-tutorial-v1'), null);
     await p.evaluate(() => { for (let i = 0; i < 60 && !document.querySelector('[data-coach=keep]'); i++) for (const a of ['pick', 'next']) { const e = document.querySelector('.kc-coach [data-coach=' + a + ']'); if (e) e.click(); } });
     A.equal(await key('ksbd-creator-tutorial-v1'), '1');
-    await p.goto(U); await tap('[data-game=learn]'); A.equal(await ticks(), 5); A.equal(await main(), ''); await look();
+    await p.goto(U); await tap('[data-game=learn]'); A.equal(await ticks(), 5); A.equal(await main(), 'Learn the Art'); await look();
+    await p.evaluate(() => { localStorage['ksbd-art-tutorial-v1'] = '1'; }); await p.reload(); await tap('[data-game=learn]'); A.equal(await ticks(), 6); A.equal(await main(), '');
     // going over it again and leaving early keeps the tick
-    await tap('[data-intro=start]'); await tap('[data-intro=skip]'); A.equal(await ticks(), 5);
+    await tap('[data-intro=start]'); await tap('[data-intro=skip]'); A.equal(await ticks(), 6);
     // skipped at once: no tick, but it isn't shown again unasked
     await p.evaluate(() => localStorage.clear()); await p.reload(); await tap('[data-game=learn]'); await tap('[data-intro=skip]'); A.equal(await ticks(), 0); A.equal(await main(), 'Learn to fight');
     await tap('[data-coach=start]:not([data-lesson])'); await p.waitForSelector('.kp-coach'); await p.reload(); await tap('[data-game=learn]'); A.equal(await title(), 'Tutorials');

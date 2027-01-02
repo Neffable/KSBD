@@ -1,4 +1,4 @@
-/* KSBD character builder: the guided lesson.
+/* KSBD character builder: the guided lessons.
  *
  * A coach card takes a new player through a Tier I character one choice at a
  * time. Each step shows only the part of the builder it's about, says what the
@@ -8,14 +8,23 @@
  *
  * Opened at app/creator/#tutorial, from Tutorial on the app's title screen.
  * Check it with: node tools/play-fights/creator-tutorial.js <built site>
+ *
+ * A second lesson, at #tutorial-art, teaches the Art's wheel on a practice
+ * sorcerer who is thrown away at the end (ART_STEPS).
+ * Check it with: node tools/play-fights/art-lesson.js <built site>
  */
 (function () {
   "use strict";
   var C = window.KSBDCreator;
-  if (!C || location.hash !== "#tutorial") return;
+  if (!C) return;
+  function asked() { return { "#tutorial": "hero", "#tutorial-art": "art" }[location.hash] || ""; }
+  var running = asked(), ART = running === "art";
+  // a link to a lesson from inside the builder, or Back out of one, only changes the address
+  window.addEventListener("hashchange", function () { if (asked() !== running) location.reload(); });
+  if (!running) return;
   var root = C.root, D = C.D;
   // the lesson so far, for a reload or a trip to the title screen; gone when the app closes
-  var HELD = "ksbd-creator-lesson";
+  var HELD = ART ? "ksbd-art-lesson" : "ksbd-creator-lesson";
   var mine = null, at = 0, resumed = false, kept = false;
 
   // ------------------------------------------------------------ picking for them
@@ -158,7 +167,7 @@
       }, more: function () { return C.xpLeft() >= 3; }, pick: pickNodes },
 
     { tab: "art", show: ["Words of the Art"], name: "Subject", when: isArt, enter: function () { C.artView("wheel"); }, text: function () {
-        return "<b>The Art</b> is made of Words. A <b>subject</b> is what your magic works on. Your first one in " + esc(C.homeColour()) + ", your Discipline's colour, is free, and they're at the top of the wheel. Tap one to read it, then <b>learn it</b> on its card. It also gives you your <b>Form</b>, a bonus that's on all fight.";
+        return "<b>The Art</b> is made of Words. A <b>subject</b> is what your magic works on. Your first one in " + esc(C.homeColour()) + ", your Discipline's colour, is free, and they're at the top of the wheel. Tap one to read it, then tap <b>Learn only</b> on its card. It also gives you your <b>Form</b>, a bonus that's on all fight.";
       }, need: function () { return C.artColours().length ? "" : "Pick a subject"; },
       pick: function () { if (C.artColours().length) return; C.S.words.push(C.shuffle((guide().words || []).concat(D.art.subjects.map(function (x) { return x.name; }))).filter(function (w) { return D.art.subjects.some(function (x) { return x.name === w && x.colour === C.homeColour(); }) && !C.wordGate(w); })[0]); } },
 
@@ -229,6 +238,88 @@
     return { tab: "attributes", show: [g], name: g, nums: true, text: function () { return text; }, pick: function () { pickAttributes(g); },
       need: function () { return toPlace(g) ? plural(toPlace(g), "dot") + " to place" : ""; } };
   }
+
+  // ------------------------------------------------------------ the lesson on the Art
+  // `did` remembers what they've tapped, so going back doesn't ask for it twice.
+  var did = {};
+  function done(k, now) { if (now) did[k] = 1; return !!did[k]; }
+  function art() { return C.artAt(); }
+  function spellOf(v, sb) { return D.art.spells[v + "|" + sb].name; }
+  function knownOf(list) { return list.filter(function (x) { return C.knows(x.name); }).map(function (x) { return x.name; }); }
+  function verbs() { return knownOf(D.art.verbs); }
+  function subjects() { return knownOf(D.art.subjects); }
+  function learn(list) { var w = list.filter(function (x) { return !C.knows(x) && !C.wordGate(x); })[0]; if (w) { C.S.words.push(w); C.normalize(); } return w; }
+  var WHEEL = ["Words of the Art"];
+  var ART_STEPS = [
+    { tab: "art", show: [], name: "Welcome", next: "Start", text: function () {
+        return "<b>The Art is lying to the face of God.</b> Say it well enough, and it comes true. You don't learn finished spells. You learn single <b>Words</b>, and put two together to make a spell. Vey, a practice sorcerer, will show you how. Nothing here touches your own characters.";
+      } },
+
+    { tab: "art", show: WHEEL, name: "Two rings", enter: function () { if (!did.verb) C.artView("wheel", "Space", "", "Cut"); }, text: function () {
+        var a = art();
+        return done("verb", a.verb === "Bind") ? "<b>That's a different spell.</b> " + a.verb + " + " + a.subject + " makes <b>" + esc(spellOf(a.verb, a.subject)) + "</b>. The card says what it does. You can look at any spell before you learn it."
+          : "<b>One Word from each ring.</b> The inner ring holds the <b>verbs</b>: what your magic does. The outer ring holds the <b>subjects</b>: what it works on. The spell they make is in the middle. Cut + Space is <b>Distance Cut</b>. Now tap <b>Bind</b>, in the inner ring.";
+      }, need: function () { return done("verb", art().verb === "Bind") ? "" : "Tap Bind"; } },
+
+    { tab: "art", show: WHEEL, name: "Subjects", enter: function () { if (!did.subject) C.artView("wheel", "Space", "", "Bind"); }, text: function () {
+        var a = art();
+        return done("subject", a.subject === "Self") ? "<b>Same verb, new subject, new spell.</b> " + a.verb + " + " + a.subject + " makes <b>" + esc(spellOf(a.verb, a.subject)) + "</b>. Six verbs and twelve subjects make 72 spells."
+          : "<b>Now change the other half.</b> Tap <b>Self</b>, in the outer ring.";
+      }, need: function () { return done("subject", art().subject === "Self") ? "" : "Tap Self"; } },
+
+    { tab: "art", show: WHEEL, name: "First Word", enter: function () { C.artView("wheel"); }, text: function () {
+        return subjects().length ? "<b>Vey knows " + esc(subjects().join(" and ")) + ".</b> The first subject was free, and the rest now say <b>3 XP</b>. " + (verbs().length ? "You took a verb as well, so Vey can already cast a spell." : "Vey can't cast anything yet, because a spell needs a verb too.")
+          : "<b>You pay for Words, not for spells.</b> Your first subject in your own colour is <b>free</b>. Vey's colour is White. Tap <b>Self</b> or <b>Space</b>, then tap <b>Learn only</b> on its card.";
+      }, need: function () { return subjects().length ? "" : "Learn a subject"; }, pick: function () { if (!subjects().length) learn(["Space", "Self"]); } },
+
+    { tab: "art", show: WHEEL, name: "First spell", enter: function () { C.artView("wheel", subjects()[0], "", verbs()[0] || "Cut"); }, text: function () {
+        return verbs().length ? "<b>Vey can cast " + esc(spellOf(verbs()[0], subjects()[0])) + ".</b> One verb and one subject make one spell, and the line above the wheel keeps count. A <b>✓</b> marks each Word Vey knows."
+          : "<b>Now a verb.</b> Most Words cost <b>3 XP</b>. <b>Cut</b> is a good first one, because it's an attack. Tap the large <b>Learn</b> button on the spell's card.";
+      }, need: function () { return verbs().length ? "" : "Learn a verb"; }, pick: function () { if (!verbs().length) learn(["Cut"]); } },
+
+    { tab: "art", show: WHEEL, name: "Multiply", enter: function () { C.artView("wheel"); }, text: function () {
+        var v = verbs().length, n = subjects().length;
+        return v > 1 && n > 1 ? "<b>" + v + " verbs × " + n + " subjects = " + v * n + " spells.</b> Every verb works with every subject you know, so each new Word is worth more than the last. That's why it pays to learn some of both."
+          : "<b>This is the trick to the Art.</b> Each new Word works with all the ones you have, and its Learn button says how many spells it <b>opens</b>. Learn " + (v < 2 && n < 2 ? "one more verb and one more White subject" : v < 2 ? "one more verb" : "one more White subject") + ", and Vey will know " + (Math.max(2, v) * Math.max(2, n)) + " spells.";
+      }, need: function () { var n = Math.max(0, 2 - verbs().length) + Math.max(0, 2 - subjects().length); return n ? "Learn " + plural(n, "Word") : ""; },
+      pick: function () { if (verbs().length < 2) learn(["Bind", "Cut"]); else if (subjects().length < 2) learn(["Self", "Space"]); } },
+
+    { tab: "art", show: WHEEL, name: "Colours", enter: function () { C.artView("wheel"); }, text: function () {
+        return done("red", colourOf(art().subject) === "Red") ? "<b>Red is forbidden to Vey.</b> A sorcerer with two colours is a <b>vatra</b>, and an outlaw in many places. The power has to come from somewhere too, usually a devil. So the card asks where, before it will let you learn it. Stay in your own colour to begin with."
+          : "<b>Subjects come in three colours.</b> White is the self, space, time and sight. Red is matter. Red-White is other beings' bodies, minds and souls. Verbs have no colour. Vey is White. Tap <b>Stone</b>, a Red subject, and read its card.";
+      }, need: function () { return done("red", colourOf(art().subject) === "Red") ? "" : "Tap Stone"; } },
+
+    { tab: "art", show: WHEEL, name: "Going deeper", enter: function () { C.artView("deep", subjects()[0]); }, text: function () {
+        var a = art();
+        return done("deep", a.sel && a.sel !== a.subject) ? "<b>You buy these one at a time.</b> Some are new spells, and some make a spell you have stronger. Verbs can go deeper too: from two Tiers above its own, you can <b>deepen</b> a verb for 3 XP to improve every spell it's in."
+          : "<b>Every subject has an art of its own.</b> This is the art of " + esc(a.subject) + ". The six spells from the wheel are here, with more that branch off them. Tap one to read it. In the builder, the tabs above the wheel bring you here.";
+      }, need: function () { return done("deep", art().sel && art().sel !== art().subject) ? "" : "Tap an ability"; } },
+
+    { tab: "art", show: WHEEL, name: "Workings", enter: function () { C.artView("workings"); }, text: function () {
+        return "<b>Workings are for outside a fight.</b> They're slow, grand sorcery, such as curses, oaths and doors between worlds. They cost 3 XP each, and casting one always has a price. Have a look through if you like. There are also two <b>Words of power</b>, PERISH and FALL, which are whole spells in one Word.";
+      } },
+
+    { tab: "loadout", show: ["Active abilities"], name: "Prepare", enter: function () { if (!did.slots) { did.slots = 1; C.S.loadout = []; } }, text: function () {
+        return C.S.loadout.length ? "<b>" + (C.S.loadout.length === 1 ? "That one's" : "Those are") + " ready.</b> You can change them between fights. Turn spells in your own colour don't need a slot: they're always ready."
+          : "<b>Get your spells ready.</b> You can bring " + C.maxLoadout + " active abilities to a fight, and spells share those slots with everything else you know. Tap a spell to prepare it.";
+      }, need: function () { return C.S.loadout.length ? "" : "Prepare a spell"; }, pick: function () { C.loadout().slice(0, C.maxLoadout).forEach(function (c) { if (C.S.loadout.indexOf(c.id) < 0) C.S.loadout.push(c.id); }); } },
+
+    { tab: "loadout", show: ["Your turn at a glance"], name: "In a fight", text: function () {
+        return "<b>The verb tells you how to cast it.</b> A <b>Cut</b> spell is a Strike, so you wager Flame on it. <b>Bind</b> is a gambit for 3 Flame. <b>Shape</b> and <b>Open</b> take an action. <b>Turn</b> is an interrupt, used when a foe attacks. Many spells let you spend your <b>Will</b>, a number that starts at 1 and rises each turn, to make them stronger. It drops back to 1 when you do.";
+      } },
+
+    { tab: "loadout", show: [], name: "Done", end: true, text: function () {
+        return "<b>That's the Art.</b> Pick a subject, pick a verb, and learn some of both. Vey knows " + plural(verbs().length + subjects().length, "Word") + " and can cast " + plural(verbs().length * subjects().length, "spell") + ". Now try it on a character of your own.";
+      } }
+  ];
+  function colourOf(w) { return D.art.subjects.filter(function (x) { return x.name === w; })[0].colour; }
+  function vey() {
+    var b = C.blank();
+    Object.assign(b, { name: "Vey", tier: 2, xpEarned: 24, path: "Art", discipline: "White Hand", implement: D.art.implements[0].name, tab: "art" });
+    return b;
+  }
+  if (ART) STEPS = ART_STEPS;
+
   function setPath(p) { if (C.S.path !== p) { C.S.path = p; setDiscipline(C.discsFor(p)[0].name); } }
   function setDiscipline(d) { if (C.S.discipline !== d) { C.S.discipline = d; C.S.abilities = {}; C.S.mastery = ""; C.S.masteries = []; } }
 
@@ -242,11 +333,11 @@
   }
   function go(i) {
     // changing your mind early on can undo what a later step needs: stop at the first gap
-    for (var k = 0; k < i; k++) if ((!STEPS[k].when || STEPS[k].when()) && STEPS[k].need && STEPS[k].need()) { i = k; break; }
+    if (!ART) for (var k = 0; k < i; k++) if ((!STEPS[k].when || STEPS[k].when()) && STEPS[k].need && STEPS[k].need()) { i = k; break; }
     at = i; C.S.tab = step().tab;
     if (step().enter) step().enter();
     // the app's list of lessons (play-intro.js) ticks this one off
-    if (step().end) try { localStorage.setItem("ksbd-creator-tutorial-v1", "1"); } catch (e) { /* no storage */ }
+    if (step().end) try { localStorage.setItem(ART ? "ksbd-art-tutorial-v1" : "ksbd-creator-tutorial-v1", "1"); } catch (e) { /* no storage */ }
     C.render();
     window.scrollTo(0, 0);
   }
@@ -268,13 +359,15 @@
       var need = s.need ? s.need() : "", more = !need && s.more && s.more();
       t = s.text();
       h = (at ? btn("back", "Back") : "") +
-        (s.end ? (mine && mine.name ? btn("save", "Download " + esc(mine.name)) : "") + btn("drop", "Throw away") + '<span class="kc-coachs"></span>' + btn("keep", "Keep " + esc(C.S.name), " primary")
+        (s.end && ART ? '<span class="kc-coachs"></span>' + (mine && mine.name ? btn("mine", "Back to " + esc(mine.name), " primary") : btn("hero", "Make a character", " primary"))
+          : s.end ? (mine && mine.name ? btn("save", "Download " + esc(mine.name)) : "") + btn("drop", "Throw away") + '<span class="kc-coachs"></span>' + btn("keep", "Keep " + esc(C.S.name), " primary")
           : (s.name === "Style" && formShort() ? (spentAt() < 0 ? "" : btn("free", "Free up XP")) : s.pick ? btn("pick", "Pick for me") : "") + (resumed ? btn("restart", "Start over") : "") +
             '<span class="kc-coachs"></span><button type="button" class="kc-btn primary" data-coach="next"' + (need ? ' aria-disabled="true"' : "") + ">" + (need ? esc(need) : s.next || (more ? "Skip" : "Next")) + "</button>");
     }
     var no = used().indexOf(step()), of = used().length - 2;
     k.textContent = kept || !no || no > of ? "" : step().name + ", " + no + " of " + of;
-    if (p.innerHTML !== t) p.innerHTML = t;
+    // the rules words in the Art's lesson get their notes (keywords.js), so what was said is kept apart from what's on the page
+    if (p.said !== t) { p.said = t; p.innerHTML = t; if (ART && window.KSBDWords) window.KSBDWords.mark(p); }
     b.innerHTML = h;
     tuck();
     if (had) { var f = b.querySelector('[data-coach="' + had + '"]') || b.querySelector(".primary"); if (f) f.focus({ preventScroll: true }); }
@@ -284,6 +377,9 @@
     root.classList.toggle("kc-learn", !kept);
     root.classList.toggle("kc-learn-start", !kept && !at);
     root.classList.toggle("kc-learn-nums", !kept && !!step().nums);
+    root.classList.toggle("kc-learn-art", ART);
+    root.classList.toggle("kc-learn-look", ART && !subjects().length && step().name !== "First Word"); // only looking so far: the coach says what to do
+    root.classList.toggle("kc-learn-unread", ART && !art().sel);
     if (full && !kept) {
       // only this step's part of the page
       Array.prototype.forEach.call(root.querySelectorAll(".kc-panel > .kc-sec"), function (x) {
@@ -291,12 +387,13 @@
         x.hidden = !!step().show && step().show.indexOf(h ? h.textContent : "") < 0;
       });
     }
-    if (!kept) try { sessionStorage.setItem(HELD, JSON.stringify({ at: at, build: C.S })); } catch (e) { /* no storage, or a big portrait */ }
+    if (ART && step().end) forget(); // nothing left to come back to
+    else if (!kept) try { sessionStorage.setItem(HELD, JSON.stringify({ at: at, build: C.S, did: did })); } catch (e) { /* no storage, or a big portrait */ }
     draw();
   };
 
   function forget() { try { sessionStorage.removeItem(HELD); } catch (e) { /* no storage */ } }
-  function fresh() { C.use(C.blank()); resumed = false; }
+  function fresh() { C.use(ART ? vey() : C.blank()); did = {}; resumed = false; }
   function leave() {
     C.lesson.on = false; forget();
     history.replaceState(null, "", location.pathname + location.search); // a reload is the plain builder again
@@ -310,6 +407,7 @@
     else if (a === "pick") { step().pick(); C.render(); }
     else if (a === "free") go(spentAt());
     else if (a === "restart") { fresh(); go(0); }
+    else if (a === "mine" || a === "hero") { forget(); location.hash = a === "hero" ? "tutorial" : ""; } // the page loads again (hashchange)
     else if (a === "save") C.exportBuild(mine);
     else if (a === "keep") { leave(); kept = true; C.render(); window.scrollTo(0, 0); }
     else if (a === "drop") {
@@ -324,10 +422,10 @@
   C.lesson.on = true;
   var held = null;
   try { held = JSON.parse(sessionStorage.getItem(HELD)); } catch (e) { /* no storage */ }
-  if (held && held.build && held.build.v === 1 && STEPS[held.at] && held.at) { C.use(C.fromSaved(held.build)); C.normalize(); resumed = true; }
+  if (held && held.build && held.build.v === 1 && STEPS[held.at] && held.at) { did = held.did || {}; C.use(C.fromSaved(held.build)); C.normalize(); resumed = true; }
   else { held = null; fresh(); }
   var ui = root.querySelector(".kc-ui"), head = document.querySelector(".ka-top h1");
   ui.insertBefore(box, ui.firstChild);
-  if (head) head.textContent = "Make a character";
+  if (head) head.textContent = ART ? "Learn the Art" : "Make a character";
   go(held ? held.at : 0);
 })();
