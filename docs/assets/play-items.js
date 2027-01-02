@@ -675,13 +675,24 @@ window.KSBDItems = function (api) {
   function prize(k, of, kind) { var it = make((kind || "use") + ":" + of); if (!it || !BASE[k] || packOf(k).items.length >= MAXITEMS) return false; both(function (P) { P(k).items.push(Object.assign({}, it)); }); done(); return true; }
   // what the arena's shop says about a weapon
   function armSays(w) { var n = numbers(w); return [w.size + (w.ranged ? ", ranged" : ""), "+" + n.hit + " to hit, +" + n.edge + " damage"].concat(w.tags.length ? w.tags.join(", ") : [], w.kinds.length ? w.kinds.join(", ") + " attacks" : []).join(". "); }
+  function relicSays(n) { var r = named(D.relics, n); return r ? r.item.charAt(0).toUpperCase() + r.item.slice(1) + ". " + r.material : ""; }
   // the relics it can sell this hero, with the power each wakes with, and the ones they have
   function relicsFor(k, n) {
     var p = packOf(k);
     return D.relics.map(function (r) {
       var it = p.items.filter(function (x) { return x.k === "relic" && x.of === r.name; })[0], g = it ? named(r.powers, (p.woke[it.id] || [])[0]) : suits(k, r, n) && gift1(k, r, n);
-      return it || g ? { name: r.name, great: r.rating > 2, says: r.item.charAt(0).toUpperCase() + r.item.slice(1) + ". " + r.material, wake: g ? g.name : "", text: g ? g.text : "", has: !!it, on: !!it && p.on.indexOf(it.id) >= 0 } : null;
+      return it || g ? { name: r.name, great: r.rating > 2, says: relicSays(r.name), wake: g ? g.name : "", text: g ? g.text : "", has: !!it, on: !!it && p.on.indexOf(it.id) >= 0 } : null;
     }).filter(Boolean);
+  }
+  // ---- selling, in the arena (play-arena.js says what it pays)
+  // the XP in a relic's powers, which comes back when it's sold
+  function invested(k, it) { return it.k === "relic" ? worth(entry(it), packOf(k).woke[it.id] || []) : 0; }
+  // out of the bag for good. Returns why not, or ""
+  function sold(k, id) {
+    var it = byId(packOf(k), id), n = it ? invested(k, it) : 0, why = op({ op: "drop", k: k, id: id }); if (why) return why;
+    both(function (P) { delete P(k).woke[id]; });
+    if (n) give([k], n, "Put back to sleep: " + nameOf(it) + ", sold");
+    done(); return "";
   }
   // XP that went into relics: it stays behind with them, so a copy's original gets it back
   function sunk(k) { return -entries(k).reduce(function (n, e) { return n + (/^(Awakened|Put back to sleep: )/.test(e.w) ? e.n : 0); }, 0); }
@@ -1076,7 +1087,7 @@ window.KSBDItems = function (api) {
     Object.keys(far.xp).forEach(function (k) { if (k.indexOf(pre) === 0 && far.xp[k].length) credit(k.slice(pre.length), (BASE[k] || {}).name, far.xp[k]); });
   }
 
-  return { D: D, op: op, inHand: inHand, tagWhy: tagWhy, retag: retag, ready: gripped, mainOf: mainOf, gives: gives, lend: lend, numbers: numbers, offText: offText, gearSays: gearSays, mended: mended, rested: rested, goldTurn: goldTurn, goldCount: goldCount, goldEnd: goldEnd, chips: chips, limit: limit, regear: regear, wore: wore, late: late, arm: arm, settle: settle, boom: boom, ai: ai, html: html, over: over, click: click, pill: pill, awardBtn: awardBtn, share: share, arrive: arrive, give: give, offer: offer, fits: fits, says: function (of) { return (named(D.use, of) || {}).text || ""; }, trophy: trophy, takeTrophy: takeTrophy, suits: function (k, name, n) { var r = named(D.relics, name); return !!r && suits(k, r, n); }, fasts: fasts, prize: prize, armSays: armSays, relicsFor: relicsFor, most: MAXITEMS, icon: function (of) { return ICON[of] || "🎒"; },
+  return { D: D, op: op, inHand: inHand, tagWhy: tagWhy, retag: retag, invested: invested, sold: sold, nameOf: nameOf, relicSays: relicSays, ready: gripped, mainOf: mainOf, gives: gives, lend: lend, numbers: numbers, offText: offText, gearSays: gearSays, mended: mended, rested: rested, goldTurn: goldTurn, goldCount: goldCount, goldEnd: goldEnd, chips: chips, limit: limit, regear: regear, wore: wore, late: late, arm: arm, settle: settle, boom: boom, ai: ai, html: html, over: over, click: click, pill: pill, awardBtn: awardBtn, share: share, arrive: arrive, give: give, offer: offer, fits: fits, says: function (of) { return (named(D.use, of) || {}).text || ""; }, trophy: trophy, takeTrophy: takeTrophy, suits: function (k, name, n) { var r = named(D.relics, name); return !!r && suits(k, r, n); }, fasts: fasts, prize: prize, armSays: armSays, relicsFor: relicsFor, most: MAXITEMS, icon: function (of) { return ICON[of] || "🎒"; },
     // why this one-use item is no good to them, or ""
     unfit: function (k, of) { return swallowed(of) && fasts(k) ? "Gave up Food" : ""; }, sunk: sunk, credit: credit, left: left, entries: entries, packOf: packOf, dress: dress, wearOf: wearOf,
     cleanItem: cleanItem, cleanItems: cleanItems, make: make, nameOf: nameOf, fullName: fullName, itemMenu: itemMenu, spells: SPELLS, cleanPack: cleanPack, cleanEntries: cleanEntries };
