@@ -15,8 +15,11 @@ Run: python3 hooks/play_items.py docs      (prints every relic and its gear)
 """
 import re
 
-SIZE = re.compile(r"\b(light|medium|heavy) (ranged )?(weapon|sword|spear|staff|axe|knife|bow|gun|armour)s?\b", re.I)
-BLADED = re.compile(r"\b(sword|spear|jian|needle|chainsaw)s?\b|blade", re.I)
+SIZE = re.compile(r"\b(light|medium|heavy) (ranged )?(weapon|fist weapon|sword|spear|staff|axe|hammer|mace|knife|claw|gauntlet|knuckle|bow|crossbow|gun|armour)s?\b", re.I)
+# the one kind of attack a relic weapon makes (equipment.md#attack-tags): the first of these its line mentions
+KINDS = (("Unarmed", re.compile(r"\b(fist weapon|claw|gauntlet|knuckle)s?\b", re.I)),
+         ("Bow", re.compile(r"\b(cross)?bows?\b", re.I)),
+         ("Bladed", re.compile(r"\b(sword|spear|jian|needle|chainsaw|axe)s?\b|blade", re.I)))
 
 
 def _gear(relic, tags):
@@ -26,7 +29,7 @@ def _gear(relic, tags):
             return {"slot": "armour", "weight": size.capitalize()}
         return {"slot": "weapon", "size": size.capitalize(), "ranged": bool(ranged),
                 "tags": [t for t in tags if re.search(r"(?<![\w-])" + re.escape(t) + r"(?![\w-])", item)],
-                "kinds": ["Bladed"] if BLADED.search(relic["name"] + " " + item) else [],
+                "kinds": [k for k, rx in KINDS if rx.search(relic["name"] + " " + item)][:1],
                 **({"shield": True} if "the shield fills the other hand" in item else {}), **({"pair": True} if "one in each hand" in item else {})}
     return {"slot": relic["held"] or "worn"}
 

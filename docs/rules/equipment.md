@@ -216,7 +216,7 @@ A relic is a weapon, piece of armour or object with a name, a history and power 
 
 - **Relic stats**: a relic weapon gets +1 damage on top of its size and can take three tags. Relic armour gives +1 Armor more than its weight.
 - **Three at a time**: you can be attuned to up to three relics. The first is free, and each one after it costs 1 starting Flame.
-- **Powers grow with you**: once attuned, you awaken a relic's powers one at a time with XP. Each relic has its own short list of powers. Each relic is made of a material that gives it a trait and a theme. See [Relics](relics.md) for the rules and materials, and the [relic catalogue](relic-catalogue.md) for thirty sample relics.
+- **Powers grow with you**: once attuned, you awaken a relic's powers one at a time with XP. Each relic has its own short list of powers. Each relic is made of a material that gives it a trait and a theme. See [Relics](relics.md) for the rules and materials, and the [relic catalogue](relic-catalogue.md) for sixty sample relics.
 
 ## Item colours
 

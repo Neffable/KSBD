@@ -644,8 +644,10 @@ window.KSBDItems = function (api) {
     if (b.relic === r.name || had.some(function (it) { return it.of === r.name; }) || resonance(b, r) === "no" || !gift1(k, r, n)) return false;
     if (g.slot === "armour") return !tooHeavy(k, { k: "relic", of: r.name }) && armorAdd(g.weight) + 1 > armorAdd(own ? own.weight : "None") + (b.armRelic ? 1 : 0);
     if (g.slot !== "weapon") return g.slot === "worn" || !own || !two(own.tags); // a held one is no use to someone with both hands full
-    // a weapon their own attacks still work with, no worse than the one in hand
-    if (!own || !!g.ranged !== own.ranged || !(g.kinds || []).some(function (x) { return (h.atags || []).indexOf(x) >= 0; })) return false;
+    // a weapon their own attacks still work with, no worse than the one in hand. One of no kind, such as a hammer or a
+    // gun, goes to someone whose own weapon is the same
+    var any = function (l) { return (l || []).some(function (x) { return (h.atags || []).indexOf(x) >= 0; }); }, gun = function (w) { return (w.tags || []).indexOf("Gun") >= 0; };
+    if (!own || !!g.ranged !== own.ranged || !((g.kinds || []).length ? any(g.kinds) : !any(["Bladed", "Unarmed", "Bow"]) && gun(g) === gun(own))) return false;
     var w = numbers(g), o = numbers(own);
     return w.edge + 1 >= o.edge + (b.wpnRelic ? 1 : 0) && w.reach >= o.reach;
   }
@@ -661,7 +663,7 @@ window.KSBDItems = function (api) {
     if (x.x === "immune" && x.st.every(function (f) { return RAREST.indexOf(f) >= 0; })) return false;
     if (x.on === "hookHit") return (g.tags || []).indexOf("Hooked") >= 0 || /\bHooked\b/.test(h.gear || "");
     if (x.x === "reach") return Math.max(h.reach || 0, g.slot === "weapon" ? numbers(g).reach : 0) < x.n;
-    if (x.x === "cost") return h.abil.concat(h.loadout).some(function (a) { var s = afx(a); return !!s && s.col === x.to && !!s.verb && s.c > 0; });
+    if (x.x === "cost") return x.to === "Feint" || x.to === "Shove" || h.abil.concat(h.loadout).some(function (a) { var s = afx(a); return !!s && s.col === x.to && !!s.verb && s.c > 0; });
     if (on("noKit")) return (h.atags || []).indexOf("Unarmed") >= 0 && !brought(k).length && !!BASE[k].noKit;
     return true;
   }

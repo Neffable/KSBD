@@ -89,6 +89,126 @@ RES = iff("resonant")
 
 SAID = {
     # ------------------------------------------------------------ relic powers
+    # A gatebreaker's fist: the charges are spent in strike() in play.js
+    "When your Press hits, the hammer stores a charge, up to 3": [trig("pressHit", "charge")],
+    "Your next Strike with it spends them all and deals +1 damage for each": [P("dmg", n="charge", on="strike")],
+    "Your Shove costs 1 less Flame (to a minimum of 1)": [cost("Shove", less=1, min=1)],
+    "The charges count against every foe it hits": NOTE,
+    "When your Shove hits, the foe also takes damage equal to your Tier": [trig("shoveHit", "hurtSrc", "T")],
+    "While the hammer holds 3 charges, a Strike with it that hits also knocks the target Prone": [P("onhit", on="strike", st=["Prone"], **iff("charged:3"))],
+    "Resonant: and pushes it one band": [P("push", n=1, on="strike", **iff("charged:3", "resonant"))],
+    "Once a round, when your Strike deals damage, another foe at Close to the target takes damage equal to your Tier":
+        [trig("strikeDmg", "hurtNear", "T", once="round")],
+    "Once a story, Strike every foe within Short, at full damage": [strike(area="sweep", areaR=1, reach=1, full=1)],
+    "Each foe hit is pushed one band and is Prone": [A(push=1, st=["Prone"])],
+    "Every door, wall and gate in sight comes down with them": STORY,
+    # A butcher's great axe, A bellfounder's maul
+    "Once a round, when your Strike drops a foe, another foe at Close to it takes damage equal to your Tier": [trig("drop", "hurtNear", "T", once="round")],
+    "Every foe it hits is Bleeding": [A(st=["Bleeding"])],
+    "Once a fight on each foe, when your Press hits, it takes a curse on its next attack": [trig("pressHit", "curseSrc", foeOnce=1)],
+    "When your Shove hits, the foe also falls Prone": [trig("shoveHit", "stSrc", ["Prone"])],
+    "Once a fight, every foe within Short takes a curse on its next attack and can't use interrupts until its next turn": [P("foes", r=1, curse=1, noInt=1)],
+    "Resonant: and loses 1 Flame": [P("foes", r=1, drain=1, **RES)],
+    # A goblin's pair of hatchets, A harpoon for something large
+    "Your Strikes with them reach Medium, and they come back to your hands afterwards": [P("reach", n=2, on="strike")],
+    "If it hits, the other hatchet Strikes another foe within Short of the first, for half damage": [A(bounce=1)],
+    "Your Strikes with them ignore 2 Armor from Short or further": [P("pierce", n=2, on="strike", **iff("far"))],
+    "Your Hook reaches Short, and when it hits, the foe is dragged to Close with you": [tag("hookFar"), trig("hookHit", "haul")],
+    "It ignores Scale and 2 Armor": [A(ignScale=1, pierce=2)],
+    "Resonant: it ignores all Armor": [A(res={"pierce": "all"})],
+    # the bows
+    "You can Aim without giving up your free move": [tag("aimFree")],
+    "Once a fight, every foe in a Burst area within Medium takes damage equal to twice your Tier": [P("foes", at="t", r=0, rng=2, dmg="2T")],
+    "Resonant: and is Blinded": [P("foes", at="t", r=0, rng=2, st=["Blinded"], **RES)],
+    "Once a story, Strike a foe anywhere in the scene": [strike(reach=9)],
+    "It can't miss, and it ignores Armor and Scale": [A(auto=1, pierce="all", ignScale=1)],
+    "The hair snaps, and the angel it came from knows where you are": STORY,
+    "It grows back by the next story": STORY,
+    "Once a fight, when you Aim, also become Concealed": [trig("aim", "conceal", once="fight")],
+    "Once a round, a Strike with it that hits also pushes the target one band": [P("push", n=1, on="strike", once="round")],
+    "Resonant: each foe hit is pushed one band": [A(res={"push": 1})],
+    "When your Strike hits a bloodied foe, it's also Poisoned": [trig("strikeHit", "stSrc", ["Poisoned"], **iff("hitBlood"))],
+    "Once a fight, take 1 Debt to the devil: Strike, and it can't miss": [strike(auto=1, debt=1)],
+    "Once a fight, take 1 Debt to the devil: it leaves the bow and fights beside you until the end of the next round, making one Press at your band on each of your turns":
+        [me("debt"), P("summon", what="shade", n=1, **{"as": "bowstring devil"})],
+    # fists and claws
+    "Once a fight on each foe, when your Press hits, it loses 1 Flame": [trig("pressHit", "drain", foeOnce=1)],
+    "Once a fight, a Burst area within Short becomes difficult and everyone in it is Prone":
+        [P("terrain", r=1, op="add", types=["difficult"], name="Black ice", prone=1)],
+    "Once a story, unfold the winter: every foe within Medium takes damage equal to twice your Tier and is Immobile until the end of its next turn":
+        [P("foes", r=2, dmg="2T", st=["Immobile"])],
+    "Every fire in the scene goes out": STORY,
+    "When you Guard Up, your next Strike gets +1 boon": [trig("guardUp", "strikeUp")],
+    "While Bloodied, +1 damage": [P("edge", n=1, on="strike", **iff("bloodied"))],
+    "Resonant: and +1 Defense": [P("def", n=1, **iff("bloodied", "resonant"))],
+    "When you Guard Up, also get +1 Defense until your next turn, and you can't be pushed": [trig("guardUp", "def"), P("immune", st=["push"], **iff("has:Guarded"))],
+    "Once a fight, raise cover at a band within Short that blocks movement through it": [P("terrain", r=1, op="add", types=["cover", "difficult"], name="Wall")],
+    "Once a fight, the ground jumps: every foe within Short takes damage equal to your Tier (resonant: twice your Tier) and is Prone":
+        [P("foes", r=1, dmg="T", st=["Prone"], **iff("!resonant")), P("foes", r=1, dmg="2T", st=["Prone"], **RES)],
+    "Once a fight on each foe, when your Press hits, it's Bleeding": [trig("pressHit", "stSrc", ["Bleeding"], foeOnce=1)],
+    "Once a round, when your Strike hits a Bleeding foe, regain HP equal to your Tier": [trig("strikeHit", "hp", "T", once="round", **iff("tSt:Bleeding"))],
+    "You can use items as if you had an empty hand": [tag("juggles")],
+    "Once a fight, every foe within Short takes damage equal to your Tier and is pushed one band": [P("foes", r=1, dmg="T", push=1)],
+    # armour and shields
+    "When you Guard Up, also gain vigor equal to your Tier": [trig("guardUp", "vig", "T")],
+    "Once a fight, regain vigor equal to twice your Tier": [me("vig", "2T")],
+    "Once a fight, every foe within Short is Weakened until the end of its next turn": [P("foes", r=1, st=["Weakened"])],
+    "Once a story, the god stirs in its sleep: nothing can damage you until the end of your next turn": [buff("self", 0, "endnext", tag("godSleep"))],
+    "The first hit on you each round deals 1 less damage": [P("dr", n=1, once="round")],
+    "When you Sprint, get +1 Defense until your next turn": [trig("sprint", "def")],
+    "Resonant: +2 damage instead": [P("edge", n=1, on="strike", **iff("moved2", "resonant"))],
+    "While Bloodied, the first attack against you each round takes a curse": [P("curseIn", n=1, once="round", **iff("bloodied"))],
+    "When you're first bloodied, every foe at Close to you takes damage equal to your Tier": [trig("bloodied", "burnClose", "T", once="fight")],
+    "Attacks from foes with Hatred of you deal 1 less damage": [P("dr", n=1, **iff("tHatesMe"))],
+    "Once a fight, take 1 Debt to the coat: it gets up and fights beside you for the rest of the fight, making one Press at your band on each of your turns":
+        [me("debt"), P("summon", what="shade", n=1, long=1, **{"as": "coat"})],
+    "Once a story, the devil takes one sleeve and you take the other: take a full extra turn": [me("extraTurn")],
+    "Once a round, when a foe at Close misses you, it takes a curse on its next attack": [trig("missed", "curseSrc", once="round", **iff("close"))],
+    "You and allies at Close to you get +1 Defense against ranged attacks": [P("def", n=1, **iff("far")), P("aura", what="def", n=1, r=0, **iff("far"))],
+    # someone inside
+    "When a Strike of yours misses, she tells you why: your next Strike gets +1 boon": [trig("strikeMiss", "strikeUp")],
+    "Once a fight, take 1 Debt to her: two of her dead servants fight beside you until the end of the next round, making one Press between them on each of your turns":
+        [me("debt", owed=1), P("summon", what="shade", n=2, **{"as": "dead servants"})],
+    "The servants stay for the rest of the fight": [frider("Borrow the Servants", on="summon", set={"long": 1})],
+    "Resonant: and they cost no Debt": [frider("Borrow the Servants", on="self:debt", set={"n": 0}, **RES)],
+    "Once a fight, take 1 Debt to her: Strike in a Wave out to Medium, at full damage": [strike(area="wave", reach=2, full=1, debt=1, owed=1)],
+    "The first Strike against you each round takes a curse": [P("curseIn", n=1, once="round", **iff("isStrike"))],
+    "Once a story, take 1 Debt to her and lend her your hands: for the rest of the fight, your Strikes deal +2 damage and your attacks get +1 boon":
+        [me("debt", owed=1), buff("self", 0, "fight", P("edge", n=2, on="strike"), P("boon", n=1, on="attack"))],
+    "Afterwards, she gives them back": STORY,
+    "When you defeat a foe, it turns to stone and its hex gets light Cover": [trig("drop", "statue")],
+    "Your next Strike after that gets +1 boon": [trig("drop", "strikeUp")],
+    "But if you end your turn with a foe at Close and haven't attacked, it bites you: take damage equal to your Tier":
+        [trig("turnEnd", "hurtMe", "T", **iff("crowd:1", "noAttackNow"))],
+    "Once a fight, every foe within Short takes damage equal to your Tier and is Immobile until the end of its next turn": [P("foes", r=1, dmg="T", st=["Immobile"])],
+    "If it defeats them, the statue stands there for a thousand years, and people will ask who made it": STORY,
+    "Once a fight, summon one paper soldier (one hit); it acts on your turn and makes one Press, giving you the Flame": [P("summon", what="paper", n=1)],
+    "Deploy summons two soldiers, who make one Press between them": [frider("Deploy", on="summon", set={"n": 2})],
+    "Resonant: it summons three": [frider("Deploy", on="summon", set={"n": 3}, **RES)],
+    "While your Guard is Up, the first Strike against you each round takes a curse": [P("curseIn", n=1, once="round", **iff("has:Guarded", "isStrike"))],
+    "When you Gather, also gain vigor equal to your Tier": [trig("gather", "vig", "T")],
+    "Once a fight, Sprint without spending an action": [P("freeSprint", n=1, once="fight")],
+    "Once a fight, make two Presses against one foe": [A(kind="press", n=2)],
+    "Once a fight on each foe, when your Press hits, she bites it too: it takes 2 damage": [trig("pressHit", "hurtSrc", 2, foeOnce=1)],
+    "Once a fight, the hound fights beside you until the end of the next round, making one Press at your band on each of your turns":
+        [P("summon", what="shade", n=1, **{"as": "hound"})],
+    "The hound stays for the rest of the fight": [frider("Ring the Tag", on="summon", set={"long": 1})],
+    # charms and oddments
+    "On your first turn each fight, your free move covers two bands": [P("freeMove", n=2, **iff("openTurn"))],
+    "The Strike gets +Tier damage": [A(edge="T")],
+    "At the start of a fight, every foe takes a curse on its next attack": [trig("fightStart", "curseFoes")],
+    "Once a fight, you and allies within Short gain 1 Flame": [give("flame", 1, "team", 1)],
+    "When your Strike leaves a foe bloodied, every other foe at Close to it loses 1 Flame": [trig("strikeBloodied", "drainNear")],
+    "Once a fight, every foe within Medium takes damage equal to your Tier and is pushed one band": [P("foes", r=2, dmg="T", push=1)],
+    "Once a story, let the thunder finish: every foe you can see takes damage equal to three times your Tier and is Prone": [P("foes", r=9, dmg="3T", st=["Prone"])],
+    "Your Feint costs 1 less Flame (to a minimum of 1)": [cost("Feint", less=1, min=1)],
+    "Once a fight, when your Feint hits, also become Concealed": [trig("feintHit", "conceal", once="fight")],
+    "Your Shove pushes the target one band further": [tag("shoveFar")],
+    "When your Shove hits, get +1 Defense until your next turn": [trig("shoveHit", "def")],
+    "Once a fight, fill a hex within Short with wings: it has Concealment until the end of the fight":
+        [P("terrain", r=1, op="add", types=["conceal"], name="Moths", ev="smoke")],
+    "Resonant: and you become Concealed": [me("conceal", **RES)],
+    "Once a story, turn it back to how you were when the fight began: regain all your HP and end every status on yourself": [me("hp", "full"), me("clear", all=1)],
     # the Duellist's Lunge
     "Sprint and Strike as one action": [strike(sprintIn=1)],
     # the Duellist's Next Challenger
@@ -135,6 +255,7 @@ SAID = {
     "If it misses, it lands anyway at half damage": [A(missHalf=1)],
     # A plain jian with a long name
     "Once a fight, a Strike with it that misses costs you no Flame": [tag("noMissLoss", once="fight")],
+    "Once a fight, a Strike of yours that misses costs you no Flame, even a Declared one": [tag("noMissLoss", once="fight")],
     "If Answer the Challenge hits, the foe is also Exposed": [irider("Answer the Challenge", onHit=[dict(e="stSrc", st=["Exposed"])])],
     "Once a fight, name a foe": [hexed("foe", 4, "endnext", P("dmgIn", n="T", **iff("@me")))],
     "Until the end of your next turn your Strikes with it deal +Tier damage to that foe, and it gets Hatred toward you": [P("foe", r=4, hatred=1)],
