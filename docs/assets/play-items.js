@@ -681,16 +681,20 @@ window.KSBDItems = function (api) {
   }
   // what a trophy offers: as many relics as there are heroes, so that each can take a different one, and two for
   // a hero alone. Ones that know a hero come up more often, and ones a friend already has only if nothing else is
-  // left. great: great relics first. keep: the ones the gate showed, which stay if they still work out
+  // left. great: the chance, 0 to 1, that each one is a great relic. One is also drawn when no plain relic is left that
+  // works out, so nobody is offered fewer. keep: the ones the gate showed, which stay if they still work out
   function offer(ks, great, keep) {
     var n = ks.length, out = [], got = 0, all = n === 1 ? 2 : n;
-    D.relics.map(function (r) {
+    var pool = D.relics.map(function (r) {
       var who = ks.filter(function (k) { return suits(k, r, n); }), had = ks.some(function (k) { return BASE[k].relic === r.name || packOf(k).items.some(function (it) { return it.of === r.name; }); });
-      return { n: r.name, w: !who.length ? -99 : Math.random() * (who.some(function (k) { return resonance(BASE[k], r) === "yes"; }) ? 2 : 1) + (great && r.rating > 2 ? 9 : 0) - (had ? 20 : 0) + ((keep || []).indexOf(r.name) >= 0 ? 50 : 0) };
-    }).filter(function (x) { return x.w > -99; }).sort(function (a, b) { return b.w - a.w; }).forEach(function (x) {
-      if (out.length >= all) return;
-      var f = n === 1 ? 0 : fits(ks, out.concat(x.n), n); if (n === 1 || f > got) { out.push(x.n); got = f; }
-    });
+      return { n: r.name, great: r.rating > 2, w: !who.length ? -99 : Math.random() * (who.some(function (k) { return resonance(BASE[k], r) === "yes"; }) ? 2 : 1) - (had ? 20 : 0) + ((keep || []).indexOf(r.name) >= 0 ? 50 : 0) };
+    }).filter(function (x) { return x.w > -99; });
+    var want = Math.random() < (+great || 0), worth = function (x) { return x.w + (x.great === want ? 9 : 0); };
+    while (out.length < all && pool.length) {
+      pool.sort(function (a, b) { return worth(b) - worth(a); });
+      var x = pool.shift(), f = n === 1 ? 0 : fits(ks, out.concat(x.n), n);
+      if (n === 1 || f > got) { out.push(x.n); got = f; want = Math.random() < (+great || 0); } // the next one rolls afresh
+    }
     return out;
   }
   // a relic as it's offered to the heroes in ks: who can take it, and each power it could wake with

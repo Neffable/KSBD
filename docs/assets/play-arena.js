@@ -81,6 +81,9 @@ window.KSBDArena = function (api, camp) {
   // foe points for each battle past one a hero, for a party of four, and what each round adds
   // (STEP, and LATE more after round 7, as the heroes near their last climb in round 9)
   var ASK = [-1, -0.5, 0, 0.5, 1], STEP = 0.5, LATE = 1, LONE = [1, 1, 1, 2, 1];
+  // the chance that each relic offered is a great one: this much before the first boss falls, this much more for each
+  // one beaten since, and never over the last
+  var GREATS = [0.05, 0.1, 0.5];
   // the harder gate: this many points more, for a party of one and for each hero past that. A lone hero's
   // fourth battle is already a pair, so there it's half that, and in round 1 the pair is the harder gate
   var HARD = [1, 0.25], FINAL = 25, RINGFLOOR = 4;
@@ -271,6 +274,8 @@ window.KSBDArena = function (api, camp) {
   function run() { var r = camp.run(); return r && r.arena ? r : null; }
   function roundOf(n) { return Math.floor(n / ROUND) + 1; }
   function step(n) { return n % ROUND + 1; }
+  // how likely a relic won in this battle is to be a great one. Solomon David leaves them first
+  function greatOdds(a) { return ringNow(a) ? 1 : Math.min(GREATS[2], GREATS[0] + GREATS[1] * (roundOf(a.n) - 1)); }
   // what plays (play-music.js): one track for the whole run, another while a boss is being fought
   function tune(g) { var r = run(); return !r || r.arena.over ? null : g && !g.over && (step(r.arena.n) === ROUND || ringNow(r.arena)) ? "goliath" : "juggernaut"; }
   // the next battle is the last one, against Solomon David
@@ -398,7 +403,7 @@ window.KSBDArena = function (api, camp) {
   // the gates, with the relics that wait behind a boss, Solomon David or a gate whose prize they are
   function gatesFor(a, p, last) {
     var ring = ringNow(a), boss = step(a.n) === ROUND;
-    return foesFor(a, p, last).map(function (g) { g.relics = ring || boss || g.prize === "relic" ? BAG.offer(standing(), ring) : []; return g; });
+    return foesFor(a, p, last).map(function (g) { g.relics = ring || boss || g.prize === "relic" ? BAG.offer(standing(), greatOdds(a)) : []; return g; });
   }
   function foesFor(a, p, last) {
     if (ringNow(a)) return [{ foes: [["ring-solomon", 1]], hard: false, prize: "" }];
@@ -876,7 +881,7 @@ window.KSBDArena = function (api, camp) {
     var r = run(), a = r.arena; if (a.over) return; UI.shop = null;
     var drew = (api.state() || {}).blood;
     if (how !== "win") { if (ringNow(a) && drew) a.blood = "refused"; end(); return; }
-    var b = a.n % ROUND, ring = ringNow(a), g = a.gates[a.gate], p = g ? g.prize : "";
+    var b = a.n % ROUND, ring = ringNow(a), great = greatOdds(a), g = a.gates[a.gate], p = g ? g.prize : "";
     var last = { n: a.n, boss: b === ROUND - 1 || ring, climbed: 0, all: true, ring: ring, got: "", prize: p, hunter: !ring && !!a.hunt && a.hunt.n === a.n && !!a.hunt.key, doom: dread() }, n = last.boss ? BOSSPAY : p === "xp3" ? PAY + 3 : p === "xp1" ? PAY + 1 : PAY;
     a.doom = Math.min(100, a.doom + last.doom); a.hunt = null;
     a.used = a.used.concat(FIGHTS.clean(run().scenes[0].fb).foes.map(function (e) { return FOES[e[0]].ragged || e[0]; })).slice(-10);
@@ -899,7 +904,7 @@ window.KSBDArena = function (api, camp) {
     else if (PURSE[p]) last.got = PURSE[p] + " guilders" + (standing().length > 1 ? " for each hero." : ".");
     else if (p === "rest") { UI.setup.hp = {}; last.got = "HP back in full."; }
     else if (p === "wound") { standing().forEach(function (k) { var w = UI.setup.wounds; if (w && w[k] > 1) w[k]--; else if (w) delete w[k]; }); last.got = "One Wound healed for each hero."; }
-    a.took = []; a.trophy = last.boss || p === "relic" ? BAG.offer(standing(), ring, g && g.relics) : [];
+    a.took = []; a.trophy = last.boss || p === "relic" ? BAG.offer(standing(), great, g && g.relics) : [];
     a.last = last;
     if (standing().length && !(ring && a.blood === "spared")) ready(); else end();
   }
@@ -1345,7 +1350,7 @@ window.KSBDArena = function (api, camp) {
     }
   });
 
-  return { floor: function (i, n) { return floorMap(FLOORS[i], n || 0); }, floors: FLOORS, shiftOf: shiftOf, run: run, tune: tune, clean: clean, register: register, over: over, begin: begin, doomRoll: doomRoll, climb: climb, picking: picking, introHtml: introHtml, introGo: introGo, setupHtml: setupHtml, goHtml: goHtml, overHtml: overHtml, partyHtml: partyHtml, lobby: lobby, note: note, open: open, start: start, modeHtml: modeHtml, legalHtml: legalHtml, lookOver: lookOver, looked: looked, stale: stale, gains: gains, saveBack: saveBack, putBack: putBack, spendFor: spendFor, standing: standing, wave: wave, ready: ready, budget: budget, busy: function () { return busy; },
+  return { floor: function (i, n) { return floorMap(FLOORS[i], n || 0); }, floors: FLOORS, shiftOf: shiftOf, greatOdds: greatOdds, run: run, tune: tune, clean: clean, register: register, over: over, begin: begin, doomRoll: doomRoll, climb: climb, picking: picking, introHtml: introHtml, introGo: introGo, setupHtml: setupHtml, goHtml: goHtml, overHtml: overHtml, partyHtml: partyHtml, lobby: lobby, note: note, open: open, start: start, modeHtml: modeHtml, legalHtml: legalHtml, lookOver: lookOver, looked: looked, stale: stale, gains: gains, saveBack: saveBack, putBack: putBack, spendFor: spendFor, standing: standing, wave: wave, ready: ready, budget: budget, busy: function () { return busy; },
     fromFriend: fromFriend, fromHost: fromHost, cut: cut, guestHero: guestHero, guestReady: guestReady,
     shopOver: shopOver, shelf: shelf, wares: wares, buy: buy, sell: sell, sellList: sellList, retag: retag, coins: coins, purseOf: purseOf,
     pick: pick, trophy: trophy, vote: vote, count: count, voting: voting, ringNow: ringNow,
