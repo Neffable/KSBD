@@ -15,11 +15,11 @@ window.KSBDCrewStory = (function () {
   "use strict";
   var DROP = { name: "Over the side", t: "void", feats: [{ type: "hazard", name: "Over the side", dmg: 2, tags: ["falling"] }] };
   var CAGE = { name: "Cage", t: "plank", feats: [{ type: "cover", name: "Iron cage", grade: "light" }], prop: "railing" };
-  var RACK = { name: "Luggage rack", t: "plank", feats: [{ type: "cover", name: "Luggage rack", grade: "heavy" }], prop: "booth" };
+  var RACK = { name: "Luggage rack", t: "plank", feats: [{ type: "cover", name: "Luggage rack", grade: "heavy" }] };
   var FLOORS = {
     roofs: { name: "The carriage roofs", ground: ["Carriage roof", "roof"], bg: "sky", starts: ["B2 B4 A3 C3", "G2 G4 H3 G3"], rows: ["..k.v..k", "....=...", "..h.v.h.", "....=...", "k...v..."], hex: { v: DROP, "=": { name: "Coupling", t: "plank" }, h: { name: "Water tank", t: "plank", feats: [{ type: "high", name: "Water tank" }], prop: "stair" } } },
     third: { name: "Third class", ground: ["Third class", "plank"], bg: "wall", starts: ["B2 B4 C2 C4", "F2 F4 G2 G4"], rows: [" t.C.t. ", "g..b...g", ".k..L.k.", "g...b..g", " t.C.t. "], hex: { t: { name: "Bunks", t: "plank", feats: [{ type: "cover", name: "Stacked bunks", grade: "light" }], prop: "tent" } } },
-    beasts: { name: "The livestock car", ground: ["Livestock car", "straw"], bg: "wall", starts: ["B2 B4 C2 C4", "F2 F4 G2 G4"], rows: [" c.c.c. ", "g..r...g", ".c..L.c.", "g...r..g", " c.c.c. "], hex: { c: CAGE } },
+    beasts: { name: "The livestock car", ground: ["Livestock car", "straw"], bg: "wall", starts: ["B2 B4 C2 C4", "F2 F4 G2 G4"], rows: [" c.c.c. ", "g..k...g", ".c..L.c.", "g...k..g", " c.c.c. "], hex: { c: CAGE } },
     racks: { name: "The luggage van", ground: ["Luggage van", "plank"], bg: "wall", starts: ["B2 B4 C2 C4", "F2 F4 G2 G4"], rows: [" P.P.P. ", "g..k...g", ".P..L.P.", "g...k..g", " P.P.P. "], hex: { P: RACK } },
     couple: { name: "Between the carriages", ground: ["Open platform", "plank"], bg: "sky", starts: ["B2 B4 C2 C4", "G2 G4 F2 F4"], rows: ["..bvvb..", "...==...", "k..vv..k", "...==...", "..bvvb.."], hex: { v: DROP, "=": { name: "Coupling", t: "plank" } } },
     engine: { name: "The engine", ground: ["Footplate", "stone"], bg: "sky", starts: ["B2 B4 C2 C4", "F3 G2 G4 F2"], rows: [" k.#.k. ", "g..x...g", ".h..L.h.", "g...x..g", " k.#.k. "], hex: { h: { name: "Coal bunker", t: "stone", feats: [{ type: "high", name: "Coal bunker" }], prop: "stair" }, x: { name: "Spilled coals", t: "slag", feats: [{ type: "hazard", name: "Spilled coals", dmg: 2, tags: ["lingering"] }] } } }
@@ -27,18 +27,18 @@ window.KSBDCrewStory = (function () {
   // places nobody fights in, for their pictures
   var PLACES = {
     stall: { name: "Sabat's stall", ground: ["Under the viaduct", "cobble"], bg: "wall", starts: ["B2", "F2"], rows: [" o.S.o ", "..L....", "T..S..o", ".....L.", " o.S.o "] },
-    dining: { name: "The dining car", ground: ["Dining car", "tile"], bg: "wall", starts: ["B2", "F2"], rows: [" L.b.L. ", "g......g", "b..b..b.", "g......g", " L.b.L. "] }
+    dining: { name: "The dining car", ground: ["Dining car", "tile"], bg: "wall", starts: ["B2", "F2"], rows: [" L.b.L. ", "g......g", "b..b..b.", "g......g", " L.b.L. "], hex: { b: { name: "Laid table", t: "tile", feats: [{ type: "cover", name: "Laid table", grade: "light" }], prop: "stall" } } }
   };
 
   // this story's own enemies, in the form play-monsters.js keeps
-  var LOVELY = { v: 5, per: 2, id: "mo_lovely", base: "", name: "Captain Lovely", T: 1, kind: "standard", role: "leader", Def: 9, guard: 3, hit: 1, edge: 4, armor: 0, HP: 16, F: 1, reach: 0, atk: { t: "A borrowed sabre", g: ["Bladed"] }, look: { m: "pursuer", z: 1 },
+  var LOVELY = { v: 5, per: 2, id: "mo_lovely", base: "", name: "Captain Lovely", T: 1, kind: "standard", role: "leader", Def: 9, guard: 3, hit: 1, edge: 4, armor: 0, HP: 16, F: 1, reach: 0, atk: { t: "A borrowed sabre", g: ["Bladed"] }, look: { m: "black-cat-mercenary", z: 1 },
     made: [{ p: "gambit", name: "Dramatic Pause", cost: 3, r: 1, st: "Dazed", turns: 1 }, { p: "trait", t: "smoke", n: "" }] };
-  var HALCYON = { v: 5, per: 2, id: "mo_halcyon", base: "", name: "Mr. Halcyon", T: 1, kind: "Legend", role: "leader", Def: 9, guard: 5, hit: 1, edge: 4, armor: 1, HPper: 13, F: 2, reach: 1, kin: "devil", atk: { t: "A gold chain and a heavy seal", g: ["Smashing"] }, look: { m: "ferlinto-queziz", z: 1.3 },
+  var HALCYON = { v: 5, per: 2, id: "mo_halcyon", base: "", name: "Mr. Halcyon", T: 1, kind: "Legend", role: "leader", Def: 9, guard: 5, hit: 1, edge: 4, armor: 1, HPper: 13, F: 2, reach: 1, kin: "devil", atk: { t: "A gold chain and a heavy seal", g: ["Smashing"] }, look: { m: "gilded-devil-broker", z: 1.3 },
     made: [{ p: "gambit", name: "Terms and Conditions", cost: 4, r: 2, st: "Sealed", turns: 1, drain: 1 }, { p: "trait", t: "halfguard", n: "" }, { p: "sig", name: "Calling in the Loan", when: "bloodied", how: "self", flame: 2, clear: 1, foe: "thugs", n: 4 }] };
-  var PERPETUAL = { v: 5, per: 2, id: "mo_perpetual", base: "", name: "The Perpetual", T: 1, kind: "Legend", role: "brute", Def: 7, guard: 5, hit: 1, edge: 5, armor: 1, HPper: 12, F: 2, reach: 0, kin: "devil", atk: { t: "Hands of black iron and steam", g: ["Unarmed"] }, look: { m: "an-ebon-devil", z: 1.7 },
+  var PERPETUAL = { v: 5, per: 2, id: "mo_perpetual", base: "", name: "The Perpetual", T: 1, kind: "Legend", role: "brute", Def: 7, guard: 5, hit: 1, edge: 5, armor: 1, HPper: 12, F: 2, reach: 0, kin: "devil", atk: { t: "Hands of black iron and steam", g: ["Unarmed"] }, look: { m: "armour-bound-devil", z: 1.7 },
     made: [{ p: "trait", t: "aura", n: 2 }, { p: "strike", name: "Three Hundred Years", shove: "push1" }, { p: "sig", name: "Full Steam", when: "bloodied", how: "self", flame: 3, clear: 1 }] };
 
-  var STORY = { id: "k:story_train", name: "The Long Way Round", mins: 180, hero: "Tier I, 2 to 4 new heroes", crew: true, art: ["roofs", "ferlinto-queziz"],
+  var STORY = { id: "k:story_train", name: "The Long Way Round", mins: 180, hero: "Tier I, 2 to 4 new heroes", crew: true, art: ["roofs", "gilded-devil-broker"],
     about: "One train circles the whole of Throne, and in three hundred years it has never once stopped. Tonight your crew is going to rob it.",
     jobs: {
       face: ["The Face", "Talks. Lies. Wears the good coat.", ["Sway", "Command"]],
@@ -77,7 +77,8 @@ Sabat: "I want you to rob that."`,
         ways: [{ text: "Ask who the fourth bowl is for", to: "plan", set: "four" }, { text: "Ask how much is on it", to: "plan" }] },
       { id: "plan", t: "story", title: "The job", to: "jobs", art: ["stall", ""],
         text: `{four}She looks at the bowl for some time.
-{four}Sabat: "There were four of us on the last job. Me, Juno Brack, Little Fen. I can tell you what Fen had for *breakfast.* And every night I put out four bowls, and I don't know who the other one's for."
+{four}Sabat: "There were four of us on the last job. Me, Juno Brack, Little Fen."
+{four}Sabat: "I can tell you what Fen had for *breakfast.* And every night I put out four bowls, and I don't know who the other one's for."
 {four}Sabat: "You don't forget a person. Not like that. Somebody *took* it."
 {!four}Sabat: "Enough. It's in the luggage van, in a strongbox as big as a horse."
 {!four}She says it a little too quickly. She has put out a fourth bowl, and she keeps turning it round so that the chip faces the wall.
@@ -232,22 +233,26 @@ At the end of the corridor there's a table laid for one. A card is propped again
 *To the persons who have come up from the back. I should so like to meet you. One at a time, if you please; the dining car is rather small.*
 *H. Halcyon, Vice President (Rolling Stock)*` }
         ] },
-      { id: "dining", t: "story", title: "A table for one", to: "after", art: ["dining", "ferlinto-queziz"],
-        text: `Mr. Halcyon is a gilded devil. He has on a plain gold mask with a kind expression, and a very good suit. He stands up when you come in, and he doesn't sit down until you have.
+      { id: "dining", t: "story", title: "A table for one", to: "after", art: ["dining", "gilded-devil-broker"],
+        text: `Mr. Halcyon is a gilded devil. He has on a gold mask with a kind expression, and a great many very good robes, one on top of another. He stands up when you come in, and he doesn't sit down until you have.
 He sees you one at a time. He shuts the door himself. *What he says to each of you is between you and him.*`,
         each: [
           `Mr. Halcyon: "You're the clever one. I always like to start with the clever one."
 He pours the tea. He slides an envelope across the cloth. It's thick, and it has your name on it, spelled correctly.
-Mr. Halcyon: "That's yours. I won't insult you by saying what it's for. I only want to know what your friends are here to take. You needn't tell them that you told me. I certainly shan't."`,
+Mr. Halcyon: "That's yours. I won't insult you by saying what it's for. I only want to know what your friends are here to take."
+Mr. Halcyon: "You needn't tell them that you told me. I certainly shan't."`,
           `Mr. Halcyon: "Milk? No. I do *like* a person who knows their mind."
 Your envelope is already on the table. It's rather thinner than the last one. He lets you notice that.
-Mr. Halcyon: "Your colleague has just been sitting where you are. We had such a good talk. I'll be frank with you, somebody is going to tell me what you're all here for, and I pay the *first* person best. Was that you? Or am I too late?"`,
+Mr. Halcyon: "Your colleague has just been sitting where you are. We had such a good talk."
+Mr. Halcyon: "I'll be frank with you, somebody is going to tell me what you're all here for, and I pay the *first* person best. Was that you? Or am I too late?"`,
           `Mr. Halcyon: "They don't tell you everything, you know. The others. I expect you had noticed."
 He turns your envelope round with one gold finger, so that it's facing you.
-Mr. Halcyon: "An old woman with one eye sent you. She was on my train once. Did she mention what she *left* here? No? Well. You ought to know who you're working for. Tell me what it is that she wants, and I'll tell you what she did."`,
+Mr. Halcyon: "An old woman with one eye sent you. She was on my train once. Did she mention what she *left* here? No? Well."
+Mr. Halcyon: "You ought to know who you're working for. Tell me what it is that she wants, and I'll tell you what she did."`,
           `Mr. Halcyon: "And last of all, the one who'll have to carry it."
 He looks tired, or the mask does. He doesn't bother with the tea. He puts the envelope straight into your hand, and closes your fingers over it.
-Mr. Halcyon: "There's a door behind me, and a little platform. In ten minutes we pass a bank of grass. It's quite soft. You could be *home.* Just tell me what the rest of them came for, and step off."`
+Mr. Halcyon: "There's a door behind me, and a little platform. In ten minutes we pass a bank of grass."
+Mr. Halcyon: "It's quite soft. You could be *home.* Just tell me what the rest of them came for, and step off."`
         ],
         ways: [{ text: "Finish the tea. Leave the envelope where it is" }, { text: "Take the envelope, and tell him a pack of lies", set: "took", loot: "Liar's knucklebone" }, { text: "Take the envelope, and tell him the plan", set: "sold", loot: "Liar's knucklebone" }] },
       { id: "after", t: "story", title: "In the corridor", to: "door", art: ["dining", ""],
@@ -283,7 +288,7 @@ A long iron pipe goes from the end of the rack, through the wall, and into the e
         text: `The sweeper has come in behind you. He sets his broom against the wall, and looks at the trunks, and then at you.
 He goes along the row, tapping the lids, until he finds one that he likes the sound of. He kicks the lock off.
 These belonged to people who couldn't pay, and now there isn't anybody left who knows whose they were. He holds the lid open. *Go on,* says his face. *They'd want somebody to.*` },
-      { id: "engine", t: "story", title: "The other end of the pipe", art: ["racks", "an-ebon-devil"],
+      { id: "engine", t: "story", title: "The other end of the pipe", art: ["racks", "armour-bound-devil"],
         text: `@hands puts an ear to the pipe. Then @hands steps back from it, rather quickly.
 The Perpetual: "I can hear you. I can hear *everyone.* I have nine thousand names, and none of them is mine."
 Every name that's hung on a devil makes it smaller. Everybody knows that. The Bank caught something enormous three hundred years ago, and put it in a boiler, and it has been hanging names on it ever since.
@@ -301,9 +306,9 @@ Then somebody turns out the sun.` },
       // ------------------------------------------------ three: shadeside
       { id: "three", t: "chapter", title: "Shadeside", to: "cut", art: ["couple", ""],
         text: `No light has touched this half of the line for ten thousand years. The *Perpetual* goes through it with every window shuttered, as fast as it can.` },
-      { id: "cut", t: "story", title: "Economies", art: ["couple", "ferlinto-queziz"],
+      { id: "cut", t: "story", title: "Economies", art: ["couple", "gilded-devil-broker"],
         text: `The jolt throws you out of the wardrobe.
-You get to the back window in time to see it. Mr. Halcyon is standing on the last platform of first class in his good suit, with a lamp in one hand and a brass pin in the other. He's reading from a small card.
+You get to the back window in time to see it. Mr. Halcyon is standing on the last platform of first class in his good robes, with a lamp in one hand and a brass pin in the other. He's reading from a small card.
 Mr. Halcyon: "...that owing to *attempted theft,* the Bank regrets that it can no longer guarantee the service. Third class will terminate here."
 He drops the pin over the side.
 There's a gap between the carriages. It's a foot wide, and then it's a yard. On the other side of it you can see Wick's face, and a great many faces behind it. They're going to stop on the line, in the dark, in the Shades, with nobody to guard them. And everything that lives in the Shades can smell soup.
@@ -326,15 +331,16 @@ You can't fight and pull. @muscle wraps the chain twice round the rail, and turn
         text: `The chain goes. It makes one sharp sound, like a slap.
 You lie where you've fallen and watch the lights of third class get small. They've started singing. They aren't frightened of the dark. They've been through it four thousand times.
 The sweeper is standing on the edge with his broom held out, as if there were some way that they could still reach it.` },
-      { id: "rivals", t: "story", title: "The other robbery", art: ["roofs", "pursuer"],
+      { id: "rivals", t: "story", title: "The other robbery", art: ["roofs", "black-cat-mercenary"],
         text: `{tail}You climb for the roofs, with fourteen hundred people cheering you on. It isn't *subtle.*
 {left}You climb for the roofs, and you don't look back.
 You're three carriages from the engine when a grappling hook comes up over the edge, and then another, and then a magnificent hat.
 Captain Lovely: "*Nobody move!* This train is being robbed by Captain Lovely and the Bridge Boys!"
-There's a silence. The Captain looks at your crowbar. You look at the Captain's sack, which has a hole in it.
+There's a silence. The hat is red, and as wide as a door. The Captain used to be a Black Cat, until the company asked for the hat back.
+The Captain looks at your crowbar. You look at the Captain's sack, which has a hole in it.
 Captain Lovely: "Oh, you're *joking.* Tonight? We've been planning this for a *year!*"`,
         ways: [{ text: "Offer a partnership. They can have first class", to: "join" }, { text: "You haven't got time for this", to: "boys" }] },
-      { id: "join", t: "check", title: "Professional courtesy", act: "Sway", job: "face", art: ["roofs", "pursuer"],
+      { id: "join", t: "check", title: "Professional courtesy", act: "Sway", job: "face", art: ["roofs", "black-cat-mercenary"],
         text: `There are forty sleeping bankers back there, with their boots outside the curtains. It's only a question of letting the Captain think of it first.`,
         ok: { set: "lovely", text: `@face: "I couldn't possibly tell you about the bankers."
 Captain Lovely: "What bankers?"
@@ -344,25 +350,26 @@ It was a very fine hat.`, to: "fire" },
         bad: { text: `@face: "With respect, this is a job for professionals."
 It was going so well.
 Captain Lovely: "*Boys!*"`, to: "boys" } },
-      { id: "boys", t: "fight", title: "The Bridge Boys", foes: [["mo_lovely", 1], ["thugs", 1], ["axe", 1], ["cutpurses", 1], ["patkun-sharper", 2]], by: { 2: [["mo_lovely", 1], ["cutpurses", 1], ["patkun-sharper", 1]], 3: [["mo_lovely", 1], ["thugs", 1], ["cutpurses", 1], ["patkun-sharper", 2]] }, mons: [LOVELY], floor: "roofs", to: "fire", lose: "boysx", art: ["roofs", "pursuer"],
+      { id: "boys", t: "fight", title: "The Bridge Boys", foes: [["mo_lovely", 1], ["thugs", 1], ["axe", 1], ["cutpurses", 1], ["patkun-sharper", 2]], by: { 2: [["mo_lovely", 1], ["cutpurses", 1], ["patkun-sharper", 1]], 3: [["mo_lovely", 1], ["thugs", 1], ["cutpurses", 1], ["patkun-sharper", 2]] }, mons: [LOVELY], floor: "roofs", to: "fire", lose: "boysx", art: ["roofs", "black-cat-mercenary"],
         text: `They've never robbed a train before. Nobody has told them that you don't fight *standing up* on one.` },
-      { id: "boysx", t: "story", title: "Robbed", to: "fire", art: ["roofs", "pursuer"],
+      { id: "boysx", t: "story", title: "Robbed", to: "fire", art: ["roofs", "black-cat-mercenary"],
         text: `They tie you to a chimney with your own rope, and then they can't agree on what to steal. They've got one of your boots and a door handle when the train goes into the long bend.
 You're tied on. They aren't.
 Captain Lovely, going past: "*Curse* you!"
 It's a canal. They'll be fine. @hands has had the knots undone for some time.` },
-      { id: "fire", t: "story", title: "The firebox", pays: true, to: "hal", art: ["engine", "ferlinto-queziz"],
+      { id: "fire", t: "story", title: "The firebox", pays: true, to: "hal", art: ["engine", "gilded-devil-broker"],
         text: `The engine is as big as a temple, and it's alive. The door of the firebox is open. There isn't any fire in it. There's an eye.
-Mr. Halcyon is standing in front of it, in his shirtsleeves. He has a pen behind one gold ear. He's feeding in luggage tags, one at a time.
+Mr. Halcyon is standing in front of it, with his sleeves rolled up. He has a pen behind one gold ear. He's feeding in luggage tags, one at a time.
 Mr. Halcyon: "You've no idea what it costs to run a railway."
-{signed}He takes four forms out of his waistcoat. You know the signatures. They're yours. Two hooded clerks step out of the steam, to hold them up where the engine can see.
+{signed}He takes four forms out of his sleeve. You know the signatures. They're yours. Two hooded clerks step out of the steam, to hold them up where the engine can see.
 {sold}Mr. Halcyon: "And may I thank @sold? It was all *most* helpful."
 {sold}Nobody looks round. You can all feel how hard nobody is looking round.
 {took}Mr. Halcyon: "As for @took, I sent a dozen men to guard a *teapot.* I've kept my best ones back to talk to you about that."
-{!took+!sold}Mr. Halcyon: "I offered every one of you a fortune. Not one of you opened the envelope. Do you know, that has *never* happened before? I don't know what to do with my hands."
+{!took+!sold}Mr. Halcyon: "I offered every one of you a fortune. Not one of you opened the envelope."
+{!took+!sold}Mr. Halcyon: "Do you know, that has *never* happened before? I don't know what to do with my hands."
 {lovely}Captain Lovely: "I say. He's rather *tall,* isn't he?"
-He takes off his cuffs, and puts them in his pocket.` },
-      { id: "hal", t: "fight", title: "Mr. Halcyon, Vice President", foes: [["mo_halcyon", 1], ["thugs", 1]], by: { 2: [["mo_halcyon", 1]], 3: [["mo_halcyon", 1], ["thugs", 1]] }, mons: [HALCYON], floor: "engine", to: "throttle", lose: "halx", art: ["engine", "ferlinto-queziz"],
+He takes off his rings, one at a time, and puts them away somewhere safe.` },
+      { id: "hal", t: "fight", title: "Mr. Halcyon, Vice President", foes: [["mo_halcyon", 1], ["thugs", 1]], by: { 2: [["mo_halcyon", 1]], 3: [["mo_halcyon", 1], ["thugs", 1]] }, mons: [HALCYON], floor: "engine", to: "throttle", lose: "halx", art: ["engine", "gilded-devil-broker"],
         helps: [
           { "if": "bird", text: "Wick's bird wakes up, and it's scared, and it sings. Gilded devils can't bear birdsong. He starts the fight hurt.", cut: 3 },
           { "if": "tail", text: "Third class has come up the train behind you, with ladles. When he calls for help, nobody gets through.", hush: true },
@@ -370,26 +377,26 @@ He takes off his cuffs, and puts them in his pocket.` },
           { "if": "promised", text: "The engine leans on him a little. It can't do much, but it has waited a long time. Everyone starts with some Vigor.", vigor: 3 },
           { "if": "!took+!sold", text: "He has no hold on any of you. Everyone starts with some Vigor.", vigor: 2 },
           { "if": "signed", text: "You signed your real names. His clerks have your papers, and they've come to collect.", add: [["cutpurses", 1]] },
-          { "if": "took|sold", text: "Somebody took the envelope, so he knew who to expect. He has brought company.", add: [["patkun-sharper", 1]] }],
+          { "if": "took|sold", text: "Somebody took the envelope, so he knew who to expect. He has brought company.", add: [["cutpurses", 1]] }],
         text: `He's very strong. He lifted this engine onto its rails himself, one end at a time, in the days before he had people for it.` },
-      { id: "halx", t: "story", title: "Written off", art: ["engine", "ferlinto-queziz"],
+      { id: "halx", t: "story", title: "Written off", art: ["engine", "gilded-devil-broker"],
         text: `Mr. Halcyon puts his foot on @muscle's chest and picks up four blank tags.
 Mr. Halcyon: "Nothing personal. I'd only like you to *be* nothing personal."
 Then somebody whistles. It's eight notes. The old man in grey is standing by the tank with his broom, and he has his hand on the chain for the steam whistle.
 He pulls it.
 The *Perpetual* screams. It has wanted to for three hundred years. Every window in first class goes at once, and Mr. Halcyon claps both hands over his ears, and lets go of you.`,
         ways: [{ text: "Get up", to: "again" }, { text: "Stay down, and give the devil room", to: "slip" }] },
-      { id: "again", t: "fight", title: "Second demand", foes: [["mo_halcyon", 1]], mons: [HALCYON], floor: "engine", to: "throttle", lose: "slip", art: ["engine", "ferlinto-queziz"],
+      { id: "again", t: "fight", title: "Second demand", foes: [["mo_halcyon", 1]], mons: [HALCYON], floor: "engine", to: "throttle", lose: "slip", art: ["engine", "gilded-devil-broker"],
         helps: [{ text: "His mask has cracked from top to bottom, and he can't hear a thing.", cut: 5 }],
         text: `You get up.` },
-      { id: "slip", t: "story", title: "The engine's share", to: "throttle", art: ["engine", "an-ebon-devil"],
+      { id: "slip", t: "story", title: "The engine's share", to: "throttle", art: ["engine", "armour-bound-devil"],
         text: `You stay down. So you have an excellent view.
 He has his back to the firebox. In three hundred years he has never once turned his back on it, and he wouldn't have now, but he can't hear you laughing.
-A hand comes out. It's made of smoke, and it's only as big as a door. It takes Mr. Halcyon by the collar of his good suit, quite gently, as you would pick up a kitten.
+A hand comes out. It's made of smoke, and it's only as big as a door. It takes Mr. Halcyon by the collar of his good robes, quite gently, as you would pick up a kitten.
 The Perpetual: "*Tickets,* please."
 The firebox shuts.` },
 
-      { id: "throttle", t: "story", title: "Nine thousand names", art: ["engine", "an-ebon-devil"],
+      { id: "throttle", t: "story", title: "Nine thousand names", art: ["engine", "armour-bound-devil"],
         text: `And then there isn't anybody left to fight.
 The rack has come forward on its chain, and it's turning slowly beside you, nine thousand names on loops of string. There's a lever to let them all go. It's stiff. It's never been used.
 Outside there's a grey line along the edge of the world. You're coming round to the morning. In half an hour you'll be over Sabat's stall.
@@ -402,18 +409,18 @@ The sweeper has found a tag. He's holding it a long way from his face, and then 
           { text: "Pull the lever, and deal with whatever gets out", to: "angry", set: "freed", "if": "!promised" },
           { text: "Give the rest back. One of you can stay on as its only name", to: "who", set: "stays" },
           { text: "There's a desk, and a pen, and a railway. Sit down at it", to: "sell", set: "deal" }] },
-      { id: "angry", t: "fight", title: "Three hundred years' back pay", foes: [["mo_perpetual", 1]], mons: [PERPETUAL], floor: "engine", to: "stop", lose: "angryx", art: ["engine", "an-ebon-devil"],
+      { id: "angry", t: "fight", title: "Three hundred years' back pay", foes: [["mo_perpetual", 1]], mons: [PERPETUAL], floor: "engine", to: "stop", lose: "angryx", art: ["engine", "armour-bound-devil"],
         helps: [{ "if": "tail", text: "Nobody on this train wants to see you eaten. Third class is throwing things. Everyone starts with plenty of Vigor.", vigor: 6 }],
         text: `The names go up like a flock of starlings, out through the roof and back along the train. You can hear people start to shout. They're shouting who they are.
 The boiler opens like a flower. What gets out of it keeps on getting out.
 The Perpetual: "*I REMEMBER BEING LARGER.*"` },
-      { id: "angryx", t: "story", title: "Small", to: "stop", art: ["engine", "an-ebon-devil"],
+      { id: "angryx", t: "story", title: "Small", to: "stop", art: ["engine", "armour-bound-devil"],
         text: `It picks you up, all of you, in one hand. It brings you up to its eye.
 It's in there for a while, looking. You have the feeling of being read, like a menu.
 The Perpetual: "You could have said *no.* You had the pen."
 It puts you down. It's surprisingly careful about it.
 The Perpetual: "I only wanted somebody to be afraid of me. It's been so *long.* Thank you."` },
-      { id: "who", t: "story", title: "One name", choose: "named", to: "stay", art: ["engine", "an-ebon-devil"],
+      { id: "who", t: "story", title: "One name", choose: "named", to: "stay", art: ["engine", "armour-bound-devil"],
         text: `A devil needs a name, or it's only weather. But it only needs *one.* One is enough to hold it to a shape, and a promise, and a timetable. And if the name was given, and not taken, it isn't a chain. It's more like a friend.
 The Perpetual: "I would be careful with it."
 It would be gone, though. All of it. Nobody would remember it, and that means everyone here, and everyone who ever called it up a flight of stairs.
@@ -440,7 +447,7 @@ The Perpetual: "Oh. That's a *good* one."
 It asks where you'd like to go. Nobody has ever asked that on this train before, so it takes some time to settle. In the end you tell it to go the same way round, and to stop wherever anybody is waiting. And nobody is to pay.
 At the next bend somebody in the crew turns round to say something to somebody, and then can't think who.
 It pulls in under the viaduct, in the noon light, as gently as a boat. It rings its bell twice. Someone has shown it how.` },
-      { id: "sell", t: "story", title: "Vice President", to: "bowls", art: ["engine", "an-ebon-devil"],
+      { id: "sell", t: "story", title: "Vice President", to: "bowls", art: ["engine", "armour-bound-devil"],
         text: `It's a very comfortable chair.
 The Bank answers in under a minute. It isn't angry. It had been meaning to do something about Halcyon. It wonders if you'd consider a *salary.*
 You put some of the names back. You aren't a monster. You do it by seniority. You start with the thin ones, which only do ninety miles.

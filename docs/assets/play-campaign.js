@@ -223,7 +223,7 @@ window.KSBDCampaigns = function (api) {
     o.shown = (Array.isArray(r.shown) ? r.shown : []).filter(function (x, i, l) { return typeof x === "string" && /^\w{1,50}$/.test(x) && l.indexOf(x) === i; }).slice(-60);
     ["marks", "news", "due"].forEach(function (k) { o[k] = (Array.isArray(r[k]) ? r[k] : []).filter(function (x) { return typeof x === "string" && /^\w{1,20}$/.test(x); }).slice(0, 60); });
     o.gifts = {};
-    if (isObj(r.gifts)) o.scenes.forEach(function (s) { var g = s.gift && has(r.gifts, s.id) && r.gifts[s.id]; if (isObj(g)) o.gifts[s.id] = { names: (Array.isArray(g.names) ? g.names : []).slice(0, 2).map(String).filter(function (n) { return BAG.trophy(n); }), took: line(g.took, 60), who: line(g.who, 400) }; if (isObj(g) && o.crew) { o.gifts[s.id].names = (Array.isArray(g.names) ? g.names : []).slice(0, 4).map(String).filter(function (n) { return BAG.trophy(n); }); o.gifts[s.id].by = keyed(g.by, function (v) { return line(v, 60); }); } });
+    if (isObj(r.gifts)) o.scenes.forEach(function (s) { var g = s.gift && has(r.gifts, s.id) && r.gifts[s.id]; if (isObj(g)) o.gifts[s.id] = { names: (Array.isArray(g.names) ? g.names : []).slice(0, 2).map(String).filter(function (n) { return BAG.trophy(n); }), took: line(g.took, 60), who: line(g.who, 400) }; if (isObj(g) && o.crew) { o.gifts[s.id].names = (Array.isArray(g.names) ? g.names : []).slice(0, 8).map(String).filter(function (n) { return BAG.trophy(n); }); o.gifts[s.id].by = keyed(g.by, function (v) { return line(v, 60); }); } });
     if (isObj(r.side)) cleanFight(o.side = {}, r.side);
     o.extra = int(r.extra, 0, 999);
     if (r.gmv === true) o.gmv = true;
@@ -368,7 +368,7 @@ window.KSBDCampaigns = function (api) {
     l.forEach(function (h) {
       t.cut += h.cut; t.flame += h.flame; t.vigor += h.vigor; t.hush = t.hush || h.hush;
       if (h.drop) fb.foes = fb.foes.filter(function (e) { return h.drop.indexOf(e[0]) < 0; });
-      (h.add || []).forEach(function (e) { if (!fb.foes.some(function (x) { return x[0] === e[0]; })) fb.foes.push(e.slice()); });
+      (h.add || []).forEach(function (e) { var x = fb.foes.filter(function (x) { return x[0] === e[0]; })[0]; if (!x) fb.foes.push(e.slice()); else if (crew()) x[1] += e[1]; }); // more of the same only for a crew
     });
     if (crew()) t.cut *= team().length; // a Legend's HP goes by the number of heroes, and so does this
     if (t.cut || t.flame || t.vigor || t.hush) fb.tilt = t;
@@ -942,6 +942,12 @@ window.KSBDCampaigns = function (api) {
     r.gifts = r.gifts || {};
     if (r.crew) { // one for each of them, offered again if the crew changes before anybody has one
       var on = team(), old = r.gifts[s.id]; if (!old || !old.by || !Object.keys(old.by).length && old.who !== on.join()) old = r.gifts[s.id] = { names: BAG.offer(on, 0), by: {}, took: "", who: on.join() };
+      // nobody is left with nothing that suits them because of what the others took
+      on.forEach(function (x) {
+        var free = old.names.filter(function (n) { return !Object.keys(old.by).some(function (y) { return old.by[y] === n; }); });
+        if (old.by[x] || free.some(function (n) { var t = BAG.trophy(n, on); return t && t.who.indexOf(x) >= 0; })) return;
+        var more = BAG.offer([x], 0).filter(function (n) { return old.names.indexOf(n) < 0; })[0]; if (more) { if (free.length >= on.length - Object.keys(old.by).length) old.names.splice(old.names.indexOf(free[0]), 1); old.names.push(more); }
+      });
       return old;
     }
     var g = r.gifts[s.id]; if (!g || !g.took && (!g.names.length || g.who !== k)) { g = r.gifts[s.id] = { names: BAG.offer([k], 0), took: "", who: k }; }
