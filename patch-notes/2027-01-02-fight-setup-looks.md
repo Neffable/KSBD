@@ -3,4 +3,4 @@
 - Heroes and foes are shown as figures on cards, coloured by Path, with a line on how each hero plays. Tap the small i on a card for the full details.
 - A bar of five bands shows how hard your fight is, and the bottom of the screen sums up who fights whom, where.
 - Maps are shown as they look in the fight, with marks for where each side starts and where it's dangerous.
-- The arena and campaigns keep the screens they had.
+- Campaigns keep the screens they had.

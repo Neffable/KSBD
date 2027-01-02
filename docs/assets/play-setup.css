@@ -144,6 +144,14 @@
 .ks-board { display: flex; flex-direction: column; gap: 1.4em; } .ks-cmid { order: -1; }
 .ks-drawer { padding: 0.9em; border: 1px solid rgba(217, 169, 78, 0.5); border-radius: 8px; background: #171112; box-shadow: 0 0 30px rgba(0, 0, 0, 0.65); }
 
+/* ---- the arena, before a run ---- */
+.ks-armode { display: flex; flex-direction: column; gap: 0.5em; } .ks-armode > * { margin: 0 !important; } .ks-mid .ks-armode { align-items: center; } #ksbd-play .ks-armode .kp-hint { max-width: 60em; font-size: 0.92em; color: #cdbfa8; }
+#ksbd-play .ks-mark { position: relative; z-index: 2; color: #cdbfa8; } #ksbd-play .ks-mark.ks-legal { color: #8ed694; border-color: #5fa864; } #ksbd-play .ks-mark.ks-bad { color: #fff; border-color: #ff8a73; background: #9c2a1b; font-weight: 700; }
+.ks-fix { display: grid; gap: 0.4em; } #ksbd-play .ks .kpar-check { position: relative; font-size: 0.88em; } #ksbd-play .ks-hero .kpar-check { width: 100%; margin-top: auto; flex: none; } #ksbd-play .ks-hero .kpar-check button { position: relative; z-index: 2; }
+#ksbd-play .ks .ks-fix ul { grid-template-columns: repeat(auto-fit, minmax(min(100%, 19em), 1fr)); } #ksbd-play .ks .ks-hero .kpar-check > b { font-size: 1em; }
+#ksbd-play .ks-legal > b, #ksbd-play .ks .kpar-legal > b { color: #8ed694; }
+#ksbd-play .ks-arena .kpc { max-width: 62em; width: 100%; margin: 0 auto; } #ksbd-play .ks-arena .kpc-prose { max-width: none; } #ksbd-play .ks-arena h4 { margin: 1em 0 0.3em; font-size: 1.15em; } #ksbd-play .ks-arena .kpar-rules li { margin: 0 0 0.35em; }
+
 /* ---- phones ---- */
 @media (max-width: 47.9em) {
   .ks-app .ks-top span { display: none; } #ksbd-play .ks-app .kpa-top .ks-top { min-width: 2.75rem; min-height: 2.75rem; justify-content: center; padding: 0; }
@@ -160,6 +168,7 @@
   .ks-maps { grid-template-columns: 1fr 1fr; gap: 0.55em; } .ks-mc > .ks-map { height: 7.6em; }
   #ksbd-play .ks .kpf-find { grid-template-columns: repeat(3, minmax(0, 1fr)); } #ksbd-play .ks .kpf-find input { grid-column: 1 / -1; }
   #ksbd-play .kg-foot.ks-foot { flex-wrap: wrap; gap: 0.3em 0.7em; padding-top: 0.5em; } .ks-sum { order: -2; flex: 1 0 70%; } .ks-sum b { font-size: 0.9em; } .ks-sum small { display: none; } .ks-faces { flex: 1; } .ks-face { width: 2.2em; height: 2.2em; margin-left: -0.75em; } .ks-faces em { padding: 0 0.25em; } .ks-foot > .ks-lv { order: -1; font-size: 0.95em; padding: 0; border: 0; } #ksbd-play .ks-foot .kg-go { font-size: 1em; min-height: 2.9rem; padding: 0.4rem 0.9rem; }
+  .ks-arfoot .ks-sum { flex-basis: 100%; }
   .ks-stage { gap: 0.4em; } .ks-st { flex: 1 1 0; max-width: 33%; padding-bottom: 0; } .ks-st > .ks-pic { height: 7em; } .ks-st h4 { font-size: 0.72em !important; } .ks-us > div, .ks-foeside > div { gap: 0; } .ks-tap { display: block; z-index: 2; }
   .ks-st > u { height: 0.8em; border-width: 2px; margin-top: -0.8em; } #ksbd-play .ks-st :is(.ks-seg, .ks-step, .ks-x, .ks-i, .ks-now), #ksbd-play .ks-mid > .ks-say { display: none; } .ks-st .ks-plus { height: 2.8em; } .ks-mid .ks-big { height: 11em; }
   .ks-hero h3 { font-size: 1em !important; } .ks-big { height: 15em; }
@@ -188,5 +197,6 @@
   .ks-mapmid { align-self: stretch; grid-template-rows: minmax(0, 1fr) auto auto; } .ks-mapmid .ks-big { height: auto; } #ksbd-play .ks-mapmid > h2 { font-size: 1.2em; }
   .ks-tray { flex: 0 0 52%; min-height: 0; gap: 0.6em; padding: 0 1em 0.5em; background: #120e0f; border-top: 1px solid #8a6530; } #ksbd-play .ks-tabs button { flex: 0 1 auto; padding: 0.4em 1.6em; } .ks-tray > .ks-main { flex: 1; min-height: 0; } .ks-look-faces > .kg-sec, .ks-look-faces > .kp-resume { padding: 1em; }
   .ks-board { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr); gap: 1.3em; } .ks-cmid { order: 0; } .ks-cmid .ks-big { flex: 1 1 14em !important; height: auto; min-height: 14em; }
+  .ks-tools > .ks-armode { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0.5em 1.2em; flex: none; } .ks-board.ks-ar { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); }
   .ks-board.ks-open { grid-template-columns: minmax(0, 1fr) minmax(0, 32%); } .ks-drawer, .ks-over { min-height: 0; } .ks-over > .ks-col { flex: 1; } .ks-mtop { display: grid; gap: 0.7em; }
 }
