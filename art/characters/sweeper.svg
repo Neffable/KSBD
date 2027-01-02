@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="800" height="1200">
+<defs><style>.k{stroke:#17141a;stroke-width:6;stroke-linejoin:round;stroke-linecap:round}.t{fill:none;stroke:#17141a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.n{stroke:none}</style></defs>
+<!-- broom -->
+<path class="k" fill="#8a6742" d="M84 96 L96 94 L124 478 L110 480Z"/><path class="k" fill="#8f2f2c" d="M98 470 L136 466 L138 488 L98 492Z"/><path class="k" fill="#d6b25e" d="M98 490 L138 486 Q158 540 168 582 L70 588 Q84 540 98 490Z"/><path class="n" fill="#a98538" d="M128 490 L137 489 Q154 540 163 579 L138 580 Q140 530 128 490Z"/><path class="t" d="M108 496 Q100 540 92 582 M118 496 Q116 540 114 582 M128 494 Q132 540 138 580"/>
+<!-- boots and trousers -->
+<path class="k" fill="#4c4a50" d="M168 440 L170 556 L204 556 L210 450 L220 556 L256 556 L260 440Z"/><path class="n" fill="#35343a" d="M240 446 L256 446 L253 553 L238 553Z"/><path class="k" fill="#2d2624" d="M168 546 L166 566 Q150 570 146 586 L208 586 L206 546Z M218 546 L218 586 L282 586 Q278 570 258 566 L258 546Z"/>
+<!-- long grey coat -->
+<path class="k" fill="#85878c" d="M176 196 Q138 206 130 256 L134 380 L122 496 L210 504 L302 496 L292 380 L296 256 Q288 206 250 196Z"/><path class="n" fill="#616369" d="M252 200 Q284 210 291 256 L287 380 L297 492 L256 496 Q270 380 264 290 Q264 230 252 200Z"/><path class="n" fill="#a3a5a9" d="M140 250 Q144 222 162 212 L156 300 L140 330Z"/>
+<path class="t" d="M210 222 V502 M146 400 L186 396 L188 436 L144 440 M236 396 L278 400 L280 440 L238 436"/><g class="k" style="stroke-width:3.5" fill="#4c4a50"><circle cx="224" cy="262" r="6"/><circle cx="224" cy="304" r="6"/><circle cx="224" cy="346" r="6"/></g>
+<path class="t" style="stroke-width:2.5" d="M258 318 l16 2 M257 330 l16 2 M262 312 l-1 26 M270 313 l-1 26"/>
+<!-- blank tag -->
+<path class="t" d="M196 208 L176 268 M220 208 L190 270"/><path class="k" style="stroke-width:4" fill="#d9bf8c" d="M166 262 L200 268 L192 324 L156 318Z"/><circle cx="183" cy="276" r="4" fill="#17141a"/><path class="t" style="stroke-width:2.5;stroke:#8a6f42" d="M170 296 q10 -6 8 4 M170 308 l12 2"/>
+<!-- left arm holding broom -->
+<path class="k" fill="#85878c" d="M146 218 Q92 250 82 312 L118 334 Q128 300 156 284Z"/><path class="k" fill="#616369" d="M80 304 L120 326 L114 344 L74 320Z"/><path class="k" fill="#d8b08f" d="M78 318 Q70 342 88 354 Q108 360 120 346 L116 336Z"/><path class="t" d="M84 338 l28 8 M88 330 l26 8"/>
+<!-- other hand: two fingers up, keeping time -->
+<path class="k" fill="#85878c" d="M280 220 Q332 244 346 300 L312 322 Q300 292 270 282Z"/><path class="k" fill="#85878c" d="M346 296 Q356 262 342 224 L308 232 Q318 262 308 288 L318 320Z"/><path class="k" fill="#616369" d="M302 218 L344 210 L348 230 L306 240Z"/><path class="k" fill="#d8b08f" d="M306 218 Q296 196 306 182 L306 150 Q314 142 320 152 L322 178 L328 146 Q338 142 342 152 L338 184 Q350 198 340 214Z"/><path class="t" d="M308 186 Q320 192 334 186"/>
+<!-- neck and scarf -->
+<path class="k" fill="#b58c6d" d="M192 170 L190 204 L212 218 L236 204 L234 170Z"/><path class="k" fill="#6d7f6b" d="M172 192 Q212 222 254 192 L262 212 Q212 246 166 212Z"/>
+<!-- head, long and mild -->
+<path class="k" fill="#d8b08f" d="M162 92 Q158 150 180 178 Q212 204 246 178 Q268 150 264 92Z"/><path class="n" fill="#b58c6d" d="M250 94 Q258 148 234 178 Q226 186 218 189 Q246 184 256 150 Q262 124 260 96Z"/>
+<path class="k" fill="#d8b08f" d="M163 108 Q142 100 144 126 Q150 146 168 140Z M263 108 Q284 100 282 126 Q276 146 258 140Z"/>
+<path class="k" style="stroke-width:4" fill="#dcdcdd" d="M160 86 Q150 112 158 134 L170 120 L172 90Z M266 86 Q276 112 268 134 L256 120 L254 90Z"/>
+<!-- flat cap -->
+<path class="k" fill="#6b6d73" d="M146 84 Q142 36 196 30 Q262 26 278 70 Q282 84 270 90 Q212 72 160 92 Q150 94 146 84Z"/><path class="n" fill="#4f5157" d="M250 38 Q272 50 274 72 Q276 82 268 85 Q254 80 240 79 Q258 58 250 38Z"/><path class="k" fill="#4f5157" d="M142 90 Q206 62 270 88 Q262 104 240 96 Q200 86 160 104 Q144 106 142 90Z"/>
+<!-- face -->
+<path class="n" fill="#f4ecd8" d="M176 124 Q188 114 202 124 Q190 134 176 124Z M222 124 Q236 114 248 124 Q236 134 222 124Z"/><circle cx="190" cy="123" r="5" fill="#5b7f92"/><circle cx="235" cy="123" r="5" fill="#5b7f92"/><path class="t" d="M174 122 Q188 110 204 122 M220 122 Q236 110 250 122 M180 134 Q190 138 200 134 M224 134 Q236 138 246 134"/><path class="t" style="stroke:#c4c4c8;stroke-width:6" d="M170 112 Q184 98 202 106 M222 106 Q240 98 254 112"/>
+<path class="t" d="M214 126 Q206 146 208 154 Q216 160 224 152"/><path class="k" style="stroke-width:4" fill="#5b2b2b" d="M208 172 Q214 166 221 171 Q222 180 214 181 Q207 180 208 172Z"/><path class="t" d="M196 164 q-4 8 2 16 M232 162 q5 8 0 16"/>
+<!-- the tune -->
+<g class="k" style="stroke-width:3.5" fill="#d3a648"><path fill="none" d="M306 92 V62 L332 54 V84"/><ellipse cx="298" cy="94" rx="9" ry="6.5"/><ellipse cx="324" cy="86" rx="9" ry="6.5"/><path d="M364 118 V86"/><ellipse cx="358" cy="120" rx="8" ry="6"/></g>
+</svg>

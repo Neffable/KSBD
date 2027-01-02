@@ -60,7 +60,18 @@ window.KSBDFights = function (api) {
       seen[e[0]] = 1; foes.push([e[0], single(f) ? 1 : Math.max(1, Math.min(MAXFOES, Math.round(+e[1]) || 1))]);
     });
     var looks; foes.forEach(function (e) { var o = b.looks && Object.prototype.hasOwnProperty.call(b.looks, e[0]) && api.LOOKS.clean(b.looks[e[0]]); if (o) (looks = looks || {})[e[0]] = o; });
-    return { looks: looks, mons: MONS.recs(foes.map(function (e) { return e[0]; })), id: /^f:\w+$/.test(b.id) ? b.id : "", name: String(b.name || "").slice(0, 60), foes: foes, map: String(b.map || "bridge"), lvl: LEVELS.some(function (l) { return l[0] === b.lvl; }) ? b.lvl : "standard", rise: b.rise === true || undefined, tilt: b.tilt ? { cut: Math.max(0, Math.min(40, +b.tilt.cut || 0)), flame: Math.max(0, Math.min(10, +b.tilt.flame || 0)), vigor: Math.max(0, Math.min(20, +b.tilt.vigor || 0)), hush: b.tilt.hush === true } : undefined, own: b.own && b.own.map ? { name: String(b.own.name || "").slice(0, 40), map: MAPS.clean(b.own.map) } : undefined };
+    return { looks: looks, mons: MONS.recs(foes.map(function (e) { return e[0]; })), id: /^f:\w+$/.test(b.id) ? b.id : "", name: String(b.name || "").slice(0, 60), foes: foes, map: String(b.map || "bridge"), lvl: LEVELS.some(function (l) { return l[0] === b.lvl; }) ? b.lvl : "standard", rise: b.rise === true || undefined, tilt: b.tilt ? { cut: Math.max(0, Math.min(40, +b.tilt.cut || 0)), flame: Math.max(0, Math.min(10, +b.tilt.flame || 0)), vigor: Math.max(0, Math.min(20, +b.tilt.vigor || 0)), hush: b.tilt.hush === true, front: b.tilt.front ? String(b.tilt.front).slice(0, 90) : undefined } : undefined, ride: cleanRide(b.ride), own: b.own && b.own.map ? { name: String(b.own.name || "").slice(0, 40), map: MAPS.clean(b.own.map) } : undefined };
+  }
+  // what a story's fight is about besides beating everybody: see goalStart() in play.js
+  function cleanRide(r) {
+    if (!r || typeof r !== "object") return undefined;
+    var n = function (x) { return Math.max(0, Math.min(12, Math.round(+x) || 0)); }, o = {};
+    if (n(r.hold)) o.hold = n(r.hold);
+    if (/^\w[\w-]{0,40}$/.test(r.rout)) o.rout = r.rout;
+    if (Array.isArray(r.low)) o.low = r.low.map(n).filter(Boolean).slice(0, 6);
+    if (Array.isArray(r.waves)) o.waves = r.waves.filter(function (w) { return Array.isArray(w) && /^\w[\w-]{0,40}$/.test(w[1]); }).slice(0, 4).map(function (w) { return [n(w[0]), w[1], Math.max(1, Math.min(4, n(w[2])))]; });
+    if (r.end) o.end = String(r.end).replace(/[<>]/g, "").slice(0, 200);
+    return o;
   }
   function cur() { return (UI.setup.fb = clean(UI.setup.fb)); }
   // the map picked: a set fight's, or one of your own while it's still there and playable
@@ -82,7 +93,7 @@ window.KSBDFights = function (api) {
   function names(foes) { return foes.map(function (e) { return (e[1] > 1 ? e[1] + " × " : "") + FOES[e[0]].name; }).join(", "); }
   function shape(x) {
     MONS.lend(x.mons);
-    var e = { id: "fb", built: true, name: x.name, text: x.text, level: x.level, tier: x.tier, mapId: x.mapId, map: x.map, foes: x.foes, looks: x.looks, rise: x.rise, tilt: x.tilt };
+    var e = { id: "fb", built: true, name: x.name, text: x.text, level: x.level, tier: x.tier, mapId: x.mapId, map: x.map, foes: x.foes, looks: x.looks, rise: x.rise, tilt: x.tilt, ride: x.ride };
     api.gatherField(e); api.buildMap(e);
     return e;
   }
@@ -91,10 +102,10 @@ window.KSBDFights = function (api) {
     var b = cur(), p = party(), m = mapFor(b) || mapOf("bridge"), foes = [];
     if (!b.foes.length) return null;
     b.foes.forEach(function (e) { for (var i = 0; i < e[1] * (FOES[e[0]].pairOf ? 2 : 1); i++) foes.push([e[0], 1]); });
-    return shape({ name: title(b), text: names(b.foes) + ". " + m.name + ".", level: levelOf(total(b.foes, b.rise ? { n: p.n, T: 1 } : p), p.n), rise: b.rise ? p.T - 1 : 0, tilt: b.tilt, tier: p.T, mapId: m.set ? m.id : "", map: JSON.parse(JSON.stringify(m.map)), foes: foes, looks: b.looks });
+    return shape({ name: title(b), text: names(b.foes) + ". " + m.name + ".", level: levelOf(total(b.foes, b.rise ? { n: p.n, T: 1 } : p), p.n), rise: b.rise ? p.T - 1 : 0, tilt: b.tilt, ride: b.ride, tier: p.T, mapId: m.set ? m.id : "", map: JSON.parse(JSON.stringify(m.map)), foes: foes, looks: b.looks });
   }
   // a fight in progress keeps its own copy of the foes and the map
-  function pack(e) { return { name: e.name, text: e.text, level: e.level, tier: e.tier, mapId: e.mapId, map: e.map, foes: e.foes, looks: e.looks, rise: e.rise, tilt: e.tilt, mons: MONS.recs(e.foes.map(function (f) { return f[0]; })) }; }
+  function pack(e) { return { name: e.name, text: e.text, level: e.level, tier: e.tier, mapId: e.mapId, map: e.map, foes: e.foes, looks: e.looks, rise: e.rise, tilt: e.tilt, ride: e.ride, mons: MONS.recs(e.foes.map(function (f) { return f[0]; })) }; }
 
   // ------------------------------------------------------------ saved fights
   function read() { var o; try { o = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { o = null; } return o && typeof o === "object" && !Array.isArray(o) ? o : {}; }

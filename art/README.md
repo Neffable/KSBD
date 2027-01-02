@@ -31,3 +31,4 @@ The comic's art is by Abbadon (Tom Bloom), from *Kill Six Billion Demons*. Anyth
 ### Other artists
 
 - `characters/drowned-postman.svg`: drawn in code by Claude for the ready-made story *Forty Years Late*.
+- `characters/sabat.svg`, `characters/wick.svg` and `characters/sweeper.svg`: drawn in code by Claude for the ready-made story *The Long Way Round*.

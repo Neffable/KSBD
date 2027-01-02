@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="800" height="1200">
+<defs><style>.k{stroke:#17141a;stroke-width:6;stroke-linejoin:round;stroke-linecap:round}.t{fill:none;stroke:#17141a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.n{stroke:none}</style></defs>
+<!-- skirt and boots -->
+<path class="k" fill="#3a2b25" d="M140 548 L132 574 Q118 574 112 588 L186 588 L190 548Z M210 548 L214 588 L288 588 Q282 574 268 574 L260 548Z"/>
+<path class="k" fill="#6b3b3f" d="M128 340 Q98 440 92 556 Q200 578 308 556 Q302 440 272 340Z"/><path class="n" fill="#4d2a2f" d="M262 344 Q288 440 302 552 Q272 560 244 562 Q258 450 240 344Z"/><path class="t" d="M118 470 Q112 520 112 552 M288 480 Q290 520 290 550"/>
+<!-- apron -->
+<path class="k" fill="#e6dcc3" d="M150 250 L250 250 L256 340 Q282 430 280 530 Q200 548 120 530 Q118 430 144 340Z"/><path class="n" fill="#c6b898" d="M238 254 L247 254 L253 342 Q276 430 276 526 Q256 532 236 534 Q248 430 238 254Z"/>
+<path class="k" fill="#8f2f2c" d="M136 330 Q200 348 264 330 L268 352 Q200 370 132 352Z"/><path class="t" d="M160 430 L240 430 L236 486 Q200 494 164 486Z"/><path class="n" fill="#b2793c" opacity=".55" d="M150 392 q14 -8 20 4 q2 14 -12 14 q-14 -4 -8 -18z M222 508 q12 -6 18 4 q0 10 -12 10 q-10 -4 -6 -14z"/>
+<!-- body, shirt -->
+<path class="k" fill="#40605c" d="M158 196 Q116 204 104 250 L130 300 L150 262 L250 262 L270 300 L296 250 Q284 204 242 196Z"/><path class="n" fill="#2c4643" d="M246 200 Q280 208 291 250 L270 292 L254 262 Q262 224 246 200Z"/>
+<path class="k" fill="#e6dcc3" d="M156 256 L166 204 L180 210 L184 256Z M216 256 L220 210 L234 204 L244 256Z"/>
+<!-- right arm on hip (left of picture) -->
+<path class="k" fill="#40605c" d="M112 232 Q72 268 66 304 L100 324 Q112 296 132 282Z"/><path class="k" fill="#c98f63" d="M70 300 Q78 342 124 354 L136 330 Q108 320 100 306Z"/><path class="k" fill="#c98f63" d="M120 328 Q146 322 152 336 Q150 346 138 346 Q150 352 142 362 Q124 364 114 354Z"/><path class="t" d="M84 322 q8 10 18 12"/>
+<!-- left arm with ladle -->
+<path class="k" fill="#8b8f96" d="M322 92 L334 94 L316 268 L304 266Z"/><path class="k" fill="#a7abb2" d="M302 62 Q300 104 330 108 Q358 106 360 68Z"/><path class="k" fill="#caa04e" d="M300 60 Q330 48 362 66 Q332 78 300 60Z"/><path class="t" style="stroke:#f0d58a" d="M314 61 Q330 57 344 64"/>
+<path class="k" fill="#40605c" d="M286 228 Q326 246 342 282 L312 306 Q296 284 268 276Z"/><path class="k" fill="#c98f63" d="M336 276 Q350 250 332 220 L306 226 Q314 250 306 268 L314 300Z"/>
+<path class="k" fill="#c98f63" d="M300 232 Q292 212 306 202 L336 204 Q350 212 342 232 Q322 242 300 232Z"/><path class="t" d="M304 212 L338 214 M303 222 L340 224"/>
+<!-- neck -->
+<path class="k" fill="#a9744d" d="M180 180 L178 206 L200 222 L222 206 L220 180Z"/>
+<!-- bun and chopsticks -->
+<path class="k" fill="#c9c9cb" d="M166 50 Q158 14 200 12 Q242 14 234 50Z"/><path class="t" d="M176 42 Q196 22 226 40"/><path class="k" style="stroke-width:4" fill="#8f2f2c" d="M138 14 L144 8 L262 52 L258 60Z M262 6 L268 12 L150 58 L146 50Z"/>
+<!-- head -->
+<path class="k" fill="#c98f63" d="M142 104 Q134 160 164 186 Q200 206 236 186 Q266 160 258 104 Q250 50 200 48 Q150 50 142 104Z"/><path class="n" fill="#a9744d" d="M244 86 Q258 150 224 186 Q216 192 206 195 Q236 192 250 162 Q260 136 255 104Z"/>
+<path class="k" fill="#c98f63" d="M143 116 Q126 110 128 132 Q134 150 148 144Z M257 116 Q274 110 272 132 Q266 150 252 144Z"/><circle class="k" style="stroke-width:3" cx="134" cy="150" r="5" fill="#d3a648"/>
+<path class="k" fill="#dcdcdd" d="M140 112 Q134 46 200 42 Q266 46 260 112 Q250 84 226 72 Q206 88 168 82 Q146 92 140 112Z"/><path class="n" fill="#a9a9b0" d="M232 52 Q258 72 257 102 Q248 82 228 70Z"/><path class="t" d="M160 76 Q176 58 198 54 M222 66 Q216 56 206 54"/>
+<!-- patch and eye -->
+<path class="k" style="stroke-width:4" fill="none" d="M142 96 Q196 104 258 84"/><path class="k" fill="#2b2530" d="M212 106 Q232 96 248 106 Q250 132 230 138 Q212 132 212 106Z"/>
+<path class="n" fill="#f4ecd8" d="M160 122 Q174 110 190 122 Q176 134 160 122Z"/><circle cx="177" cy="121" r="6" fill="#3b2a20"/><circle cx="179" cy="119" r="2" fill="#fff"/><path class="t" style="stroke-width:4" d="M158 120 Q174 106 192 120"/><path class="t" style="stroke:#8a8a90;stroke-width:6" d="M154 104 Q172 92 192 102"/>
+<path class="t" d="M152 130 l-8 -3 M152 136 l-7 3 M200 124 Q190 146 196 152 Q204 156 212 150 M172 150 Q164 158 164 168 M228 148 Q238 156 238 166"/>
+<path class="t" style="stroke-width:4" d="M176 172 Q200 180 228 166"/><path class="t" d="M228 166 q6 -2 6 -7 M190 184 q10 4 20 0"/>
+</svg>

@@ -290,7 +290,7 @@ window.KSBDStories = function (draw) {
     if (!s.foes) return s.enc ? Object.assign(s, { src: "set", tier: 0 }) : s;
     var f = FLOORS[s.floor], mons = {};
     (s.mons || []).forEach(function (m) { mons[m.id] = m; });
-    function made(foes) { return { name: s.title, foes: foes, mons: mons, map: "arena", own: { name: f.name, map: draw(f) }, lvl: "standard", rise: true }; }
+    function made(foes) { return { name: s.title, foes: foes, mons: mons, map: "arena", own: { name: f.name, map: draw(f) }, lvl: "standard", rise: true, ride: s.ride }; }
     var by = s.by ? { 2: made(s.by[2] || s.foes), 3: made(s.by[3] || s.foes) } : undefined; // for a crew of fewer than four
     return Object.assign(s, { src: "own", fb: made(s.foes), by: by });
   }

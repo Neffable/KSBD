@@ -17,6 +17,7 @@ const dice = (p, v) => p.evaluate(v => { Math.__r = Math.__r || Math.random; Mat
 // one step by whoever holds the page. o.pick (place, n): which of n ways, o.each (i): what hero i does with the envelope
 async function step(p, st, key, o, errs) {
   const tap = s => p.locator(s + ':visible').first().click(), n = s => p.locator(s + ':visible').count();
+  if (o.powers && await n('[data-camp="use"]')) { const j = await p.locator('[data-camp="use"]:visible').first().getAttribute('data-job'); o.used = (o.used || []).concat(j); await tap('[data-camp="use"]'); return ok(await p.evaluate(j => !!KSBDPlay.campaigns.run().used[j] && !document.querySelector('[data-camp="use"][data-job="' + j + '"]'), j), o.name + ': ' + j + ' at ' + key); }
   if (await n('[data-cmd="start"]')) {
     if (st.lost && o.giveUp) return tap('.kpc-nav [data-camp="next"], .kpc-nav [data-camp="round"]');
     await tap('[data-cmd="start"]'); await p.waitForFunction(() => KSBDPlay.state() && KSBDPlay.state().units.length);
@@ -24,7 +25,7 @@ async function step(p, st, key, o, errs) {
     return p.evaluate(win => document.querySelector(win ? '[data-cmd="setup"]' : '[data-camp="next"], [data-camp="round"]').click(), win);
   }
   if (key === 'jobs' && !o.shared) { o.shared = true; await p.locator('.kpt-job').first().locator('button').last().click(); return ok(await p.evaluate(() => { const r = KSBDPlay.campaigns.run(), ks = Object.keys(KSBDPlay.ui.setup.party); return r.job.face === ks[ks.length - 1]; }), o.name + ': the last hero is the Face now'); }
-  if (await n('[data-camp="pick"]')) { const at = o.n = (o.n || 0) + 1; return p.locator('[data-camp="pick"]:visible').nth(o.each(at - 1)).click(); }
+  if (await n('[data-camp="pick"]')) { o.n = o.n || {}; const at = o.n[key] = (o.n[key] || 0) + 1; return p.locator('[data-camp="pick"]:visible').nth(key === 'dining' ? o.each(at - 1) : (o.secrets + at - 1) % 2).click(); }
   if (await n('[data-camp="sit"]')) return tap('[data-camp="sit"]');
   if (await n('[data-camp="named"]')) return tap('[data-camp="named"]');
   if (await n('[data-camp="gift"]')) return tap('[data-camp="gift"]');
@@ -56,14 +57,18 @@ async function alone(b, name, size, o) {
     await step(p, st, key, o, errs);
   }
   ok(end, name + ': reaches the end, ' + seen.length + ' places, about ' + words + ' words'); ok(!errs.length, name + ': nothing went wrong ' + [...new Set(errs)].slice(0, 6).join(' | '));
-  const r = await p.evaluate(() => { const r = KSBDPlay.campaigns.run(); return { xp: r.xp, marks: r.marks, by: Object.values(r.gifts.lost.by), came: document.querySelectorAll('.kpt-came li').length, bones: JSON.stringify(KSBDPlay.ui.setup.packs || {}).split("Liar's knucklebone").length - 1, party: Object.keys(KSBDPlay.ui.setup.party).length, real: r.roll, each: Object.values(r.each.dining || {}) }; });
+  const r = await p.evaluate(() => { const r = KSBDPlay.campaigns.run(); return { xp: r.xp, marks: r.marks, by: Object.values(r.gifts.lost.by), came: document.querySelectorAll('.kpt-came li').length, bones: JSON.stringify(KSBDPlay.ui.setup.packs || {}).split("Liar's knucklebone").length - 1, party: Object.keys(KSBDPlay.ui.setup.party).length, real: r.roll, each: Object.values(r.each.dining || {}), secrets: Object.values(r.dealt || {}), named: r.named && r.named.k, rooms: Object.keys(((r.maps || {}).cars || {}).res || {}), heard: r.heard }; });
   const people = o.crew.filter(k => k[0] !== '!').length;
   ok(r.xp >= 14, name + ': ' + r.xp + ' XP each'); ok(r.came > 4, name + ': the last page says what came of it (' + r.marks.join(' ') + ')');
   ok(r.by.length === o.crew.length && new Set(r.by).size === r.by.length, name + ': a different relic each (' + r.by.join(', ') + ')');
+  ok(r.secrets.length === people && new Set(r.secrets).size === people, name + ': a different secret each (' + r.secrets.join(', ') + ')');
+  const own = { roofed: 'r4', mailed: 'r12', ticketed: 'r15' }, way = Object.keys(own).find(k => r.marks.includes(k)); ok(r.rooms.includes(own[way]) && Object.values(own).filter(x => r.rooms.includes(x)).length === 1, name + ': ' + way + ', so only those carriages (' + r.rooms.join(' ') + ')');
+  if (o.powers) ok(['face', 'hands', 'eyes', 'muscle'].filter(j => o.used.includes(j)).length >= 3, name + ': jobs did what only they can: ' + o.used.join(' '));
   ok(r.each.length === people, name + ': everybody but the computer had tea'); ok(r.bones === r.each.filter(x => x > 1).length, name + ': ' + r.bones + ' envelopes opened');
   if (o.ending) ok(r.marks.includes(o.ending), name + ': the ending chosen is the one that came');
   if (o.shots) await p.screenshot({ path: path.join(SHOTS, o.shots + '-end.png') });
   await p.locator('[data-campgo]:visible').first().click(); ok(await p.evaluate(() => KSBDPlay.ui.screen === 'campaigns' && !KSBDPlay.campaigns.run()), name + ': finished, back at the list');
+  if (r.named) ok(await p.evaluate(k => (KSBDPlay.ui.setup.scarred[k] || []).some(e => e.id === 'name'), r.named), name + ': and the lost name stays with them');
   await c.close(); return seen;
 }
 // three people in a room: the host and two friends, each with a hero, and one the computer plays
@@ -87,11 +92,20 @@ async function together(b) {
   ok(await H.evaluate(() => !(KSBDPlay.campaigns.run().marks || []).includes('four')), name + ': the way that lost left nothing');
   // jobs: a friend takes one
   await jump('jobs'); await A.locator('[data-job="face"][data-id="monk"]').click(); await H.waitForFunction(() => KSBDPlay.campaigns.run().job && KSBDPlay.campaigns.run().job.face === 'monk'); ok(true, name + ': a friend can take a job'); ok(await A.locator('[data-job="face"][data-id="boss"]').isDisabled(), name + ': but only for their own hero');
+  // a secret each: a friend reads only their own, and the rest hear it if they tell
+  await jump('why'); await A.waitForSelector('[data-camp="sit"]'); await A.locator('[data-camp="sit"]').click(); if (SHOTS) await A.screenshot({ path: path.join(SHOTS, 'together-secret.png') }); await A.locator('[data-camp="pick"]').nth(1).click();
+  await B.locator('[data-camp="sit"]').click(); await B.locator('[data-camp="pick"]').nth(0).click(); await H.locator('[data-camp="sit"]').click(); await H.locator('[data-camp="pick"]').nth(0).click(); await H.locator('[data-campgo]:visible').click(); await at('board');
+  ok(await H.evaluate(() => { const h = KSBDPlay.campaigns.run().heard; return h.length === 1 && /^Gub: /.test(h[0]); }), name + ': the one who told is heard, and nobody else'); ok(await sees(B, 'Gub') && await B.locator('.kpt-news').count() === 1, name + ': by their friends too');
   // everybody rolls their own
   await jump('jump'); await A.waitForSelector('[data-camp="mine"]'); ok(await A.locator('[data-camp="mine"]').count() === 1, name + ': a friend rolls only for their own hero'); await A.locator('[data-camp="mine"]').click(); await B.locator('[data-camp="mine"]').click();
   await H.waitForFunction(() => { const q = KSBDPlay.campaigns.run().roll; return q && q.all && q.all.monk && q.all.boss && !q.end; }); await H.locator('[data-campgo]:visible').click(); ok(await sees(B, 'Success|It goes wrong'), name + ': the host rolls for the rest, and friends see how it went');
   // one friend's own check
   await jump('mail'); await H.locator('[data-camp="who"][data-id="boss"]').click(); await B.waitForSelector('[data-camp="roll"]'); ok(await A.locator('[data-camp="roll"]').count() === 0, name + ': only whoever tries it can roll'); await B.locator('[data-camp="roll"]').click(); ok(await sees(A, 'Vorga tried it'), name + ': a friend rolls their own check');
+  // the carriages: they vote on which, and a job can put a bad roll right
+  await H.evaluate(() => { KSBDPlay.campaigns.run().marks.push('roofed'); }); await jump('cars'); await A.waitForSelector('button.kpd-new'); ok(await A.locator('button.kpd-new').count() === 2, name + ': friends can tap a carriage'); await A.locator('button[data-id="r2"]').click(); await B.locator('button[data-id="r2"]').click(); await H.waitForFunction(() => document.querySelectorAll('.kpd-by').length === 2);
+  if (SHOTS) await B.screenshot({ path: path.join(SHOTS, 'together-rooms.png') });
+  await H.locator('button[data-id="r3"]').click(); ok(await sees(B, 'belongs to the Black Cat') && await sees(A, '2 to 1'), name + ': and the most votes win');
+  await H.evaluate(() => { const C = KSBDPlay.campaigns, r = C.run(); r.job = Object.assign(r.job || {}, { hands: 'boss', muscle: 'monk' }); r.used = {}; r.roll = { id: 'cars_r2', who: 'boss', plus: 0, end: 'bad', dice: [2, 1] }; C.keep(); KSBDPlay.render(); }); await B.waitForSelector('[data-camp="use"]'); ok(await A.locator('[data-camp="use"]').count() === 0, name + ': only the Hands can put it right'); await B.locator('[data-camp="use"]').click(); ok(await sees(A, 'put right'), name + ': and then it only cost them');
   // the tea
   await jump('dining'); await A.waitForSelector('[data-camp="sit"]'); ok(await A.locator('[data-camp="sit"]').count() === 1, name + ': one seat for each'); await A.locator('[data-camp="sit"]').click();
   if (SHOTS) await A.screenshot({ path: path.join(SHOTS, 'together-tea.png') });
@@ -103,17 +117,17 @@ async function together(b) {
   await H.evaluate(() => { const C = KSBDPlay.campaigns, r = C.run(); r.i = r.scenes.findIndex(s => s.id === 'boys'); C.keep(); KSBDPlay.render(); }); await H.locator('[data-cmd="start"]:visible').first().click(); await A.waitForFunction(() => KSBDPlay.ui.screen === 'play', null, { timeout: 15000 }); ok(true, name + ': a fight begins for everybody');
   await H.evaluate(finish, true); await H.evaluate(() => document.querySelector('[data-cmd="setup"]').click()); await at('fire'); ok(await sees(B, 'may I thank Gub'), name + ': and then everybody hears who it was');
   ok(await H.evaluate(() => JSON.stringify(KSBDPlay.ui.setup.packs || {}).includes("Liar's knucklebone")), name + ': what was in the envelope is in their bag');
-  await jump('who'); await B.waitForSelector('[data-camp="named"]'); ok(await B.locator('[data-camp="named"]').count() === 1, name + ': only you can give up your own name'); await B.locator('[data-camp="named"]').click(); await at('stay'); ok(await sees(A, 'Somebody'), name + ': and then nobody can think who it was');
+  await jump('who'); await B.waitForSelector('[data-camp="named"]'); ok(await B.locator('[data-camp="named"]').count() === 1, name + ': only you can give up your own name'); await B.locator('[data-camp="named"]').click(); await at('stay'); ok(await sees(A, 'Somebody'), name + ': and then nobody can think who it was'); ok(await B.waitForFunction(() => { const o = JSON.parse(localStorage.getItem('ksbd-play-v1') || '{}'); return ((o.scarred || {}).boss || []).some(e => e.id === 'name'); }, null, { timeout: 5000 }).then(() => true, () => false), name + ': the lost name goes home with them');
   ok(!errs.length, name + ': nothing went wrong ' + [...new Set(errs)].slice(0, 6).join(' | ')); await c.close();
 }
 (async () => {
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), PHONE = { width: 390, height: 844 }, WIDE = { width: 1440, height: 900 }, END = { free: 0, stay: 1, deal: 2 };
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
   const runs = [
-    ['four on a phone, all goes well', PHONE, { crew: ['cutter', 'monk', 'boss', 'angel'], rolls: 'ok', lose: () => false, each: () => 0, pick: (k, n) => k === 'throttle' ? END.free : 0, ending: 'freed', shots: SHOTS && 'phone' }],
-    ['two, all goes badly, and lost fights are let go', WIDE, { crew: ['hunter', 'white'], rolls: 'bad', lose: () => true, giveUp: true, each: i => 2 - i, pick: (k, n) => k === 'throttle' ? END.free : n - 1, ending: 'freed', shots: SHOTS && 'wide' }],
-    ['three, a cost for everything, and one is the computer', WIDE, { crew: ['monk', 'hunter', '!white'], rolls: 'cost', lose: k => k === 'hal', each: () => 1, pick: (k, n) => k === 'throttle' ? END.stay : k === 'board' ? 2 : 0, ending: 'stays' }],
-    ['four, thrown off and bought out', PHONE, { crew: ['boss', 'angel', 'white', '!cutter'], rolls: 'bad', lose: () => false, each: i => i ? 0 : 2, pick: (k, n) => k === 'throttle' ? END.deal : k === 'board' ? 1 : k === 'engine' ? 1 : 0, ending: 'deal' }]
+    ['four on a phone, all goes well', PHONE, { crew: ['cutter', 'monk', 'boss', 'angel'], rolls: 'ok', lose: () => false, each: () => 0, pick: (k, n) => k === 'throttle' ? END.free : 0, ending: 'freed', secrets: 1, powers: true, shots: SHOTS && 'phone' }],
+    ['two, all goes badly, and lost fights are let go', WIDE, { crew: ['hunter', 'white'], rolls: 'bad', lose: () => true, giveUp: true, each: i => 2 - i, pick: (k, n) => k === 'throttle' ? END.free : n - 1, ending: 'freed', secrets: 0, shots: SHOTS && 'wide' }],
+    ['three, a cost for everything, and one is the computer', WIDE, { crew: ['monk', 'hunter', '!white'], rolls: 'cost', lose: k => k === 'hal', each: () => 1, pick: (k, n) => k === 'throttle' ? END.stay : k === 'board' ? 2 : 0, ending: 'stays', secrets: 1, shots: SHOTS && 'three' }],
+    ['four, thrown off and bought out', PHONE, { crew: ['boss', 'angel', 'white', '!cutter'], rolls: 'bad', lose: () => false, each: i => i ? 0 : 2, pick: (k, n) => k === 'throttle' ? END.deal : k === 'board' ? 1 : k === 'engine' ? 1 : 0, ending: 'deal', secrets: 0, powers: true, shots: SHOTS && 'deal' }]
   ].filter(r => !process.env.ONLY || r[0].includes(process.env.ONLY));
   const all = []; for (let i = 0; i < runs.length; i += 2) (await Promise.all(runs.slice(i, i + 2).map(r => alone(b, ...r)))).forEach(s => all.push(...s));
   if (!process.env.ONLY) { const p = await page(await context(b, WIDE), '/app/', []), never = await p.evaluate(() => KSBDPlay.campaigns.byId('k:story_train').scenes.map(s => s.id)).then(l => l.filter(k => !all.some(x => x.split('_r')[0] === k))); console.log('      never met: ' + (never.join(', ') || 'none')); ok(never.length < 6, 'the runs between them meet nearly every scene'); }

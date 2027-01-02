@@ -287,6 +287,7 @@
 /* turn order */
 #ksbd-play .kp-order { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin-bottom: 0.35rem; font-size: 0.7rem; }
 #ksbd-play .kp-oh { color: var(--kp-muted); margin-right: 0.3rem; }
+#ksbd-play .kp-goal { font-style: normal; font-weight: 600; color: var(--kp-accent, #e0b060); }
 #ksbd-play .kp-og { display: flex; flex-wrap: wrap; gap: 0.2rem; }
 #ksbd-play .kp-ovs { color: var(--kp-muted); }
 #ksbd-play .kp-oc { font-size: 0.66rem; padding: 0.1rem 0.4rem; border-radius: 999px; border: 1px solid var(--kp-line-2); background: var(--kp-surface); color: inherit; cursor: pointer; }
@@ -1016,6 +1017,13 @@
 #ksbd-play .kpt-all .kp-btn { margin-left: auto; }
 #ksbd-play .kpt .kpc-ways small { display: block; opacity: 0.75; }
 #ksbd-play .kpt-look { cursor: default; }
+#ksbd-play .kpt-powers { display: grid; gap: 0.4rem; justify-items: start; margin: 0.6rem 0 1rem; }
+#ksbd-play .kpt-powers .kp-hint { margin: 0; }
+#ksbd-play .kpt-powers .kp-btn { text-align: left; white-space: normal; }
+#ksbd-play .kpt-powers b { color: var(--kp-accent, #e0b060); }
+#ksbd-play .kpt-powers small { display: block; opacity: 0.75; }
+#ksbd-play .kpt-goal { margin: 0.3rem 0 0; font-weight: 600; }
+#ksbd-play .kpd-by { font-size: 0.7rem; line-height: 1.1; color: var(--kp-accent, #e0b060); }
 #ksbd-play .kpt-card { display: grid; gap: 0.3rem 1rem; }
 #ksbd-play .kpt-card .kpt-art { margin: 0; align-self: start; }
 @media (min-width: 46em) { #ksbd-play .kpt-card { grid-template-columns: minmax(12rem, 2fr) 3fr; } }

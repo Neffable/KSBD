@@ -228,13 +228,13 @@ window.KSBDGame = (function () {
     var ttl = document.createElement("div"), mine = G.side !== "foe";
     ttl.className = "kg-ttl";
     b.parentNode.insertBefore(ttl, b); ttl.appendChild(b);
-    ttl.insertAdjacentHTML("beforeend", "<small>Round " + G.round + (G.over ? "" : ' <i class="' + (mine ? "kg-ours" : "kg-theirs") + '">' + (mine ? "Your side" : "The foes") + "</i>") + (G.solo && !A.TUT.on ? " Solo" : "") + "</small>");
+    ttl.insertAdjacentHTML("beforeend", "<small>Round " + G.round + (G.enc.ride && G.enc.ride.hold ? " of " + G.enc.ride.hold : "") + (G.over ? "" : ' <i class="' + (mine ? "kg-ours" : "kg-theirs") + '">' + (mine ? "Your side" : "The foes") + "</i>") + (G.solo && !A.TUT.on ? " Solo" : "") + "</small>");
     top.querySelectorAll(".kp-pill, .kp-snd, [data-cmd=setup]").forEach(function (x) { x.remove(); });
     // a wide window has room for the turn order in the header, and a phone on its side has none anywhere else
     var order = el.querySelector(".kp-order"), oh = order && order.querySelector(".kp-oh"), from = oh && oh.querySelector("b");
     if (order && (wide || low())) {
       el.classList.add("kg-topped");
-      oh.innerHTML = from ? "Ranges from <b>" + from.innerHTML + "</b>" : ""; order.appendChild(oh);
+      var goal = oh.querySelector(".kp-goal"); oh.innerHTML = [goal ? goal.outerHTML : "", from ? "Ranges from <b>" + from.innerHTML + "</b>" : ""].filter(Boolean).join(" · "); order.appendChild(oh);
       top.insertBefore(order, top.querySelector(".kp-sp"));
     }
     var ask = UI.modal && UI.modal.title, box = el.querySelector(".kp-mbox");
