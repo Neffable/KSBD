@@ -585,6 +585,7 @@ window.KSBDTogether = function (NET, A) {
       A.render(); resend(); return;
     }
     if (m.k === "call") { A.CAMP.callOp(m.m && typeof m.m === "object" ? m.m : {}, (inFight() ? G().gm : UI.setup.gm) === from, !!UI.call && seats[UI.call.who] === from); A.render(); resend(); return; }
+    if (m.k === "tale") { if (!inFight()) A.CAMP.crewDo(from, m.m && typeof m.m === "object" ? m.m : {}); A.render(); resend(); return; }
     if (m.k === "gmshow") { if ((inFight() ? G().gm : UI.setup.gm) === from) A.CAMP.show(String(m.id), !!m.on); A.render(); resend(); return; }
     if (m.k === "bag") { // the hero you play, or the award panel if you run the foes
       var b = m.m && typeof m.m === "object" ? m.m : {}, gm = (inFight() ? G().gm : UI.setup.gm) === from, no2 = "";
@@ -818,6 +819,7 @@ window.KSBDTogether = function (NET, A) {
   // between battles a friend hears what the host does; in one, G.tune says
   NET.tune = function () { var a = room && !room.fight && room.camp && room.camp.arena; return a && a.music || null; };
   NET.arena = function (m) { note = ""; m.k = "arena"; link.send(m); };
+  NET.tale = function (m) { note = ""; link.send({ k: "tale", m: m }); };
   NET.gmNotes = function () { return gmNotes; };
   NET.gmCards = function () { return gmCards; };
   NET.hands = function () { return hands || []; };
@@ -865,7 +867,7 @@ window.KSBDTogether = function (NET, A) {
       return heroCard(h, mine ? '<button type="button" class="kp-btn kp-sm kp-on" data-net="stand" data-key="' + esc(h.key) + '">Yours: give back</button>' + (L.fight ? "" : A.BAG.pill(h.key) + (arena ? A.CAMP.arena.guestHero(arena, h.key) : "")) : free ? '<button type="button" class="kp-btn kp-sm" data-net="sit" data-key="' + esc(h.key) + '">Play them</button>' : "",
         mine ? "You" : h.ctrl === "ai" ? "Computer" : esc(NET.name(free ? HOST : h.pid)));
     }).join("");
-    var C = L.camp, out = '<div class="kpc">' + A.CAMP.callHtml() + (C && L.gm === NET.me ? A.CAMP.callForm() : "") + "</div>" + (C ? '<div class="kpc"><p class="kp-hint">' + esc(C.name) + " · " + esc(C.at) + '</p><h2 class="kpc-title">' + esc(C.title) + '</h2><div class="kpc-prose">' + String(C.text).split(/\n+/).map(function (t) { return t.trim() ? "<p>" + esc(t) + "</p>" : ""; }).join("") + "</div>" +
+    var C = L.camp, out = '<div class="kpc">' + A.CAMP.callHtml() + (C && L.gm === NET.me ? A.CAMP.callForm() : "") + "</div>" + (C && C.crew ? A.CAMP.friendHtml(C) : C ? '<div class="kpc"><p class="kp-hint">' + esc(C.name) + " · " + esc(C.at) + '</p><h2 class="kpc-title">' + esc(C.title) + '</h2><div class="kpc-prose">' + String(C.text).split(/\n+/).map(function (t) { return t.trim() ? "<p>" + esc(t) + "</p>" : ""; }).join("") + "</div>" +
         (C.map ? A.CAMP.mapHtml(C.map) + '<h3 class="kpd-name">' + esc(C.room) + '</h3><div class="kpc-prose">' + String(C.said).split(/\n+/).map(function (t) { return t.trim() ? "<p>" + esc(t) + "</p>" : ""; }).join("") + "</div>" : "") + A.CAMP.notesHtml(L.gm === NET.me ? gmNotes : "", L.gm === NET.me ? A.CAMP.cardsHtml(gmCards) : "") + A.CAMP.handsHtml(NET.hands()) +
         ((C.ways || []).length ? "<p><b>Choose together:</b></p><ul>" + C.ways.map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("") + "</ul>" : "") +
         (C.check ? "<p><b>" + esc(C.check.what) + ".</b>" + (C.check.who ? " " + esc(C.check.who) + (C.check.end ? " tried it." : " tries it with " + (+C.check.n || 1) + (+C.check.n === 1 ? " die." : " dice.")) : "") + "</p>" + (C.check.end ? A.CAMP.diceHtml({ dice: C.check.dice.map(Number) }) + '<p role="status"><b>' + esc(C.check.end) + '.</b></p><div class="kpc-prose"><p>' + esc(C.check.text) + "</p></div>" : "") : "") +
@@ -874,7 +876,7 @@ window.KSBDTogether = function (NET, A) {
       (C && C.tier ? '<p class="kp-hint">Everyone climbs a Tier here. If you brought your own character, raise them in the character creator, then give them back and bring them again.</p>' : "") + (note ? '<p class="kp-bad" role="alert">' + esc(note) + "</p>" : "") +
       "<h4>The party</h4><p class=\"kp-hint\">Pick who you play. You can take more than one.</p><div class=\"kp-heroes\">" + party + "</div>" + (arena ? A.CAMP.arena.guestReady(arena) : "");
     var gm = L.gm === NET.me;
-    if (L.gm || !L.fight) out += '<h4>The foes</h4><div class="kp-row"><span>' + (gm ? "You run the foes." : L.gm ? esc(NET.name(L.gm)) + " runs the foes." : "The computer runs the foes.") + "</span>" +
+    if (!(C && C.crew) && (L.gm || !L.fight)) out += '<h4>The foes</h4><div class="kp-row"><span>' + (gm ? "You run the foes." : L.gm ? esc(NET.name(L.gm)) + " runs the foes." : "The computer runs the foes.") + "</span>" +
       (gm ? A.BAG.awardBtn() + '<button type="button" class="kp-btn kp-sm kp-on" data-net="gm">Yours: give back</button>' : L.gm ? "" : '<button type="button" class="kp-btn kp-sm" data-net="gm" data-v="1">Run the foes</button>') + "</div>";
     if (L.spare.length) out += '<h4>More quick-start heroes</h4><div class="kp-heroes">' + L.spare.map(function (h) { return heroCard(h, '<button type="button" class="kp-btn kp-sm" data-net="sit" data-key="' + esc(h.key) + '">Play them</button>'); }).join("") + "</div>";
     var own = A.roster(), ids = Object.keys(own).filter(function (id) { return own[id] && own[id].name && !L.party.some(function (h) { return h.key === "c:" + NET.me + "-" + id; }); });

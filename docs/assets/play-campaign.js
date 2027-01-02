@@ -49,6 +49,10 @@
  * without, by Tier), flame (more for the hero, though at Tier I most of it is over the cap), vigor (by Tier, up to half their HP), hush (nobody answers a foe's call), add and drop (foes), dice }. mend clears Wounds.
  * The hero's Origin and people are marks as well, without being left by anything: human, devil, angel, servant, goblin.
  * says on the campaign is { mark: [what's said when it's left, what came of it, for the last page] }.
+ * crew, with solo: a story for two to four heroes and no game master. alone() is true for it as well. play-crew-story.js lists what it has
+ * besides (jobs, all, job, each, choose, pays, by). The run keeps job ({ job: hero } as the crew shared them out), each ({ scene: { hero:
+ * the way they chose on their own } }), named, paid, votes ({ player: way }, with friends in the room) and vote, how the last one went.
+ * crewView() is all that's on the screen for the crew to do, as plain data: friends are sent it, and both sides draw it with crewHtml().
  * Any new field must be added to clean() or it is dropped.
  */
 window.KSBDCampaigns = function (api) {
@@ -97,8 +101,10 @@ window.KSBDCampaigns = function (api) {
   function cleanCheck(o, s, leads) {
     o.act = has(ACTS, s.act) ? s.act : "Sense"; o.attr = ATTRS.indexOf(s.attr) >= 0 ? s.attr : "";
     Object.keys(ENDS).forEach(function (k) { var e = isObj(s[k]) ? s[k] : {}; o[k] = { text: prose(e.text) }; if (leads) o[k].to = ref(e.to); marked(o[k], e); });
+    if (s.all === true) o.all = true; if (WORD.test(s.job)) o.job = s.job;
     helped(o, s);
   }
+  var WORD = /^[a-z]{1,20}$/;
   // what a solo story remembers: the marks, and what they change
   function marked(o, s) { var l = (Array.isArray(s.set) ? s.set : [s.set]).filter(function (x) { return typeof x === "string" && /^\w{1,20}$/.test(x); }).slice(0, 4); if (l.length) o.set = l; if (typeof s["if"] === "string" && /^[\w!|+]{1,80}$/.test(s["if"])) o["if"] = s["if"]; return o; }
   function helped(o, s) {
@@ -111,7 +117,8 @@ window.KSBDCampaigns = function (api) {
     if (l.length) o.helps = l;
   }
   // who's playing counts as marks too: a hero's Origin, and a servant's people ("human", "goblin")
-  function born() { return team().reduce(function (l, k) { return l.concat([HEROES[k].origin, HEROES[k].species].filter(Boolean).map(function (x) { return String(x).toLowerCase().replace(/\W/g, ""); })); }, []); }
+  function bornAs(k) { return [HEROES[k].origin, HEROES[k].species].filter(Boolean).map(function (x) { return String(x).toLowerCase().replace(/\W/g, ""); }); }
+  function born() { return team().reduce(function (l, k) { return l.concat(bornAs(k)); }, []); }
   function holds(cond, r) {
     var m = ((r || run() || {}).marks || []).concat(born());
     return !cond || cond.split("|").some(function (any) { return any.split("+").every(function (x) { return x.charAt(0) === "!" ? m.indexOf(x.slice(1)) < 0 : m.indexOf(x) >= 0; }); });
@@ -127,6 +134,8 @@ window.KSBDCampaigns = function (api) {
     var fb = s.src === "own" && FIGHTS.clean(s.fb);
     if (fb && fb.foes.length) { o.src = "own"; o.fb = fb; }
     else { o.src = "set"; o.enc = api.ENCOUNTERS.some(function (e) { return e.id === s.enc; }) ? s.enc : "alley"; o.tier = int(s.tier, 0, 5); }
+    // for a crew of two or three
+    if (o.fb && isObj(s.by)) [2, 3].forEach(function (n) { var b = FIGHTS.clean(s.by[n]); if (b && b.foes.length) (o.by = o.by || {})[n] = b; });
     helped(o, s);
   }
   function cleanCards(cards) {
@@ -163,7 +172,9 @@ window.KSBDCampaigns = function (api) {
     var art = (Array.isArray(s.art) ? s.art : []).slice(0, 2).map(function (x) { return /^[\w-]{1,40}$/.test(x) ? x : ""; }); if (art[0]) o.art = art;
     if (s.gift === "relic") o.gift = s.gift;
     marked(o, s); if (s.mend) o.mend = int(s.mend, 0, 4);
-    if (s.t === "story") o.ways = (Array.isArray(s.ways) ? s.ways : []).filter(isObj).slice(0, MAXWAYS).map(function (w) { return marked({ text: line(w.text, 120), to: ref(w.to) }, w); });
+    if (s.jobs === true) o.jobs = true; if (s.pays === true) o.pays = true; if (WORD.test(s.choose)) o.choose = s.choose;
+    if (Array.isArray(s.each) && s.each.length) o.each = s.each.slice(0, 4).map(prose);
+    if (s.t === "story") o.ways = (Array.isArray(s.ways) ? s.ways : []).filter(isObj).slice(0, MAXWAYS).map(function (w) { var x = marked({ text: line(w.text, 120), to: ref(w.to) }, w); if (w.loot) x.loot = line(w.loot, 60); return x; });
     if (s.t === "check") cleanCheck(o, s, true);
     if (s.t === "dungeon") o.rooms = cleanRooms(s.rooms);
     if (s.t === "rest") o.down = s.down === true;
@@ -185,6 +196,10 @@ window.KSBDCampaigns = function (api) {
       seen[s.id] = 1; out.scenes.push(s);
     });
     if (c.solo === true) { out.solo = true; out.mins = int(c.mins, 0, 999); if (c.xp) out.xp = int(c.xp, 0, 99); out.says = {}; if (isObj(c.says)) Object.keys(c.says).slice(0, 60).forEach(function (k) { var v = c.says[k]; if (/^\w{1,20}$/.test(k) && Array.isArray(v)) out.says[k] = [line(v[0], 200), line(v[1], 200)]; }); }
+    if (out.solo && c.crew === true) {
+      out.crew = true; out.jobs = {};
+      if (isObj(c.jobs)) Object.keys(c.jobs).filter(function (k) { return WORD.test(k) && Array.isArray(c.jobs[k]); }).slice(0, 6).forEach(function (k) { var j = c.jobs[k]; out.jobs[k] = [line(j[0], 40), line(j[1], 120), (Array.isArray(j[2]) ? j[2] : []).filter(function (a) { return has(ACTS, a); })]; });
+    }
     // a scene that's gone leads nowhere: go to the next one instead
     out.scenes.forEach(function (s) { leads(s).forEach(function (l) { if (l[0][l[1]] !== "end" && !seen[l[0][l[1]]]) l[0][l[1]] = ""; }); });
     if (Array.isArray(c.pages) && c.pages.length) out.pages = GM.cleanPages(c.pages, out.scenes);
@@ -199,14 +214,16 @@ window.KSBDCampaigns = function (api) {
     if (isObj(r.roll) && /^\w{1,40}$/.test(r.roll.id)) {
       var q = r.roll; o.roll = { id: q.id, who: String(q.who || "").slice(0, 80), plus: int(q.plus, -9, 9) };
       if (has(ENDS, q.end)) { o.roll.end = q.end; o.roll.dice = (Array.isArray(q.dice) ? q.dice : []).slice(0, 30).map(function (d) { return int(d, 1, 6); }); }
+      if (isObj(q.all)) { o.roll.all = {}; Object.keys(q.all).slice(0, 8).forEach(function (k) { var a = q.all[k]; if (k !== "__proto__" && isObj(a) && has(ENDS, a.end)) o.roll.all[k.slice(0, 80)] = { end: a.end, dice: (Array.isArray(a.dice) ? a.dice : []).slice(0, 30).map(function (d) { return int(d, 1, 6); }) }; }); }
     }
+    if (o.crew) cleanCrew(o, r);
     o.maps = {};
     if (isObj(r.maps)) o.scenes.forEach(function (s) { if (s.t === "dungeon" && has(r.maps, s.id) && isObj(r.maps[s.id])) o.maps[s.id] = cleanMap(s, r.maps[s.id]); });
     o.bag = (Array.isArray(r.bag) ? r.bag : []).slice(-60).map(function (x) { return isObj(x) ? BAG.cleanItem(x) : line(x, 200); }).filter(Boolean);
     o.shown = (Array.isArray(r.shown) ? r.shown : []).filter(function (x, i, l) { return typeof x === "string" && /^\w{1,50}$/.test(x) && l.indexOf(x) === i; }).slice(-60);
     ["marks", "news", "due"].forEach(function (k) { o[k] = (Array.isArray(r[k]) ? r[k] : []).filter(function (x) { return typeof x === "string" && /^\w{1,20}$/.test(x); }).slice(0, 60); });
     o.gifts = {};
-    if (isObj(r.gifts)) o.scenes.forEach(function (s) { var g = s.gift && has(r.gifts, s.id) && r.gifts[s.id]; if (isObj(g)) o.gifts[s.id] = { names: (Array.isArray(g.names) ? g.names : []).slice(0, 2).map(String).filter(function (n) { return BAG.trophy(n); }), took: line(g.took, 60), who: line(g.who, 80) }; });
+    if (isObj(r.gifts)) o.scenes.forEach(function (s) { var g = s.gift && has(r.gifts, s.id) && r.gifts[s.id]; if (isObj(g)) o.gifts[s.id] = { names: (Array.isArray(g.names) ? g.names : []).slice(0, 2).map(String).filter(function (n) { return BAG.trophy(n); }), took: line(g.took, 60), who: line(g.who, 400) }; if (isObj(g) && o.crew) { o.gifts[s.id].names = (Array.isArray(g.names) ? g.names : []).slice(0, 8).map(String).filter(function (n) { return BAG.trophy(n); }); o.gifts[s.id].by = keyed(g.by, function (v) { return line(v, 60); }); } });
     if (isObj(r.side)) cleanFight(o.side = {}, r.side);
     o.extra = int(r.extra, 0, 999);
     if (r.gmv === true) o.gmv = true;
@@ -216,6 +233,14 @@ window.KSBDCampaigns = function (api) {
     if (isObj(r.arena)) o.arena = ARENA.clean(r.arena);
     if (isObj(r.snap) && /^\w{1,40}$/.test(r.snap.id)) { o.snap = { id: r.snap.id, lost: !!r.snap.lost }; CARRIED.forEach(function (f) { o.snap[f] = isObj(r.snap[f]) ? copy(r.snap[f]) : {}; }); }
     return o;
+  }
+  function keyed(x, fn) { var o = {}; if (isObj(x)) Object.keys(x).slice(0, 12).forEach(function (k) { if (k !== "__proto__" && k.length < 90) o[k] = fn(x[k]); }); return o; }
+  function cleanCrew(o, r) {
+    o.job = {}; if (isObj(r.job)) Object.keys(o.jobs).forEach(function (j) { if (typeof r.job[j] === "string") o.job[j] = r.job[j].slice(0, 90); });
+    o.each = {}; if (isObj(r.each)) o.scenes.forEach(function (s) { if (s.each && has(r.each, s.id)) o.each[s.id] = keyed(r.each[s.id], function (v) { return int(v, 1, MAXWAYS); }); });
+    o.votes = keyed(r.votes, function (v) { return int(v, 1, MAXWAYS); }); o.vote = line(r.vote, 200);
+    if (r.paid === true) o.paid = true;
+    if (isObj(r.named)) o.named = { k: line(r.named.k, 90), name: line(r.named.name, 60) };
   }
   function cleanMap(s, m) {
     function known(l) { return (Array.isArray(l) ? l : []).filter(function (id, i) { return l.indexOf(id) === i && s.rooms.some(function (q) { return q.id === id; }); }); }
@@ -343,15 +368,17 @@ window.KSBDCampaigns = function (api) {
     l.forEach(function (h) {
       t.cut += h.cut; t.flame += h.flame; t.vigor += h.vigor; t.hush = t.hush || h.hush;
       if (h.drop) fb.foes = fb.foes.filter(function (e) { return h.drop.indexOf(e[0]) < 0; });
-      (h.add || []).forEach(function (e) { if (!fb.foes.some(function (x) { return x[0] === e[0]; })) fb.foes.push(e.slice()); });
+      (h.add || []).forEach(function (e) { var x = fb.foes.filter(function (x) { return x[0] === e[0]; })[0]; if (!x) fb.foes.push(e.slice()); else if (crew()) x[1] += e[1]; }); // more of the same only for a crew
     });
+    if (crew()) t.cut *= team().length; // a Legend's HP goes by the number of heroes, and so does this
     if (t.cut || t.flame || t.vigor || t.hush) fb.tilt = t;
   }
-  // the fight the setup screen and newGame() will use
+  // the fight the setup screen and newGame() will use. sized: the crew it was made for
+  var sized = 0;
   function arrive() {
     var b = battle(), s = b && b.s; if (!s) return;
-    UI.setup.map = "";
-    if (s.src === "own") { UI.setup.enc = "fb"; UI.setup.fb = copy(s.fb); if (s.helps) tilt(UI.setup.fb, helping(s)); } else { UI.setup.enc = s.enc; UI.setup.tier = s.tier; }
+    UI.setup.map = ""; sized = team().length;
+    if (s.src === "own") { UI.setup.enc = "fb"; UI.setup.fb = copy(crew() && s.by && s.by[Math.max(2, sized)] || s.fb); if (s.helps) tilt(UI.setup.fb, helping(s)); } else { UI.setup.enc = s.enc; UI.setup.tier = s.tier; }
   }
   // Start or go on with a campaign. False if it's gone.
   function enter(id) {
@@ -360,11 +387,11 @@ window.KSBDCampaigns = function (api) {
     if (c) sync(c);
     if (!c && !r || !(c || r).scenes.length && !r.arena) return false;
     if (fresh) { r = Object.assign(copy(c), { i: 0, xp: 0, res: {}, trail: [], log: [{ t: Date.now(), k: "scene", x: label(c.scenes[0]) }] }); r.state = { party: copy(UI.setup.party), mode: UI.setup.mode }; }
-    if (fresh && r.solo && team().length > 1) r.state.party = {};
+    if (fresh && r.solo && !r.crew && team().length > 1) r.state.party = {};
     else if (c) { // the campaign may have been edited since: find the place again
       var at = scene(r), k = at ? c.scenes.map(function (s) { return s.id; }).indexOf(at.id) : -1;
       r.i = k >= 0 ? k : Math.min(r.i, c.scenes.length);
-      r.name = c.name; r.about = c.about; r.scenes = copy(c.scenes); r.pages = copy(c.pages || []);
+      r.name = c.name; r.about = c.about; if (c.says) r.says = copy(c.says); if (c.jobs) r.jobs = copy(c.jobs); r.scenes = copy(c.scenes); r.pages = copy(c.pages || []);
     }
     st = r.state; delete r.state; GM.reset();
     seat(r, st);
@@ -375,7 +402,7 @@ window.KSBDCampaigns = function (api) {
     var own = NET.ownSetup(take(FIELDS));
     withGuests(function () { put(st, FIELDS); });
     UI.setup.campOwn = own; UI.setup.camp = r;
-    if (r.solo) { UI.setup.mode = "solo"; UI.setup.gm = ""; }
+    if (r.solo) { UI.setup.mode = r.crew ? "party" : "solo"; UI.setup.gm = ""; }
     if (r.arena) ARENA.register();
     BAG.regear(); arrive(); api.saveSetup();
   }
@@ -399,11 +426,12 @@ window.KSBDCampaigns = function (api) {
     var r = run(), f = api.saved(), from = scene(), d = dun();
     if (d) move(d, d.q.id); // keeps how a check in the room went
     if (back) r.trail.pop(); else if (from) r.trail = r.trail.concat(from.id).slice(-200);
-    r.news = r.due || []; r.due = [];
+    r.news = r.due || []; r.due = []; if (r.crew) { r.votes = {}; r.vote = ""; UI.tete = ""; }
     delete r.roll; delete r.side; delete r.fresh; UI.call = null; UI.gmSaid = "";
     if (f && f.camp && f.camp.id === r.id) api.dropFight(); // it belonged to the scene we're leaving
     r.i = int(i, 0, r.scenes.length); delete r.snap;
     if (scene() && scene() !== from) GM.told("scene", label(scene()));
+    if (r.crew) pay();
     arrive(); api.saveSetup();
   }
   // where a scene leads: its place in the list
@@ -425,18 +453,34 @@ window.KSBDCampaigns = function (api) {
     if (dn) { s = dn.q; id = dn.key; if (s.has !== "check" || dn.m.res[s.id]) return null; } else if (!s || s.t !== "check") return null;
     var q = r.roll && r.roll.id === id ? r.roll : r.roll = { id: id, who: "", plus: 0 }, on = team(), attr = s.attr || ACTS[s.act];
     function pool(k) { var d = dotsOf(k); return d ? (d.a[s.act] || 0) + (d.b[attr] || 0) : 0; }
+    if (s.all) return { q: q, s: s, attr: attr, pool: pool, all: true, n: 1 };
+    var mine = s.job && alone() ? jobs()[s.job] : "";
+    if (!q.end && mine && on.indexOf(q.who) < 0) q.who = mine;
     if (!q.end && on.indexOf(q.who) < 0) q.who = on.slice().sort(function (a, b) { return pool(b) - pool(a); })[0] || "";
     var d = dotsOf(q.who), act = d ? d.a[s.act] || 0 : 0;
-    return { q: q, s: s, attr: attr, pool: pool, d: d, act: act, n: Math.max(1, pool(q.who) + q.plus + helping(s).reduce(function (n, h) { return n + h.dice; }, 0)) };
+    var extra = mine && mine === q.who ? 1 : 0;
+    return { q: q, s: s, attr: attr, pool: pool, d: d, act: act, job: mine, extra: extra, n: Math.max(1, pool(q.who) + q.plus + extra + helping(s).reduce(function (n, h) { return n + h.dice; }, 0)) };
   }
   // the highest die decides: 6 success, 5 a success with a cost, less goes wrong. Untrained, a 6 is a 5.
   function throwDice(n) { var l = []; while (l.length < n) l.push(1 + Math.floor(Math.random() * 6)); return l; }
   function verdict(dice, d, act) { var top = Math.max.apply(null, dice); return top === 6 && (!d || d.a[act]) ? "ok" : top >= 5 ? "cost" : "bad"; }
   function roll() {
     var c = check(); if (!c || c.q.end) return;
+    if (c.all) { team().forEach(function (k) { rollFor(c, k); }); return; }
     c.q.dice = throwDice(c.n); c.q.end = verdict(c.q.dice, c.d, c.s.act);
     mark(c.s[c.q.end].set, true);
   }
+  // everybody rolls: more who do it than don't is a success, more who don't goes wrong, and the same of each is a cost
+  function poolAll(c, k) { return Math.max(1, (c.pool(k) || 2) + helping(c.s).reduce(function (n, h) { return n + h.dice; }, 0)); }
+  function rollFor(c, k) {
+    var q = c.q; if (q.end || team().indexOf(k) < 0) return;
+    q.all = q.all || {}; if (q.all[k]) return;
+    var dice = throwDice(poolAll(c, k)); q.all[k] = { dice: dice, end: verdict(dice, dotsOf(k), c.s.act) };
+    if (!team().every(function (x) { return q.all[x]; })) return;
+    q.end = allEnd(team().map(function (x) { return q.all[x].end; })); q.dice = []; q.who = "";
+    mark(c.s[q.end].set, true);
+  }
+  function allEnd(l) { function n(e) { return l.filter(function (x) { return x === e; }).length; } return n("ok") > n("bad") ? "ok" : n("bad") > n("ok") ? "bad" : "cost"; }
   // Before a fight: remember what the party had, so that a lost or abandoned one can be played again from there.
   function begin() {
     var r = run(), b = battle(); if (!b) return;
@@ -447,8 +491,8 @@ window.KSBDCampaigns = function (api) {
     CARRIED.forEach(function (f) { r.snap[f] = copy(UI.setup[f] || {}); });
     arrive(); api.saveSetup();
   }
-  // Alone, each Wound takes a quarter of their HP and four would end the story, so a hero on their own never carries more than one
-  function ease() { team().forEach(function (k) { var w = UI.setup.wounds; if (w && w[k] > 1) w[k] = 1; }); }
+  // Alone, each Wound takes a quarter of their HP and four would end the story, so a hero on their own never carries more than one. In a crew it's two
+  function ease() { var most = crew() ? 2 : 1; team().forEach(function (k) { var w = UI.setup.wounds; if (w && w[k] > most) w[k] = most; }); }
   // ---- a fight on the spot: from any scene, and back to it
   function brawl(v, tier) {
     var r = run(), f = FIGHTS.saved().filter(function (x) { return x.id === v; })[0], o = {}, old = api.saved(); if (!r) return;
@@ -493,6 +537,7 @@ window.KSBDCampaigns = function (api) {
     var done = r.res[s.id] === "done", to = s.to, d = dun();
     if (d && !skip && d.q.out && clear(d, d.q)) to = d.q.to || s.to;
     if (s.t === "fight" && r.snap && r.snap.lost && s.lose) to = s.lose;
+    if (s.each && !skip && !eachDone()) return;
     if (way && s.ways && s.ways[way - 1]) mark(s.ways[way - 1].set);
     if (way && s.ways && s.ways[way - 1]) to = s.ways[way - 1].to || to;
     if (way && s.ways && s.ways[way - 1]) GM.told("act", "They chose this: " + (s.ways[way - 1].text || "way " + way).replace(/[.!?]$/, "") + ".");
@@ -522,8 +567,14 @@ window.KSBDCampaigns = function (api) {
     team().forEach(function (k) {
       var to = grown(k); if (!to) return;
       ["party", "lieut", "xp"].concat(CARRIED).forEach(function (f) { var o = UI.setup[f]; if (o && has(o, k)) { o[to] = o[k]; delete o[k]; } });
+      if (run() && run().crew) rekey(run(), k, to);
       NET.reseat(k, to);
     });
+  }
+  function rekey(r, k, to) {
+    Object.keys(r.job || {}).forEach(function (j) { if (r.job[j] === k) r.job[j] = to; });
+    Object.keys(r.each || {}).map(function (s) { return r.each[s]; }).concat(Object.keys(r.gifts || {}).map(function (s) { return r.gifts[s].by || {}; })).forEach(function (o) { if (has(o, k)) { o[to] = o[k]; delete o[k]; } });
+    if (r.named && r.named.k === k) r.named.k = to;
   }
   // A friend's hero has a new key in each room. If this campaign knew them, they still have what they carried.
   function known(key) {
@@ -532,16 +583,22 @@ window.KSBDCampaigns = function (api) {
     CARRIED.concat("lieut", "xp").forEach(function (f) { Object.keys(UI.setup[f] || {}).forEach(function (k) { if (k !== key && /^c:p[^-]*-/.test(k) && k.replace(/^c:[^-]*/, "") === end && !(HEROES[k] && team().indexOf(k) >= 0)) old[k] = 1; }); });
     Object.keys(old).forEach(function (k) {
       CARRIED.concat("lieut", "xp").forEach(function (f) { var o = UI.setup[f]; if (o && has(o, k)) { o[key] = o[k]; delete o[k]; } if (r.snap && r.snap[f] && has(r.snap[f], k)) { r.snap[f][key] = r.snap[f][k]; delete r.snap[f][k]; } });
+      if (r.crew) rekey(r, k, key);
     });
   }
 
   // ------------------------------------------------------------ the scene, on the setup screen
   // a line that is all somebody's words is a speech bubble (play-speech.js, in the app)
   var SPEECH = api.APP && window.KSBDSpeech;
-  function paras(t) {
-    if (alone()) t = t.split(/\n+/).map(function (x) { var m = /^\{([\w!|+]+)\}\s*/.exec(x); return !m ? x : holds(m[1]) ? x.slice(m[0].length) : ""; }).join("\n");
-    return t.split(/\n+/).filter(function (x) { return x.trim(); }).map(function (x) { return SPEECH && SPEECH.line(x) || "<p>" + (alone() ? esc(x).replace(/\*([^*]+)\*/g, "<i>$1</i>") : esc(x)) + "</p>"; }).join("");
+  // in a story: the paragraphs these choices show, with the crew's names in
+  function words(t) {
+    if (!alone()) return t;
+    t = t.split(/\n+/).map(function (x) { var m = /^\{([\w!|+]+)\}\s*/.exec(x); return !m ? x : holds(m[1]) ? x.slice(m[0].length) : ""; }).join("\n");
+    return crew() ? t.replace(/@([a-z]+)/g, function (all, w) { return called(w) || all; }) : t;
   }
+  function lean(t) { return esc(t).replace(/\*([^*]+)\*/g, "<i>$1</i>"); }
+  function told(t, tale) { return String(t).split(/\n+/).filter(function (x) { return x.trim(); }).map(function (x) { return SPEECH && SPEECH.line(x) || "<p>" + (tale ? lean(x) : esc(x)) + "</p>"; }).join(""); }
+  function paras(t) { return told(words(t), alone()); }
   function btn(attrs, text, cls) { return '<button type="button" class="kp-btn kp-sm' + (cls ? " " + cls : "") + '" ' + attrs + ">" + text + "</button>"; }
   function place(r) { return r.i < r.scenes.length ? "Scene " + (r.i + 1) + " of " + r.scenes.length : "The end"; }
   function canFight() { return team().some(function (k) { return ((UI.setup.wounds || {})[k] || 0) < 4; }); }
@@ -551,24 +608,27 @@ window.KSBDCampaigns = function (api) {
     return (n.win || n.lose ? n.win + (n.win === 1 ? " fight won" : " fights won") + (n.lose ? ", " + n.lose + " lost" : "") + ". " : "") + (r.xp ? r.xp + " XP earned by each hero." : "");
   }
   function alone() { var r = run(); return !!r && !!r.solo; }
+  function crew() { var r = run(); return !!r && !!r.crew; }
   // what earlier choices do here, before the dice or the first blow
   function helpsHtml(s) { var l = alone() ? helping(s) : []; return l.length ? '<ul class="kpt-helps">' + l.map(function (h) { return "<li>" + esc(h.text) + "</li>"; }).join("") + "</ul>" : ""; }
   function fightHtml(s) {
+    if (crew() && sized !== team().length) arrive(); // somebody came or went
     var e = api.findEnc(UI.setup.enc); if (!e) return "";
     var names = {}, n = team().length;
     e.foes.filter(function (f) { return f[1] <= Math.max(1, n); }).forEach(function (f) { var x = api.FOES[f[0]].name; names[x] = (names[x] || 0) + 1; });
     return '<div class="kpc-fight">' + MAPS.thumb(MAPS.clean(e.map)) + "<div><b>" + esc(fightName(s)) + "</b>" + (alone() ? "" : ' <span class="kp-pill">' + esc(e.level) + "</span>") + '<p class="kp-hint">' + Object.keys(names).map(function (x) { return (names[x] > 1 ? names[x] + " × " : "") + esc(x); }).join(", ") + "</p></div></div>" + helpsHtml(s) +
-      (alone() ? run().snap && run().snap.lost ? "<p><b>You lost this fight.</b> Try it again as you were before it, or take the loss: the story goes on, and you keep the Wound.</p>" : "" : run().snap && run().snap.lost ? "<p><b>The party lost this fight.</b> Try it again as they were before it, or " + (dun() && !run().side ? "fall back to the last room" : "go on") + " with the Wounds they took.</p>" : "") +
+      (crew() ? run().snap && run().snap.lost ? "<p><b>You lost this fight.</b> Try it again as you all were before it, or take the loss: the story goes on, and you keep the Wounds.</p>" : "" : alone() ? run().snap && run().snap.lost ? "<p><b>You lost this fight.</b> Try it again as you were before it, or take the loss: the story goes on, and you keep the Wound.</p>" : "" : run().snap && run().snap.lost ? "<p><b>The party lost this fight.</b> Try it again as they were before it, or " + (dun() && !run().side ? "fall back to the last room" : "go on") + " with the Wounds they took.</p>" : "") +
       (canFight() || alone() ? "" : '<p class="kpf-warn">⚠ Nobody in the party can fight. Pick a hero, or skip to the next rest.</p>');
   }
   function restHtml(s) {
     var w = team().filter(function (k) { return (UI.setup.wounds || {})[k]; }).map(function (k) { var x = UI.setup.wounds[k]; return esc(HEROES[k].name) + ": " + x + (x > 1 ? " Wounds" : " Wound"); });
+    if (crew()) return '<p class="kp-hint">A long rest clears one Wound from each of you, and puts out any Halo.' + (w.length ? " Now: " + w.join(", ") + "." : " Nobody is hurt.") + "</p>";
     if (alone()) return '<p class="kp-hint">A long rest clears one Wound and puts out your Halo.' + (w.length ? " Now: " + w.join("") + "." : " You have no Wounds.") + "</p>";
     return '<p class="kp-hint">' + (s.down ? "Downtime clears every Wound and puts out any Halo." : "A long rest clears one Wound from each hero and puts out any Halo. A hero with four Wounds stays out until downtime.") + (w.length ? " Now: " + w.join(", ") + "." : "") + "</p>";
   }
   function growHtml(s) {
     var done = run().res[s.id] === "done";
-    if (alone()) return s.xp && !done ? "<p><b>You earn " + s.xp + " XP.</b></p>" + '<p class="kp-hint">' + (team().some(function (k) { return HEROES[k].custom; }) ? 'It goes straight to their sheet. You can spend it in the <a href="' + esc(api.creator) + '">character creator</a> and come back: the story waits for you.' : "It can wake the powers of a relic, in the bag on the Hero tab. To grow in other ways, play a character of your own.") + "</p>" : "";
+    if (alone() && !crew()) return s.xp && !done ? "<p><b>You earn " + s.xp + " XP.</b></p>" + '<p class="kp-hint">' + (team().some(function (k) { return HEROES[k].custom; }) ? 'It goes straight to their sheet. You can spend it in the <a href="' + esc(api.creator) + '">character creator</a> and come back: the story waits for you.' : "It can wake the powers of a relic, in the bag on the Hero tab. To grow in other ways, play a character of your own.") + "</p>" : "";
     var own = team().filter(function (k) { return HEROES[k].custom; }), top = team().filter(function (k) { return !HEROES[k].custom && !grown(k); });
     return (s.xp ? "<p><b>Each hero earns " + s.xp + " XP.</b></p>" : "") + (s.tier ? "<p><b>Everyone climbs a Tier.</b> Scars clear.</p>" : "") + (done ? '<p class="kp-hint">The party has already had this.</p>' :
       '<ul class="kp-hint">' + (s.tier ? team().filter(grown).map(function (k) { return "<li>" + esc(HEROES[k].name) + " goes to Tier " + ROMAN[(HEROES[k].T || 1) + 1] + ".</li>"; }).join("") + top.map(function (k) { return "<li>" + esc(HEROES[k].name) + " stays at Tier " + ROMAN[HEROES[k].T] + ": quick-start heroes stop there.</li>"; }).join("") : s.xp && team().some(function (k) { return !HEROES[k].custom; }) ? "<li>Quick-start heroes grow when they climb a Tier. Their XP can wake the powers of a relic they find.</li>" : "") +
@@ -674,8 +734,10 @@ window.KSBDCampaigns = function (api) {
       '<p class="kp-hint">The highest die decides: 6 is a success, 5 a success with a cost, 1 to 4 goes wrong.' + (c.d && !c.act ? " You're untrained in " + s.act + ", so a 6 counts as a 5." : "") + " Whatever happens, the story goes on.</p>";
   }
   function checkHtml(s) {
-    var c = check(), q = c.q, name = HEROES[q.who] ? esc(HEROES[q.who].name) : "";
+    var c = check(), q = c.q; if (c.all) return allHtml(crewView().all, NET.HOST) + (q.end ? '<p role="status"><b>' + endWords(q) + ".</b></p>" + '<div class="kpc-prose">' + paras(s[q.end].text) + "</div>" : "");
+    var name = HEROES[q.who] ? esc(HEROES[q.who].name) : "";
     if (q.end) return "<p>" + (name ? "<b>" + name + "</b>, " : "") + s.act + " with " + c.attr + ".</p>" + diceHtml(q) + '<p role="status"><b>' + endWords(q) + ".</b></p>" + '<div class="kpc-prose">' + paras(s[q.end].text) + "</div>" + (alone() ? "" : "<p>" + btn('data-camp="reroll"', "Roll again") + "</p>");
+    if (crew()) return crewCheck(s, c, name);
     if (alone()) return aloneCheck(s, c, name);
     var fits = c.d ? c.d.s.filter(function (x) { return x.indexOf(s.act + ":") === 0; }) : [];
     return "<p><b>" + s.act + " with " + c.attr + ".</b> Who tries it?</p>" +
@@ -684,6 +746,16 @@ window.KSBDCampaigns = function (api) {
       '<span class="kp-hint">' + (c.d ? s.act + " " + c.act + " + " + c.attr + " " + (c.d.b[c.attr] || 0) + (q.plus ? (q.plus > 0 ? " + " : " − ") + Math.abs(q.plus) : "") : name ? "Set " + name + "'s dice: " + s.act + " + " + c.attr + ". Opening them in the character creator fills this in next time." : "Pick a hero in the party first.") + "</span></div>" +
       '<p class="kp-hint">Add a die for help from an ally, a push (1 damage a Tier, or 1 Debt to somebody who helps), a fitting Merit' + (fits.length ? ", or their specialty (" + esc(fits.map(function (x) { return x.slice(s.act.length + 1).trim(); }).join(", ")) + ")" : " or a specialty") + ". The highest die decides: 6 is a success, 5 a success with a cost, 1 to 4 goes wrong." + (c.d && !c.act ? " " + name + " is untrained in " + s.act + ", so a 6 counts as a 5." : "") + "</p>" +
       '<div class="kp-row"><span>Rolled it at the table?</span>' + Object.keys(ENDS).map(function (k) { return btn('data-camp="table" data-id="' + k + '"', ENDS[k]); }).join("") + "</div>";
+  }
+  // for a crew: whose work it is rolls a die more, and anybody else can try
+  function crewCheck(s, c, name) {
+    var q = c.q, j = s.job && run().jobs[s.job], fits = c.d ? c.d.s.filter(function (x) { return x.indexOf(s.act + ":") === 0; }) : [];
+    return "<p><b>" + s.act + " with " + c.attr + ".</b> " + (j ? "This is work for " + esc(j[0].replace(/^The /, "the ")) + ", who gets 1 more die. " : "") + "Who tries it?</p>" + helpsHtml(s) +
+      '<div class="kp-row">' + team().map(function (k) { return btn('data-camp="who" data-id="' + esc(k) + '" aria-pressed="' + (k === q.who) + '"', esc(HEROES[k].name) + (dotsOf(k) ? " <small>" + (c.pool(k) + (k === c.job ? 1 : 0)) + " dice</small>" : ""), k === q.who ? "kp-on" : ""); }).join("") + "</div>" +
+      (c.d ? '<p class="kp-hint">' + c.n + (c.n === 1 ? " die" : " dice") + ": " + s.act + " " + c.act + " + " + c.attr + " " + (c.d.b[c.attr] || 0) + (c.extra ? " + 1 for their work" : "") + (q.plus > 0 ? " + " + q.plus : "") + (helping(s).some(function (h) { return h.dice; }) ? " + " + helping(s).reduce(function (n, h) { return n + h.dice; }, 0) : "") + ".</p>" :
+        name ? '<div class="kp-row"><span>Dice</span>' + btn('data-camp="less" aria-label="One die fewer"' + (c.n > 1 ? "" : " disabled"), "−") + '<b class="kpc-n" role="status">' + c.n + "</b>" + btn('data-camp="more" aria-label="One die more"' + (q.plus < 9 ? "" : " disabled"), "+") + '<span class="kp-hint">Set ' + name + "'s dice: " + s.act + " + " + c.attr + ".</span></div>" : "") +
+      (fits.length ? '<label class="kp-chk"><input type="checkbox" data-campspec' + (q.plus > 0 ? " checked" : "") + "> Use " + name + "'s specialty, if you all think it fits: " + esc(fits.map(function (x) { return x.slice(s.act.length + 1).trim(); }).join(", ")) + " (+1 die)</label>" : "") +
+      '<p class="kp-hint">The highest die decides: 6 is a success, 5 a success with a cost, 1 to 4 goes wrong.' + (c.d && !c.act ? " " + name + " is untrained in " + s.act + ", so a 6 counts as a 5." : "") + " Whatever happens, the story goes on.</p>";
   }
   // The rooms uncovered so far, as friends are sent them: [{ x, y, id, name, st, go, e, s, mark }]
   function mapOf(d) {
@@ -726,15 +798,163 @@ window.KSBDCampaigns = function (api) {
     if (gmView()) return '<h3>2. The story</h3><div class="kpc kpc-wide">' + GM.screenHtml({ place: at, scene: body, jump: "", side: true }) + "</div>";
     return '<h3>2. The story</h3><div class="kpc"><p class="kp-hint">' + at + " " + btn('data-gm="view-on"', "Game master's screen") + "</p>" + body + callForm() + "</div>";
   }
+  // ---- a story for a crew: who does what, what each chose alone, votes with the friends in the room
+  // whose screen a hero is on: the friend who plays them, if they're here
+  function seatOf(k) { var p = NET.host && (UI.setup.party || {})[k] !== "ai" ? NET.seat(k) : NET.HOST; return p !== NET.HOST && NET.here(p) ? p : NET.HOST; }
+  function bot(k) { return (UI.setup.party || {})[k] === "ai"; }
+  function jobs() {
+    var r = run(), on = team(), got = {}, n = {}; if (!r || !r.jobs || !on.length) return got;
+    Object.keys(r.jobs).forEach(function (j) { var k = (r.job || {})[j]; if (on.indexOf(k) >= 0) { got[j] = k; n[k] = (n[k] || 0) + 1; } });
+    // what nobody has taken goes to whoever has least to do, and is best at it
+    Object.keys(r.jobs).forEach(function (j) {
+      if (got[j]) return;
+      var k = on.slice().sort(function (a, b) { return (n[a] || 0) - (n[b] || 0) || good(b, r.jobs[j][2]) - good(a, r.jobs[j][2]); })[0];
+      got[j] = k; n[k] = (n[k] || 0) + 1;
+    });
+    return got;
+  }
+  function good(k, acts) { var d = dotsOf(k); return d ? acts.reduce(function (n, a) { return n + (d.a[a] || 0) + (d.b[ACTS[a]] || 0); }, 0) : 0; }
+  function listed(l) { return l.length > 1 ? l.slice(0, -1).join(", ") + " and " + l[l.length - 1] : l[0] || ""; }
+  // what an @word in a text stands for
+  function called(w) {
+    var r = run(), j = jobs()[w]; if (j) return HEROES[j].name;
+    if (w === "crew") return listed(team().map(function (k) { return HEROES[k].name; }));
+    if (w === "named") return r.named ? r.named.name : "one of you";
+    var l = team().filter(function (k) { return bornAs(k).indexOf(w) >= 0; }).slice(0, 1).map(function (k) { return HEROES[k].name; });
+    r.scenes.forEach(function (s) { if (s.each) team().forEach(function (k) { var x = s.ways[((r.each || {})[s.id] || {})[k] - 1]; if (x && (x.set || []).indexOf(w) >= 0) l.push(HEROES[k].name); }); });
+    return listed(l);
+  }
+  function eachDone() { var r = run(), s = scene(), g = (r.each || {})[s.id] || {}; return team().every(function (k) { return bot(k) || g[k]; }); }
+  function pay() {
+    var r = run(), s = scene(); if (!s || !s.pays || r.paid) return;
+    r.paid = true;
+    r.scenes.forEach(function (x) { if (x.each) team().forEach(function (k) { var w = x.ways[((r.each || {})[x.id] || {})[k] - 1]; if (w && w.loot && !BAG.prize(k, w.loot)) r.bag = (r.bag || []).concat(BAG.make("use:" + w.loot) || []); }); });
+  }
+  // votes: the host and every friend who plays one of the crew
+  function voters() { var l = []; if (crew() && NET.host) team().forEach(function (k) { var p = seatOf(k); if (p !== NET.HOST && l.indexOf(p) < 0) l.push(p); }); return l.length ? [NET.HOST].concat(l) : []; }
+  function voting() { var s = scene(); return !!s && !!s.ways && s.ways.length > 0 && !s.each && voters().length > 0; }
+  function vote(p, i) {
+    var r = run(), w = scene().ways[i - 1]; if (!voting() || voters().indexOf(p) < 0 || !w || !holds(w["if"])) return;
+    r.votes = r.votes || {}; r.votes[p] = i;
+    if (voters().every(function (q) { return r.votes[q]; })) count();
+  }
+  function count() {
+    var r = run(), s = scene(), n = {}, l; voters().forEach(function (p) { var v = (r.votes || {})[p]; if (v) n[v] = (n[v] || 0) + 1; });
+    l = Object.keys(n).sort(function (a, b) { return n[b] - n[a]; }); if (!l.length) return;
+    var top = l.filter(function (x) { return n[x] === n[l[0]]; }), i = +top[Math.floor(Math.random() * top.length)], t = s.ways[i - 1].text;
+    next(false, i);
+    r.vote = l.length < 2 ? "" : top.length > 1 ? "You were split, so a coin settled it: " + t : "You voted, and it was " + l.map(function (x) { return n[x]; }).join(" to ") + ": " + t;
+    api.saveSetup();
+  }
+  // all there is for the crew to do in this scene, as plain data
+  function crewView() {
+    var r = run(), s = scene(), c = check(), V = { heroes: team().map(function (k) { var w = (UI.setup.wounds || {})[k] || 0; return { k: k, name: HEROES[k].name, p: seatOf(k), ai: bot(k), w: w, gone: !!r.named && r.named.k === k }; }), art: s ? s.art : (r.scenes[behind()] || {}).art || null,
+      news: (r.vote ? [r.vote] : []).concat((r.news || []).map(function (x) { return ((r.says || {})[x] || [])[0]; }).filter(Boolean)), helps: [], xp: r.xp, end: !s };
+    if (!s) { V.came = (r.marks || []).map(function (x) { return ((r.says || {})[x] || [])[1]; }).filter(Boolean); return V; }
+    var b = battle(), d = dun(), x = d ? d.q : s;
+    if (b || c && !c.q.end) V.helps = helping(x).map(function (h) { return h.text; }).filter(Boolean);
+    if (b) V.lost = !!r.snap && !!r.snap.lost;
+    if (s.jobs) { var j = jobs(); V.jobs = Object.keys(r.jobs).map(function (k) { return { id: k, name: r.jobs[k][0], text: r.jobs[k][1], acts: r.jobs[k][2], who: j[k] }; }); }
+    if (s.each) { var g = (r.each || {})[s.id] || {}, n = 0; V.each = { ways: s.ways.map(function (w) { return w.text; }), who: team().filter(function (k) { return !bot(k); }).map(function (k) { return { k: k, name: HEROES[k].name, p: seatOf(k), done: !!g[k], text: words(s.each[n++ % s.each.length]) }; }) }; }
+    else if (s.ways && s.ways.length) { V.ways = s.ways.map(function (w, i) { return { i: i + 1, text: w.text || "Way " + (i + 1), on: holds(w["if"]) }; }).filter(function (w) { return w.on; }); V.votes = voting() ? r.votes || {} : null; V.voters = voters(); }
+    if (s.choose) V.choose = true;
+    if (c && c.all) V.all = { what: c.s.act + " with " + c.attr, act: c.s.act, end: !!c.q.end, who: team().map(function (k) { var a = (c.q.all || {})[k], dt = dotsOf(k); return { k: k, name: HEROES[k].name, p: seatOf(k), n: poolAll(c, k), raw: !!dt && !dt.a[c.s.act], dice: a ? a.dice : [], end: a ? a.end : "" }; }) };
+    if (s.gift) { var gf = giftOf(r, s); if (gf) V.gift = { by: gf.by, of: gf.names.map(function (nm) { var t = BAG.trophy(nm, team()); return t && { name: t.name, item: t.item, material: t.material, who: t.who, wakes: t.wakes, q: BAG.rarity({ k: "relic", of: nm }) }; }).filter(Boolean) }; }
+    return V;
+  }
+  function plays(h, me) { return h.p === me; }
+  function crewLine(V) { return V.heroes.length ? V.heroes.map(function (h) { return esc(h.gone ? "Somebody" : h.name) + (h.w ? " (" + h.w + (h.w > 1 ? " Wounds)" : " Wound)") : ""); }).join(", ") : "nobody picked yet"; }
+  function helpList(l) { return l && l.length ? '<ul class="kpt-helps">' + l.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" : ""; }
+  function jobsHtml(V, me) {
+    return "<h4>Share out the work</h4>" + '<p class="kp-hint">A hero rolls 1 more die when it\'s their work. Anyone can have more than one job.</p><div class="kpt-jobs">' + V.jobs.map(function (j) {
+      return '<div class="kpt-job"><b>' + esc(j.name) + "</b><span>" + esc(j.text) + '</span><span class="kp-hint">' + esc(listed(j.acts)) + '</span><div class="kp-row">' + V.heroes.map(function (h) { var on = h.k === j.who, can = me === NET.HOST || plays(h, me); return btn('data-camp="job" data-id="' + esc(h.k) + '" data-job="' + esc(j.id) + '" aria-pressed="' + on + '" aria-label="' + esc(h.name + " is " + j.name) + '"' + (can ? "" : " disabled"), esc(h.name), on ? "kp-on" : ""); }).join("") + "</div></div>";
+    }).join("") + "</div>";
+  }
+  function eachHtml(V, me) {
+    var mine = V.each.who.filter(function (h) { return plays(h, me); }), at = mine.filter(function (h) { return h.k === UI.tete && !h.done; })[0], left = V.each.who.filter(function (h) { return !h.done; });
+    if (at) return '<div class="kpt-tete"><h4>Only for ' + esc(at.name) + '</h4><div class="kpc-prose">' + told(at.text, true) + '</div><div class="kpc-ways">' + V.each.ways.map(function (w, i) { return '<button type="button" class="kp-btn" data-camp="pick" data-id="' + esc(at.k) + '" data-way="' + (i + 1) + '">' + esc(w) + "</button>"; }).join("") + '</div><p class="kp-hint">Nobody else is told what you choose.</p></div>';
+    return '<div class="kpt-tete"><h4>One at a time</h4>' + (left.length ? "<p>" + (mine.length > 1 ? "Pass the screen to whoever goes in next. Everybody else looks out of the window." : "What he says to you is for you alone.") + "</p>" : "<p>Everybody has been in.</p>") + '<div class="kpc-ways">' + V.each.who.map(function (h) {
+      return h.done ? "<p>" + esc(h.name) + " has been in, and isn't saying.</p>" : plays(h, me) ? '<button type="button" class="kp-btn" data-camp="sit" data-id="' + esc(h.k) + '">' + esc(h.name) + " goes in</button>" : "<p>" + esc(h.name) + " is with him now.</p>";
+    }).join("") + "</div></div>";
+  }
+  function votesHtml(V, me) {
+    var on = !!V.votes, me1 = on && V.voters.indexOf(me) >= 0;
+    return '<div class="kpc-ways">' + V.ways.map(function (w) {
+      var by = on ? V.voters.filter(function (p) { return V.votes[p] === w.i; }) : [], mine = by.indexOf(me) >= 0, in1 = esc(w.text) + (by.length ? "<small>" + by.map(function (p) { return p === me ? "You" : esc(NET.name(p)); }).join(", ") + "</small>" : "");
+      return me1 || me === NET.HOST ? '<button type="button" class="kp-btn' + (mine ? " kp-on" : "") + '" data-camp="way" data-id="' + w.i + '"' + (on ? ' aria-pressed="' + mine + '"' : "") + ">" + in1 + "</button>" : '<div class="kp-btn kpt-look">' + in1 + "</div>";
+    }).join("") + "</div>" + (on ? '<p class="kp-hint">Everybody votes, and a coin settles a tie. Still to vote: ' + esc(listed(V.voters.filter(function (p) { return !V.votes[p]; }).map(function (p) { return p === me ? "you" : NET.name(p); }))) + "." + (me === NET.HOST && Object.keys(V.votes).length ? " " + btn('data-camp="count"', "Count the votes now") : "") + "</p>" : "");
+  }
+  function chooseHtml(V, me) { return '<div class="kpc-ways">' + V.heroes.filter(function (h) { return plays(h, me); }).map(function (h) { return '<button type="button" class="kp-btn" data-camp="named" data-id="' + esc(h.k) + '">' + esc(h.name) + " gives up their name</button>"; }).join("") + "</div>"; }
+  function allHtml(a, me) {
+    if (!a) return "";
+    return "<p><b>" + esc(a.what) + ".</b> Everybody rolls.</p>" + (a.end ? "" : helpList(run() ? crewView().helps : [])) + '<div class="kpt-all">' + a.who.map(function (h) {
+      return "<div><b>" + esc(h.name) + "</b>" + (h.end ? diceHtml(h) + "<span>" + ENDS[h.end] + (h.end === "cost" && h.dice.indexOf(6) >= 0 ? " (untrained, so a 6 counts as a 5)" : "") + "</span>" : "<span>" + h.n + (h.n === 1 ? " die" : " dice") + (h.raw ? ", untrained" : "") + "</span>" + (plays(h, me) ? btn('data-camp="mine" data-id="' + esc(h.k) + '" aria-label="Roll for ' + esc(h.name) + '"', "Roll") : "")) + "</div>";
+    }).join("") + "</div>" + (a.end ? "" : '<p class="kp-hint">For each of you, a 6 is a success, a 5 is a cost, and 1 to 4 goes wrong. If more of you succeed than go wrong, it works. If more go wrong, it doesn\'t. If it\'s even, it works, and it costs you.</p>');
+  }
+  function giftsHtml(V, me) {
+    var g = V.gift, left = V.heroes.filter(function (h) { return !g.by[h.k]; }); if (!g.of.length) return "";
+    return "<h4>One each</h4><div class=\"kpar-relics kpt-gifts\">" + g.of.map(function (t) {
+      var got = V.heroes.filter(function (h) { return g.by[h.k] === t.name; })[0];
+      return '<div class="kpar-relic' + BAG.rarBox(t.q) + '"><b class="kpr-name">' + esc(t.name) + "</b>" + BAG.rarWord(t.q) + '<span class="kp-hint">' + esc(t.item.charAt(0).toUpperCase() + t.item.slice(1)) + ". " + esc(t.material) + ".</span>" +
+        t.wakes.map(function (w) { return '<span class="kpar-prize">' + esc(w.name) + ": " + esc(w.text) + "</span>"; }).join("") + (got ? "<span><b>" + esc(got.name) + "</b> has this one.</span>" :
+          '<div class="kp-row">' + left.filter(function (h) { return t.who.indexOf(h.k) >= 0; }).map(function (h) { return plays(h, me) ? btn('data-camp="gift" data-id="' + esc(t.name) + '" data-who="' + esc(h.k) + '" aria-label="' + esc(h.name + " takes " + t.name) + '"', esc(h.name) + " takes it") : ""; }).join("") + "</div>") + "</div>";
+    }).join("") + "</div>";
+  }
+  function cameList(l) { return l && l.length ? "<h4>What came of it</h4><ul class=\"kpt-came\">" + l.map(function (t) { return "<li>" + lean(t) + "</li>"; }).join("") + "</ul>" : ""; }
+  // the same for the host and for friends. me: whose page it is
+  function crewHtml(V, me) { return (V.jobs ? jobsHtml(V, me) : "") + (V.each ? eachHtml(V, me) : "") + (V.ways ? votesHtml(V, me) : "") + (V.choose ? chooseHtml(V, me) : "") + (V.gift ? giftsHtml(V, me) : ""); }
+  function crewNews(V) { return V.news.map(function (t) { return '<p class="kpt-news">' + lean(t) + "</p>"; }).join(""); }
+  // what somebody in the crew does: the host on this page, or a friend. True if it was theirs to do
+  function crewDo(from, m) {
+    var r = run(), s = scene(), k = String(m.k || ""), c = check(); if (!r || !r.crew || !s) return false;
+    var own = team().indexOf(k) >= 0 && (seatOf(k) === from || from === NET.HOST && m.op === "job");
+    if (m.op === "way") { if (voting()) vote(from, +m.i); return true; }
+    if (!own) return false;
+    if (m.op === "job" && s.jobs && has(r.jobs, m.job)) { r.job = jobs(); r.job[m.job] = k; }
+    else if (m.op === "pick" && s.each && s.ways[+m.i - 1] && !bot(k)) {
+      r.each = r.each || {}; var g = r.each[s.id] = r.each[s.id] || {}; if (g[k]) return false;
+      g[k] = +m.i; mark(s.ways[+m.i - 1].set);
+    }
+    else if (m.op === "mine" && c && c.all) rollFor(c, k);
+    else if (m.op === "roll" && c && !c.all && c.q.who === k) roll();
+    else if (m.op === "gift" && s.gift) {
+      var f = giftOf(r, s), nm = String(m.name); if (!f || f.by[k] || f.names.indexOf(nm) < 0 || Object.keys(f.by).some(function (x) { return f.by[x] === nm; }) || !BAG.takeTrophy(k, nm, team().length)) return false;
+      f.by[k] = nm; GM.told("act", HEROES[k].name + " took " + nm + ".");
+    }
+    else if (m.op === "named" && s.choose) { r.named = { k: k, name: HEROES[k].name }; next(); }
+    else return false;
+    api.saveSetup(); return true;
+  }
+  // a friend's page of the story, from what lobby() sent
+  function friendHtml(C) {
+    var V = C.crew, c = C.check, me = NET.me, mine = c && V.heroes.some(function (h) { return h.k === c.key && h.p === me; });
+    return '<div class="kpc kpt">' + artHtml(V.art) + '<p class="kp-hint">' + esc(C.name) + " · " + crewLine(V) + (V.xp ? " · " + V.xp + " XP" : "") + '</p><h2 class="kpc-title">' + esc(C.title) + "</h2>" + crewNews(V) + '<div class="kpc-prose">' + told(C.text, true) + "</div>" +
+      (C.map ? mapHtml(C.map) + '<h3 class="kpd-name">' + esc(C.room) + '</h3><div class="kpc-prose">' + told(C.said, true) + "</div>" : "") +
+      (V.all ? helpList(V.helps) + allHtml(V.all, me) + (c && c.end ? '<p role="status"><b>' + esc(c.end) + '.</b></p><div class="kpc-prose">' + told(c.text, true) + "</div>" : "") :
+        c ? "<p><b>" + esc(c.what) + ".</b> " + esc(c.who) + (c.end ? " tried it.</p>" : " tries it with " + (+c.n || 1) + (+c.n === 1 ? " die." : " dice.") + "</p>" + helpList(V.helps) + (mine ? '<p><button type="button" class="kp-btn kp-main" data-camp="roll" data-id="' + esc(c.key) + '">Roll the dice</button></p>' : "")) +
+          (c.end ? diceHtml({ dice: c.dice.map(Number) }) + '<p role="status"><b>' + esc(c.end) + '.</b></p><div class="kpc-prose">' + told(c.text, true) + "</div>" : "") : C.fight ? helpList(V.helps) : "") +
+      crewHtml(V, me) + cameList(V.came) + (C.find ? "<p><b>💰 " + esc(C.find) + ".</b></p>" : "") + bagHtml((C.bag || []).slice(0, 60), false, Array.isArray(C.ranks) ? C.ranks : []) + "</div>";
+  }
   // ---- a story for one hero, with no game master
   function artHtml(a) { return a ? '<div class="kpt-art"><img src="' + esc(api.assets + "art/stories/" + a[0] + ".webp") + '" alt="" width="1200" height="525">' + (a[1] ? '<img class="kpt-who" src="' + esc(api.assets + "models/" + a[1] + ".webp") + '" alt="">' : "") + "</div>" : ""; }
   function giftOf(r, s) {
     var k = team()[0]; if (!s || !s.gift || !k) return null;
     r.gifts = r.gifts || {};
+    if (r.crew) { // one for each of them, offered again if the crew changes before anybody has one
+      var on = team(), old = r.gifts[s.id]; if (!old || !old.by || !Object.keys(old.by).length && old.who !== on.join()) old = r.gifts[s.id] = { names: BAG.offer(on, 0), by: {}, took: "", who: on.join() };
+      // nobody is left with nothing that suits them because of what the others took
+      on.forEach(function (x) {
+        var free = old.names.filter(function (n) { return !Object.keys(old.by).some(function (y) { return old.by[y] === n; }); });
+        if (old.by[x] || free.some(function (n) { var t = BAG.trophy(n, on); return t && t.who.indexOf(x) >= 0; })) return;
+        var more = BAG.offer([x], 0).filter(function (n) { return old.names.indexOf(n) < 0; })[0]; if (more) { if (free.length >= on.length - Object.keys(old.by).length) old.names.splice(old.names.indexOf(free[0]), 1); old.names.push(more); }
+      });
+      return old;
+    }
     var g = r.gifts[s.id]; if (!g || !g.took && (!g.names.length || g.who !== k)) { g = r.gifts[s.id] = { names: BAG.offer([k], 0), took: "", who: k }; }
     return g;
   }
   function giftHtml(r, s) {
+    if (r.crew) return "";
     var g = giftOf(r, s), k = team()[0]; if (!g || !g.names.length) return "";
     if (g.took) return '<p class="kpd-find">You signed for <b>' + esc(g.took) + "</b>. It's in your bag.</p>";
     return "<h4>Sign for one of two parcels</h4><div class=\"kpar-relics kpt-gifts\">" + g.names.map(function (n) {
@@ -748,10 +968,10 @@ window.KSBDCampaigns = function (api) {
     return l.length ? "<h4>What came of it</h4><ul class=\"kpt-came\">" + l.map(function (t) { return "<li>" + esc(t).replace(/\*([^*]+)\*/g, "<i>$1</i>") + "</li>"; }).join("") + "</ul>" : "";
   }
   function aloneHtml(r, s, d, lost) {
-    var k = team()[0], w = k && (UI.setup.wounds || {})[k] || 0;
-    return '<h3>2. The story</h3><div class="kpc kpt">' + artHtml(s ? s.art : (r.scenes[behind()] || {}).art) + '<p class="kp-hint">' + esc(r.name) + " · " + (k ? esc(HEROES[k].name) + (w ? ", " + w + (w > 1 ? " Wounds" : " Wound") : ", unhurt") : "nobody picked yet") + (r.xp ? " · " + r.xp + " XP" : "") + "</p>" +
-      '<h2 class="kpc-title' + (s && s.t === "chapter" ? " kpc-chapter" : "") + '">' + esc(s ? label(s) : "The end") + "</h2>" + newsHtml(r) +
-      (s ? '<div class="kpc-prose">' + paras(s.text) + "</div>" + (d ? dungeonHtml(d) : s.ways && s.ways.length ? waysHtml(s) : s.t === "check" ? checkHtml(s) : s.t === "fight" ? fightHtml(s) : s.t === "rest" ? restHtml(s) : s.t === "grow" ? growHtml(s) : "") + giftHtml(r, s) : "<p>" + esc(tally(r).replace("earned by each hero", "earned")) + "</p>" + cameHtml(r) + "<p>Play it again and choose differently, and it goes differently.</p>") +
+    var k = team()[0], w = k && (UI.setup.wounds || {})[k] || 0, V = crew() ? crewView() : null;
+    return '<h3>2. The story</h3><div class="kpc kpt">' + artHtml(s ? s.art : (r.scenes[behind()] || {}).art) + '<p class="kp-hint">' + esc(r.name) + " · " + (V ? crewLine(V) : k ? esc(HEROES[k].name) + (w ? ", " + w + (w > 1 ? " Wounds" : " Wound") : ", unhurt") : "nobody picked yet") + (r.xp ? " · " + r.xp + " XP" : "") + "</p>" +
+      '<h2 class="kpc-title' + (s && s.t === "chapter" ? " kpc-chapter" : "") + '">' + esc(s ? label(s) : "The end") + "</h2>" + (V ? crewNews(V) : newsHtml(r)) +
+      (s ? '<div class="kpc-prose">' + paras(s.text) + "</div>" + (d ? dungeonHtml(d) : V && s.t === "story" ? crewHtml(V, NET.HOST) : s.ways && s.ways.length ? waysHtml(s) : s.t === "check" ? checkHtml(s) : s.t === "fight" ? fightHtml(s) : s.t === "rest" ? restHtml(s) : s.t === "grow" ? growHtml(s) : "") + giftHtml(r, s) : "<p>" + esc(V ? tally(r) : tally(r).replace("earned by each hero", "earned")) + "</p>" + cameHtml(r) + "<p>Play it again and choose differently, and it goes differently.</p>") +
       bagHtml(r.bag, true) + '<div class="kp-row kpc-nav">' + (battle() && lost ? btn('data-camp="' + (d ? "round" : "next") + '"', d ? "Find a way round" : "Take the loss and go on") : "") + btn('data-camp="list"', "Leave the story for now") + "</div></div>";
   }
   function setupHtml() {
@@ -772,10 +992,13 @@ window.KSBDCampaigns = function (api) {
   function goHtml() {
     if (ARENA.run()) return ARENA.goHtml();
     var s = scene(), r = run(), d = dun();
-    if (r.solo && s && !team().length) return '<button type="button" class="kp-btn kp-main" data-campgo data-camp="hero">Pick your hero</button>';
+    if (r.solo && s && !team().length) return '<button type="button" class="kp-btn kp-main" data-campgo data-camp="hero">' + (r.crew ? "Pick your crew" : "Pick your hero") + "</button>";
+    if (r.crew && s && team().length < 2) return '<button type="button" class="kp-btn kp-main" data-campgo data-camp="hero">Pick at least two heroes</button>';
     if (battle()) return '<button type="button" class="kp-btn kp-main" data-cmd="start"' + (canFight() ? "" : " disabled") + ">" + (r.snap && r.snap.lost ? "Try again" : "Start the fight") + "</button>";
-    if (s && s.ways && s.ways.length) return '<button type="button" class="kp-btn kp-main" data-campgo data-camp="next">Choose what to do</button>';
-    if (check() && !check().q.end) return '<button type="button" class="kp-btn kp-main" data-campgo data-camp="roll">Roll the dice</button>';
+    if (s && s.each && !eachDone()) return '<button type="button" class="kp-btn kp-main" data-campgo data-camp="next">One at a time</button>';
+    if (s && s.choose) return '<button type="button" class="kp-btn kp-main" data-campgo data-camp="next">Choose one of you</button>';
+    if (s && s.ways && s.ways.length && !s.each) return '<button type="button" class="kp-btn kp-main" data-campgo data-camp="next">Choose what to do</button>';
+    if (check() && !check().q.end) return '<button type="button" class="kp-btn kp-main" data-campgo data-camp="roll">' + (check().all ? check().q.all ? "Roll for the rest of you" : "Roll for everybody" : "Roll the dice") + "</button>";
     if (d && exits(d) && !d.q.out) return '<button type="button" class="kp-btn kp-main" data-campgo data-camp="next">Pick a room on the map</button>';
     return '<button type="button" class="kp-btn kp-main" data-campgo data-camp="' + (s ? "next" : "finish") + '">' + (!s ? "Finish" : d ? "Leave the dungeon" : s.t === "rest" ? "Rest" : s.t === "chapter" ? "Begin" : "Go on") + "</button>";
   }
@@ -794,11 +1017,11 @@ window.KSBDCampaigns = function (api) {
     if (r.side) return { ways: [], check: null, map: null, room: "", said: "", bag: (r.bag || []).map(BAG.fullName), ranks: (r.bag || []).map(BAG.rankIn), find: "", name: r.name || "A campaign", at: place(r), title: "A fight breaks out", text: "", fight: true, tier: false };
     var c = check(), q = c && c.q.end ? c.q : null, d = dun(), how = d && d.m.res[d.q.id];
     if (c) s = c.s;
-    return { ways: s && s.ways ? s.ways.map(function (w, i) { return w.text || "Way " + (i + 1); }) : [],
-      check: c ? { what: s.act + " with " + c.attr, who: HEROES[c.q.who] ? HEROES[c.q.who].name : "", n: c.n, dice: q ? q.dice || [] : [], end: q ? endWords(q) : "", text: q ? s[q.end].text : "" } : null,
-      map: d ? mapOf(d) : null, room: d ? label(d.q) : "", said: d ? d.q.text + (how && d.q[how] ? "\n" + d.q[how].text : "") : "", bag: (r.bag || []).map(BAG.fullName), ranks: (r.bag || []).map(BAG.rankIn),
+    return { crew: r.crew ? crewView() : null, ways: s && s.ways ? s.ways.map(function (w, i) { return w.text || "Way " + (i + 1); }) : [],
+      check: c ? { key: c.q.who, what: s.act + " with " + c.attr, who: HEROES[c.q.who] ? HEROES[c.q.who].name : "", n: c.n, dice: q ? q.dice || [] : [], end: q ? endWords(q) : "", text: q ? words(s[q.end].text) : "" } : null,
+      map: d ? mapOf(d) : null, room: d ? label(d.q) : "", said: d ? words(d.q.text + (how && d.q[how] ? "\n" + d.q[how].text : "")) : "", bag: (r.bag || []).map(BAG.fullName), ranks: (r.bag || []).map(BAG.rankIn),
       find: d && hoard(d.q) && clear(d, d.q) ? (d.m.took.indexOf(d.q.id) >= 0 ? "Taken: " : "Treasure: ") + [foundWords(d.q), d.q.xp ? d.q.xp + " XP" : "", d.q.heal ? "clears Wounds" : ""].filter(Boolean).join(", ") : "",
-      name: r.name || "A campaign", at: place(r), title: top ? label(top) : "The end", text: (r.i === 0 && r.about ? r.about + "\n" : "") + (top ? top.text : tally(r)), fight: !!battle(), tier: !!top && top.t === "grow" && top.tier };
+      name: r.name || "A campaign", at: place(r), title: top ? label(top) : "The end", text: (r.i === 0 && r.about && !r.crew ? r.about + "\n" : "") + (top ? words(top.text) : tally(r)), fight: !!battle(), tier: !!top && top.t === "grow" && top.tier };
   }
 
   // ------------------------------------------------------------ the builder
@@ -809,7 +1032,7 @@ window.KSBDCampaigns = function (api) {
     Object.keys(rs).forEach(function (id) { if (ID.test(id) && ids.indexOf(id) < 0 && !story(id)) { var r = runOf(id); if (r && !r.arena) { r.lent = true; cs.push(r); } } });
     var ready = "<h4>Ready to play</h4>" + stories().map(function (c) {
       var r = runOf(c.id), a = 'data-id="' + c.id + '" ';
-      return '<div class="kpc-card kpt-card">' + artHtml(c.art) + "<div><b>" + esc(c.name) + '</b>' + (c.hero ? ' <span class="kp-pill">' + esc(c.hero) + "</span>" : "") + "<p>" + esc(c.about) + '</p><p class="kp-hint">' + (c.hero ? "No extra XP needed, and you earn " + (c.xp || c.scenes.reduce(function (n, s) { return n + (s.xp || 0) + (s.rooms || []).reduce(function (m, q) { return m + q.xp; }, 0); }, 0)) + " along the way. A hero of a higher Tier meets tougher foes. " : "") + (c.mins ? "About " + (c.mins === 60 ? "an hour" : c.mins + " minutes") + ". " : "") + "One hero, no game master: the computer plays the foes. It saves as you go." + (r ? " You're at: " + esc(r.scenes[r.i] ? label(r.scenes[r.i]) : "The end") + "." : "") + "</p>" +
+      return '<div class="kpc-card kpt-card">' + artHtml(c.art) + "<div><b>" + esc(c.name) + '</b>' + (c.hero ? ' <span class="kp-pill">' + esc(c.hero) + "</span>" : "") + "<p>" + esc(c.about) + '</p><p class="kp-hint">' + (c.hero ? "No extra XP needed, and you earn " + (c.xp || c.scenes.reduce(function (n, s) { return n + (s.xp || 0) + (s.rooms || []).reduce(function (m, q) { return m + q.xp; }, 0); }, 0)) + (c.crew ? " each along the way. Heroes of a higher Tier meet tougher foes. " : " along the way. A hero of a higher Tier meets tougher foes. ") : "") + (c.mins ? "About " + (c.mins === 60 ? "an hour" : c.mins % 60 ? c.mins + " minutes" : c.mins / 60 + " hours") + ". " : "") + "" + (c.crew ? "No game master: the computer plays the foes. Share one screen, open a room for your friends, or let the computer play some of the crew." : "One hero, no game master: the computer plays the foes.") + " It saves as you go." + (r ? " You're at: " + esc(r.scenes[r.i] ? label(r.scenes[r.i]) : "The end") + "." : "") + "</p>" +
         '<div class="kp-row">' + btn(a + 'data-camp="play"', r ? "Continue" : "Play", "kp-main") + (r ? btn(a + 'data-camp="restart"', del === "r" + c.id ? "Start over? Progress is lost" : "Start over", del === "r" + c.id ? "kpf-sure" : "") : "") + btn(a + 'data-camp="copy"', "Make a copy to change") + "</div></div></div>";
     }).join("");
     // somebody with campaigns of their own sees those first
@@ -972,7 +1195,7 @@ window.KSBDCampaigns = function (api) {
     if (what === "out") { ED = null; toSetup("party"); return; }
     if (what === "edit") { open(id); return; }
     if (what === "copy") { var mine = clean(Object.assign({}, byId(id), { id: "" })); mine.name = line(mine.name, 50) + " (my copy)"; store(mine); open(mine.id); return; }
-    if (what === "play" && NET.host && (byId(id) || {}).solo) { note = "This one is for somebody on their own. Close the room you have open with your friends, then start it."; draw(); return; }
+    if (what === "play" && NET.host && (byId(id) || {}).solo && !byId(id).crew) { note = "This one is for somebody on their own. Close the room you have open with your friends, then start it."; draw(); return; }
     if (what === "play") { var how = enter(id); ED = null; if (how) toSetup(how === "new" ? "party" : "fight"); else draw(); return; }
     if (what === "new") { c = clean({ name: "", scenes: [{ t: "story" }] }); store(c); open(c.id); ED.open = c.scenes[0].id; draw(); return; }
     if (what === "restart") { if (sure !== "r" + id) del = "r" + id; else { forget(id); drop(RUNS, id); } again(what, id); return; }
@@ -1016,13 +1239,23 @@ window.KSBDCampaigns = function (api) {
       again(what, id); return;
     }
     // in play
+    if (NET.guest && /^(way|job|pick|mine|gift|named|roll)$/.test(what)) { NET.tale(what === "way" ? { op: what, i: +id } : what === "gift" ? { op: what, k: more.who, name: id } : { op: what, k: id, i: +more.way || 0, job: more.job || "" }); UI.tete = ""; api.render(); return; }
+    if (what === "sit") { UI.tete = id; api.render(); var tt = root.querySelector(".kpt-tete"); if (tt) tt.scrollIntoView({ block: "nearest" }); return; }
     if (!r || NET.guest) return;
     // from the Party tab, go to the scene first: it hasn't been read yet
     if ((what === "next" || what === "roll") && UI.screen === "setup" && api.tabNow && api.tabNow() !== "fight") { toSetup("fight"); return; }
     if (what === "brawl") { brawl(root.querySelector('[data-gmform="fight"]').value, +root.querySelector('[data-gmform="tier"]').value); UI.kept.brawl = false; api.render(); var bt = root.querySelector(".kpc-title"); if (bt) bt.scrollIntoView({ block: "nearest" }); return; }
     if (r.side && (what === "calm" || what === "next")) { calm(); if (UI.screen === "play") api.endFight(); toSetup("fight"); return; }
     if (what === "hero") { toSetup("party"); return; }
-    if (r.solo && !team().length) { toSetup("party"); return; }
+    if (r.solo && (!team().length || r.crew && scene() && team().length < 2)) { toSetup("party"); return; }
+    if (r.crew && (/^(job|pick|mine|gift|named)$/.test(what) || what === "way" && voting())) {
+      var was1 = scene(); crewDo(NET.HOST, what === "way" ? { op: what, i: +id } : what === "gift" ? { op: what, k: more.who, name: id } : { op: what, k: id, i: +more.way || 0, job: more.job || "" }); UI.tete = "";
+      if (scene() !== was1) { toSetup("fight"); return; }
+      api.render(); var to3 = root.querySelector(what === "job" ? '[data-camp="job"][data-job="' + more.job + '"].kp-on' : what === "way" ? '[data-camp="way"].kp-on' : what === "pick" ? '[data-camp="sit"], [data-campgo]' : '[data-camp="' + what + '"], [data-campgo]'); if (to3) to3.focus({ preventScroll: true });
+      return;
+    }
+    if (what === "count" && voting()) { count(); toSetup("fight"); return; }
+    if (r.crew && what === "next" && UI.screen === "setup" && scene() && (scene().each && !eachDone() || scene().choose)) { var w3 = root.querySelector('.kpt-tete, [data-camp="named"]'); if (w3) w3.scrollIntoView({ block: "center" }); var w4 = root.querySelector('[data-camp="sit"], [data-camp="pick"], [data-camp="named"]'); if (w4) w4.focus({ preventScroll: true }); return; }
     if (what === "gift") {
       var gf = giftOf(r, scene()); if (gf && !gf.took && gf.names.indexOf(id) >= 0 && BAG.takeTrophy(team()[0], id, 1)) { gf.took = id; GM.told("act", "They took " + id + "."); }
       api.saveSetup(); api.render(); var gg = root.querySelector("[data-campgo]"); if (gg) gg.focus({ preventScroll: true }); return;
@@ -1042,7 +1275,7 @@ window.KSBDCampaigns = function (api) {
       return;
     }
     if (d && what === "next" && exits(d) && !d.q.out) { var mp = root.querySelector(".kpd"), nx = mp && (mp.querySelector("button.kpd-new") || mp.querySelector("button")); if (mp) mp.scrollIntoView({ block: "center" }); if (nx) nx.focus({ preventScroll: true }); return; }
-    if (what === "next" && here && here.ways && here.ways.length && UI.screen === "setup") { var w1 = root.querySelector('[data-camp="way"]'); if (w1) { w1.scrollIntoView({ block: "center" }); w1.focus(); } return; }
+    if (what === "next" && here && here.ways && here.ways.length && !here.each && UI.screen === "setup") { var w1 = root.querySelector('[data-camp="way"]'); if (w1) { w1.scrollIntoView({ block: "center" }); w1.focus(); } return; }
     if (q && /^(who|less|more|roll|table|reroll)$/.test(what)) {
       if (what === "who") { q.who = id; q.plus = 0; }
       if (what === "less") q.plus--;
@@ -1128,6 +1361,6 @@ window.KSBDCampaigns = function (api) {
   // the story map gives way to the list in a narrow window
   var wasRoomy = roomy(); window.addEventListener("resize", function () { if (roomy() !== wasRoomy) { wasRoomy = roomy(); if (UI.screen === "campaigns" && ED) draw(); } });
   return { arena: ARENA, gm: GM, map: MAP, lent: lent, draw: draw, open: open, all: all, byId: byId, store: store, clean: clean, cleanRun: cleanRun, runOf: runOf, enter: enter, leave: leave, keep: keep, begin: begin, tag: tag, resume: resume, over: over, paid: paid, healed: healed, known: known,
-    run: run, scene: scene, label: label, own: function () { return take(FIELDS); }, setupHtml: setupHtml, goHtml: goHtml, overHtml: overHtml, lobby: lobby,
+    run: run, scene: scene, label: label, own: function () { return take(FIELDS); }, setupHtml: setupHtml, goHtml: goHtml, overHtml: overHtml, lobby: lobby, crewDo: crewDo, friendHtml: friendHtml,
     notes: function () { var s = scene(), d = dun(); return d ? [s.gm, d.q.gm].concat(lairs(d).map(function (q) { return "Hidden near here: " + label(q) + "."; })).filter(Boolean).join("\n") : s ? s.gm : ""; }, mapHtml: mapHtml, bagHtml: bagHtml, cards: cards, cardsHtml: cardsHtml, handouts: handouts, handsHtml: handsHtml, hands: hands, handBox: handBox, callForm: callForm, callHtml: callHtml, callBox: callBox, callView: callView, callOp: callOp, show: show, fromFile: fromFile, notesHtml: notesHtml, diceHtml: diceHtml };
 };

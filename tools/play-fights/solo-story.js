@@ -76,9 +76,9 @@ async function play(b, name, size, o) {
     return { id: s.id, lost, fights, alone: ids.filter(k => !reach[k]) };
   }));
   d.forEach(x => { ok(!x.lost.length, x.id + ': whole ' + x.lost.join(', ')); ok(!x.alone.length, x.id + ': every scene can be reached ' + x.alone.join(', ')); });
-  await p.evaluate(() => KSBDPlay.campaigns.open()); ok(/Tier I, new hero[\s\S]*No extra XP needed, and you earn 13 along/.test(await p.locator('.kpt-card').innerText()), 'the card says who it is for');
+  await p.evaluate(() => KSBDPlay.campaigns.open()); ok(/Tier I, new hero[\s\S]*No extra XP needed, and you earn 13 along/.test(await p.locator('.kpt-card').first().innerText()), 'the card says who it is for');
   // a copy can be made and changed; the story itself is still there
-  await p.evaluate(() => KSBDPlay.campaigns.open()); await p.locator('[data-camp="copy"]').click();
+  await p.evaluate(() => KSBDPlay.campaigns.open()); await p.locator('[data-camp="copy"]').first().click();
   ok(await p.evaluate(() => KSBDPlay.campaigns.all().length === 1 && /my copy/.test(KSBDPlay.campaigns.all()[0].name)), 'a copy opens in the builder'); ok(!errs.length, 'no errors ' + errs.join(' | '));
   // foes keep up with a hero of a higher Tier
   const up = await p.evaluate(() => { const K = KSBDPlay, C = K.campaigns; C.leave(); return [1, 3].map(T => { localStorage.removeItem('ksbd-play-runs-v1'); C.enter('k:story_letter'); const k = Object.keys(K.heroes).find(x => (K.heroes[x].base || x) === 'monk' && K.heroes[x].T === T) || 'monk', r = C.run(); K.ui.setup.party = { [k]: 'me' }; r.i = r.scenes.findIndex(s => s.id === 'foreclose'); C.begin(); K.ui.screen = 'play'; K.newGame(); const f = K.state().units.find(u => u.side === 'foe'); K.ui.screen = 'setup'; C.leave(); return [f.name, f.T, f.maxHP]; }); });

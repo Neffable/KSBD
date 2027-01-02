@@ -1006,6 +1006,16 @@
 #ksbd-play .kpt-news { margin: 0 0 0.7rem; font-style: italic; color: var(--kp-accent, #e0b060); }
 #ksbd-play .kpt-helps { margin: 0.4rem 0 0.7rem; padding: 0.5rem 0.8rem 0.5rem 1.8rem; border-left: 3px solid var(--kp-accent, #e0b060); background: var(--kp-surface); }
 #ksbd-play .kpt-came li, #ksbd-play .kpt-helps li { margin: 0.2rem 0; line-height: 1.5; }
+#ksbd-play .kpt-jobs { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.6rem; margin: 0.5rem 0 1rem; }
+#ksbd-play .kpt-job { display: grid; gap: 0.25rem; align-content: start; padding: 0.7rem; border: 1px solid var(--kp-line-2); border-radius: var(--kp-radius); background: var(--kp-surface); }
+#ksbd-play .kpt-job .kp-row { margin: 0.2rem 0 0; }
+#ksbd-play .kpt-tete { margin: 0.8rem 0; padding: 0.3rem 1rem 0.8rem; border: 1px solid var(--kp-line-2); border-left: 3px solid var(--kp-accent, #e0b060); border-radius: var(--kp-radius); }
+#ksbd-play .kpt-all { display: grid; gap: 0.4rem; max-width: 40rem; margin: 0.6rem 0; }
+#ksbd-play .kpt-all > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.9rem; min-height: 2.8rem; padding: 0.3rem 0.7rem; border: 1px solid var(--kp-line-2); border-radius: var(--kp-radius); }
+#ksbd-play .kpt-all .kpc-dice { margin: 0; }
+#ksbd-play .kpt-all .kp-btn { margin-left: auto; }
+#ksbd-play .kpt .kpc-ways small { display: block; opacity: 0.75; }
+#ksbd-play .kpt-look { cursor: default; }
 #ksbd-play .kpt-card { display: grid; gap: 0.3rem 1rem; }
 #ksbd-play .kpt-card .kpt-art { margin: 0; align-self: start; }
 @media (min-width: 46em) { #ksbd-play .kpt-card { grid-template-columns: minmax(12rem, 2fr) 3fr; } }

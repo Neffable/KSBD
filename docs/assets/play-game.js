@@ -168,11 +168,11 @@ window.KSBDGame = (function () {
   // ------------------------------------------------------------ party and fight select
   var TABS = [["party", "Party"], ["fight", "Fight"], ["friends", "Friends"], ["options", "Options"]];
   var thumbs = {};
-  function tabs() { var c = UI.setup.camp; return c && c.solo ? TABS.filter(function (t) { return t[0] !== "friends"; }).map(function (t) { return t[0] === "party" ? [t[0], "Hero"] : t; }) : TABS; } // a story for one hero
+  function tabs() { var c = UI.setup.camp; return c && c.solo && !c.crew ? TABS.filter(function (t) { return t[0] !== "friends"; }).map(function (t) { return t[0] === "party" ? [t[0], "Hero"] : t; }) : TABS; } // a story for one hero
   function campAt() { var c = UI.setup.camp; return c && c.arena && c.arena.over ? "The run is over" : c ? c.scenes[c.i] ? A.CAMP.label(c.scenes[c.i]) : "The end" : ""; }
   function setup(el) {
     if (A.SETUP.on()) { S.tab = A.SETUP.draw(el, S.tab); return; }
-    S.tab = S.tab === "map" ? "fight" : S.tab === "board" || S.tab === "friends" && UI.setup.camp && UI.setup.camp.solo ? "party" : S.tab; // those two are only in the three looks (play-setup.js)
+    S.tab = S.tab === "map" ? "fight" : S.tab === "board" || S.tab === "friends" && UI.setup.camp && UI.setup.camp.solo && !UI.setup.camp.crew ? "party" : S.tab; // those two are only in the three looks (play-setup.js)
     var box = el.querySelector(".kp-setup"), sec = { party: [], fight: [], friends: [], options: [] }, at = "party";
     // the screen is one long page: each heading starts a step
     Array.prototype.slice.call(box.children).forEach(function (c) {

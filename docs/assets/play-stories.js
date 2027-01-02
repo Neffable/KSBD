@@ -283,13 +283,18 @@ window.KSBDStories = function (draw) {
         text: "A god of combat sits up in the dark with a light in every rib. They're singing the one about the goat.\n\n{cap}The letter is for a street that isn't on any map you have. You find it anyway, a little before three. They're very pleased to get it.\n\n{keshcap}The cap comes down over both horns. Somewhere in the next street, a very loud voice shouts *POST!* and a door falls in.\n\n{take}The book is under your mattress. You can feel it through the straw. Everybody in the street is very polite to you now.\n\n{human}The chalk mark is gone from your door. Somebody has written your name there instead, and spelled it right.\n\n{devil}The chalk mark is gone from your door. Somebody has written your name there instead. It's only the one you go by. They asked around first, to be sure.\n\n{angel}The chalk mark is gone from your door. Somebody has written your name there instead, with the number in front of it. Underneath, in smaller letters, it says *and no higher, please.*\n\n{servant}The chalk mark is gone from your door. Somebody has written your name there instead. After it, where people put what your kind was made for, it says *lives here.*\n\nWord will get round. It always does, in Throne, even when the post is slow. The next time that somebody tells your story, you'll be bigger in it." }
     ] };
 
+  var CREW = window.KSBDCrewStory; // the one for two to four heroes, in its own file
+  Object.assign(FLOORS, CREW.FLOORS); Object.assign(PLACES, CREW.PLACES);
+
   function fight(s) {
     if (!s.foes) return s.enc ? Object.assign(s, { src: "set", tier: 0 }) : s;
     var f = FLOORS[s.floor], mons = {};
     (s.mons || []).forEach(function (m) { mons[m.id] = m; });
-    return Object.assign(s, { src: "own", fb: { name: s.title, foes: s.foes, mons: mons, map: "arena", own: { name: f.name, map: draw(f) }, lvl: "standard", rise: true } });
+    function made(foes) { return { name: s.title, foes: foes, mons: mons, map: "arena", own: { name: f.name, map: draw(f) }, lvl: "standard", rise: true }; }
+    var by = s.by ? { 2: made(s.by[2] || s.foes), 3: made(s.by[3] || s.foes) } : undefined; // for a crew of fewer than four
+    return Object.assign(s, { src: "own", fb: made(s.foes), by: by });
   }
-  return { FLOORS: Object.assign({}, FLOORS, PLACES), list: [LETTER].map(function (c) {
+  return { FLOORS: Object.assign({}, FLOORS, PLACES), list: [LETTER, CREW.story].map(function (c) {
     c.solo = true; c.scenes.forEach(function (s) { fight(s); (s.rooms || []).forEach(fight); });
     return c;
   }) };
