@@ -21029,6 +21029,7 @@
     var self = {}, at = null, made = {}, body = ((window.KSBDIcons || {}).body || {}).flame || "";
     // the Flame the picked action takes from u if it's used on x (a wager that has to change shows the new one)
     function actCost(u, a, x) {
+      var sw = sweepOf(a, u); if (sw) x = sw.main; // one price, whoever of them is pointed at
       var was = UI.sel, gat = a.gen ? gatk(u, a.gname, x) : null, p = UI.pending;
       if (a.id === "The Thirteenth School" || gat && gat.kind === "strike" && gat.allIn) return u.F;
       if (takesWager(a, u)) { var wr = wagerRange(u, a, x); return clamp(p.wager === undefined ? u.F : p.wager, wr.min, wr.max) + wr.far + wr.cost; }
@@ -21038,7 +21039,7 @@
       var x = byId(id), w = myWait(), gw = gmWait();
       if (gw) { var o = gmSame(gw, id); return !o ? 0 : o.min === undefined ? o.flame || 0 : clamp(gmWager(gmPending(gw)), o.min, o.max); }
       var a = w && w.kind === "act" && !G.busy && UI.pending ? actionById(UI.pending.id) : null;
-      return a && x && x.side === "foe" && targets(a, w.u) && !whyNot(a, w.u, x) ? actCost(w.u, a, x) : 0;
+      return a && x && x.side === "foe" && targets(a, w.u) && ((sweepOf(a, w.u) || { hit: [] }).hit.indexOf(x) >= 0 || !whyNot(a, w.u, x)) ? actCost(w.u, a, x) : 0;
     }
     function pointer(n) {
       if (made[n]) return made[n];
@@ -21052,7 +21053,7 @@
       var b = el && el.closest && root.contains(el) && el.closest(".kp-board"); if (!b) return null;
       var tk = el.closest(".kp-tok"); if (tk) return tk.classList.contains("kp-tgtable") ? tk : null;
       var g = el.closest(".kp-hexp, .kp-colh, .kp-pet"), on = g ? g.closest(".kp-col").querySelectorAll(".kp-tok.kp-tgtable") : [];
-      return on.length === 1 ? on[0] : null;
+      return on.length === 1 || on.length && UI.pending && myWait() && myWait().kind === "act" && sweepOf(actionById(UI.pending.id), myWait().u) ? on[0] : null;
     }
     self.show = function (el) {
       var tk = G && UI.screen === "play" && !askedMe() && !UI.pushPick ? under(el) : null, n = tk ? costOf(tk.dataset.unit) : 0;
