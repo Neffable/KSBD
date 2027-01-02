@@ -11,7 +11,7 @@ window.KSBDIntro = function (H) {
   "use strict";
   var root = H.root, icon = H.icon, LIST = 5;
   // "1" once a lesson is done. The introduction keeps "0" if it was skipped.
-  var KEYS = { intro: "ksbd-play-intro-v1", fight: "ksbd-play-tutorial-v1", smart: "ksbd-play-smarter-v1", hands: "ksbd-play-hands-v1", hero: "ksbd-creator-tutorial-v1" };
+  var KEYS = { intro: "ksbd-play-intro-v1", fight: "ksbd-play-tutorial-v1", smart: "ksbd-play-smarter-v1", hands: "ksbd-play-hands-v1", hero: "ksbd-creator-tutorial-v1", art: "ksbd-art-tutorial-v1" };
   var at = 0, way = null, dice = null, fight = 0;
   function saved(k) { try { return localStorage.getItem(KEYS[k]); } catch (e) { return null; } }
   function keep(v) { if (saved("intro") !== "1") try { localStorage.setItem(KEYS.intro, v); } catch (e) { /* no storage */ } }
@@ -78,7 +78,7 @@ window.KSBDIntro = function (H) {
         "<p>You start at the first of five <b>Tiers</b>. By the fifth, you fight demigods.</p>" + foot("Choose a lesson");
     },
     function () {
-      var next = !done("fight") ? "fight" : !done("smart") ? "smart" : !done("hands") ? "hands" : H.creator && !done("hero") ? "hero" : !done("intro") ? "intro" : "", some = done("fight") || done("hero");
+      var next = !done("fight") ? "fight" : !done("smart") ? "smart" : !done("hands") ? "hands" : H.creator && !done("hero") ? "hero" : H.creator && !done("art") ? "art" : !done("intro") ? "intro" : "", some = done("fight") || done("hero");
       function lesson(k, tag, end, ic, name, note) {
         return "<" + tag + ' class="kg-item' + (k === next ? " kg-main" : "") + '">' + row(ic, name, note, done(k) ? '<em class="ki-done"><svg viewBox="0 0 512 512" aria-hidden="true"><path d="M190 420 50 280l50-50 90 90L412 98l50 50z"/></svg>Done</em>' : "") + "</" + end + ">";
       }
@@ -88,7 +88,7 @@ window.KSBDIntro = function (H) {
         lesson("fight", 'button type="button" data-coach="start"', "button", H.icons.play, "Learn to fight", "One hero, one foe, about three rounds") +
         lesson("smart", 'button type="button" data-coach="start" data-lesson="smart"', "button", H.icons.foe, "Fight smarter", "Two foes: range, cover, gambits and Halo") +
         lesson("hands", 'button type="button" data-coach="start" data-lesson="hands"', "button", "shield", "What you hold", "Two weapons, a shield, and one to throw") +
-        (H.creator ? lesson("hero", 'a href="' + H.creator + '#tutorial"', "a", H.icons.hero, "Make a character", "One choice at a time, with a coach") : "") +
+        (H.creator ? lesson("hero", 'a href="' + H.creator + '#tutorial"', "a", H.icons.hero, "Make a character", "One choice at a time, with a coach") + lesson("art", 'a href="' + H.creator + '#tutorial-art"', "a", "third-eye", "Learn the Art", "How sorcerers build spells, one Word at a time") : "") +
         '</div><div class="ki-foot"><button type="button" class="kp-btn" data-game="learn">Main menu</button></div>';
     }
   ];

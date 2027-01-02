@@ -43,7 +43,9 @@ Pick a party of quick-start heroes from the [character creator](creator.md) at T
 
     **[What you hold](../app/index.md#tutorial-3)**: the third battle tutorial, with borrowed gear. It covers your two hands, shields, Paired weapons, swapping what you hold, and throwing a weapon and picking it up again.
 
-    All four tutorials are under Tutorial on the app's title screen. The battle tutorials are also at the top of the setup screen, and nothing from them carries over: your party, Wounds and any fight in progress stay as they were.
+    **[Learn the Art](../app/creator.md#tutorial-art)**: about three minutes with a practice sorcerer. It covers verbs and subjects, what Words cost, the three colours, going deeper, and preparing spells for a fight.
+
+    All five tutorials are under Tutorial on the app's title screen. The battle tutorials are also at the top of the setup screen, and nothing from them carries over: your party, Wounds and any fight in progress stay as they were.
 
 ## What the computer handles
 
