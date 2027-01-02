@@ -47,7 +47,7 @@ async function run(b, [name, opt, d3, url]) {
   let s;
 
   // ---- a Strike goes in on the foe you tap, with the wager you set
-  await start('cutter', 7, [0, 0]); await press(tile('Strike')); s = await st(); ok(s.pend === 'Strike' && s.wager === 7 && !s.struck, 'it opens at all your Flame', s);
+  await start('cutter', 7, [0, 0]); await press(tile('Strike')); s = await st(); ok(s.pend === 'Strike' && s.wager === 3 && !s.struck, 'it opens at the least that will do', s);
   await shot('strike');
   ok(await p.evaluate(() => [...document.querySelectorAll('.kp-aimline')].some(e => e.offsetParent)), 'the card says to tap a foe', s);
   if (url === '/app/' && !touch) ok(await p.evaluate(() => { const r = document.querySelector('.kpa-aim').getBoundingClientRect(); return !!document.elementFromPoint(r.left + 20, r.top + 10).closest('.kpa-aim'); }), 'and so does the map', s);

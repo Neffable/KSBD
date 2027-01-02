@@ -76,8 +76,8 @@ window.KSBDItems = function (api) {
     return o;
   }
   // every weapon tag (equipment.md#weapon-tags), and what the arena says to adding it: "" is for any weapon
-  var IDLE = "It does nothing in the app's fights yet, so it isn't for sale.", FAR = "Only a ranged weapon can have it.";
-  var TAGS = { Balanced: "", Chopping: IDLE, Concealable: IDLE, Defensive: IDLE, Flame: FAR, Flexible: "", Gun: "A gun is made as one. The shop sells them.", Hooked: "", Paired: "", Piercing: "", "Point-Blank": FAR, Pulling: "", Scattershot: FAR, Smashing: "", Thrown: "", "Two-handed": "", Worn: IDLE };
+  var IDLE = "It only matters outside a fight, so it isn't for sale.", FAR = "Only a ranged weapon can have it.";
+  var TAGS = { Balanced: "", Chopping: "", Concealable: IDLE, Defensive: "", Flame: FAR, Flexible: "", Gun: "A gun is made as one. The shop sells them.", Hooked: "", Paired: "", Piercing: "", "Point-Blank": FAR, Pulling: "", Scattershot: FAR, Smashing: "", Thrown: "", "Two-handed": "", Worn: "" };
   function cleanTags(l) { return strings(l, 20).filter(function (t) { return has(TAGS, t); }).slice(0, 2); }
   function whole(n, top) { return Math.max(0, Math.min(top, Math.round(+n) || 0)); }
   function cleanItems(l, n) { return (Array.isArray(l) ? l : []).map(cleanItem).filter(Boolean).slice(0, n || MAXITEMS); }
@@ -301,7 +301,7 @@ window.KSBDItems = function (api) {
     var g = { Def: o.k === "shield" ? 1 : 0, atags: [] }, t = function (n) { return o.k === "weapon" && o.tags.indexOf(n) >= 0 && m.tags.indexOf(n) < 0; };
     if (o.k !== "weapon" || o.tags.indexOf("Paired") < 0) return g;
     g.atags = o.kinds.concat(["Thrown", "Smashing", "Gun"].filter(t)).filter(function (x) { return m.kinds.indexOf(x) < 0; });
-    [["Piercing", "pierce"], ["Smashing", "smashing"], ["Hooked", "hooked"], ["Flexible", "flexible"], ["Pulling", "pulling"], ["Balanced", "balanced"], ["Gun", "gun"]].forEach(function (x) { if (t(x[0])) g[x[1]] = 1; });
+    [["Piercing", "pierce"], ["Smashing", "smashing"], ["Hooked", "hooked"], ["Flexible", "flexible"], ["Pulling", "pulling"], ["Balanced", "balanced"], ["Gun", "gun"], ["Defensive", "defensive"], ["Chopping", "chopping"]].forEach(function (x) { if (t(x[0])) g[x[1]] = 1; });
     return g;
   }
   // put it on a hero or a unit (sign 1), or take it off again (-1)
@@ -309,7 +309,7 @@ window.KSBDItems = function (api) {
     var on = sign > 0;
     x.Def += sign * g.Def; if (g.gun) x.edge += sign; if (g.balanced) x.feintCost = (x.feintCost || 2) - sign;
     if (g.pierce) x.pierce = on ? 1 : 0;
-    ["smashing", "hooked", "flexible", "pulling"].forEach(function (k) { if (g[k]) x[k] = on; });
+    ["smashing", "hooked", "flexible", "pulling", "defensive", "chopping"].forEach(function (k) { if (g[k]) x[k] = on; });
     if (g.atags.length) x.atags = on ? (x.atags || []).concat(g.atags.filter(function (t) { return (x.atags || []).indexOf(t) < 0; })) : (x.atags || []).filter(function (t) { return g.atags.indexOf(t) < 0; });
   }
   function offText(o) { return !o || o.k === "empty" || o.k === "full" ? "" : o.k === "weapon" ? (o.name || "Second weapon") + (o.tags.length ? " (" + o.tags.join(", ") + ")" : "") : o.name || "Shield"; }

@@ -3266,7 +3266,7 @@
     var g = ARENA.gear(); if (!g) return "";
     gearWas = JSON.stringify(g);
     return section("In hand in the arena", '<span class="kc-pill">' + g.purse + " guilder" + (g.purse === 1 ? "" : "s") + "</span>",
-      '<p class="kc-hint">Each tag you add costs ' + g.cost + " guilders, and taking one off is free. Size and kind stay as they are. Changes last until the run ends. Chopping, Concealable, Defensive and Worn aren\'t sold, because they do nothing in the app\'s fights yet. " + esc(S.name) + "'s own weapons, shield and relics wait outside until then.</p>" +
+      '<p class="kc-hint">Each tag you add costs ' + g.cost + " guilders, and taking one off is free. Size and kind stay as they are. Changes last until the run ends. Concealable isn\'t sold, because it only matters outside a fight. " + esc(S.name) + "'s own weapons, shield and relics wait outside until then.</p>" +
       (tagSaid ? '<p class="kc-warn" role="alert">' + esc(tagSaid) + "</p>" : "") +
       g.weapons.map(function (w) { return (g.weapons.length > 1 ? '<h4 class="kc-armh">' + (w.off ? "Other hand" : "Main weapon") + "</h4>" : "") + runWeapon(g, w); }).join("") + (g.other ? '<h4 class="kc-armh">Other hand</h4><p class="kc-arm"><b>' + esc(g.other) + "</b></p>" : ""));
   }
