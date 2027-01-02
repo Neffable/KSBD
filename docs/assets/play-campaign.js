@@ -617,10 +617,11 @@ window.KSBDCampaigns = function (api) {
       return "<" + t + (t === "button" ? ' type="button" data-camp="room" data-id="' + esc(String(c.id)) + '"' : "") + ' class="kpd-r kpd-' + (/^(here|seen|new)$/.test(c.st) ? c.st : "seen") + (c.e ? " kpd-e" : "") + (c.s ? " kpd-s" : "") + '" style="grid-area:' + (c.y - y0 + 1) + "/" + (c.x - x0 + 1) + '"' + (c.st === "here" ? ' aria-current="true"' : "") + ' aria-label="' + esc(name) + (has(marks, c.mark) ? ", " + marks[c.mark] : "") + (c.st === "here" ? ", the party is here" : "") + '"><span>' + (c.st === "new" ? "?" : esc(name)) + "</span>" + (has(marks, c.mark) ? "<i>" + c.mark + "</i>" : "") + "</" + t + ">";
     }).join("") + "</div>";
   }
-  function bagHtml(bag, mine) {
+  // ranks: a friend in the room is sent the names and how rare each is, not the items
+  function bagHtml(bag, mine, ranks) {
     return bag && bag.length ? '<details class="kpc-bag"' + (UI.bagOpen ? " open" : "") + "><summary>What the party has found (" + bag.length + ")</summary><ul>" + bag.map(function (x, i) {
       var nm = BAG.fullName(x);
-      return "<li>" + BAG.tint(x) + (mine ? ' <select class="kpb-give" data-bagin="found" data-id="' + i + '" aria-label="Give ' + esc(nm) + ' to">' + opt("", "Give to…", true) + team().map(function (k) { return opt(k, HEROES[k].name); }).join("") + "</select> " + btn('data-camp="spent" data-id="' + i + '" aria-label="Cross off ' + esc(nm) + '"', "✕") : "") + "</li>";
+      return "<li>" + BAG.tint(x, "", ranks && ranks[i]) + (mine ? ' <select class="kpb-give" data-bagin="found" data-id="' + i + '" aria-label="Give ' + esc(nm) + ' to">' + opt("", "Give to…", true) + team().map(function (k) { return opt(k, HEROES[k].name); }).join("") + "</select> " + btn('data-camp="spent" data-id="' + i + '" aria-label="Cross off ' + esc(nm) + '"', "✕") : "") + "</li>";
     }).join("") + "</ul></details>" : "";
   }
   function foundWords(q) { return [q.find].concat(q.loot.map(BAG.fullName)).filter(Boolean).join(", "); }
@@ -676,12 +677,12 @@ window.KSBDCampaigns = function (api) {
     var r = run(), s = scene(); if (!r) return null;
     if (r.arena) return ARENA.lobby();
     var top = s;
-    if (r.side) return { ways: [], check: null, map: null, room: "", said: "", bag: (r.bag || []).map(BAG.fullName), find: "", name: r.name || "A campaign", at: place(r), title: "A fight breaks out", text: "", fight: true, tier: false };
+    if (r.side) return { ways: [], check: null, map: null, room: "", said: "", bag: (r.bag || []).map(BAG.fullName), ranks: (r.bag || []).map(BAG.rankIn), find: "", name: r.name || "A campaign", at: place(r), title: "A fight breaks out", text: "", fight: true, tier: false };
     var c = check(), q = c && c.q.end ? c.q : null, d = dun(), how = d && d.m.res[d.q.id];
     if (c) s = c.s;
     return { ways: s && s.ways ? s.ways.map(function (w, i) { return w.text || "Way " + (i + 1); }) : [],
       check: c ? { what: s.act + " with " + c.attr, who: HEROES[c.q.who] ? HEROES[c.q.who].name : "", n: c.n, dice: q ? q.dice || [] : [], end: q ? endWords(q) : "", text: q ? s[q.end].text : "" } : null,
-      map: d ? mapOf(d) : null, room: d ? label(d.q) : "", said: d ? d.q.text + (how && d.q[how] ? "\n" + d.q[how].text : "") : "", bag: (r.bag || []).map(BAG.fullName),
+      map: d ? mapOf(d) : null, room: d ? label(d.q) : "", said: d ? d.q.text + (how && d.q[how] ? "\n" + d.q[how].text : "") : "", bag: (r.bag || []).map(BAG.fullName), ranks: (r.bag || []).map(BAG.rankIn),
       find: d && hoard(d.q) && clear(d, d.q) ? (d.m.took.indexOf(d.q.id) >= 0 ? "Taken: " : "Treasure: ") + [foundWords(d.q), d.q.xp ? d.q.xp + " XP" : "", d.q.heal ? "clears Wounds" : ""].filter(Boolean).join(", ") : "",
       name: r.name || "A campaign", at: place(r), title: top ? label(top) : "The end", text: (r.i === 0 && r.about ? r.about + "\n" : "") + (top ? top.text : tally(r)), fight: !!battle(), tier: !!top && top.t === "grow" && top.tier };
   }
