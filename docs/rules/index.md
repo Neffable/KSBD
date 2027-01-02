@@ -66,7 +66,7 @@ One person is the **game master** (GM). They describe the world and play everyon
 | ![](../assets/art/menu/styles.jpg) | [Martial style trees](styles.md) | All 23 martial arts as ability trees, and two companion arts |
 | ![](../assets/art/menu/art.jpg) | [Words of the Art](art.md) | Sorcery: verbs and subjects that combine into spells |
 | ![](../assets/art/menu/equipment.jpg) | [Equipment](equipment.md) | Weapons, armour, consumables, devil liquor and medicine |
-| ![](../assets/art/menu/relics.jpg) | [Relics](relics.md) and the [relic catalogue](relic-catalogue.md) | Weapons and objects with a power of their own that grows with you, and sixty of them ready to use |
+| ![](../assets/art/menu/relics.jpg) | [Relics](relics.md) and the [relic catalogue](relic-catalogue.md) | Weapons and objects with a power of their own that grows with you, and seventy of them ready to use |
 | ![](../assets/art/menu/relics.jpg) | [Wonders](wonders.md) | Twenty small marvels that each do one thing, and how to write your own |
 | ![](../assets/art/menu/keys.jpg) | [Keys](keys.md) | What happens when you hold one of the Keys that command a universe. A new character doesn't need this |
 
@@ -91,7 +91,6 @@ There's also a blank [character sheet](character-sheet.md) and a reference card 
 | Page | What's in it |
 | --- | --- |
 | [Design status](design-status.md) | Where the rules come from, the decisions made and what's still to build |
-| [Developers' to-do](to-do.md) | Problems and ideas to cover in the future |
 | [Mock fights](playtest.md) and the [simulated playtest](simulated-playtest.md) | Thousands of computer-run fights used to tune the numbers |
 
 <p class="kx-credit">Pictures by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>.</p>

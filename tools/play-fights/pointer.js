@@ -31,7 +31,7 @@ async function run(b, [name, width, height, d3, url]) {
   let q = await over(ids[0]); ok(!await says(q), 'nothing picked, nothing to pay');
   await pick('Press'); q = await over(ids[0]); ok(!await says(q), 'a Press is free');
   await pick('Feint'); q = await over(ids[0]); const feint = await says(q); ok(feint > 0 && feint < 4, 'a Feint', feint);
-  await pick('Strike'); q = await over(ids[0]); ok(await says(q) === 10, 'all in', await says(q));
+  await pick('Strike'); q = await over(ids[0]); ok(await says(q) === 3, 'the least that will do', await says(q)); await set(10); ok(await says(q) === 10, 'all in', await says(q));
   const wide = await p.evaluate(async q => { const u = /url\("(.*?)"\)/.exec(getComputedStyle(document.elementFromPoint(...q)).cursor)[1], i = new Image(); i.src = u; await i.decode(); window.PIC = u; return i.naturalWidth; }, q); ok(wide > 30 && wide <= 128, 'the browser can draw it', wide);
   if (SHOTS) { // a screenshot leaves the pointer out, so its picture is put where it would be
     await p.evaluate(([x, y]) => { const i = new Image(); i.id = 'pic'; i.src = PIC; i.style.cssText = 'position:fixed;z-index:9999;pointer-events:none;left:' + (x - 2) + 'px;top:' + (y - 2) + 'px'; document.body.append(i); }, q);

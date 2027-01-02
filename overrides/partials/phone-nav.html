@@ -116,12 +116,7 @@
       {#- a group reads in order, so its first page stays first -#}
       {{ entries(c.children, not art[index_url(c)]) }}
       {% endfor %}
-      {% if id == "rules" %}
-        {% for s in nav.items if s.children and index_url(s) == "dev/" %}
-        <ul class="kx-sheet__rows kx-apart"><li><a href="{{ index_url(s) | url }}" data-open="dev"{% if s.active %} class="kx-on"{% endif %}><span>{{ s.title }}</span>{% include ".icons/material/chevron-right.svg" %}</a></li></ul>
-        {% endfor %}
-      {% endif %}
-      {% if id != "dev" %}<p class="kx-credit">Art by Abbadon (Tom Bloom), from Kill Six Billion Demons.</p>{% endif %}
+      <p class="kx-credit">Art by Abbadon (Tom Bloom), from Kill Six Billion Demons.</p>
     </div>
   </section>
   {% for c in loose if c.children %}{{ sublist(c, id) }}{% endfor %}
@@ -131,7 +126,7 @@
 <div class="kx-sheet" id="kx-sheet" role="dialog" aria-modal="true" hidden>
   {% for s in nav.items if s.children %}
     {% set id = index_url(s).split("/")[0] %}
-    {{ lists(id, s, "rules" if id == "dev" else "") }}
+    {{ lists(id, s, "") }}
   {% endfor %}
   {% set toc = page.toc %}
   {% set first = toc | first %}

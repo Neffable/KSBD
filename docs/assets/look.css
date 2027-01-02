@@ -226,7 +226,6 @@
     overflow: hidden;
   }
   .kx-sheet__rows:empty { display: none; }
-  .kx-sheet__rows.kx-apart { margin-top: 1.1rem; }
   .kx-sheet__rows + .kx-sheet__cards { margin-top: 0.7rem; }
   .kx-sheet__rows li + li { border-top: 1px solid var(--kx-line); }
   .kx-sheet__rows a {
@@ -584,6 +583,13 @@
   font-weight: 600;
 }
 .kx-btn:hover { background: #b8452c; border-color: #b8452c; color: #fff; }
+.kx-btn svg { flex: none; width: 1.1em; height: 1.1em; fill: currentcolor; }
+.kx-hero-app { display: inline-flex; align-items: center; gap: 0.5rem; justify-self: start; padding: 0.65rem 1.3rem; font-size: 0.85rem; }
+/* In the header on computers; below that, Play is in the bottom bar */
+.kx-appbtn { display: none; }
+@media screen and (min-width: 76.25em) {
+  .kx-appbtn { display: inline-flex; align-items: center; gap: 0.4rem; flex: none; margin-left: 0.8rem; padding: 0.35rem 0.85rem; font-size: 0.7rem; white-space: nowrap; }
+}
 .kx-btn-ghost { background: transparent; border-color: #ffffff40; color: #ece6dc; }
 .kx-btn-ghost:hover { background: #ffffff12; border-color: #ffffffa0; color: #fff; }
 .kx-shot {

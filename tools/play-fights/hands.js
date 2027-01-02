@@ -17,7 +17,7 @@ function tests({ K, X, mk }) {
   const it = (id, k, of) => ({ id, k, of, n: '' });
   const LAMP = D.relics.find(r => r.gear.slot === 'held' && r.powers.some(p => p.tier === 1 && p.type === 'Passive')) || D.relics.find(r => r.gear.slot === 'held');
 
-  T['Every relic has a slot: eight held, the mirror and the cartwheel shields'] = () => eq([D.relics.filter(r => r.gear.slot === 'held').length, D.relics.filter(r => r.gear.slot === 'shield').map(r => r.name).length, D.relics.filter(r => r.gear.shield || r.gear.pair).length], [8, 2, 5]);
+  T['Every relic has a slot: eight held, the mirror and the cartwheel shields'] = () => eq([D.relics.filter(r => r.gear.slot === 'held').length, D.relics.filter(r => r.gear.slot === 'shield').map(r => r.name).length, D.relics.filter(r => r.gear.shield || r.gear.pair).length], [8, 2, 7]);
   T['A shield: +1 Defense, and the free move puts it away and takes it up'] = async () => {
     const c = sheet({ Def: 9, off: { k: 'shield', name: 'Buckler' } }), a = now(c.u), w = [await c.swap('none')], b = now(c.u); const m = c.g.turn.moved; w.push(await c.swap('own')); const d = now(c.u); c.g.turn.moved = true; const no = X.action('Swap hands').avail(c.u);
     return eq([a, w, b, m, d, no], [[9, 4, 1, 2, 'Bladed', false, 0, 'shield'], ['', ''], [8, 4, 1, 2, 'Bladed', false, 0, 'empty'], true, [9, 4, 1, 2, 'Bladed', false, 0, 'shield'], 'uses your free move, already spent']);
@@ -98,7 +98,7 @@ function tests({ K, X, mk }) {
     return eq([f('Spear (Medium; Shield, Piercing), no armour.'), f('Claws (Light; Worn, Paired), no armour.'), f('Maul (Heavy; Two-handed), no armour.'), f('Sword (Medium), no armour.', { relic: LAMP.name, relicAt: 'worn' })],
       [['Spear (Medium; Piercing), no armour.', 8, 5, 'shield'], ['Claws (Light; Worn), no armour.', 8, 4, 'weaponPaired'], ['Maul (Heavy; Two-handed), no armour.', 8, 4, 'full'], ['Sword (Medium), no armour.', 8, 4, 'relic']]);
   };
-  T['Relic weapons that fill both hands'] = () => { const f = n => { const c = sheet({}, { items: [it('i1', 'relic', n)], on: ['i1'], woke: { i1: [] } }); return [c.u.off.k, c.u.Def]; }; return eq(D.relics.filter(r => r.gear.shield || r.gear.pair).map(r => f(r.name)), [['shield', 9], ['weapon', 8], ['weapon', 8], ['weapon', 8], ['weapon', 8]]); };
+  T['Relic weapons that fill both hands'] = () => { const f = n => { const c = sheet({}, { items: [it('i1', 'relic', n)], on: ['i1'], woke: { i1: [] } }); return [c.u.off.k, c.u.Def]; }; return eq(D.relics.filter(r => r.gear.shield || r.gear.pair).map(r => f(r.name)), [['shield', 9], ['weapon', 8], ['weapon', 8], ['weapon', 8], ['weapon', 8], ['weapon', 8], ['weapon', 8]]); };
   T['Changing Form with something else in hand keeps the sums right'] = async () => {
     const alt = (form, Def) => ({ form, Def, HP: 16, armor: 0, guard: 3, edge: 4, vigmax: 4, atags: ['Bladed'] }), c = sheet({ Def: 9, off: { k: 'shield' }, form: 'First Cut', abil: [], alts: [alt('First Cut', 9), alt('Law of Shape', 9)] }); await c.swap('none'); const a = c.u.Def; await X.changeForm(c.u, 'Law of Shape'); const b = [c.u.Def, c.u.off.k]; await c.swap('own'); return eq([a, b, c.u.Def], [8, [8, 'empty'], 9]);
   };
