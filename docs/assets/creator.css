@@ -868,7 +868,7 @@ details.kc-models > summary::-webkit-details-marker { display: none; }
 @media screen and (min-width: 60em) {
   body:has(.kc-artpage) .md-grid { max-width: 78rem; }
   .kc-wide .kc-artpage { grid-template-columns: minmax(0, 46rem) 17rem; container-type: normal; }
-  .kc-wide .kc-artpage:is(.a-deep, .a-workings) { grid-template-columns: minmax(0, 54rem) 17rem; }
+  .kc-wide .kc-artpage:is(.a-deep, .a-power, .a-workings) { grid-template-columns: minmax(0, 54rem) 17rem; }
   .kc-artimp .kc-chips { flex: none; }
   .kc-wide .kc-wheel { max-width: min(44rem, calc(100vh - 5rem)); }
   .kc-artside { position: sticky; top: 3.4rem; max-height: calc(100vh - 4rem); overflow-y: auto; }

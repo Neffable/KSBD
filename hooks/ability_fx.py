@@ -1224,9 +1224,9 @@ CODED = {
     "Come Here", "On a Leash", "The Sword Has Other Ideas", "It Remembers Your Hand", "Drop Them", "Chained Together", "The Armour Stands Up", "Every Blade Is Water",
     "Sharp Corners", "Written Orders", "Room for Everybody", "Carbon Copy", "The Paper House", "Struck Through", "The Library at War", "Write One True Thing",
     "In Your Own Voice", "It Takes You Too", "It's Still Burning", "Coal Dust", "Updraft", "Swallow the Fire", "Weather", "No Sound at All",
-    "Siege Works", "Burning Letter", "Ten Thousand Years",
+    "Siege Works", "Burning Letter", "Ten Thousand Years", "Wall of Flame", "The Drain", "Grasping Hands",
     # the arts of Flesh, Mind, Heart and Soul, and the crossings that need one of them
-    "Clean Blood", "LOUDER", "STAY DOWN", "Iron All the Way Through", "One Blood", "WITHER", "Storey High", "DIE",
+    "Clean Blood", "LOUDER", "STAY DOWN", "Down to the Bone", "The Wrong Way", "Iron All the Way Through", "One Blood", "WITHER", "Storey High", "DIE",
     "They Can Lean on It", "A Splinter", "Which One Did You Hit?", "Sleepwalker", "The Wrong Face", "Never Met Them", "Come and Dream with Me", "That Was Never Them",
     "Come On, Then", "It's Catching", "Couldn't Look Away", "It's Mutual", "Swear It", "Every Door at Once", "The Whole Room Loves You", "Nobody Wants This",
     "Fine Print", "Fed to the Fire", "A Fair Offer", "One Fire", "Collateral", "Light One from Another", "Out of the Body", "The Bill",
@@ -1916,6 +1916,9 @@ ART_OWN = {
     "Siege Works": {"fx": [{"x": "space", "k": "eng", "r": 1}]},
     "Burning Letter": {"fx": [{"x": "space", "k": "letter", "r": 3}]},
     "Ten Thousand Years": {"once": "fight", "fx": [{"x": "space", "k": "years"}]},
+    "Wall of Flame": {"fx": [{"x": "space", "k": "flames", "r": 2}]},
+    "The Drain": {"fx": [{"x": "space", "k": "drain", "r": 2}]},
+    "Grasping Hands": {"fx": [{"x": "space", "k": "hands", "r": 2}]},
     "One Blood": {"fx": [{"x": "space", "k": "blood"}]},
     "WITHER": {"fx": [{"x": "space", "k": "wither"}]},
     "Storey High": {"once": "fight", "fx": [{"x": "space", "k": "giant"}]},
@@ -2043,6 +2046,11 @@ def compile_all(data):
         spec = put(sp["name"], verb["type"], verb.get("slot"), verb.get("cost"), sp["text"], "spell", tree="Art:" + key, verb=verb["name"])
         spec["verb"] = verb["name"]
         spec["col"] = colours[key.split("|")[1]]
+    for w in art["power"]:  # PERISH and FALL, learned whole. Each counts as a spell of one verb
+        spec = put(w["name"], w["type"], w["slot"], w["cost"], w["text"], "spell", tree="Art:" + w["verb"] + "|Word of power", verb=w["verb"])
+        spec["verb"], spec["col"] = w["verb"], w["colour"]
+    for n in art["powerUps"]:
+        put(n["name"], n["type"], n["slot"], n["cost"], n["text"], "spell", n["of"], "Art:Word of power")["col"] = art["power"][0]["colour"]
     # the subjects' own arts and the crossings run from play.js ("space" records)
     for sub, nodes in art["arts"].items():
         for n in nodes:

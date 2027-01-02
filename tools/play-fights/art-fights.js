@@ -16,7 +16,7 @@ const UPS = {
   Steel: { 'Come Here': 2, 'On a Leash': 2, 'The Sword Has Other Ideas': 3, 'It Remembers Your Hand': 3 },
   Paper: { 'Sharp Corners': 2, 'Written Orders': 2, 'Room for Everybody': 3, 'Carbon Copy': 3 },
   Air: { 'In Your Own Voice': 2, 'It Takes You Too': 2, 'It\'s Still Burning': 3, 'Coal Dust': 3 },
-  Flesh: { 'Clean Blood': 2, 'LOUDER': 2, 'STAY DOWN': 2, 'Iron All the Way Through': 3 },
+  Flesh: { 'Clean Blood': 2, 'Down to the Bone': 2, 'The Wrong Way': 2, 'Iron All the Way Through': 3 },
   Mind: { 'They Can Lean on It': 2, 'A Splinter': 2, 'Which One Did You Hit?': 3, 'Sleepwalker': 3 },
   Heart: { 'Come On, Then': 2, 'It\'s Catching': 2, 'Couldn\'t Look Away': 3, 'It\'s Mutual': 3 },
   Soul: { 'Fine Print': 3, 'Fed to the Fire': 3, 'Collateral': 4, 'Light One from Another': 4 } };
@@ -42,6 +42,9 @@ if (ART === 'Self') Object.assign(V, { 'Yesterday\'s Sword': { xp: xU, words: ['
 if (ART === 'Stone') Object.assign(V, { 'Siege Works': { xp: xU, words: ['Steel'], arts: ['Siege Works'] }, 'Steel alone': { xp: xU, words: ['Steel'] } });
 if (ART === 'Paper') Object.assign(V, { 'Burning Letter': { xp: xU, words: ['Air'], arts: ['Burning Letter'] }, 'Air alone': { xp: xU, words: ['Air'] } });
 if (ART === 'Flesh') Object.assign(V, { 'Get Up': { xp: xU, words: ['Soul'], arts: ['Get Up'] }, 'Soul alone': { xp: xU, words: ['Soul'] } });
+if (ART === 'Air') Object.assign(V, { 'Wall of Flame': { xp: xU, words: ['Stone'], arts: ['Wall of Flame'] }, 'Stone alone': { xp: xU, words: ['Stone'] } });
+if (ART === 'Stone') Object.assign(V, { 'The Drain': { xp: xU, words: ['Space'], road: 'White', arts: ['The Drain'] }, 'Space alone': { xp: xU, words: ['Space'], road: 'White' } });
+if (ART === 'Flesh') Object.assign(V, { 'Grasping Hands': { xp: xU, words: ['Stone'], road: 'Red', arts: ['Grasping Hands'] }, 'Stone alone': { xp: xU, words: ['Stone'], road: 'Red' } });
 if (T >= 4) Object.assign(V, { ['none, ' + xK + ' XP']: { xp: xK }, ['elsewhere, ' + xK + ' XP']: { xp: xK, rest: 1 }, keystone: { xp: xK, arts: key } });
 if (T >= 5) Object.assign(V, { 'the last secret': { xp: xK, arts: key.concat(ARTS.last) }, 'the last secret, always': { xp: xK, arts: key.concat(ARTS.last), always: 1 } });
 if (ART !== 'Space') delete V['the last secret, always'];
@@ -70,7 +73,7 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
         // the core: what "Spend it all for me" buys without the art
         const arts = K.D.art.arts, cr = K.D.art.crossings; K.D.art.arts = {}; K.D.art.crossings = []; K.spend();
         if (v.rest) { K.S.xpEarned = CORE + v.xp; K.spend(); } K.D.art.arts = arts; K.D.art.crossings = cr;
-        K.S.xpEarned = XP; if (v.words) { if (ART === 'Space') K.S.artRoads = { 'Red-White': { road: 'Sign a contract' } }; K.S.words.push(...v.words); }
+        K.S.xpEarned = XP; if (v.words) { if (ART === 'Space' || v.road) K.S.artRoads = { [v.road || 'Red-White']: { road: 'Sign a contract' } }; K.S.words.push(...v.words); }
         // the loadout: the new abilities, then the subject's spells, so that the upgrades get used
         const act = (v.arts || []).filter(a => K.artNode(a).type !== 'Upgrade'); K.S.arts = (v.arts || []).slice(); K.S.loadout = act.map(a => 'x:' + a).concat(['Cut', 'Bind', 'Open', 'Shape', 'Turn'].filter(v => ART !== 'Space' || v !== 'Shape').map(v => 's:' + v + '|' + ART), ALL ? K.S.loadout : []).filter((x, i, l) => l.indexOf(x) === i).slice(0, K.maxLoadout); K.normalize();
         const lost = (v.arts || []).filter(a => !K.S.arts.includes(a)); if (lost.length) throw new Error(n + ' lost ' + lost); white[n] = K.snapshot();
