@@ -2,7 +2,7 @@
  *
  * Loaded before play-campaign.js, which calls KSBDStories(draw) and lists them on the Campaigns
  * screen. Each is a campaign in the form that file's header explains, with solo: true, which
- * hides what's for a game master, and mins, about how long it takes. Two more things a scene can have here:
+ * hides what's for a game master, and mins, about how long it takes, and hero, who it's written for, on its card. Two more things a scene can have here:
  *   art: [place, figure]: a picture of the place (docs/assets/art/stories/<place>.webp, made from
  *     the floors below by tools/story-places.js) and who is standing in it (a model's name, or nothing)
  *   gift: "relic": the hero picks one of two relics they can use
@@ -38,7 +38,7 @@ window.KSBDStories = function (draw) {
   var VELL = { v: 5, per: 2, id: "mo_vell", base: "", name: "Ossun Vell", T: 1, kind: "elite", role: "leader", Def: 8, guard: 4, hit: 1, edge: 4, armor: 1, HP: 26, F: 1, reach: 0, atk: { t: "A collector's knife", g: ["Bladed"] }, look: { m: "hunger-ledger-enforcer", z: 1.3 },
     made: [{ p: "vs", name: "Smells Fear", "if": "bloodied", boon: 1 }, { p: "gambit", name: "Compound Interest", cost: 3, r: 1, st: "Weakened", turns: 1, drain: 1 }, { p: "sig", name: "Foreclosure", when: "bloodied", how: "self", flame: 2, clear: 1, foe: "thugs", n: 4 }] };
 
-  var LETTER = { id: "k:story_letter", name: "Forty Years Late", mins: 60, art: ["gorun", "hunger-ledger-enforcer"],
+  var LETTER = { id: "k:story_letter", name: "Forty Years Late", mins: 60, hero: "Tier I, new hero", art: ["gorun", "hunger-ledger-enforcer"],
     about: "A dead postman brings you a letter that should have come forty years ago. Thirty families will be sold at the bells unless you can prove what it says.",
     scenes: [
       // ------------------------------------------------ one: the letter
