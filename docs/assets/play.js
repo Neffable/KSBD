@@ -1236,7 +1236,7 @@
       alts: altForms(c).map(fix), none: fix(noneOf(c)), forms: (c.forms || []).slice(), words: names(c.words, 40), debtMax: c.debtMax || 0, ideals: String(c.ideals || c.conv || ""), plan: c.plan || null, custom: true, saved: c.saved,
       relic: c.relic || "", resonant: !!c.resonant, noKit: !!c.noKit || Array.isArray(c.kit), acts: dots(c.acts), attrs: dots(c.attrs), specs: (Array.isArray(c.specs) ? c.specs : []).slice(0, 12).map(String),
       // what play-items.js needs to change their gear and their XP
-      relicPw: names(c.relicPw, 20), relicTrait: c.relicTrait ? String(c.relicTrait) : "", relicAt: /^(weapon|armour|worn|held|shield)$/.test(c.relicAt) ? c.relicAt : "", relicsOther: clamp(Math.round(+c.relicsOther) || 0, 0, 9),
+      relicPw: names(c.relicPw, 20), relicTrait: c.relicTrait ? String(c.relicTrait) : "", relicAt: /^(weapon|armour|worn|held|shield)$/.test(c.relicAt) ? c.relicAt : "", relicRank: clamp(Math.round(+c.relicRank) || 3, 3, 5), relicAll: clamp(Math.round(+c.relicAll) || 0, 0, 20), relicsOther: clamp(Math.round(+c.relicsOther) || 0, 0, 9),
       off: offNamed(c.off), kinds: Array.isArray(c.kinds) ? names(c.kinds, 5) : null, wpnRelic: !!c.wpnRelic, armRelic: !!c.armRelic, xpLeft: clamp(Math.round(+c.xpLeft) || 0, -999, 999), xpGot: names(c.xpGot, 200), born: +c.born || 0, model: typeof c.model === "string" ? c.model.slice(0, 60) : "", icon: ICON.clean(c.icon), burden: clamp(Math.round(+c.burden) || 0, 0, 6), gave: names(c.gave, 8), wealth: clamp(Math.round(+c.wealth) || 0, 0, 5)
     };
     if (net) BASE[key].net = true;

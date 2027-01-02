@@ -333,3 +333,17 @@ button .kw { -webkit-touch-callout: none; -webkit-user-select: none; user-select
 .kw-tip .kw-tip-n { margin-bottom: 0.2rem; color: #f0cf7a; font-weight: 700; }
 .kw-tip .kw-tip-l { margin-top: 0.3rem; color: #a99f90; font-size: 0.68rem; }
 @media print { .kw { text-decoration: none; } .kw-tip { display: none; } }
+
+/* the item colours (equipment.md#item-colours); the app has the same ones in play.css */
+.md-typeset .kx-rar--common { color: #b8b2a8; }
+.md-typeset .kx-rar--uncommon { color: #5fcf7a; }
+.md-typeset .kx-rar--rare { color: #58a6ff; }
+.md-typeset .kx-rar--epic { color: #c583ff; }
+.md-typeset .kx-rar--legendary { color: #ff9a3c; }
+.md-typeset .kx-rar--ultimate { color: #ff5b4d; }
+[data-md-color-scheme="default"] .md-typeset .kx-rar--common { color: #6a645c; }
+[data-md-color-scheme="default"] .md-typeset .kx-rar--uncommon { color: #1f7a38; }
+[data-md-color-scheme="default"] .md-typeset .kx-rar--rare { color: #1c5fb0; }
+[data-md-color-scheme="default"] .md-typeset .kx-rar--epic { color: #7a35b8; }
+[data-md-color-scheme="default"] .md-typeset .kx-rar--legendary { color: #a85400; }
+[data-md-color-scheme="default"] .md-typeset .kx-rar--ultimate { color: #b3201a; }

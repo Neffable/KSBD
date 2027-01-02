@@ -1030,9 +1030,14 @@ window.KSBDArena = function (api, camp) {
       var sol = g.foes && /^ring-solomon/.test((g.foes[0] || [])[0]), cls = "kpar-gate" + (sel ? " kpar-on" : "") + (sel && o.up ? " kpar-up" : "") + (sol ? " kpar-ring" : "");
       var body = '<span class="kpar-bars" aria-hidden="true"></span>' + (g.foes ? '<span class="kpar-foes' + (g.foes.length > 3 ? " kpar-many" : "") + '">' + g.foes.map(foeHtml).join("") + "</span>" : '<span class="kpar-foes">' + esc(g.names) + "</span>") +
         '<span class="kpar-sill"><span class="kpar-name"><b>' + (two ? i ? "Right gate" : "Left gate" : sol ? "The Ring of Power" : o.boss ? "The boss" : "The gate") + "</b>" + (g.hard ? ' <span class="kpar-tag kpar-hard">Harder</span>' : "") + (two && sel ? ' <span class="kpar-tag kpar-chosen">' + (open ? "Your vote" : "Chosen") + "</span>" : "") + "</span>" +
-        (g.text || o.boss ? '<span class="kpar-prize">🏆 ' + esc(g.text || "A trophy") + "</span>" + (g.says ? '<span class="kpar-says">' + esc(g.says) + ".</span>" : "") + (g.relics || []).map(function (t) { return '<span class="kpar-says"><b>' + esc(t.name) + ".</b> " + esc(t.says) + "</span>"; }).join("") : "") + (by.length ? '<span class="kpar-votes">Votes: ' + esc(by.join(", ")) + "</span>" : "") + "</span>";
+        (g.text || o.boss ? '<span class="kpar-prize">🏆 ' + prizeHtml(g) + "</span>" + (g.says ? '<span class="kpar-says">' + esc(g.says) + ".</span>" : "") + (g.relics || []).map(function (t) { return '<span class="kpar-says">' + BAG.tint({ k: "relic", of: t.name }, t.name) + ". " + esc(t.says) + "</span>"; }).join("") : "") + (by.length ? '<span class="kpar-votes">Votes: ' + esc(by.join(", ")) + "</span>" : "") + "</span>";
       return two && how ? '<button type="button" class="' + cls + '" data-arena="' + how + '" data-id="' + i + '" aria-pressed="' + sel + '"' + (busy ? " disabled" : "") + ">" + body + "</button>" : '<div class="' + cls + '"' + (sol ? ' style="--floor:url(' + art("characters/solomon-david.jpg") + ')"' : "") + ">" + body + "</div>";
     }).join("") + "</div>";
+  }
+  // a one-use item's name in its colour (equipment.md#item-colours), and any other prize as it is
+  function prizeHtml(g) {
+    var m = g.says && /^(.+?)( \(one use\).*)$/.exec(g.text), known = m && BAG.D.use.some(function (x) { return x.name === m[1]; });
+    return known ? BAG.tint({ k: "use", of: m[1] }, m[1]) + esc(m[2]) : esc(g.text || "A trophy");
   }
   // each gate as it's shown, here and to friends: its foes, its prize and what the prize does
   function gateList(a) {
@@ -1066,7 +1071,8 @@ window.KSBDArena = function (api, camp) {
   // may: whose buttons to show
   function relicsHtml(l, may, solo) {
     return '<div class="kpar-gatesh"><h4>' + (solo ? "Pick one of two trophies" : "A trophy for each hero") + '</h4><span class="kp-hint">' + (solo ? "It stays with you until the run ends." : "Everyone takes a different one, and keeps it until the run ends.") + ' You can awaken more of its powers with XP, in the bag.</span></div><div class="kpar-relics">' + l.map(function (t) {
-      return '<div class="kpar-relic">' + ic("laurel-crown") + "<b>" + esc(t.name) + '</b><span class="kp-hint">' + esc(t.item.charAt(0).toUpperCase() + t.item.slice(1)) + ". " + esc(t.material) + ".</span>" +
+      var q = BAG.rarity({ k: "relic", of: t.name });
+      return '<div class="kpar-relic' + BAG.rarBox(q) + '">' + ic("laurel-crown") + '<b class="kpr-name">' + esc(t.name) + "</b>" + BAG.rarWord(q) + '<span class="kp-hint">' + esc(t.item.charAt(0).toUpperCase() + t.item.slice(1)) + ". " + esc(t.material) + ".</span>" +
         t.wakes.map(function (w) { return '<span class="kpar-prize">' + (t.wakes.length > 1 ? "For " + esc(w.who) + ", " : "") + esc(w.name) + ": " + esc(w.text) + "</span>"; }).join("") +
         without(t.who.filter(function (x) { return may(x.k) && x.need; }).map(function (x) { return x.name; })) +
         t.who.filter(function (x) { return may(x.k) && !x.need; }).map(function (x) { return btn("trophy", solo ? "Take it" : "For " + esc(x.name), "kp-sm kp-main", ' data-id="' + esc(x.k) + '" data-n="' + esc(t.name) + '" aria-label="' + esc(t.name + " for " + x.name) + '"'); }).join(" ") + "</div>";
@@ -1108,12 +1114,12 @@ window.KSBDArena = function (api, camp) {
   // and nothing that needs an ally while there's one hero left. The cheapest first
   function shelf() {
     var alone = (NET.guest ? Object.keys((theirRun || {}).heroes || {}).filter(function (k) { return !theirRun.heroes[k].out; }) : run() ? standing() : []).length === 1;
-    return ITEMS.filter(function (x) { return RARE.indexOf(x) < 0 && !(alone && TEAM.indexOf(x) >= 0); }).concat(Object.keys(EXTRA)).map(function (x) { var n = PRIZES[x] || EXTRA[x]; return { id: x, name: n, says: BAG.says(n), cost: COSTS[x] || ASKS }; }).filter(function (x) { return x.says; }).sort(function (a, b) { return a.cost - b.cost || a.name.localeCompare(b.name); });
+    return ITEMS.filter(function (x) { return RARE.indexOf(x) < 0 && !(alone && TEAM.indexOf(x) >= 0); }).concat(Object.keys(EXTRA)).map(function (x) { var n = PRIZES[x] || EXTRA[x]; return { id: x, name: n, rar: BAG.rarity({ k: "use", of: n }), says: BAG.says(n), cost: COSTS[x] || ASKS }; }).filter(function (x) { return x.says; }).sort(function (a, b) { return a.cost - b.cost || a.name.localeCompare(b.name); });
   }
   function armIc(w) { return w.kinds.indexOf("Bow") >= 0 ? "bow-arrow" : w.tags.indexOf("Gun") >= 0 ? "musket" : w.ranged ? "thrown-daggers" : w.kinds.indexOf("Bladed") >= 0 ? "katana" : w.kinds.length ? "brass-knuckles" : "crossed-swords"; }
   function armsList() {
-    return BAG.D.weapons.map(function (w) { return { id: "w:" + w.name, name: w.name, k: "weapon", cost: ARMS[w.size] || ARMS.Medium, says: BAG.armSays(w), ic: armIc(w) }; })
-      .concat({ id: "w:Shield", name: "Shield", k: "shield", cost: SHIELD, says: "Goes in your other hand: +1 Defense", ic: "shield" });
+    return BAG.D.weapons.map(function (w) { return { id: "w:" + w.name, name: w.name, k: "weapon", cost: ARMS[w.size] || ARMS.Medium, rar: BAG.rarity({ k: "weapon", of: w.name }), says: BAG.armSays(w), ic: armIc(w) }; })
+      .concat({ id: "w:Shield", name: "Shield", k: "shield", rar: BAG.rarity({ k: "shield", of: "Shield" }), cost: SHIELD, says: "Goes in your other hand: +1 Defense", ic: "shield" });
   }
   // how many heroes are in the run and standing, here or on a friend's screen, and the relics that are taken
   function crew() { return NET.guest ? Object.keys(theirRun.heroes).filter(function (k) { return HEROES[k] && !theirRun.heroes[k].out; }) : standing(); }
@@ -1151,7 +1157,7 @@ window.KSBDArena = function (api, camp) {
       var pays = worth(it), nm = BAG.nameOf(it), same = it.k === "use" && out.filter(function (x) { return x.k === "use" && x.name === nm; })[0], on = p.on.indexOf(it.id) >= 0, w;
       if (!pays) return; if (same) { same.n++; return; }
       w = it.k === "weapon" && BAG.D.weapons.filter(function (x) { return x.name === it.of; })[0];
-      out.push({ id: it.id, k: it.k, of: it.of, name: nm, pays: pays, n: 1, xp: BAG.invested(k, it), use: it.k === "relic" ? on ? "Attuned" : "" : held === it.id ? "In the other hand" : on ? "In hand" : "",
+      out.push({ id: it.id, k: it.k, of: it.of, name: nm, pays: pays, n: 1, rar: BAG.rarity(it, k), xp: BAG.invested(k, it), use: it.k === "relic" ? on ? "Attuned" : "" : held === it.id ? "In the other hand" : on ? "In hand" : "",
         says: it.k === "use" ? BAG.says(it.of) : w ? BAG.armSays(Object.assign({}, w, { tags: it.tags || w.tags })) : it.k === "shield" ? "+1 Defense in your other hand" : BAG.relicSays(it.of) });
     });
     return out;
@@ -1167,7 +1173,7 @@ window.KSBDArena = function (api, camp) {
     var l = sellList(k);
     return l.length ? '<ul class="kpar-shelf">' + l.map(function (x) {
       var sure = selling === x.id;
-      return "<li><div><b>" + (x.k === "use" ? BAG.icon(x.of) : ic(x.k === "shield" ? "shield" : x.k === "relic" ? "gems" : armIc(BAG.D.weapons.filter(function (w) { return w.name === x.of; })[0]))) + " " + esc(x.name) + "</b>" + (x.n > 1 ? ' <span class="kp-pill">' + x.n + " in the bag</span>" : "") + (x.use ? ' <span class="kp-pill kp-good">' + x.use + "</span>" : "") + "<p>" + esc(x.says) + ".</p>" + (x.xp ? "<p>The " + x.xp + " XP spent on its powers comes back.</p>" : "") + "</div>" +
+      return '<li class="' + BAG.rarBox(x.rar).trim() + '"' + BAG.rarGlow(x.rar) + '><div><b class="kpr-name">' + (x.k === "use" ? BAG.icon(x.of) : ic(x.k === "shield" ? "shield" : x.k === "relic" ? "gems" : armIc(BAG.D.weapons.filter(function (w) { return w.name === x.of; })[0]))) + " " + esc(x.name) + "</b>" + BAG.rarWord(x.rar) + (x.n > 1 ? ' <span class="kp-pill">' + x.n + " in the bag</span>" : "") + (x.use ? ' <span class="kp-pill kp-good">' + x.use + "</span>" : "") + BAG.rarGems(x.rar) + "<p>" + esc(x.says) + ".</p>" + (x.xp ? "<p>The " + x.xp + " XP spent on its powers comes back.</p>" : "") + "</div>" +
         btn("sell", (sure ? "Sure?" : "Sell") + "<small>+" + x.pays + " " + ic("coins") + "</small>", sure ? "kpf-sure" : "", ' data-id="' + esc(x.id) + '" aria-label="' + esc((sure ? "Sell for good: " : "Sell ") + x.name + " for " + x.pays + " guilders") + '"') + "</li>";
     }).join("") + "</ul>" : '<p class="kpar-none">' + esc(HEROES[k].name) + " has nothing to sell yet. What they buy here or win at the gates can be sold.</p>";
   }
@@ -1190,7 +1196,7 @@ window.KSBDArena = function (api, camp) {
       '<p class="kp-hint">' + esc(words) + " Guilders are only good here, until the run ends.</p>" + (shopSaid ? '<p class="kpar-said" role="status">' + esc(shopSaid) + "</p>" : "") +
       (tab === "sell" ? sellHtml(k) : '<ul class="kpar-shelf">' + wares(k, tab).map(function (x) {
         var no = x.has ? "" : noBuy(k, x), has = x.k === "relic" ? 0 : its.filter(function (it) { return it.of === x.name && it.k === (x.k || "use"); }).length;
-        return '<li class="' + (no ? "kpar-no" : "") + '"><div><b>' + (x.k ? ic(x.ic) : BAG.icon(x.name)) + " " + esc(x.name) + "</b>" + (has ? ' <span class="kp-pill kp-good">' + has + " in the bag</span>" : "") + '<p>' + esc(x.says) + ".</p>" + (x.wake ? "<p><b>" + esc(x.wake) + ".</b> " + esc(x.text) + "</p>" : "") + (x.k === "weapon" || x.k === "shield" ? grips(x) : "") + "</div>" + (x.has ? '<span class="kp-pill kp-good">' + (x.on ? "Attuned" : "In the bag") + "</span></li>" : '<button type="button" class="kp-btn' + (no ? "" : " kp-main") + '" data-arena="buy" data-id="' + esc(x.id) + '" aria-label="' + esc("Buy " + x.name + " for " + x.cost + " guilders" + (no ? ": " + no : "")) + '"' + (no || busy ? " disabled" : "") + ">" + ic("coins") + " " + x.cost + (no ? "<small>" + esc(no) + "</small>" : "") + "</button></li>");
+        return '<li class="' + (no ? "kpar-no" : "") + BAG.rarBox(x.rar) + '"' + BAG.rarGlow(x.rar) + '><div><b class="kpr-name">' + (x.k ? ic(x.ic) : BAG.icon(x.name)) + " " + esc(x.name) + "</b>" + BAG.rarWord(x.rar) + (has ? ' <span class="kp-pill kp-good">' + has + " in the bag</span>" : "") + (x.has ? BAG.rarGems(x.rar) : "") + '<p>' + esc(x.says) + ".</p>" + (x.wake ? "<p><b>" + esc(x.wake) + ".</b> " + esc(x.text) + "</p>" : "") + (x.k === "weapon" || x.k === "shield" ? grips(x) : "") + "</div>" + (x.has ? '<span class="kp-pill kp-good">' + (x.on ? "Attuned" : "In the bag") + "</span></li>" : '<button type="button" class="kp-btn' + (no ? "" : " kp-main") + '" data-arena="buy" data-id="' + esc(x.id) + '" aria-label="' + esc("Buy " + x.name + " for " + x.cost + " guilders" + (no ? ": " + no : "")) + '"' + (no || busy ? " disabled" : "") + ">" + ic("coins") + " " + x.cost + (no ? "<small>" + esc(no) + "</small>" : "") + "</button></li>");
       }).join("") + "</ul>") + '<div class="kp-row kp-toolend">' + btn("shopshut", "Done", "kp-main") + "</div></div></div>";
   }
   // drawn over the setup screen, and a friend's screen, each time either is

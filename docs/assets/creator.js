@@ -261,6 +261,7 @@
       relic: relicSample() ? relicSample().name : "", resonant: relicResonant(), noKit: true,
       // for play mode's bags: where their own relic is, and the XP they can spend
       relicPw: ownedRelicPowers().map(function (p) { return p.name; }), relicTrait: relicMaterial() ? relicMaterial().name + " trait" : "",
+      relicRank: relicRank(), relicAll: artifactRating() < 2 ? 0 : relicPowers().length,
       relicAt: artifactRating() < 2 ? "" : S.weapon.relic ? "weapon" : S.relicArmour ? "armour" : relicHeld() || "worn",
       hands: 2, off: Object.assign({}, handNow(), { name: handText() ? (handNow().k === "weapon" ? S.hand.name || "Second weapon" : handText()) : "" }), kinds: S.weapon.kinds.slice(), // what's in the other hand: Def and atags count it, gear doesn't name it
       relicsOther: Math.max(0, +S.relicsOther || 0), wpnRelic: !!S.weapon.relic, armRelic: !!S.relicArmour,
@@ -1678,6 +1679,13 @@
     return relicPowers().filter(function (p) { return S.relic.custom[p.custom].on; });
   }
   function hasRelicPower(n) { return ownedRelicPowers().some(function (p) { return p.name === n; }); }
+  // how special it is, as in the app's bags (equipment.md#item-colours): 3 Epic, 4 Legendary, 5 Ultimate
+  function relicRank() { var rs = relicSample(); return (rs ? rs.rating : artifactRating()) < 3 ? 3 : ownedRelicPowers().some(function (p) { return p.type === "Legend"; }) ? 5 : 4; }
+  function relicRankHtml() {
+    var n = relicRank(), all = relicPowers(), got = all.filter(function (p) { return hasRelicPower(p.name); }).length;
+    return '<p class="kc-rar kc-rar-' + n + '"><b>' + ["Epic", "Legendary", "Ultimate"][n - 3] + "</b>" + all.map(function (p) { var on = hasRelicPower(p.name); return '<i class="' + (on ? "on" : "") + (on && p.type === "Legend" ? " legend" : "") + '" aria-hidden="true"></i>'; }).join("") +
+      "<span>" + (!got ? "No power awake" : got === all.length ? "Every power awake" : got + " of " + all.length + " powers awake") + "</span></p>";
+  }
   function relicCost(p) { return p.type === "Legend" ? D.relics.legendCost : p.tier + 2; }
   function relicGift() { var g = ownedRelicPowers().filter(function (p) { return p.tier === 1; })[0]; return g ? g.name : ""; }
   function relicXp() {
@@ -3300,7 +3308,7 @@
       h += '<p class="kc-hint">Write each power with your GM, from the relic\'s maker, material and past bearers. A power of Tier N should match a tree node of Tier N.</p>';
     }
     var gift = relicGift();
-    h += '<div class="kc-abils">' + relicPowers().map(function (p) {
+    h += relicRankHtml() + '<div class="kc-abils">' + relicPowers().map(function (p) {
       var mine = hasRelicPower(p.name), why = relicGate(p), cost = p.tier === 1 && (!gift || gift === p.name) ? 0 : relicCost(p);
       var c = '<div class="kc-abil' + (mine ? " on" : "") + (why && !mine ? " no" : "") + '"><button type="button" class="kc-abil-h"' + attrs("rpower", p.custom != null ? "#" + p.custom : p.name) + ' aria-pressed="' + mine + '"' + blocked(why) +
         '><span class="kc-tick"></span><b>' + (mine ? lockMark(why) : "") + esc(p.name) + "</b>" + '<span class="kc-cost">' + (cost ? cost + " XP" : "gift") + "</span>" +

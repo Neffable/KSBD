@@ -34,6 +34,10 @@
  * "full" is both hands on a Two-handed weapon, and pw the relic powers that work only in hand.
  * A hero's numbers count what's in the other hand; their gear text doesn't name it (gearSays does).
  *
+ * How special a thing is (equipment.md#item-colours) is a rank, 0 to 5, a place in RANKS: rankOf() for
+ * the thing, rarity() for the thing as a hero has it, with the relic's powers that are awake. It's only
+ * for show: a colour, a word and, for a relic, a stone for each power and a glow that grows with them.
+ *
  * All changes go through op(), which a friend's taps also reach (play-together.js), and
  * everything that arrives goes through clean(). Test: tools/play-fights/bags.js.
  */
@@ -109,6 +113,42 @@ window.KSBDItems = function (api) {
   function nameOf(it) { return typeof it === "string" ? it : it.k === "thing" ? it.n : (it.n || (it.k === "armour" ? it.of + " armour" : it.of)) + (it.spell ? ": " + it.spell : ""); }
   function fullName(it) { return typeof it === "string" ? it : nameOf(it) + (KIND[it.k] ? " (" + KIND[it.k] + ")" : ""); }
   function gearText(g) { return !g ? "" : g.slot === "weapon" ? [g.size + (g.ranged ? ", ranged" : "")].concat(g.tags).join(", ") : g.slot === "armour" ? g.weight + " armour" : g.slot === "shield" ? "A shield: +1 Defense in your other hand" : g.slot === "held" ? "Held in a hand" : "Worn"; }
+
+  // ------------------------------------------------------------ how special it is: equipment.md#item-colours
+  var RANKS = ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Ultimate"];
+  // names: the relic's powers that are awake. -1 for a thing that isn't in the rules' lists
+  function rankOf(it, names) {
+    var e = entry(it), g;
+    if (it.k === "relic") return e.rating < 3 ? 3 : powersOf(e, names || []).some(function (p) { return p.type === "Legend"; }) ? 5 : 4;
+    if (it.k === "weapon" || it.k === "plain") { g = gearOf(it); return g.tags.length ? 1 : 0; }
+    return it.k === "use" ? e.rare ? 2 : 1 : it.k === "wonder" ? 2 : it.k === "shield" ? 1 : it.k === "armour" ? 0 : -1;
+  }
+  // { n: its rank, gems: [for each power of a relic, 1 awake, 2 the legend power awake, 0 asleep], on: attuned }
+  function rarity(it, k) {
+    if (it.k !== "relic") return { n: rankOf(it) };
+    var p = k && BASE[k] ? packOf(k) : null, r = entry(it), names = p ? awake(BASE[k], r, p.woke[it.id] || []) : [];
+    return { n: rankOf(it, names), on: !!p && p.on.indexOf(it.id) >= 0, gems: p ? gemsOf(r, names) : null };
+  }
+  function gemsOf(r, names) { return r.powers.map(function (p) { return names.indexOf(p.name) < 0 ? 0 : p.type === "Legend" ? 2 : 1; }); }
+  // the relic on a hero's own sheet. One they wrote themselves isn't in the list, so the sheet says what it is
+  function ownRarity(b) {
+    var r = named(D.relics, b.relic), names = b.relicPw || [], g = [];
+    if (r) return { n: rankOf({ k: "relic", of: r.name }, names), on: true, gems: gemsOf(r, names) };
+    for (var i = 0; i < Math.max(b.relicAll || 0, names.length); i++) g.push(i < names.length ? b.relicRank === 5 && i === names.length - 1 ? 2 : 1 : 0);
+    return { n: b.relicRank || 3, on: true, gems: g };
+  }
+  function lit(q) { return !q.gems ? 0 : q.on && q.gems.length ? q.gems.filter(Boolean).length / q.gems.length : 0; }
+  // for the class and style of its box, the word beside its name, and the stones
+  function rarBox(q) { return q.n < 0 ? "" : " kpr kpr-" + q.n + (q.gems ? lit(q) === 1 ? " kpr-full" : lit(q) ? " kpr-lit" : " kpr-dull" : ""); }
+  function rarGlow(q) { return lit(q) ? ' style="--lit:' + lit(q).toFixed(2) + '"' : ""; }
+  function rarWord(q) { return q.n < 0 ? "" : ' <span class="kpr-word">' + RANKS[q.n] + "</span>"; }
+  function rarGems(q) {
+    if (!q.gems || !q.gems.length) return "";
+    var n = q.gems.filter(Boolean).length, all = q.gems.length, t = !n ? "No power awake" : n === all ? "Every power awake" : n + " of " + all + " powers awake";
+    return '<span class="kpr-gems">' + q.gems.map(function (x) { return '<i class="' + (x ? "kpr-on" : "") + (x === 2 ? " kpr-legend" : "") + '" aria-hidden="true"></i>'; }).join("") + "<small>" + t + "</small></span>";
+  }
+  // its name in its colour, with the word. Plain text goes through as it is
+  function tint(it, text) { if (typeof it === "string") return esc(it); var q = rarity(it); return q.n < 0 ? esc(text || fullName(it)) : '<span class="kpr kpr-' + q.n + '"><b class="kpr-name">' + esc(text || fullName(it)) + "</b>" + rarWord(q) + "</span>"; }
 
   // ------------------------------------------------------------ packs
   var far = { packs: {}, xp: {} }; // a guest's copy of the host's
@@ -681,7 +721,7 @@ window.KSBDItems = function (api) {
     var p = packOf(k);
     return D.relics.map(function (r) {
       var it = p.items.filter(function (x) { return x.k === "relic" && x.of === r.name; })[0], g = it ? named(r.powers, (p.woke[it.id] || [])[0]) : suits(k, r, n) && gift1(k, r, n);
-      return it || g ? { name: r.name, great: r.rating > 2, says: relicSays(r.name), wake: g ? g.name : "", text: g ? g.text : "", has: !!it, on: !!it && p.on.indexOf(it.id) >= 0 } : null;
+      return it || g ? { name: r.name, great: r.rating > 2, rar: rarity(it || { k: "relic", of: r.name }, it && k), says: relicSays(r.name), wake: g ? g.name : "", text: g ? g.text : "", has: !!it, on: !!it && p.on.indexOf(it.id) >= 0 } : null;
     }).filter(Boolean);
   }
   // ---- selling, in the arena (play-arena.js says what it pays)
@@ -941,7 +981,7 @@ window.KSBDItems = function (api) {
   function realName(it) { return it.n && it.k !== "thing" ? ' <span class="kp-hint">' + esc(it.k === "armour" ? it.of + " armour" : it.of) + "</span>" : ""; }
   // one thing in the bag. full: all three places in the next fight are taken
   function itemRow(k, p, it, mates, full) {
-    var id = 'data-k="' + esc(k) + '" data-id="' + it.id + '"', worn = p.on.indexOf(it.id) >= 0, s = slotOf(it), r = it.k === "relic" && entry(it), nm = esc(nameOf(it)), go = brought(k, p).some(function (x) { return x.id === it.id; }), fights = it.k === "use" && !entry(it).out;
+    var id = 'data-k="' + esc(k) + '" data-id="' + it.id + '"', worn = p.on.indexOf(it.id) >= 0, s = slotOf(it), r = it.k === "relic" && entry(it), nm = esc(nameOf(it)), go = brought(k, p).some(function (x) { return x.id === it.id; }), q = rarity(it, k), fights = it.k === "use" && !entry(it).out;
     var h = HEROES[k], off = (h.off || {}).id === it.id, verb = it.k === "relic" ? ["Attune", "End attunement"] : s === "weapon" ? ["Wield", "Put away"] : ["Wear", "Take off"];
     var text = thingText(it), tags = [];
     if (worn && it.k === "relic") tags.push("Attuned");
@@ -951,7 +991,7 @@ window.KSBDItems = function (api) {
       (s && it.k !== "shield" && !(off && it.k === "weapon") ? b('data-bag="' + (worn ? "off" : "on") + '" ' + id, verb[worn ? 1 : 0], worn ? "" : "kp-main") : "") +
       (sideArm(it) ? worn && p.off === it.id ? b('data-bag="on" ' + id, "Make it the main weapon") : b('data-bag="hand" ' + id, "Hold in the other hand")
         : off && it.k === "weapon" ? b('data-bag="on" ' + id, "Make it the main weapon") : !off && s && h.off.k !== "full" && (h.offs || []).some(function (o) { return o.id === it.id; }) ? b('data-bag="hand" ' + id, "Hold in the other hand") : "");
-    var out = '<div class="kpb-item' + (go || tags.length ? " kpb-in" : "") + '">' + pic(picOf(it)) + '<div class="kpb-what"><b>' + nm + "</b>" + realName(it) + tags.map(function (t) { return " " + tag(t, true); }).join("") + (text ? '<p class="kp-hint">' + esc(stop(text)) + "</p>" : "") +
+    var out = '<div class="kpb-item' + (go || tags.length ? " kpb-in" : "") + rarBox(q) + '"' + rarGlow(q) + ">" + pic(picOf(it)) + '<div class="kpb-what"><b class="kpr-name">' + nm + "</b>" + realName(it) + rarWord(q) + tags.map(function (t) { return " " + tag(t, true); }).join("") + rarGems(q) + (text ? '<p class="kp-hint">' + esc(stop(text)) + "</p>" : "") +
       (it.spell ? '<label class="kpb-lab">Its spell <select data-bagin="spell" ' + id + ">" + SPELLS.map(function (x) { return opt(x.name, x.name, x.name === it.spell); }).join("") + "</select></label>" : "") + "</div>";
     out += '<div class="kp-row kpb-acts">' + does + (mates.length ? '<select class="kpb-give" data-bagin="give" ' + id + ' aria-label="Give ' + nm + ' to">' + opt("", "Give to…", true) + opts(mates) + "</select>" : "") +
       b('data-bag="drop" ' + id + ' aria-label="Throw away ' + nm + (UI.bagSure === it.id ? " for good" : "") + '"', UI.bagSure === it.id ? "Throw away for good?" : "Throw away", UI.bagSure === it.id ? "kpf-sure" : "kpb-toss") + "</div>";
@@ -983,21 +1023,23 @@ window.KSBDItems = function (api) {
   function wornHtml(k, p, h, u) {
     var w = handed(h), arm = p.on.map(function (id) { return byId(p, id); }).filter(function (it) { return slotOf(it) === "armour"; })[0], o = u && u.off || gripped(h).off, rest = w ? w.rest : "";
     var hold = (h.offs || []).map(function (q) { return [q.id, q.k === "empty" ? "Nothing" : q.k === "full" ? "Your Two-handed weapon" : offText(q)]; }), pick = !u && hold.length > 1 && o.k !== "full";
-    function tile(e, where, name, more, none) { return '<div class="kpb-slot' + (none ? " kpb-none" : "") + '">' + pic(e) + "<div><small>" + where + "</small><b>" + name + "</b>" + (more ? '<span class="kp-hint">' + esc(more) + "</span>" : "") + "</div></div>"; }
+    var main = p.on.map(function (id) { return byId(p, id); }).filter(function (it) { return slotOf(it) === "weapon" && it.id !== p.off; })[0], held = byId(p, o.id), b0 = BASE[k];
+    var mq = main ? rarity(main, k) : h.wpnRelic ? ownRarity(b0) : { n: w && w.tags.length ? 1 : 0 }, oq = o.k === "empty" || o.k === "full" ? null : held ? rarity(held, k) : o.k === "relic" || o.k === "shield" && b0.relicAt === "shield" ? ownRarity(b0) : { n: o.k === "shield" || (o.tags || []).length ? 1 : 0 }, aq = arm ? rarity(arm, k) : b0.armRelic ? ownRarity(b0) : { n: 0 };
+    function tile(e, where, name, more, none, q) { q = q || { n: -1 }; return '<div class="kpb-slot' + (none ? " kpb-none" : "") + rarBox(q) + '"' + rarGlow(q) + ">" + pic(e) + "<div><small>" + where + rarWord(q) + '</small><b class="kpr-name">' + name + "</b>" + (more ? '<span class="kp-hint">' + esc(more) + "</span>" : "") + "</div></div>"; }
     if (w) rest = (arm ? rest.replace(nameOf(arm) + " (" + gearOf(arm).weight.toLowerCase() + " armour)", "") : rest.replace(ARM, "")).replace(/^[\s,.;]+/, "").trim();
     var free = o.k === "empty" ? "One-use items don't cost your free move" : o.k === "shield" ? "+1 Defense" : o.k === "relic" ? "Its powers work while you hold it" : "";
     return '<section class="kpb-worn"><h4>In hand and worn</h4><div class="kpb-slots">' +
-      (w ? tile(armPic({ kinds: h.kinds || (/^(fists|bare hands)/i.test(w.name) ? ["Unarmed"] : []), tags: w.tags, ranged: w.ranged }), "Main weapon", esc(w.name), u && u.flung ? "Thrown. It lies where it landed" : [w.size + (w.ranged ? ", ranged" : "")].concat(w.tags).join(", "), u && u.flung) : tile("🗡", "Gear", esc(h.gear || "Nothing"), "")) +
-      (o.k === "full" ? tile("🤲", "Other hand", "On the weapon too", "It takes both hands") : tile(o.k === "empty" ? "🤚" : o.k === "shield" ? "🛡" : o.k === "relic" ? "💎" : armPic({ kinds: o.kinds, tags: o.tags, ranged: w && w.ranged }), "Other hand", pick ? '<select data-bagin="hand" data-k="' + esc(k) + '" aria-label="In the other hand">' + opts(hold, o.id) + "</select>" : esc(offText(o) || "Empty"), free, o.k === "empty")) +
-      (w ? tile("🦺", "Armour", esc(arm ? nameOf(arm) : w.weight === "None" ? "None" : w.weight + " armour"), arm && nameOf(arm) !== w.weight + " armour" ? w.weight + " armour" : "", !arm && w.weight === "None") : "") + "</div>" +
+      (w ? tile(armPic({ kinds: h.kinds || (/^(fists|bare hands)/i.test(w.name) ? ["Unarmed"] : []), tags: w.tags, ranged: w.ranged }), "Main weapon", esc(w.name), u && u.flung ? "Thrown. It lies where it landed" : [w.size + (w.ranged ? ", ranged" : "")].concat(w.tags).join(", "), u && u.flung, mq) : tile("🗡", "Gear", esc(h.gear || "Nothing"), "")) +
+      (o.k === "full" ? tile("🤲", "Other hand", "On the weapon too", "It takes both hands") : tile(o.k === "empty" ? "🤚" : o.k === "shield" ? "🛡" : o.k === "relic" ? "💎" : armPic({ kinds: o.kinds, tags: o.tags, ranged: w && w.ranged }), "Other hand", pick ? '<select data-bagin="hand" data-k="' + esc(k) + '" aria-label="In the other hand">' + opts(hold, o.id) + "</select>" : esc(offText(o) || "Empty"), free, o.k === "empty", oq)) +
+      (w ? tile("🦺", "Armour", esc(arm ? nameOf(arm) : w.weight === "None" ? "None" : w.weight + " armour"), arm && nameOf(arm) !== w.weight + " armour" ? w.weight + " armour" : "", !arm && w.weight === "None", arm || !/^None?$/.test(w.weight) ? aq : null) : "") + "</div>" +
       (rest ? '<p class="kp-hint">' + esc(stop(rest)) + "</p>" : "") +
       (u ? "" : '<dl class="kpb-nums">' + [["HP", h.HP], ["Defense", h.Def], ["Guard", h.guard], ["Armor", h.armor], ["Damage bonus", "+" + h.edge], ["Flame at start", h.F]].map(function (n) { return "<div><dt>" + n[0] + "</dt><dd>" + n[1] + "</dd></div>"; }).join("") + "</dl>") +
       (h.slow ? '<p class="kp-hint">Too many relics: no Flame on the first turn.</p>' : "") + "</section>";
   }
   // the same bag in the middle of a fight: to look at, with what each thing does
-  function lookRow(it, tags, more, used) {
-    var text = thingText(it);
-    return '<div class="kpb-item' + (used ? " kpb-used" : tags.length ? " kpb-in" : "") + '">' + pic(picOf(it)) + '<div class="kpb-what"><b>' + esc(nameOf(it)) + "</b>" + realName(it) + tags.map(function (t) { return " " + tag(t, !used); }).join("") + (text ? '<p class="kp-hint">' + esc(stop(text)) + "</p>" : "") + (more || "") + "</div></div>";
+  function lookRow(it, tags, more, used, k) {
+    var text = thingText(it), q = rarity(it, k);
+    return '<div class="kpb-item' + (used ? " kpb-used" : tags.length ? " kpb-in" : "") + rarBox(q) + '"' + rarGlow(q) + ">" + pic(picOf(it)) + '<div class="kpb-what"><b class="kpr-name">' + esc(nameOf(it)) + "</b>" + realName(it) + rarWord(q) + tags.map(function (t) { return " " + tag(t, !used); }).join("") + rarGems(q) + (text ? '<p class="kp-hint">' + esc(stop(text)) + "</p>" : "") + (more || "") + "</div></div>";
   }
   function lookHtml(u) {
     // what's worn is what they came in, which is what counts until the fight ends
@@ -1011,7 +1053,7 @@ window.KSBDItems = function (api) {
     function gear(it) {
       var w = on.filter(function (x) { return x.i === it.id; })[0], r = it.k === "relic" && entry(it), m = r && D.materials[r.material], s = slotOf(it);
       return lookRow(it, hand === it.id ? ["In the other hand"] : !w ? [] : r ? ["Attuned"] : s === "weapon" ? ["Main weapon"] : ["Wearing it"],
-        r && w ? (m ? '<p class="kp-hint">' + esc(r.material) + ": " + esc(stop(m.trait)) + "</p>" : "") + powersOf(r, w.pw || []).map(function (q) { return '<p class="kp-hint"><b>' + esc(q.name) + "</b> (" + esc(q.type) + (q.cost ? ", " + q.cost + " Flame" : "") + "): " + esc(stop(q.text)) + "</p>"; }).join("") : "");
+        r && w ? (m ? '<p class="kp-hint">' + esc(r.material) + ": " + esc(stop(m.trait)) + "</p>" : "") + powersOf(r, w.pw || []).map(function (q) { return '<p class="kp-hint"><b>' + esc(q.name) + "</b> (" + esc(q.type) + (q.cost ? ", " + q.cost + " Flame" : "") + "): " + esc(stop(q.text)) + "</p>"; }).join("") : "", false, k);
     }
     var idle = uses.filter(function (it) { return !entry(it).out && !bag.some(function (x) { return x.id === it.id; }); }).map(function (it) { return lookRow(it, []); });
     return headHtml(k, HEROES[k], "To look at for now. Gear changes once the fight is over.") + wornHtml(k, p, HEROES[k], u) +
@@ -1050,6 +1092,7 @@ window.KSBDItems = function (api) {
   }
   function wonderText(it) { var w = entry(it); return w.text + ". The catch: " + w.catch; }
   function detail(v) { var it = make(v, "x"); if (!it || it.k === "thing") return "A key, a letter, a purse of coin: write its name."; var e = entry(it); return it.k === "use" ? e.text + "." : it.k === "wonder" ? wonderText(it) + "." : it.k === "relic" ? e.item.charAt(0).toUpperCase() + e.item.slice(1) + "." : gearText(gearOf(it)) + "."; }
+  function rankLine(v) { var it = make(v, "x"), n = it ? rankOf(it) : -1; return n < 0 ? "" : '<span class="kpr kpr-' + n + '"><span class="kpr-word">' + RANKS[n] + "</span></span> "; }
   function awardHtml() {
     var G = inFight(), ks = NET.guest ? far.team || [] : (G ? api.state().units.filter(function (u) { return u.side === "pc" && !u.crew && !u.summon && !u.lieut && BASE[u.key]; }).map(function (u) { return [u.key, u.name]; }) : team().map(function (k) { return [k, HEROES[k].name]; }));
     var to = [["all", "Everyone in the party"]].concat(ks, camp() && form.what === "item" ? [["party", "The party's list"]] : []), gave = NET.guest ? far.gave || [] : cleanGave(UI.setup.gave);
@@ -1061,7 +1104,7 @@ window.KSBDItems = function (api) {
         : '<label>What it is <select data-bagin="item">' + itemMenu(form.item) + "</select></label>" + (form.item === "use:Paper talisman" ? '<label>Its spell <select data-bagin="aspell">' + SPELLS.map(function (x) { return opt(x.name, x.name, x.name === form.spell); }).join("") + "</select></label>" : "") +
           "<label>" + (form.item === "thing" ? "Its name" : "Its own name, if it has one") + ' <input type="text" maxlength="80" data-bagin="n2" value="' + esc(form.n2) + '"></label>') +
       '<label>What for (optional) <input type="text" maxlength="100" data-bagin="why" value="' + esc(form.why) + '"></label></div>' +
-      (form.what === "item" ? '<p class="kp-hint">' + esc(detail(form.item)) + "</p>" : '<p class="kp-hint">A character from the creator gets it on their sheet. The rules suggest 3 to 5 XP a session.</p>') + (G && form.what === "item" ? '<p class="kp-hint">A one-use item can be used at once. Anything else can be worn after the fight.</p>' : "") +
+      (form.what === "item" ? '<p class="kp-hint">' + rankLine(form.item) + esc(detail(form.item)) + "</p>" : '<p class="kp-hint">A character from the creator gets it on their sheet. The rules suggest 3 to 5 XP a session.</p>') + (G && form.what === "item" ? '<p class="kp-hint">A one-use item can be used at once. Anything else can be worn after the fight.</p>' : "") +
       '<p><button type="button" class="kp-btn kp-main" data-bag="give">Give it</button></p>' +
       (gave.length ? "<h4>Given lately</h4>" + gave.map(function (g) { return '<div class="kp-tool"><div><span>' + esc(g.x) + "</span>" + b('data-bag="undo" data-id="' + esc(g.a) + '" aria-label="Take back ' + esc(g.x) + '"', "Take back") + "</div></div>"; }).join("") : "") +
       '<div class="kp-row kp-toolend"><button type="button" class="kp-btn" data-bag="close">Close</button></div>';
@@ -1126,7 +1169,7 @@ window.KSBDItems = function (api) {
     Object.keys(far.xp).forEach(function (k) { if (k.indexOf(pre) === 0 && far.xp[k].length) credit(k.slice(pre.length), (BASE[k] || {}).name, far.xp[k]); });
   }
 
-  return { D: D, op: op, inHand: inHand, tagWhy: tagWhy, retag: retag, invested: invested, sold: sold, nameOf: nameOf, relicSays: relicSays, ready: gripped, mainOf: mainOf, gives: gives, lend: lend, numbers: numbers, offText: offText, gearSays: gearSays, mended: mended, rested: rested, goldTurn: goldTurn, goldCount: goldCount, goldEnd: goldEnd, chips: chips, limit: limit, regear: regear, wore: wore, late: late, arm: arm, settle: settle, boom: boom, ai: ai, html: html, over: over, click: click, pill: pill, lookBtn: lookBtn, awardBtn: awardBtn, share: share, arrive: arrive, give: give, offer: offer, fits: fits, says: function (of) { return (named(D.use, of) || {}).text || ""; }, trophy: trophy, takeTrophy: takeTrophy, suits: function (k, name, n) { var r = named(D.relics, name); return !!r && suits(k, r, n); }, fasts: fasts, prize: prize, armSays: armSays, relicsFor: relicsFor, most: MAXITEMS, icon: function (of) { return ICON[of] || "🎒"; },
+  return { RANKS: RANKS, rankOf: rankOf, rarity: rarity, ownRarity: ownRarity, rarBox: rarBox, rarGlow: rarGlow, rarWord: rarWord, rarGems: rarGems, tint: tint, D: D, op: op, inHand: inHand, tagWhy: tagWhy, retag: retag, invested: invested, sold: sold, nameOf: nameOf, relicSays: relicSays, ready: gripped, mainOf: mainOf, gives: gives, lend: lend, numbers: numbers, offText: offText, gearSays: gearSays, mended: mended, rested: rested, goldTurn: goldTurn, goldCount: goldCount, goldEnd: goldEnd, chips: chips, limit: limit, regear: regear, wore: wore, late: late, arm: arm, settle: settle, boom: boom, ai: ai, html: html, over: over, click: click, pill: pill, lookBtn: lookBtn, awardBtn: awardBtn, share: share, arrive: arrive, give: give, offer: offer, fits: fits, says: function (of) { return (named(D.use, of) || {}).text || ""; }, trophy: trophy, takeTrophy: takeTrophy, suits: function (k, name, n) { var r = named(D.relics, name); return !!r && suits(k, r, n); }, fasts: fasts, prize: prize, armSays: armSays, relicsFor: relicsFor, most: MAXITEMS, icon: function (of) { return ICON[of] || "🎒"; },
     // why this one-use item is no good to them, or ""
     unfit: function (k, of) { return swallowed(of) && fasts(k) ? "Gave up Food" : ""; }, sunk: sunk, credit: credit, left: left, entries: entries, packOf: packOf, dress: dress, wearOf: wearOf,
     cleanItem: cleanItem, cleanItems: cleanItems, make: make, nameOf: nameOf, fullName: fullName, itemMenu: itemMenu, spells: SPELLS, cleanPack: cleanPack, cleanEntries: cleanEntries };

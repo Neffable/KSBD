@@ -218,6 +218,22 @@ A relic is a weapon, piece of armour or object with a name, a history and power 
 - **Three at a time**: you can be attuned to up to three relics. The first is free, and each one after it costs 1 starting Flame.
 - **Powers grow with you**: once attuned, you awaken a relic's powers one at a time with XP. Each relic has its own short list of powers. Each relic is made of a material that gives it a trait and a theme. See [Relics](relics.md) for the rules and materials, and the [relic catalogue](relic-catalogue.md) for thirty sample relics.
 
+## Item colours
+
+Every item has a colour that shows at a glance how special it is. It's a label and nothing more: the colour never changes what an item does or costs.
+
+| Colour | What has it |
+| --- | --- |
+| **Common**{ .kx-rar--common }, grey | Armour, and plain weapons with no tags |
+| **Uncommon**{ .kx-rar--uncommon }, green | Weapons with a tag, shields, and everyday one-use items |
+| **Rare**{ .kx-rar--rare }, blue | One-use items marked *Rare*, devil liquor and medicine you can't simply buy, and [wonders](wonders.md) |
+| **Epic**{ .kx-rar--epic }, purple | [Relics](relics.md) |
+| **Legendary**{ .kx-rar--legendary }, orange | Great relics |
+| **Ultimate**{ .kx-rar--ultimate }, red | A great relic whose **legend power** you've awakened |
+
+- **A relic glows brighter as it wakes.** It has a small stone for each of its powers, and a stone lights up when you awaken that power. Asleep, its border is dull. With every power awake, it glows in full.
+- **Nobody finds or buys a red item.** You make one, by carrying a great relic to Tier IV and waking the power it's famous for.
+
 ## Consumables
 
 A new character starts with none. You find one-use items in play, or buy them with **Resources** (a fitting purchase is just made; something rare is a roll or a story). Carry up to three into a fight; anything marked *Outside a fight* doesn't count.

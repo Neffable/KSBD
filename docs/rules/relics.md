@@ -46,6 +46,7 @@ You spend XP to awaken a relic's powers, in downtime, like buying a tree node (s
 - **Types** are the same as tree nodes. **Active** powers and **gambits** take a loadout slot, and an active (or a legend power) names the [turn slot](combat.md#turn-slots) it spends: *Active · Strike*, *Legend · Action*. **Interrupts** are always ready while you wield the relic and count toward your one interrupt a round. **Passive** powers are always on. An **Upgrade** improves the power it names.
 - **Big powers**: Tier IV powers that work once a fight, and every legend power, need **Halo 6**, as capstones do (see [Halo](combat.md#halo)). Using them doesn't lower Halo.
 - **The legend power** works once a story. It is a feat on the scale of a capstone.
+- **Its colour**: a relic is Epic (purple) and a great relic is Legendary (orange). Once its legend power is awake, a great relic turns Ultimate (red). See [Item colours](equipment.md#item-colours).
 
 ## Materials
 
