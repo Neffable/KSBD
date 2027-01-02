@@ -21,7 +21,7 @@ async function run(b, [name, opt, d3, url]) {
     await p.waitForFunction(who => { const g = KSBDPlay.state(), w = g && g.waiting; if (w && w.kind === 'choose') w.resolve(w.ready.find(u => u.key === who) || w.ready[0]); return w && w.kind === 'act' && !g.busy; }, who, { timeout: 60000 });
     await p.evaluate(([flame, at]) => {
       const g = KSBDPlay.state(), u = g.waiting.u, D = g.enc.D, fs = g.units.filter(x => x.side === 'foe'); u.F = flame; u.HP = u.maxHP = 90; u.hit = 60;
-      const mid = g.enc.Z.findIndex(z => z.name === 'Mid deck'), used = {}; g.units.forEach(x => { if (x.side === 'pc') x.pos = mid; });
+      const mid = g.enc.Z.findIndex(z => z.name === 'Mid deck' || z.name === 'Killing floor'), used = {}; g.units.forEach(x => { if (x.side === 'pc') x.pos = mid; });
       fs.forEach((f, i) => { const d = at[i] === undefined ? 3 : at[i]; f.HP = f.maxHP = 200; if (f.kind === 'mob') { f.bodies = f.startBodies = 9; } f.intReady = false; const z = D[mid].findIndex((n, j) => n === d && !used[j]); if (d) used[z] = 1; f.pos = z; });
       window.F = fs; KSBDPlay.ui.sel = fs[0].id; KSBDPlay._t.render();
     }, [flame, at]);
@@ -55,16 +55,34 @@ async function run(b, [name, opt, d3, url]) {
   await press(p.locator('.kp-wset [data-wset="4"]')); s = await st(); ok(!s.struck && s.wager === 4, 'an amount only sets it', s);
   await tok(s.foes[1]); s = await st(); ok(s.struck && !s.pend && s.sel === s.foes[1] && /wager(ing|s)? 4|4 Flame/i.test(s.log), 'the Strike', s);
 
-  // ---- Wide Arc marks everyone at Close, and no one a band off
-  const sweeper = on => p.evaluate(on => { const h = KSBDPlay.heroes.cutter; h.custom = on; if (on) { h.loadout.push('Wide Arc'); h.atags = ['Bladed']; } else { h.loadout.pop(); delete h.atags; } }, on); // Wide Arc needs a blade
-  await p.evaluate(() => KSBDPlay.setup({ party: { cutter: 'me', monk: 'me' }, enc: 'bridge' })); await sweeper(true);
-  await start('cutter', 7, [0, 0, 1]); await sweeper(false); await p.evaluate(() => { KSBDPlay.state().waiting.u.reach = 1; KSBDPlay._t.render(); });
-  await press(tile('Wide Arc')); await p.waitForTimeout(200); await shot('sweep');
-  const marks = await p.evaluate(() => F.slice(0, 3).map(f => ((document.querySelector('.kp-board .kp-tok[data-unit="' + f.id + '"] .kp-utag') || {}).textContent || '')));
-  // the card counts the half: a mob takes twice what the elite does
-  const says = async i => { await p.evaluate(i => { KSBDPlay.ui.sel = F[i].id; KSBDPlay._t.render(); }, i); return +(await p.locator('.kp-wset [data-wset="6"] small').first().evaluate(e => e.textContent)).replace(/^.*–|[^\d]+$/g, '').trim(); };
-  const one = await says(0), mob = await says(1); ok(one === Math.ceil(mob / 2) || mob - one > 4, 'half to one foe, full to a mob', [one, mob]); await says(0);
-  ok(/%|target/.test(marks[0]) && marks[1] === 'caught' && !marks[2], 'who a sweep will hit', marks); await press(p.locator('.kp-pending [data-cancel], .kp-pending [data-act-cancel], .kp-pending button').last());
+  // ---- Wide Arc asks for no one: it marks everyone at Close, no one a band off, and hits them all
+  const arm = (key, n, on) => p.evaluate(([key, n, on]) => { const h = KSBDPlay.heroes[key]; h.custom = on; if (on) { h.loadout.push(n); h.atags = ['Bladed']; } else { h.loadout.pop(); delete h.atags; } }, [key, n, on]); // Wide Arc needs a blade
+  const wide = async (n, flame) => {
+    await p.evaluate(() => KSBDPlay.setup({ party: { cutter: 'me', monk: 'me' }, enc: 'hollows' })); await arm('cutter', n, true);
+    await start('cutter', flame, [0, 0, 1], { party: { cutter: 'me', monk: 'me' }, enc: 'hollows' }); await arm('cutter', n, false);
+    await p.evaluate(() => { const u = KSBDPlay.state().waiting.u; u.reach = 1; KSBDPlay.ui.sel = F[2].id; KSBDPlay._t.render(); });
+  };
+  const marks = () => p.evaluate(() => F.slice(0, 3).map(f => ((document.querySelector('.kp-board .kp-tok[data-unit="' + f.id + '"] .kp-utag') || {}).textContent || '')));
+  const lit = () => p.evaluate(() => F.slice(0, 3).map(f => !!document.querySelector('.kp-board .kp-tok.kp-tgtable[data-unit="' + f.id + '"]')));
+  const rolled = n => p.evaluate(n => { const l = KSBDPlay.state().log.map(x => x.html.replace(/<[^>]+>/g, '')); return F.slice(0, 3).map(f => l.filter(x => x.includes('uses ' + n + ' on ' + f.name + ',')).length); }, n);
+  await wide('Wide Arc', 7); await press(tile('Wide Arc')); await p.waitForTimeout(200); await shot('sweep');
+  let m = await marks(); ok(/%/.test(m[0]) && /%/.test(m[1]) && !m[2], 'who a sweep will hit', m);
+  A.deepEqual(await lit(), [true, true, false], name + ': lit');
+  ok(/on both foes/.test(await p.locator('.kp-pending [data-go]').first().textContent()), 'the button is for everyone'); s = await st(); ok(s.sel !== s.foes[2], 'not the one a band off', s);
+  // the card counts the half, for the one with the lowest Guard: a mob takes twice what the elite does
+  const says = async i => { await p.evaluate(i => { F.forEach((f, j) => { f.guard = j === i ? 1 : 3; }); KSBDPlay._t.render(); }, i); return +(await p.locator('.kp-wset [data-wset="6"] small').first().evaluate(e => e.textContent)).replace(/^.*–|[^\d]+$/g, '').trim(); };
+  const mob = await says(0), one = await says(1); ok(one === Math.ceil(mob / 2) || mob - one > 4, 'half to one foe, full to a mob', [one, mob]);
+  await tok(s.foes[2]); s = await st(); ok(!s.struck && s.pend === 'Wide Arc', 'not by a tap on one it misses', s);
+  await press(p.locator('.kp-wset [data-wset="4"]')); await tok(s.foes[0]); s = await st(); ok(s.struck && !s.pend, 'a tap on any of them goes', s);
+  A.deepEqual(await rolled('Wide Arc'), [1, 1, 0], name + ': it goes for both, and only them');
+  await wide('Wide Arc', 7); await press(tile('Wide Arc')); await press(p.locator('.kp-pending [data-go]').first()); await still(); A.deepEqual(await rolled('Wide Arc'), [1, 1, 0], name + ': and so does the button');
+  // a Press at everyone, and a gambit whose one roll is for everyone
+  await wide('Rain of Heels', 2); await press(tile('Rain of Heels')); m = await marks(); ok(m[0] === 'caught' && m[1] === 'caught' && !m[2], 'a Press at everyone', m);
+  await press(p.locator('.kp-pending [data-go]').first()); await still(); s = await st(); ok(s.pressed && s.F >= 4, 'Presses', s);
+  await wide('Dazzle', 3); await press(tile('Dazzle')); m = await marks(); ok(m.filter(x => /%/.test(x)).length === 1 && m.filter(x => x === 'caught').length === 1, 'a gambit at everyone', m); await shot('dazzle');
+  ok(/One roll/.test(await p.locator('.kp-pending').textContent()), 'says it rolls once');
+  // a wave still asks: you choose which band
+  await wide('Cleaving Line', 7); await press(tile('Cleaving Line')); ok(/a lit foe/.test(await p.locator('.kp-aimline').first().textContent()), 'a wave still asks');
 
   // ---- a plain action too, and the targeted foe being out of reach doesn't grey it out
   await start('cutter', 2, [2, 0]); ok(!await tile('Press').getAttribute('aria-disabled'), 'Press is open'); await press(tile('Press')); s = await st(); ok(s.pend === 'Press' && !s.pressed && s.sel === s.foes[1], 'it aims', s);
