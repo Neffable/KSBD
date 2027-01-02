@@ -10,7 +10,7 @@ title: Design status
 
 ## Where the rules come from
 
-The game centres on combat, with three goals: **fast combat**, **deep character construction**, and a **power scale from Heroic to Demigod**. It gets there by merging two games studied in [Developer resources](../dev/index.md): *ICON 1.5* and *Exalted: Essence*. All rules here are original wording. This section is the only place in the rules that names other games.
+The game centres on combat, with three goals: **fast combat**, **deep character construction**, and a **power scale from Heroic to Demigod**. It gets there by merging two games: *ICON 1.5* and *Exalted: Essence*. All rules here are original wording. This section is the only place in the rules that names other games.
 
 Some lore also comes from *Broken Worlds*, the 2017 RPG by the comic's creator. It's used for **flavour only**, and none of its rules are reused. Three Disciplines began as its playbooks (Belligerent Knight, Wall of Throne and Iron Monk), and the Refined takes in another's pact magic. Medicine Palm, Diamond Soul, Murderous Blade, Howl of the Cursed, Vertigo Bullet, Rider of the Endless Path and Five Elements Internal Technique are styles it names or describes.
 
@@ -50,7 +50,7 @@ Every open question in the first draft now has a decision. The reasons behind th
 | A shared party resource? | No. Teamwork comes from focused Presses, Exposed, and the support in the martial trees and sorceries. Disciplines look after their owner first | [Combat](combat.md) |
 | When do characters grow? | Every session, with XP; Tiers climb only at milestones the GM decides | [Experience and trees](trees.md#experience-growing-between-tiers) |
 | How do you recover? | HP climbs a quarter after every fight. Long rests are limited (about one per three fights) and clear one Wound; downtime between adventures clears them all | [Beyond combat](beyond-combat.md#recovery) |
-| Do relics grow? | Yes: each relic has its own short power list, awakened with XP (Tier + 2) one a session as you bond with it. The Artifact rating sets how high the list reaches (relic: Tier III; great relic: Tier V and a legend power). Each relic's material (angel-stuff, devil-bound, heartsblood, war-relic, Art-worked, deed-steel) gives a free passive trait, themes and resonance. Sixty sample relics, grouped by Path, by faction and by kind for ideas only: anyone can attune to any relic | [Relics](relics.md#materials), [Relic catalogue](relic-catalogue.md) |
+| Do relics grow? | Yes: each relic has its own short power list, awakened with XP (Tier + 2) one a session as you bond with it. The Artifact rating sets how high the list reaches (relic: Tier III; great relic: Tier V and a legend power). Each relic's material (angel-stuff, devil-bound, heartsblood, war-relic, Art-worked, deed-steel) gives a free passive trait, themes and resonance. Seventy sample relics, grouped by Path, by faction and by kind for ideas only: anyone can attune to any relic | [Relics](relics.md#materials), [Relic catalogue](relic-catalogue.md) |
 | When can you hold a Key? | At any Tier, as a story event; Authority scales with Tier. Angels can't wield one; no other Origin changes what a Key does | [Keys](keys.md) |
 | What Tier do characters start at? | The GM picks; Tier I by default. A higher start gives that Tier's XP total. Actions go to 5, but free dots stop at 3 | [Characters](characters.md#starting-above-tier-i) |
 | When is the game set? | Around Allison's rise, with a loose timeline the group can change | [Rules](index.md#when-the-game-is-set) |
@@ -71,7 +71,6 @@ The theme gaps found in the first draft are now part of the rules:
 
 ## Still to build
 
-Problems and ideas for later are on the [Developers' to-do](to-do.md) page.
 
 The first round of mock fights is done (see [Mock fights](playtest.md)), and so is a second round with real parties, abilities, Halo and Signatures (see [Simulated playtest](simulated-playtest.md)), and its changes are in: one interrupt a round, Feint as the only shared gambit, automatic Declare on an all-in Strike, Signatures at Halo 6, capstones and Tier IV once-a-fight powers at Halo 6, the outlier fixes and foes retuned for a full party. Two of its proposals are still open (a floor on Guard, statuses on Legends). Next: playtests at the table.
 

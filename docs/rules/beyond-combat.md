@@ -98,7 +98,7 @@ Fights don't give Burdens. What a fight leaves behind is a [Wound or a Scar](com
 
 ??? note "Design note"
 
-    Ideals and Burdens replaced Convictions, Creeds and Natures in January 2027. Those were three rules for one job, and a player had to hold all of them in mind in the middle of a fight. The idea comes from [ICON](../dev/icon/narrative-play.md#strain-breaking-and-burdens), which also leaves it to the player when their flaws cause trouble. ICON fills up strain to give a Burden. We have no strain, so a bad roll does it, and a Burden clears in one downtime where ICON's takes several.
+    Ideals and Burdens replaced Convictions, Creeds and Natures in January 2027. Those were three rules for one job, and a player had to hold all of them in mind in the middle of a fight. The idea comes from *ICON*, which also leaves it to the player when their flaws cause trouble. ICON fills up strain to give a Burden. We have no strain, so a bad roll does it, and a Burden clears in one downtime where ICON's takes several.
 
 ## Debt and contracts
 

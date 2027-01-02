@@ -73,7 +73,7 @@ window.KSBDCampaigns = function (api) {
 
   var STORIES = null;
   // the campaigns that come with the app, read the first time they're asked for
-  function stories() { return STORIES || (STORIES = window.KSBDStories ? window.KSBDStories(ARENA.draw).list.map(function (c) { var o = clean(c); o.art = c.art; return o; }) : []); }
+  function stories() { return STORIES || (STORIES = window.KSBDStories ? window.KSBDStories(ARENA.draw).list.map(function (c) { var o = clean(c); o.art = c.art; o.hero = c.hero; return o; }) : []); }
   function story(id) { return stories().filter(function (c) { return c.id === id; })[0] || null; }
   var PICS = window.KSBDPics, GM = window.KSBDGm(api, { run: run, scene: scene, dun: dun, team: team, label: label, isObj: isObj, has: has, line: line, btn: btn, opt: opt, paras: paras, callForm: callForm, brawlForm: brawlForm,
     show: show, savePages: savePages, editing: function () { return UI.screen === "campaigns" && ED ? ED.c : null; }, openScene: function (id) { ED.view = ""; ED.open = id; draw(); var e = root.querySelector(".kpc-sc.kp-on"); if (e) e.scrollIntoView({ block: "nearest" }); } });
@@ -752,7 +752,7 @@ window.KSBDCampaigns = function (api) {
     Object.keys(rs).forEach(function (id) { if (ID.test(id) && ids.indexOf(id) < 0 && !story(id)) { var r = runOf(id); if (r && !r.arena) { r.lent = true; cs.push(r); } } });
     var ready = "<h4>Ready to play</h4>" + stories().map(function (c) {
       var r = runOf(c.id), a = 'data-id="' + c.id + '" ';
-      return '<div class="kpc-card kpt-card">' + artHtml(c.art) + "<div><b>" + esc(c.name) + '</b><p>' + esc(c.about) + '</p><p class="kp-hint">' + (c.mins ? "About " + (c.mins === 60 ? "an hour" : c.mins + " minutes") + ". " : "") + "One hero, no game master: the computer plays the foes. It saves as you go." + (r ? " You're at: " + esc(r.scenes[r.i] ? label(r.scenes[r.i]) : "The end") + "." : "") + "</p>" +
+      return '<div class="kpc-card kpt-card">' + artHtml(c.art) + "<div><b>" + esc(c.name) + '</b>' + (c.hero ? ' <span class="kp-pill">' + esc(c.hero) + "</span>" : "") + "<p>" + esc(c.about) + '</p><p class="kp-hint">' + (c.hero ? "No extra XP needed, and you earn " + c.scenes.reduce(function (n, s) { return n + (s.xp || 0) + (s.rooms || []).reduce(function (m, q) { return m + q.xp; }, 0); }, 0) + " along the way. A hero of a higher Tier meets tougher foes. " : "") + (c.mins ? "About " + (c.mins === 60 ? "an hour" : c.mins + " minutes") + ". " : "") + "One hero, no game master: the computer plays the foes. It saves as you go." + (r ? " You're at: " + esc(r.scenes[r.i] ? label(r.scenes[r.i]) : "The end") + "." : "") + "</p>" +
         '<div class="kp-row">' + btn(a + 'data-camp="play"', r ? "Continue" : "Play", "kp-main") + (r ? btn(a + 'data-camp="restart"', del === "r" + c.id ? "Start over? Progress is lost" : "Start over", del === "r" + c.id ? "kpf-sure" : "") : "") + btn(a + 'data-camp="copy"', "Make a copy to change") + "</div></div></div>";
     }).join("");
     // somebody with campaigns of their own sees those first

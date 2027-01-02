@@ -1,5 +1,6 @@
 // The second thirty relics (relic-catalogue.md, from "Hammers, axes and hooks" on): a check for each power
-// with something new behind it, and one that uses every active and gambit of theirs.
+// with something new behind it, and one that uses every active and gambit of theirs and of the ten after
+// them, which have their own checks in relics-ten.js.
 // usage: mkdocs build -q -d /tmp/site && node tools/play-fights/relics-more.js /tmp/site [name]
 function tests({ X, mk, diff }) {
   const T = {};
@@ -127,12 +128,12 @@ function tests({ X, mk, diff }) {
 
   // ---- all of them: every active and gambit runs, whole, and every Tier I power is either for outside fights or works here
   const NEW = () => { const r = window.KSBDPlay.bag.D.relics, i = r.findIndex(x => x.name === "A gatebreaker's fist"); return r.slice(i); };
-  T['Thirty new relics, and the arena can offer each of them to somebody who fights that way'] = async () => {
+  T['Forty later relics, and the arena can offer each of them to somebody who fights that way'] = async () => {
     const K = window.KSBDPlay, B = K.bag, D = NEW(), R = 'ksbd-play-roster-v1', was = localStorage[R], r = {};
-    [['Sword (Medium; Chopping)', 'Bladed'], ['Bare hands (Light; Worn)', 'Unarmed'], ['Bow (Light, ranged)', 'Bow'], ['Mace (Medium; Smashing)', '']].forEach(([gear, kind], i) => { const k = kind ? [kind] : []; r['o' + i] = { name: 'O' + i, path: 'Breath', disc: 'Test', perks: 1, pathGuard: 1, silk: 1, races: 1, keyless: 1, tier: 2, Def: 8, HP: 16, guard: 3, edge: 4, hit: 1, F: 3, feintCost: 2, reach: kind === 'Bow' ? 2 : 0, gear: gear + ', no armour.', form: '', sig: 'x', abil: [], loadout: [], atags: k, kinds: k, hands: 1, off: { k: 'empty' } }; });
+    [['Sword (Medium; Chopping)', 'Bladed'], ['Bare hands (Light; Worn)', 'Unarmed'], ['Bow (Light, ranged)', 'Bow'], ['Mace (Medium; Smashing)', ''], ['Pistol (Light, ranged; Gun)', '']].forEach(([gear, kind], i) => { const k = kind ? [kind] : []; r['o' + i] = { name: 'O' + i, path: 'Breath', disc: 'Test', perks: 1, pathGuard: 1, silk: 1, races: 1, keyless: 1, tier: 2, Def: 8, HP: 16, guard: 3, edge: 4, hit: 1, F: 3, feintCost: 2, reach: kind === 'Bow' || i === 4 ? 2 : 0, gear: gear + ', no armour.', form: '', sig: 'x', abil: [], loadout: [], atags: k, kinds: k, hands: 1, off: { k: 'empty' } }; });
     localStorage[R] = JSON.stringify(r); K.setup({ party: { 'c:o0': 'ai', 'c:o1': 'ai', 'c:o2': 'ai', 'c:o3': 'ai' }, enc: 'bridge', ask: false, speed: 0, tier: 0 }); B.regear();
     const who = x => Object.keys(r).filter(k => B.suits('c:' + k, x, 4)).join(), none = D.filter(x => !who(x.name)).map(x => x.name), out = [D.length, none, who('A mace with a dead sorcerer in it'), who('A puresilver pistol'), who('A poacher\'s horn bow'), who('A mason\'s stone gauntlets')];
-    localStorage[R] = was; return is(out, [30, [], 'o3', '', 'o2', 'o1']);
+    localStorage[R] = was; return is(out, [40, [], 'o3', 'o4', 'o2', 'o1']);
   };
   T['Every active and gambit of theirs can be used'] = async () => {
     const out = [];
@@ -141,6 +142,8 @@ function tests({ X, mk, diff }) {
       const c = mk({ lo: [p.name], F: 9, two: 1, at: r.gear.ranged || /Rush/.test(p.text) ? 1 : 0, T: 4, resonant: 1 }); if (r.gear.ranged) c.u.reach = 2;
       if (/Sprint and Strike/.test(p.text)) X.setCell(c.f, c.Z[c.u.pos].links[0]);
       if (/bloodied foe/.test(p.text)) c.f.HP = 5;
+      if (/your rival/.test(p.text)) c.u.rival = c.f.id;
+      if (/every splinter/.test(p.text)) c.f.splint = { [c.u.id]: 2 };
       if (/regain all your HP/.test(p.text)) c.u.HP = 5;
       c.hit(); const why = await c.run(p.name, { wager: 6, dest: c.f.pos }); if (why || c.has("doesn't run")) out.push(r.name + ': ' + p.name + ': ' + why);
     }

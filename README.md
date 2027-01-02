@@ -15,6 +15,7 @@ The knowledge base website is published at https://ksbd.neffable.au/, a custom d
 - `research/design-notes.md`: game-design ideas for the future rules. Not published: the lore site is purely informational, so design suggestions go here, not in `docs/` or `research/notes/`.
 - `patch-notes/`: what's new, shown behind Patch notes on the app's title screen. Every pull request a player would notice adds one new file. See `patch-notes/README.md`.
 - `art/`: the art collection to draw from, sorted into sections. Not published: pictures chosen for a page are copied to `docs/assets/art/`, shrunk and credited. See `art/README.md`.
+- `docs/dev/` (developer resources: notes on other games) and `docs/rules/to-do.md` (developers' to-do): for us, not for readers. They're listed under `draft_docs` in `mkdocs.yml`, so they're never published; `mkdocs serve` shows them at `/dev/` and `/rules/to-do/`.
 - `mkdocs.yml`, `hooks/`: site configuration.
   - `spoiler_tags.py`: book tags such as `[B4]` become badges, red from Book 4 onward.
   - `citations.py`: source citations and outside links are kept in the Markdown but hidden on the site.
