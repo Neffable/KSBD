@@ -1286,8 +1286,9 @@ window.KSBDArena = function (api, camp) {
     var r = camp.runOf(ID);
     sure = dropping = false; look = undoing = wrong = "";
     if (r && r.arena && Object.keys(r.arena.heroes).length) { if (!run()) camp.enter(ID); UI.arenaPick = false; toSetup("fight"); if (!run().arena.over) climb(); }
-    else { camp.leave(); UI.arenaPick = true; toSetup("party"); }
+    else { camp.leave(); UI.arenaPick = true; toSetup("board"); }
   }
+  // "board" is the one screen of the "One board" look (play-setup.js); in the others it means the party step
   function toSetup(tab) { UI.screen = "setup"; UI.modal = null; if (api.tab) api.tab(tab); api.render(); }
   function forget() { var old = gone; if (!old && mine()) api.dropFight(); camp.leave(); if (!old) api.dropCamp(ID); gone = false; regear(); }
   root.addEventListener("click", function (ev) {
@@ -1324,7 +1325,7 @@ window.KSBDArena = function (api, camp) {
     else if (what === "recheck") { unchecked = false; wrong = ""; api.render(); }
     else if (what === "make") make("", draft ? draft.tab : "");
     else if (what === "mend") make(b.dataset.id, b.dataset.tab);
-    else if (what === "who") { toSetup("party"); var w = root.querySelector(".kp-hero .kpar-bad ul"); if (w) { w.scrollIntoView({ block: "center" }); if (w.querySelector("button")) w.querySelector("button").focus({ preventScroll: true }); } }
+    else if (what === "who") { toSetup("board"); var w = root.querySelector(".kp-hero .kpar-bad ul, .ks-fix ul"); if (w) { w.scrollIntoView({ block: "center" }); if (w.querySelector("button")) w.querySelector("button").focus({ preventScroll: true }); } }
     else if (what === "start") start();
     else if (what === "gate") { lifted = run().arena.gate !== +b.dataset.id; pick(+b.dataset.id); api.render(); again("gate", b.dataset.id); }
     else if (what === "vote") { vote(NET.HOST, +b.dataset.id); api.render(); again("vote", b.dataset.id); }
@@ -1343,7 +1344,7 @@ window.KSBDArena = function (api, camp) {
     }
     else if ((what === "new" || what === "leave") && !drop && !gone && run() && run().arena.over && unsaved().length) { dropping = true; api.render(); again(what); }
     else if (what === "leave") { if (run() && (gone || run().arena.over)) forget(); else camp.leave(); UI.arenaPick = false; UI.screen = api.APP ? "title" : "setup"; api.render(); }
-    else if (what === "new") { forget(); UI.arenaPick = true; toSetup("party"); }
+    else if (what === "new") { forget(); UI.arenaPick = true; toSetup("board"); }
     else if (what === "quit") {
       if (!was) { sure = true; api.render(); var q = root.querySelector('[data-arena="quit"]'); if (q) q.focus({ preventScroll: true }); return; }
       if (mine()) api.dropFight(); end(); api.saveSetup(); api.render();

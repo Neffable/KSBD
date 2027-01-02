@@ -3,8 +3,10 @@
  * "steps": Party, Foes and Map, one after the other, each tab saying what's picked.
  * "faces": both sides stand on the map at the top, with the cards to pick from below.
  * "board": party, map and foes side by side; the lists open over them.
- * The player picks one in the options ("Setup screens"). Ordinary single fights only: the
- * arena, campaigns and a friend's copy of a shared fight keep the plain tabs in play-game.js.
+ * The player picks one in the options ("Setup screens"). Ordinary single fights, and the party
+ * and rules before an arena run (arena() below: no foes or map to pick, and the Classic Arena's
+ * red marks). Campaigns, a run in progress and a friend's copy of a shared fight keep the plain
+ * tabs in play-game.js.
  *
  * play.js still writes its one long page first. draw() takes from it what isn't laid out anew
  * (the options, the shared fight, rests, a fight in progress), so a control added there turns
@@ -30,7 +32,9 @@ window.KSBDSetup = function (A) {
   };
 
   // ------------------------------------------------------------ the setting
-  function on() { return !UI.setup.camp && !A.CAMP.run() && !A.CAMP.arena.picking() && !A.CAMP.arena.run() && !A.NET.guest && !A.TUT.on; }
+  function on() { return !UI.setup.camp && !A.CAMP.run() && !A.CAMP.arena.run() && !A.NET.guest && !A.TUT.on; }
+  // choosing who goes into the arena: "fight" is then the arena's own page
+  function arena() { return A.CAMP.arena.picking(); }
   function row() {
     if (!on()) return "";
     return '<div class="kp-row kp-speed"><span>Setup screens</span>' + LOOKS.map(function (l) { return '<button type="button" class="kp-btn kp-sm' + (l[0] === look ? " kp-on" : "") + '" aria-pressed="' + (l[0] === look) + '" data-setupset="' + l[0] + '" title="' + l[2] + '">' + l[1] + "</button>"; }).join("") + "</div>";
@@ -148,7 +152,8 @@ window.KSBDSetup = function (A) {
   // ------------------------------------------------------------ heroes
   // what heroRow() in play.js says about them besides who they are: Wounds, Halo, Debt, their bag, Scars
   function extras(k) {
-    var d = document.createElement("div"), o = { now: "", bag: "", scars: "", forget: "", notes: "" }; d.innerHTML = A.heroRow(k);
+    var d = document.createElement("div"), o = { now: "", bag: "", scars: "", forget: "", notes: "", check: "", bad: false }; d.innerHTML = A.heroRow(k);
+    var c = d.querySelector(".kpar-check"); if (c) { o.check = c.outerHTML; o.bad = c.matches(".kpar-bad"); } // the Classic Arena
     d.querySelectorAll(".kp-hero > div:first-child > *").forEach(function (x) {
       if (x.matches(".kp-wound, [data-paydebt]") || x.matches(".kp-pill") && !/^Tier /.test(x.textContent)) o.now += x.outerHTML;
       else if (x.matches(".kp-scars")) o.scars = x.outerHTML;
@@ -163,25 +168,31 @@ window.KSBDSetup = function (A) {
   function who(k, x) { var v = UI.setup.party[k]; return seg("Who plays " + HEROES[k].name, [['data-party="' + k + '" data-v="me"', x.you, v === "me"], ['data-party="' + k + '" data-v="ai"', "Computer", v === "ai"]]); }
   function out(k) { return '<button type="button" class="ks-x" data-party="' + k + '" data-v="off" aria-label="Take ' + esc(HEROES[k].name) + ' out" title="Take out">✕</button>'; }
   function scarred(k, x) { return x.scars ? btn('data-ks="info" data-k="' + esc(k) + '"', x.scars.split("<li>").length > 2 ? x.scars.split("<li>").length - 1 + " Scars" : "1 Scar") : ""; }
+  // the Classic Arena: a mark by everyone in the party, and what to put right for whoever can't go in
+  function mark(k, x) { return x.check ? btn('data-ks="info" data-k="' + esc(k) + '"', x.bad ? "✗ Not allowed" : /kpar-legal/.test(x.check) ? "✓ Legal" : "Checking…", "ks-mark" + (x.bad ? " ks-bad" : /kpar-legal/.test(x.check) ? " ks-legal" : "")) : ""; }
+  function fixes() {
+    if (!arena()) return "";
+    return team().map(function (k) { var x = extras(k); return x.bad ? '<section class="ks-fix"><h3>' + esc(HEROES[k].name) + "</h3>" + x.check + "</section>" : ""; }).join("");
+  }
   function slot(k) {
     if (!k) return '<div class="ks-slot ks-none"><span class="ks-plus">+</span><span class="ks-tx"><b>Pick a hero</b><small>' + (solo() ? "One hero against them all" : "Up to four") + "</small></span></div>";
     var h = HEROES[k], x = extras(k);
-    return '<div class="ks-slot"' + hue(h) + ">" + heroPic(k) + '<div class="ks-tx"><h3>' + esc(h.name) + "</h3>" + disc(h) + who(k, x) + '<div class="ks-now">' + x.now + scarred(k, x) + x.bag + "</div></div>" + more(k, h.name) + out(k) + "</div>";
+    return '<div class="ks-slot"' + hue(h) + ">" + heroPic(k) + '<div class="ks-tx"><h3>' + esc(h.name) + "</h3>" + disc(h) + who(k, x) + '<div class="ks-now">' + mark(k, x) + x.now + scarred(k, x) + x.bag + "</div></div>" + more(k, h.name) + out(k) + "</div>";
   }
   function heroCard(k, full) {
-    var h = HEROES[k], is = team().indexOf(k) >= 0, x = A.isCustom(k) ? extras(k) : { now: "" }, no = !is && full && !team().some(function (t) { return !A.isCustom(t) && !A.isCustom(k) && (HEROES[t].base || t) === (h.base || k); });
+    var h = HEROES[k], is = team().indexOf(k) >= 0, x = A.isCustom(k) || arena() ? extras(k) : { now: "" }, no = !is && full && !team().some(function (t) { return !A.isCustom(t) && !A.isCustom(k) && (HEROES[t].base || t) === (h.base || k); });
     return '<div class="ks-hero' + (is ? " ks-in" : no ? " ks-no" : "") + '"' + hue(h) + '><button type="button" class="ks-hit" data-party="' + esc(k) + '" data-v="' + (is ? "off" : "me") + '" aria-pressed="' + is + '" aria-label="' + (is ? "Take " + esc(h.name) + " out" : "Add " + esc(h.name)) + '"' + (no ? ' disabled title="The party is full"' : "") + "></button>" + heroPic(k) +
-      '<div class="ks-tx"><h3>' + esc(h.name) + "</h3>" + disc(h) + "<small>" + esc(h.title) + (A.isCustom(k) ? " · Tier " + roman(h.T || 1) : "") + "</small><p>" + esc(SAYS[h.disc] || "") + "</p>" + (x.now ? '<div class="ks-now">' + x.now + "</div>" : "") + "</div>" + (is ? '<span class="ks-tick">In the party</span>' : "") + more(k, h.name) + "</div>";
+      '<div class="ks-tx"><h3>' + esc(h.name) + "</h3>" + disc(h) + "<small>" + esc(h.title) + (A.isCustom(k) ? " · Tier " + roman(h.T || 1) : "") + "</small><p>" + esc(SAYS[h.disc] || "") + "</p>" + (x.now ? '<div class="ks-now">' + x.now + "</div>" : "") + (x.check && !(is && x.bad) ? x.check : "") + "</div>" + (is ? '<span class="ks-tick">In the party</span>' : "") + more(k, h.name) + "</div>";
   }
   function heroPane(o) {
-    var s = UI.setup, T = Math.max(1, Math.min(3, +s.qsTier || 1)), full = !solo() && team().length >= 4, keys = Object.keys(HEROES);
+    var s = UI.setup, T = arena() ? 1 : Math.max(1, Math.min(3, +s.qsTier || 1)), full = !solo() && team().length >= 4, keys = Object.keys(HEROES);
     var mine = keys.filter(A.isCustom).sort(function (a, b) { return (HEROES[b].saved || 0) - (HEROES[a].saved || 0); });
     var own = '<div class="ks-hd"><h2>Your characters</h2>' + o.maker + "</div>" + o.tidy + (mine.length ? '<div class="ks-heroes">' + mine.map(function (k) { return heroCard(k, full); }).join("") + "</div>" : "");
-    return '<div class="ks-pane" data-keep="heroes">' + (full ? '<p class="ks-say">Your party is full. To swap someone in, take someone out first.</p>' : "") + (mine.length ? own : "") + '<div class="ks-hd"><h2>Quick-start heroes</h2>' + seg("Tier", [1, 2, 3].map(function (t) { return ['data-qstier="' + t + '"', "Tier " + roman(t), t === T]; })) + "</div>" +
+    return '<div class="ks-pane" data-keep="heroes">' + (full ? '<p class="ks-say">Your party is full. To swap someone in, take someone out first.</p>' : "") + (look === "board" ? "" : fixes()) + (mine.length ? own : "") + '<div class="ks-hd"><h2>Quick-start heroes</h2>' + (arena() ? "" : seg("Tier", [1, 2, 3].map(function (t) { return ['data-qstier="' + t + '"', "Tier " + roman(t), t === T]; }))) + "</div>" +
       '<div class="ks-heroes">' + A.templateKeys().filter(function (k) { return (HEROES[k].T || 1) === T; }).map(function (k) { return heroCard(k, full); }).join("") + "</div>" + (mine.length ? "" : own) + "</div>";
   }
   function partyTools(o) {
-    return '<div class="ks-tools">' + seg("Play", [['data-playmode="party"', "A party", !solo()], ['data-playmode="solo"', "Solo", solo()]]) + o.rest + "</div>";
+    return '<div class="ks-tools">' + seg("Play", [['data-playmode="party"', "A party", !solo()], ['data-playmode="solo"', "Solo", solo()]]) + (look === "steps" ? o.mode : "") + o.rest + "</div>";
   }
 
   // ------------------------------------------------------------ foes
@@ -256,11 +267,18 @@ window.KSBDSetup = function (A) {
     return mapPic(m, { big: true }) + '<div class="ks-mapsays"><div><h2>' + esc(m.name) + "</h2><p>" + esc(about(m)) + "</p></div>" + (change ? go("map", "Change map") : "") + "</div>" + facts(m) + MAPKEY + mapWarn();
   }
 
+  // ------------------------------------------------------------ the arena, before a run
+  function pit() { return { map: A.CAMP.arena.floor(0, 0), name: "The arena" }; }
+  function arenaPane(o) { return '<div class="ks-pane ks-arena" data-keep="arena">' + o.arena + "</div>"; }
+  function last1() { return FOES["solomon-david"] ? '<div class="ks-st ks-them">' + foePic("solomon-david") + "<u></u><h4>Solomon David</h4><small>After five rounds</small></div>" : ""; }
+  function arenaTabs(tab) { return [["party", "Heroes"], ["fight", "The arena"]].map(function (t) { return '<button type="button" data-game="tab" data-k="' + t[0] + '"' + (t[0] === tab ? ' class="ks-on" aria-current="step"' : "") + ">" + A.crestUi(t[0]) + t[1] + "</button>"; }).join(""); }
+
   // ------------------------------------------------------------ the three looks
   function foeSide(o) { return '<div class="ks-side" data-keep="side"><div class="ks-hd"><h2>' + says() + "</h2>" + roll() + "</div>" + meter() + (why() ? '<p class="ks-say">' + why() + "</p>" : "") + foeRows() + foeTools(o) + "</div>"; }
   var DRAW = {
     steps: function (tab, o) {
       if (tab === "party") return '<div class="ks-slots ks-n' + slots().length + '">' + slots().map(slot).join("") + "</div>" + partyTools(o) + heroPane(o);
+      if (arena()) return arenaPane(o);
       return '<div class="ks-two">' + (tab === "fight" ? foeSide(o) : '<div class="ks-side" data-keep="side">' + mapSide() + "</div>") + '<div class="ks-main">' + (tab === "fight" ? foePane() : mapPane()) + "</div></div>";
     },
     faces: function (tab, o) {
@@ -269,9 +287,11 @@ window.KSBDSetup = function (A) {
       function us(k) {
         if (!k) return '<div class="ks-st ks-none"><span class="ks-plus">+</span><u></u><h4>Pick a hero</h4></div>';
         var h = HEROES[k], x = extras(k);
-        return '<div class="ks-st">' + tap(k, h) + out(k) + more(k, h.name) + heroPic(k) + "<u></u><h4>" + esc(h.name) + "</h4>" + who(k, x) + (x.now || x.bag || x.scars ? '<div class="ks-now">' + x.now + scarred(k, x) + x.bag + "</div>" : "") + "</div>";
+        return '<div class="ks-st">' + tap(k, h) + out(k) + more(k, h.name) + heroPic(k) + "<u></u><h4>" + esc(h.name) + "</h4>" + who(k, x) + (x.now || x.bag || x.scars || x.check ? '<div class="ks-now">' + mark(k, x) + x.now + scarred(k, x) + x.bag + "</div>" : "") + "</div>";
       }
       function them(e) { var f = FOES[e[0]]; return '<div class="ks-st ks-them">' + tap(e[0], f) + more(e[0], f.name) + foePic(e[0]) + "<u></u><h4>" + esc(f.name) + "</h4>" + (built() ? step(e[0], e[1]) : "<small>" + (e[1] > 1 ? "×" + e[1] : esc(kind(f))) + "</small>") + "</div>"; }
+      if (arena()) return '<div class="ks-stage">' + mapPic(pit(), { bare: true, big: true }) + '<div class="ks-us"><h5>Your side</h5><div>' + slots().map(us).join("") + '</div></div><div class="ks-mid">' + o.mode + '</div><div class="ks-foeside"><h5>At the end</h5><div>' + last1() + "</div></div></div>" +
+        '<div class="ks-tray"><div class="ks-trayh"><nav class="ks-tabs" aria-label="Setup">' + arenaTabs(tab) + "</nav>" + (tab === "party" ? partyTools(o) : "") + '</div><div class="ks-main">' + (tab === "party" ? heroPane(o) : arenaPane(o)) + "</div></div>";
       var fs = foes(), m = spot();
       return '<div class="ks-stage">' + mapPic(m, { bare: true, big: true }) + '<div class="ks-us"><h5>Your side</h5><div>' + slots().map(us).join("") + "</div></div>" +
         (tab === "map" ? '<div class="ks-mid ks-mapmid">' + mapPic(m, { big: true }) + "<h2>" + esc(m.name) + "</h2>" + MAPKEY + "</div>" : '<div class="ks-mid"><h2>' + says() + "</h2>" + meter() + (why() ? '<p class="ks-say">' + why() + "</p>" : "") + roll() + "</div>") +
@@ -280,9 +300,10 @@ window.KSBDSetup = function (A) {
         '<div class="ks-main">' + (tab === "party" ? heroPane(o) : tab === "fight" ? foePane() : mapWarn() + mapPane()) + "</div></div>";
     },
     board: function (tab, o) {
-      var n = team().length, fs = foes(), b = built() && P.cur();
-      function cols(k) { return '<section class="ks-col" data-keep="' + k + 'col">' + (k === "party" ? '<div class="ks-hd"><h2>Your party</h2><small>' + n + " of " + (solo() ? 1 : 4) + "</small>" + (tab === "board" ? go("party", "Change heroes") : "") + "</div>" + slots().map(slot).join("") + partyTools(o) : '<div class="ks-hd"><h2>Foes</h2><small>' + (b ? P.points(F.total(b.foes, F.party())) : fs.length ? esc(ready().name) : "") + "</small>" + (tab === "board" ? go("fight", "Change foes") : "") + "</div>" + foeRows() + foeTools(o)) + "</section>"; }
+      var n = team().length, ar = arena(), fs = ar ? [] : foes(), b = !ar && built() && P.cur();
+      function cols(k) { return '<section class="ks-col" data-keep="' + k + 'col">' + (k === "party" ? '<div class="ks-hd"><h2>Your party</h2><small>' + n + " of " + (solo() ? 1 : 4) + "</small>" + (tab === "board" ? go("party", "Change heroes") : "") + "</div>" + slots().map(slot).join("") + fixes() + partyTools(o) : '<div class="ks-hd"><h2>Foes</h2><small>' + (b ? P.points(F.total(b.foes, F.party())) : fs.length ? esc(ready().name) : "") + "</small>" + (tab === "board" ? go("fight", "Change foes") : "") + "</div>" + foeRows() + foeTools(o)) + "</section>"; }
       function mid() { return '<div class="ks-hd"><h2>' + says() + "</h2>" + roll() + "</div>" + meter() + (why() ? '<p class="ks-say">' + why() + "</p>" : ""); }
+      if (ar && tab !== "party") return '<div class="ks-board ks-ar">' + cols("party") + '<section class="ks-col ks-cmid" data-keep="midcol">' + o.mode + arenaPane(o) + "</section></div>";
       if (tab === "board") return '<div class="ks-board">' + cols("party") + '<section class="ks-col ks-cmid" data-keep="midcol">' + mid() + mapSide(true) + "</section>" + cols("fight") + "</div>";
       var title = { party: "Pick your heroes", fight: "Pick the foes", map: "The map" }[tab];
       return '<div class="ks-board ks-open"><section class="ks-drawer" aria-label="' + title + '"><div class="ks-hd"><h2>' + title + "</h2>" + go("board", "Done", "kp-main") + "</div>" + (tab === "party" ? heroPane(o) : tab === "fight" ? foePane() : mapPane()) + '</section><div class="ks-over">' + (tab === "party" ? cols("party") : tab === "fight" ? '<div class="ks-mtop">' + mid() + "</div>" + cols("fight") : '<section class="ks-col ks-cmid" data-keep="midcol">' + mapSide() + "</section>") + "</div></div>";
@@ -291,6 +312,7 @@ window.KSBDSetup = function (A) {
 
   // ------------------------------------------------------------ the bar at the bottom, and a closer look at someone
   function foot(start) {
+    if (arena()) return arenaFoot(start);
     var t = team(), fs = foes(), n = fs.reduce(function (s, e) { return s + e[1]; }, 0), m = spot(), l = level(), el = document.createElement("footer");
     var me = t.filter(function (k) { return UI.setup.party[k] === "me"; }).map(function (k) { return HEROES[k].name; }), ai = t.filter(function (k) { return UI.setup.party[k] === "ai"; }).map(function (k) { return HEROES[k].name; });
     var miss = !t.length ? "Pick a hero first" : !fs.length ? "Add a foe first" : "";
@@ -300,24 +322,38 @@ window.KSBDSetup = function (A) {
     if (start) { start.classList.add("kg-go"); start.disabled = !!miss; if (miss) start.textContent = miss; el.appendChild(start); }
     return el;
   }
+  function arenaFoot(start) {
+    var t = team(), el = document.createElement("footer");
+    function by(v) { return t.filter(function (k) { return UI.setup.party[k] === v; }).map(function (k) { return HEROES[k].name; }); }
+    el.className = "kg-foot ks-foot ks-arfoot";
+    el.innerHTML = '<div class="ks-faces"><span class="kg-team">' + t.map(function (k) { return face(heroPic(k)); }).join("") + '</span></div><div class="ks-sum"><b>' + (t.length ? cap(t.length === 1 ? "one hero" : t.length + " heroes") + " for the " + (UI.setup.arenaClassic ? "Classic Arena" : "arena") : "No heroes yet") + "</b><small>" +
+      (A.NET.host || !t.length ? "" : [by("me").length ? "You play " + esc(list(by("me"))) + "." : "", by("ai").length ? "The computer plays " + esc(list(by("ai"))) + "." : ""].join(" ")) + "</small></div>";
+    if (start) { start.classList.add("kg-go"); if (!t.length) start.textContent = "Pick a hero first"; el.appendChild(start); }
+    return el;
+  }
   function about1(k) {
-    var h = HEROES[k], f = FOES[k], x = h && extras(k), b = built() && P.cur(), has = f && b && b.foes.some(function (e) { return e[0] === k; });
+    var h = HEROES[k], f = FOES[k], x = h && extras(k), b = !arena() && built() && P.cur(), has = f && b && b.foes.some(function (e) { return e[0] === k; });
     if (!h && !f) return "";
     return '<div class="ks-over1" data-ks="shut"><section class="ks-about' + (b ? " kpf" : "") + '" data-keep="about" role="dialog" aria-label="' + esc((h || f).name) + '"' + (h ? hue(h) : "") + '><div class="ks-hd"><h2>' + esc((h || f).name) + '</h2><button type="button" class="ks-x" data-ks="shut" aria-label="Close">✕</button></div>' + (h ? heroPic(k) : foePic(k)) +
-      '<div class="ks-atx">' + (h ? "<p>" + esc(h.title) + " · Tier " + roman(h.T || 1) + "</p>" + disc(h) + "<p>" + esc(SAYS[h.disc] || "") + "</p>" + (team().indexOf(k) >= 0 ? '<div class="kp-row">' + who(k, x) + btn('data-party="' + esc(k) + '" data-v="off"', "Take out") + "</div>" : "") + x.notes + (x.now || x.bag ? '<div class="ks-now">' + x.now + x.bag + "</div>" : "") + x.scars + (x.forget ? "<p>" + x.forget + "</p>" : "")
+      '<div class="ks-atx">' + (h ? "<p>" + esc(h.title) + " · Tier " + roman(h.T || 1) + "</p>" + disc(h) + "<p>" + esc(SAYS[h.disc] || "") + "</p>" + (team().indexOf(k) >= 0 ? '<div class="kp-row">' + who(k, x) + btn('data-party="' + esc(k) + '" data-v="off"', "Take out") + "</div>" : "") + x.notes + (x.now || x.bag ? '<div class="ks-now">' + x.now + x.bag + "</div>" : "") + x.scars + x.check + (x.forget ? "<p>" + x.forget + "</p>" : "")
         : '<p class="ks-say">Tier ' + roman(f.T) + " · " + esc(kind(f)) + (f.role ? " · " + esc(f.role) : "") + (f.where ? " · " + esc(f.where) : "") + "</p>" + (b ? '<div class="kp-row">' + (has ? step(k, foes().filter(function (e) { return e[0] === k; })[0][1]) : btn('data-kpf="more" data-k="' + k + '"', "Add to the fight", "kp-main")) + "</div>" : "") + P.gapNote(f) + P.block(k) + (has ? P.lookHtml(k, b) : "")) + "</div></section></div>";
   }
 
   // ------------------------------------------------------------ putting it on the page
   // el: what play.js just drew. Gives back the tab it ended up on
   function draw(el, tab) {
+    var ar = arena();
     if (look !== "board" && tab === "board") tab = "party";
+    if (ar && tab === "map" || ar && look === "board" && tab === "fight") tab = first();
     if (["party", "fight", "map", "friends", "options", "board"].indexOf(tab) < 0) tab = first();
-    var box = el.querySelector(".kp-setup"), at = "party", o = { rest: "", tidy: "", maker: "", foesBy: "" }, secs = { friends: [], options: [] }, resume = box.querySelector(".kp-resume"), start = box.querySelector('[data-cmd="start"]');
+    var box = el.querySelector(".kp-setup"), at = "party", o = { rest: "", tidy: "", maker: "", foesBy: "", mode: "", arena: "" }, inMode = false, secs = { friends: [], options: [] }, resume = box.querySelector(".kp-resume"), start = box.querySelector('[data-cmd="start"], [data-campgo]');
     Array.prototype.slice.call(box.children).forEach(function (c) {
       if (c.tagName === "H3") at = c.id === "kp-together" ? "friends" : /^2/.test(c.textContent) ? "fight" : /^3/.test(c.textContent) ? "options" : "party";
       if (secs[at]) { if (c.tagName !== "H3" || at === "friends") secs[at].push(c); return; }
+      if (at === "fight" && ar) { if (c.tagName !== "H3") o.arena += c.outerHTML; return; }
       if (at === "fight") { if (c.matches(".kp-foesby")) o.foesBy = c.outerHTML + (c.nextElementSibling && c.nextElementSibling.matches(".kp-hint") ? c.nextElementSibling.outerHTML : ""); return; }
+      if (c.matches(".kpar-mode")) inMode = true; else if (c.matches(".kp-mode")) inMode = false;
+      if (inMode) { o.mode += c.outerHTML; return; } // open or Classic, and what that asks
       if (c === resume || c.matches("h3, h4, .kp-heroes, .kp-mode")) return;
       var link = c.querySelector('a[href*="creator"]');
       if (link) { o.maker = '<span class="ks-say">' + (box.querySelector(".kp-heroes [data-party^='c:']") ? "" : "None yet. ") + '<a href="' + esc(link.getAttribute("href")) + '">Make one in the character creator</a></span>'; return; }
@@ -326,6 +362,7 @@ window.KSBDSetup = function (A) {
       var say = c.querySelector(".kp-say"); if (say) say.remove();
       if (c.textContent.trim()) o.rest += c.outerHTML;
     });
+    if (o.mode) o.mode = '<div class="ks-armode">' + o.mode + "</div>";
     if (start) start.remove();
     box.className = "kp-setup ks ks-look-" + look + " ks-at-" + tab; box.textContent = "";
     if (resume) box.appendChild(resume);
@@ -335,16 +372,17 @@ window.KSBDSetup = function (A) {
       var d = document.createElement("section"); d.className = "kg-sec kg-sec-" + k; d.hidden = k !== tab; d.dataset.keep = k;
       if (k === "options") d.insertAdjacentHTML("beforeend", "<h2>Options</h2>");
       secs[k].forEach(function (c) { d.appendChild(c); });
-      if (look !== "steps") d.insertAdjacentHTML("afterbegin", "<p>" + go(first(), "‹ Back to the fight", "kp-main") + "</p>");
+      if (look !== "steps") d.insertAdjacentHTML("afterbegin", "<p>" + go(first(), ar ? "‹ Back to the arena" : "‹ Back to the fight", "kp-main") + "</p>");
       box.appendChild(d);
     });
     // Friends and Options sit in the header
     var top = el.querySelector(".kpa-top");
     top.insertAdjacentHTML("beforeend", '<span class="kp-sp"></span>' + [["friends", "Friends"], ["options", "Options"]].map(function (t) { return '<button type="button" class="ks-top' + (t[0] === tab ? " ks-on" : "") + '" data-game="tab" data-k="' + t[0] + '" aria-label="' + t[1] + '">' + A.crestUi(t[0]) + "<span>" + t[1] + "</span></button>"; }).join(""));
     if (look === "steps") {
-      var n = team().length, nf = foes().reduce(function (s, e) { return s + e[1]; }, 0), l = level(), bar = document.createElement("nav");
+      var n = team().length, nf = ar ? 0 : foes().reduce(function (s, e) { return s + e[1]; }, 0), l = ar ? "" : level(), bar = document.createElement("nav");
       bar.className = "ks-steps"; bar.setAttribute("aria-label", "Setup");
-      bar.innerHTML = [["party", "Party", n ? n === 1 ? HEROES[team()[0]].name : n + " heroes" : "Nobody yet", n], ["fight", "Foes", nf ? many(nf, "foe") + ", " + l.replace(/^Tier [IV]+ /, "") : "None yet", nf], ["map", "Map", spot().name, 1]].map(function (t, i) {
+      var p1 = ["party", "Party", n ? n === 1 ? HEROES[team()[0]].name : n + " heroes" : "Nobody yet", n];
+      bar.innerHTML = (ar ? [p1, ["fight", "The arena", "How it works", 0]] : [p1, ["fight", "Foes", nf ? many(nf, "foe") + ", " + l.replace(/^Tier [IV]+ /, "") : "None yet", nf], ["map", "Map", spot().name, 1]]).map(function (t, i) {
         return '<button type="button" data-game="tab" data-k="' + t[0] + '"' + (t[0] === tab ? ' class="ks-on" aria-current="step"' : "") + '><i class="' + (t[3] ? "ks-done" : "") + '">' + (t[3] ? "✓" : i + 1) + "</i><span><b>" + t[1] + "</b><small>" + esc(t[2]) + "</small></span></button>";
       }).join("");
       el.insertBefore(bar, el.querySelector(".kpa-scroll"));

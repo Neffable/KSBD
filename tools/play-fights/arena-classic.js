@@ -15,7 +15,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   const idle = async () => { await p.waitForTimeout(60); await p.waitForFunction(() => !KSBDPlay.campaigns.arena.busy(), null, { timeout: 40000 }); };
   const get = k => p.evaluate(k => JSON.parse(localStorage[k] || '{}'), k), roster = () => get('ksbd-play-roster-v1');
   const looked = k => p.evaluate(k => { const r = KSBDPlay.campaigns.arena.looked(k); return r && { f: r.faults.map(f => f.step + '/' + f.sec), t: r.faults.map(f => f.text).join(' '), n: r.notes.join(' ') }; }, k);
-  const inB = p.frameLocator('.kp-arframe'), card = n => p.locator('.kp-hero', { hasText: n }).first(), put = async (n, v) => { await card(n).locator('[data-party][data-v=' + v + ']').tap(); await idle(); };
+  const inB = p.frameLocator('.kp-arframe'), card = n => p.locator('.ks-hero', { hasText: n }).first(), fix = n => p.locator('.ks-fix', { hasText: n }), put = async (n, v) => { await card(n).locator('.ks-hit').tap(); if (v === 'ai') await p.locator('.ks-slot', { hasText: n }).locator('[data-v=ai]').tap(); await idle(); };
   const go = () => p.locator('[data-campgo]');
 
   // ---- characters made in the creator: [id, what's done to one of the templates]
@@ -48,12 +48,12 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
 
   // ---- start is shut until everyone is legal
   await put('Goodie', 'me'); A.match(await go().innerText(), /Enter the arena/); await put('Gemma', 'ai'); A.match(await go().innerText(), /Not legal yet/);
-  A(await card('Gemma').locator('.kpar-bad li button').count() >= 3); await card('Gemma').locator('.kpar-bad').scrollIntoViewIfNeeded(); await shot('refused');
+  A(await fix('Gemma').locator('.kpar-bad li button').count() >= 3); A.match(await p.locator('.ks-slot', { hasText: 'Gemma' }).innerText(), /Not allowed/); A.match(await p.locator('.ks-slot', { hasText: 'Goodie' }).innerText(), /Legal/); A.match(await card('Highborn').innerText(), /Not allowed in yet/); await fix('Gemma').locator('.kpar-bad').scrollIntoViewIfNeeded(); await shot('refused');
   await p.evaluate(() => KSBDPlay.campaigns.arena.start()); await idle(); A(!(await p.evaluate(() => !!KSBDPlay.ui.setup.camp)), 'not through the back door either');
-  await tap('[data-game=tab][data-k=fight]'); A.match(await text(), /Gemma can't go in yet/); await shot('arena-tab'); await go().tap(); A(await card('Gemma').isVisible());
+  await tap('[data-game=tab][data-k=fight]'); A.match(await text(), /Gemma can't go in yet/); await shot('arena-tab'); await go().tap(); A(await fix('Gemma').isVisible());
 
   // ---- mending a copy: the section is red, and the original never changes
-  await card('Gemma').locator('.kpar-bad li button', { hasText: 'Key' }).tap(); await idle();
+  await fix('Gemma').locator('.kpar-bad li button', { hasText: 'Key' }).tap(); await idle();
   A.match(await inB.locator('.kc-sec.kc-bad').first().innerText(), /Key[\s\S]*A Key comes from the story/i); A(await inB.locator('.kc-step.kc-bad').count() >= 3); await inB.locator('.kc-sec.kc-bad').first().scrollIntoViewIfNeeded(); await shot('mend-key');
   await inB.locator('.ka-top').first().evaluate(() => window.scrollTo(0, 0)); await shot('mend-top');
   await inB.locator('[data-act=arenatrim]').tap(); A.equal(await inB.locator('.kc-sec.kc-bad').count(), 0); A.match(await inB.locator('.kc-newbar').textContent(), /Give back \d+ XP/);
@@ -69,7 +69,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   await p.evaluate(() => { KSBDPlay.ui.setup.party = {}; KSBDPlay.ui.setup.mode = 'solo'; KSBDPlay.render && KSBDPlay.render(); });
   await tap('[data-arena=make]'); await idle(); A.match(await inB.locator('.kc-newbar').innerText(), /things to fix/); A.equal(await inB.locator('[data-act=tier]').count(), 1); await shot('blank');
   await inB.locator('[data-act=template]').nth(1).tap(); A.match(await inB.locator('.kc-sec.kc-bad').innerText(), /Give your character a name/); await inB.locator('.ka-top a').tap(); await idle(); A.match(await text(), /Go on with the new character/); A.equal(Object.keys(await roster()).length, 9);
-  await tap('[data-arena=make]'); await idle(); await inB.locator('[data-k=name]').fill('Newt'); A.equal(await inB.locator('.kc-bad').count(), 0); await inB.locator('[data-act=arenadone]').tap(); await idle(); A.equal(Object.keys(await roster()).length, 10); A.match(await card('Newt').getAttribute('class'), /kg-in/); A.match(await text(), /Build a new character/);
+  await tap('[data-arena=make]'); await idle(); await inB.locator('[data-k=name]').fill('Newt'); A.equal(await inB.locator('.kc-bad').count(), 0); await inB.locator('[data-act=arenadone]').tap(); await idle(); A.equal(Object.keys(await roster()).length, 10); A.match(await card('Newt').getAttribute('class'), /ks-in/); A.match(await text(), /Build a new character/);
 
   // ---- the run: 12 XP whatever the sheet has, and the rest is still there when the gains are saved
   await put('Richie', 'me'); await go().tap(); await idle(); await p.locator('.kpar-track').waitFor(); A.match(await text(), /Classic Arena/); await shot('run');

@@ -1,5 +1,5 @@
 // The three looks of the screens before a fight (docs/assets/play-setup.js): the setting, each look at
-// computer and phone sizes, picking heroes, foes and maps in each, and where the plain tabs stay.
+// computer and phone sizes, picking heroes, foes and maps in each, and the arena's party screen.
 // usage: node tools/play-fights/setup-looks.js <built site> [screenshot folder]
 const { chromium, devices } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), A = require('assert');
 const [site, shots] = process.argv.slice(2), T = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webp': 'image/webp' };
@@ -51,10 +51,17 @@ const SIZES = { wide: { viewport: { width: 2560, height: 906 } }, laptop: { view
       await p.waitForFunction(() => document.querySelectorAll('.ks-mc .ks-inked').length === 10, null, { timeout: 40000 }); A.deepEqual(await over(p), []); await shot(look + '-map');
       if (look === 'board') { await tab('board'); A.deepEqual(await over(p), []); await shot('board'); }
       await tab('friends'); A(await p.locator('.kg-sec-friends').isVisible()); A.deepEqual(await over(p), []);
+      // the arena has the same party screen, its rules in place of the foes, and no map
+      await p.evaluate(() => { KSBDPlay.ui.setup.party.angel = 'ai'; KSBDPlay.ui.setup.arenaClassic = false; }); await click(p, '[data-game=title]'); await click(p, '[data-arena=open]');
+      A(await p.locator('.ks-look-' + look).count(), 'the arena too'); A.equal(await p.locator('.kg-tabs, [data-game=tab][data-k=map], [data-qstier], .ks-foe, .ks-meter').count(), 0); A.equal(await p.locator('.ks-drawer').count(), 0); A.deepEqual(await over(p), []);
+      const enter = p.locator('.ks-foot [data-arena=start]'); A.match(await enter.innerText(), /enter the arena/i); A(await enter.isEnabled());
+      await tab('party'); await click(p, '.ks-hero [data-party=boss][data-v=me]'); A.deepEqual(await picked(p), { cutter: 'me', white: 'me', angel: 'ai', boss: 'me' }); await click(p, '.ks-hero [data-party=boss][data-v=off]');
+      await tab(look === 'board' ? 'board' : 'fight'); A.match(await p.locator('.ks-arena').innerText(), /Every fifth battle is a boss[\s\S]*What they walk in with/i); A.equal(await p.locator('.ks-arena select').count(), 3); A.deepEqual(await over(p), []); await shot(look + '-arena');
+      if (look !== 'board') await tab('party'); await click(p, '[data-arena=mode][data-id="1"]'); await p.waitForFunction(() => document.querySelectorAll('.ks-mark.ks-legal, .ks-st .ks-legal').length === 3, null, { timeout: 40000 }); A(await enter.isEnabled()); A.deepEqual(await over(p), []); await shot(look + '-classic');
+      await click(p, '[data-arena=mode][data-id=""]'); await click(p, '[data-game=title]'); await click(p, '[data-game=new]');
     }
-    // the rest keep the plain tabs
-    await p.evaluate(() => { KSBDPlay.ui.setup.party.angel = 'me'; }); await click(p, '[data-game=title]'); await click(p, '[data-arena=open]'); A.equal(await p.locator('.ks').count(), 0, 'the arena'); A(await p.locator('.kg-tabs').count());
-    await click(p, '[data-game=title]'); await click(p, '[data-game=new]'); await click(p, '[data-cmd=start]'); await p.waitForFunction(() => { const g = KSBDPlay.state(); return g && g.units.filter(u => u.side === 'pc' && !u.crew).length === 3; }); A.equal(await p.evaluate(() => KSBDPlay.state().enc.mapId), 'oscar');
+    // back to an ordinary fight, with its foes and map as they were
+    await p.evaluate(() => { KSBDPlay.ui.setup.party.angel = 'me'; }); await click(p, '[data-cmd=start]'); await p.waitForFunction(() => { const g = KSBDPlay.state(); return g && g.units.filter(u => u.side === 'pc' && !u.crew).length === 3; }); A.equal(await p.evaluate(() => KSBDPlay.state().enc.mapId), 'oscar');
     await c.close(); console.log(size, 'ok');
   }));
   await b.close(); srv.close(); A.deepEqual(errs, []); console.log('ok');
