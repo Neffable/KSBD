@@ -1284,12 +1284,13 @@ _items_blob = ""
 _clans_blob = ""
 _notes_blob = ""
 _words_blob = "[]"
+_app_words_blob = "[]"  # with the words on a weapon in the shop and the bags
 _word_pages_skipped = set()
 
 
 def _fx_script(up):
     rel = "assets/keywords.js"  # the notes over the tutorials' rules words
-    return (f'<script type="application/json" id="ksbd-keywords">{_words_blob}</script><script src="{up}{rel}?v={_versions[rel]}"></script>'
+    return (f'<script type="application/json" id="ksbd-keywords">{_app_words_blob}</script><script src="{up}{rel}?v={_versions[rel]}"></script>'
             f'<script type="application/json" id="ksbd-play-fx">{_fx_blob}</script>'
             f'<script type="application/json" id="ksbd-play-foes">{_foes_blob}</script>'
             f'<script type="application/json" id="ksbd-play-blocks">{_blocks_blob}</script>'
@@ -1299,7 +1300,7 @@ def _fx_script(up):
 
 
 def on_config(config, **kwargs):
-    global _data, _fx_blob, _foes_blob, _blocks_blob, _items_blob, _clans_blob, _notes_blob, _words_blob, _word_pages_skipped, _says_blob
+    global _data, _fx_blob, _foes_blob, _blocks_blob, _items_blob, _clans_blob, _notes_blob, _words_blob, _app_words_blob, _word_pages_skipped, _says_blob
     _data = build(config["docs_dir"])
     # how each Discipline plays, in a line, for the party screen
     _says_blob = json.dumps({d["name"]: d["plays"] for d in _data["disciplines"]}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -1326,7 +1327,9 @@ def on_config(config, **kwargs):
     _notes_blob = json.dumps(notes, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     # what Sealed, Burst and the like mean, for the notes over them
     words = _sibling("keywords")
-    _words_blob = json.dumps(words.load(config["docs_dir"]), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    said = words.load(config["docs_dir"])
+    _words_blob = json.dumps(said, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    _app_words_blob = json.dumps(said + words.gear(config["docs_dir"]), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     _word_pages_skipped = words.SKIP_PAGES
     # the one-use items, weapons and relics a game master can hand out
     _items_blob = json.dumps(_sibling("play_items").build(_data), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")

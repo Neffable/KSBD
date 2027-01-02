@@ -9,9 +9,10 @@
 (function () {
   "use strict";
   var src = document.getElementById("ksbd-keywords"); if (!src) return;
-  var LIST = JSON.parse(src.textContent), BY = {}, all = [], near = [];
+  var LIST = JSON.parse(src.textContent), BY = {}, GEAR = {}, all = [], near = [];
   LIST.forEach(function (k, i) {
     k.i = i;
+    if (k.c === "gear") { GEAR[k.w[0]] = k; return; } // only on a weapon's line: see gear()
     k.w.forEach(function (w) { if (!BY[w]) { BY[w] = []; (k.k === "distance" ? near : all).push(w); } BY[w].push(k); });
   });
   function longest(a, b) { return b.length - a.length; }
@@ -24,6 +25,7 @@
     if (k.k === "distance") return /^ (?!Strikes?\b|Press)[A-Z]/.test(after);
     if (k.k === "status" || k.n === "Declared") return false;
     if (/^[a-z]/.test(w)) return false;
+    if (w === "Thrown" && /^ to /.test(after)) return true; // "Thrown to Short" says what's done with it
     var m = OPENS.exec(before), n = /^ ([A-Z][a-z][\w-]*)/.exec(after);
     return !!(m && !PLAIN.test(m[1]) && !known(m[1])) || !!(n && !known(n[1]));
   }
@@ -66,13 +68,32 @@
         }
         seen[k.i] = 1; frag = frag || document.createDocumentFragment();
         if (from > at) frag.appendChild(document.createTextNode(s.slice(at, from)));
-        var e = document.createElement("key-word"); e.className = "kw"; // not a span: styles for the spans around it would catch it
-        e.textContent = w; e.setAttribute("data-kw", w); e.setAttribute("data-ki", k.i);
+        var e = wrap(w, k);
         if (CREATOR && !t.parentNode.closest("button, label")) e.tabIndex = 0;
         frag.appendChild(e); at = to;
       }
       if (frag) { if (at < s.length) frag.appendChild(document.createTextNode(s.slice(at))); t.parentNode.replaceChild(frag, t); }
     });
+  }
+
+  // A weapon's line in the app's shop and bags, "Medium, ranged. +1 to hit... Gun, Flame", and an item's colour:
+  // there Medium is a size and Flame a tag, whatever they are in a sentence. Each word once
+  var LABEL = new RegExp("(^|[^\\w-])(" + Object.keys(GEAR).sort(longest).join("|") + ")(?![\\w-]| armour)", "g");
+  function gear(el) {
+    var walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), texts = [], seen = {}, n; while ((n = walk.nextNode())) texts.push(n);
+    texts.forEach(function (t) {
+      if (t.parentNode.closest(".kw")) return;
+      var s = t.data, at = 0, m, frag = document.createDocumentFragment(); LABEL.lastIndex = 0;
+      while ((m = LABEL.exec(s))) {
+        var w = m[2], from = m.index + m[1].length, k = GEAR[w]; if (seen[w]) continue; seen[w] = 1;
+        frag.appendChild(document.createTextNode(s.slice(at, from))); frag.appendChild(wrap(w, k)); at = from + w.length;
+      }
+      if (at) { frag.appendChild(document.createTextNode(s.slice(at))); t.parentNode.replaceChild(frag, t); }
+    });
+  }
+  function wrap(w, k) {
+    var e = document.createElement("key-word"); e.className = "kw"; // not a span: styles for the spans around it would catch it
+    e.textContent = w; e.setAttribute("data-kw", w); e.setAttribute("data-ki", k.i); return e;
   }
 
   // ------------------------------------------------------------ the note
@@ -84,17 +105,19 @@
     if (on === el) return;
     hide();
     var k = LIST[+el.getAttribute("data-ki")]; on = el;
-    tip.textContent = ""; line("kw-tip-n", k.n); line("", k.t); if (k.l) line("kw-tip-l", k.l);
+    tip.textContent = ""; line("kw-tip-n", k.n); line("", k.t); if (k.a) line("kw-tip-a", k.a); if (k.l) line("kw-tip-l", k.l);
     el.setAttribute("aria-describedby", "kw-tip"); el.classList.add("on");
     // the browser's own note for the button it's on would cover this one
     was = el.closest("[title]"); if (was) { was = [was, was.title]; was[0].removeAttribute("title"); }
-    tip.hidden = false;
+    tip.hidden = false; gone.observe(document.body, { childList: true, subtree: true });
     var r = el.getClientRects()[0] || el.getBoundingClientRect(), W = document.documentElement.clientWidth, w = tip.offsetWidth, h = tip.offsetHeight;
     var top = r.top - h - 8; if (top < 8) top = Math.min(window.innerHeight - h - 8, r.bottom + 8);
     tip.style.left = Math.max(8, Math.min(W - w - 8, r.left + r.width / 2 - w / 2)) + "px"; tip.style.top = top + "px";
   }
+  // the page was drawn again under it
+  var gone = new MutationObserver(function () { if (on && !on.isConnected) hide(); });
   function hide() {
-    clearTimeout(hold);
+    clearTimeout(hold); gone.disconnect();
     if (!on) return;
     on.removeAttribute("aria-describedby"); on.classList.remove("on");
     if (was) was[0].title = was[1];
@@ -123,7 +146,7 @@
 
   // ------------------------------------------------------------ where the words are
   // play mode asks for its notes itself, card by card
-  if (document.getElementById("ksbd-play")) { window.KSBDWords = { mark: function (el) { if (on && !on.isConnected) hide(); mark(el); } }; return; }
+  if (document.getElementById("ksbd-play")) { window.KSBDWords = { mark: function (el) { if (on && !on.isConnected) hide(); mark(el); }, gear: gear }; return; }
   if (!CREATOR) { var page = document.querySelector(".md-content"); if (page) mark(page); return; }
   mark(CREATOR);
   // the creator draws its panels again after every choice

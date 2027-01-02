@@ -49,4 +49,5 @@
 .kw-tip[hidden] { display: none; }
 .kw-tip p { margin: 0; }
 .kw-tip .kw-tip-n { margin-bottom: 0.2rem; color: #f0cf7a; font-weight: 700; }
+.kw-tip .kw-tip-a { margin-top: 0.3rem; color: #f2b27a; }
 .kw-tip .kw-tip-l { margin-top: 0.3rem; color: #a99f90; font-size: 0.68rem; }

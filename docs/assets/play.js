@@ -19254,7 +19254,18 @@
     };
     return self;
   })();
-  function render() {
+  // what the words in the shop, the bags and the trophies mean (keywords.js). data-gear: a weapon's line, or a
+  // relic's, which has other words in it too
+  function wordNotes() {
+    var W = window.KSBDWords; if (!W) return;
+    root.querySelectorAll(".kpar-shop .kp-mbox, .kpb .kp-mbox, .kpar-relics").forEach(function (bx) {
+      if (bx.kpWords) return; bx.kpWords = true;
+      bx.querySelectorAll(".kpr-word, [data-gear]").forEach(W.gear);
+      bx.querySelectorAll("p:not([data-gear]), [data-gear=relic], .kpar-prize, .kpar-relic > .kp-hint, .kpb-slot .kp-hint:not([data-gear])").forEach(W.mark);
+    });
+  }
+  function render() { renderNow(); wordNotes(); }
+  function renderNow() {
     music(); if (CAMP) CAMP.gm.flying();
     if (DICE.hold()) { if (NET.host) NET.changed(); return; } // the dice are still rolling: draw what came of it when they land
     if (TUT.before) TUT.before();
