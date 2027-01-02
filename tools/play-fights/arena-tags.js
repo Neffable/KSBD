@@ -37,7 +37,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
     // off for nothing, and changes that aren't allowed
     await chip(p, 'Two-handed').click(); A.match(await pay(p).innerText(), /free/); await pay(p).click(); await p.waitForTimeout(200); h = await hero(p, K); A.deepEqual([h.gear, h.edge, h.off], ['Plain blade (Light; Piercing)', h0.edge, 'empty']); A.equal(await purse(p, K), 25);
     const no = (id, l) => p.evaluate(([k, id, l]) => KSBDPlay.campaigns.arena.retag(k, id, l), [K, id, l]);
-    for (const [l, why] of [[['Gun'], /made as one/], [['Scattershot'], /ranged/], [['Defensive'], /nothing in the app/], [['Nonsense'], /two tags|no such/], [['Piercing', 'Hooked', 'Balanced'], /two tags/], ['Piercing', /two tags/], [null, /two tags/]]) A.match(await no('plain', l), why);
+    for (const [l, why] of [[['Gun'], /made as one/], [['Scattershot'], /ranged/], [['Concealable'], /outside a fight/], [['Nonsense'], /two tags|no such/], [['Piercing', 'Hooked', 'Balanced'], /two tags/], ['Piercing', /two tags/], [null, /two tags/]]) A.match(await no('plain', l), why);
     A.match(await no('i123', ['Hooked']), /in hand/); A.equal(await purse(p, K), 25); await back(p);
     // lasts: a reload, XP spent, a Tier climbed
     await p.reload(); await press('[data-arena=open]', p); await idle(p); A.equal((await hero(p, K)).gear, 'Plain blade (Light; Piercing)');
