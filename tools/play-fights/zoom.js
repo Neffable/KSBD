@@ -70,7 +70,7 @@ const near = (a, b, by) => Math.abs(a - b) <= by;
     // and back out, both ways
     ok((await look()).fit, name + ' has a way back'); await pg.locator('.kp-zoomfit').tap(); await pg.waitForTimeout(100);
     const f = await look(); ok(near(f.board.w, whole, 9) && f.fit === a.fit, name + ' Whole map button ' + f.board.w);
-    await pinch(cx, cy, 60, 120); await pinch(cx, cy, 200, 60);
+    await pinch(cx, cy, 60, 120); await pinch(cx, cy, 120, 36); // not so wide that a finger lands on the action bar under a low map
     const e = await look(); ok(near(e.board.w, whole, 9) && e.fit === a.fit && e.page === 1, name + ' pinched back out: ' + e.board.w + ' of ' + whole);
     await pinch(cx, cy, 40, 300); const m = await look(); ok(near(m.board.w / m.whole, 3, 0.06), name + ' stops at 3 times: ' + m.board.w / m.whole);
     // a new fight starts with the whole map

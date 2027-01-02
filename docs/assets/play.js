@@ -114,7 +114,7 @@
     u.alt = 0;
     var hz = featU(u, "hazard", u), hurt = Math.max(2 * n, hz ? hz.dmg || 2 : 0);
     fx("float", { on: u.id, text: "Falls!", cls: "status" });
-    log("dmg", nm(u) + " " + why + " and <b>falls</b> from " + bandName(n) + " up" + (hz ? ", into the " + esc(hz.name.toLowerCase().replace(/^the /, "")) : "") + ".");
+    log("dmg", nm(u) + " " + why + " and <b>falls</b> from " + bandName(n) + " up" + (hz ? ", into the " + hazName(hz) : "") + ".");
     if (gtag(u, "noFall")) { log("pc", nm(u) + " lands as lightly as a moth (Moth Step)."); return; }
     damage(u, hazHurt(u, hurt, { name: "the fall", tags: [] }), src || null);
     if (alive(u) && !S(u, "Prone")) setStatus(u, "Prone", 1, src);
@@ -1493,7 +1493,7 @@
     var el = document.getElementById("ksbd-play-blocks");
     try { return el ? JSON.parse(el.textContent) : {}; } catch (e) { return {}; }
   })();
-  FOES.puppet = { name: "Puppeted body", T: 1, kind: "mob", role: "brute", Def: 7, guard: 2, hit: 1, edge: 1 + FOE_BONUS, armor: 0, thr: 3, bodies: 4, F: 0, mindless: true, moves: "", hidden: true };
+  FOES.puppet = { name: "Puppeted body", T: 1, kind: "mob", role: "brute", Def: 7, guard: 2, hit: 1, edge: 1 + FOE_BONUS, armor: 0, thr: 3, bodies: 4, F: 0, mindless: true, moves: "", hidden: true, atk: { text: "Clumsy swings with whatever it was holding", tags: [] } };
   FOES.rog.swims = FOES.canallan.swims = true;
   var RING = { edge: 4, rounds: 10 }; // Solomon while he holds back in the Ring of Power (legends.md): his damage bonus, and the rounds before he tires of it
   var RAGGED = { HP: 0.2, guard: 2, Def: 1, cost: 0.5 }; // the weak foes in the arena's swarm fights: a share of the usual HP, that much less Guard and Defense, and their points
@@ -2325,6 +2325,8 @@
   function tenetsCut(t, a) { return a && a.side === "foe" && a.guilty && !a.justGuilty && t.side === "pc" && t.has && t.has.Tenets ? t.T : 0; }
   // an area's damage after Armor, with what counts only against Areas
   function areaArmor(t) { return armorOf(t) + (t.gp && t.gp.length ? gsum(t, "areaArmor", null, null, { preview: true }).n : 0); }
+  // "The canal" in the middle of a sentence, after a "the" of its own
+  function hazName(f) { return esc(f.name.toLowerCase().replace(/^the /, "")); }
   // hazard damage, after armor that counts against hazards
   function falls(hz) { return !!hz && (hz.tags || []).indexOf("falling") >= 0; }
   function hazHurt(t, n, hz) {
@@ -4975,7 +4977,7 @@
     var pal = canWear(u, lendReach(u)).filter(function (x) { return armorOf(x) < 2 && !(u.refused || {})[x.id]; }).sort(function (a, b) { return a.HP / a.maxHP - b.HP / b.maxHP; })[0];
     if (pal) await aiDo(u, ownId("Lend the Skin"), t, { ally: pal.id });
   }
-  // statuses an interrupt puts on someone (only the ones that stick are named)
+  // statuses a blow or an interrupt puts on someone (only the ones that stick are named)
   function gIntSt(u, st, by, c) {
     if (!alive(u)) return;
     st.forEach(function (s) { setStatus(u, s, 1, by); });
@@ -5399,7 +5401,7 @@
       return false;
     } else {
       var bluff = a.side !== t.side && a.gp && gtag(a, "hiddenWager") && gtag(a, "hiddenCrit");
-      log("info", nm(a) + " wins the clash, and the Strike lands" + (bluff ? " as a crit (Hidden Reserve)" : "") + ".");
+      log("info", nm(a) + " wins the clash " + at + " to " + dt + ", so the Strike lands with no roll to hit" + (bluff ? ", as a crit (Hidden Reserve)" : "") + ".");
       if (bluff) gAllyTrig(a, "allyCrit");
       var on = o.landOn || t, hp2 = on.HP;
       await landStrike(a, on, w, Object.assign({}, o, { clashWon: true, crit: bluff, theirBid: open ? cw : 0 }), { crit: bluff, total: 0 });
@@ -5553,7 +5555,7 @@
       log("info", nm(fa) + " gains " + gain + " Flame" + (gain && more && more.why.length ? ", " + more.n + " of it from " + esc(more.why.join(", ")) : "") + " (" + fa.F + "). " + nm(t) + "'s Guard is now " + guardOf(t, a) + ".");
       if (a.gp && a.gp.length) {
         var pctx = gctx(a, t, "press", Object.assign({}, o, { wasConcealed: wasConcealedP }));
-        gmatch(a, "onhit", "press", t, pctx).forEach(function (c) { onceUse(a, c); c.st.forEach(function (st) { setStatus(t, st, 1, a); }); log("pc", nm(t) + " is " + c.st.join(" and ") + " (" + esc(c.src) + ")."); });
+        gmatch(a, "onhit", "press", t, pctx).forEach(function (c) { onceUse(a, c); gIntSt(t, c.st, a, c); });
         gtrig(a, "pressHit", t, pctx);
         var ppu = gsum(a, "push", "press", t, pctx);
         if (ppu.n && alive(t) && !gpushImmune(t)) await gPush(t, a, ppu.n);
@@ -6148,7 +6150,7 @@
         if (c.pay) return; // asked below
         var cst = c.foeOnce ? alive(t) ? firstSt(a, t, c.src, c.st) : [] : c.st;
         if (!cst.length) return;
-        onceUse(a, c); if (alive(t)) { cst.forEach(function (st) { if (st === "Hatred") t.hated = a.id; setStatus(t, st, c.st.indexOf("Poisoned") >= 0 && st === "Poisoned" || st === "Bleeding" ? 99 : 1, a); }); log("pc", nm(t) + " is " + cst.join(" and ") + " (" + esc(c.src) + ")."); } });
+        onceUse(a, c); if (alive(t)) { cst.forEach(function (st) { if (st === "Hatred") t.hated = a.id; setStatus(t, st, c.st.indexOf("Poisoned") >= 0 && st === "Poisoned" || st === "Bleeding" ? 99 : 1, a); }); cst = cst.filter(function (st) { return S(t, st); }); if (cst.length) log("pc", nm(t) + " is " + cst.join(" and ") + " (" + esc(c.src) + ")."); } });
       var pays = gmatch(a, "onhit", "strike", t, gx).filter(function (c) { return c.pay; });
       for (var pi = 0; pi < pays.length; pi++) await paySt(a, t, pays[pi].st, pays[pi].pay, pays[pi].src);
       if (t.guilty && alive(t) && a.F > 0 && gtag(a, "arrest")) await arrest(a, t);
@@ -6308,7 +6310,7 @@
           if (hs) hd = Math.max(hd, gv(hs.n, from));
           if (hp2.n) hd += hp2.n;
         }
-        log("dmg", nm(t) + " is shoved into the " + esc(hz.name.toLowerCase()) + " (" + featLabel(hz) + ").");
+        log("dmg", nm(t) + " is shoved into the " + hazName(hz) + " (" + featLabel(hz) + ").");
         damage(t, hazHurt(t, hd, hz), from);
         if (hazOf(hz).prone && alive(t)) { setStatus(t, "Prone", 1, from); log("info", nm(t) + " lands Prone."); }
       }
@@ -6593,7 +6595,7 @@
     t.fx = { kind: "push", at: Date.now() };
     log("info", nm(t) + " is dragged to " + bandName(span(t, by)) + " from " + nm(by) + ".");
     var hz = feat(best, 0, "hazard", t);
-    if (hz) { log("dmg", nm(t) + " is dragged into the " + esc(hz.name.toLowerCase()) + "."); damage(t, hazHurt(t, 2, hz), by); }
+    if (hz) { log("dmg", nm(t) + " is dragged into the " + hazName(hz) + "."); damage(t, hazHurt(t, 2, hz), by); }
   }
   // Command Matter: take away the cover a foe hides behind, or raise some where you stand
   function commandPlan(u, t) {
@@ -6670,7 +6672,7 @@
     var t = G.turn;
     var df = t && t.u === u && slowU(u);
     if (!df) return;
-    var what = df.type === "hazard" ? "the " + esc(df.name.toLowerCase().replace(/^the /, "")) : "the Difficult ground";
+    var what = df.type === "hazard" ? "the " + hazName(df) : "the Difficult ground";
     if (how === "move") { if (!sprintFree(u)) t.acts--; t.used.Sprint = true; log("info", nm(u) + " uses the Sprint as well to get out of " + what + "."); }
     else if (how === "sprint" || how === "rush") { t.moved = true; log("info", nm(u) + " uses the free move as well to get out of " + what + "."); }
   }
@@ -6902,7 +6904,7 @@
     u.struckLast = !!(G.turn && G.turn.u === u && G.turn.struck); u.fromHid = false;
     if (G.turn && G.turn.u === u && !G.turn.bonus) eyeTurnEnd(u);
     var hz = alive(u) && featU(u, "hazard", u);
-    if (hz && hazOf(hz).lasting) { log("dmg", nm(u) + " ends the turn in the " + esc(hz.name.toLowerCase().replace(/^the /, "")) + " (" + featLabel(hz) + ")."); damage(u, hazHurt(u, hz.dmg || 2, hz), null); }
+    if (hz && hazOf(hz).lasting) { log("dmg", nm(u) + " ends the turn in the " + hazName(hz) + " (" + featLabel(hz) + ")."); damage(u, hazHurt(u, hz.dmg || 2, hz), null); }
     Object.keys(u.st).forEach(function (s) {
       var x = u.st[s];
       if (x.left >= 50 || x.round) return;
@@ -7424,7 +7426,7 @@
     if (!foe) { var b = Object.keys(who.st).filter(bad)[0]; if (b) { clearStatus(who, b); log("pc", nm(who) + " shakes off " + b + "."); } }
     zoneEnter(who, from, z);
     var hz = foe && alive(who) && feat(z, 0, "hazard", who);
-    if (hz) { log("dmg", nm(who) + " is dragged into the " + esc(hz.name.toLowerCase()) + "."); damage(who, hazHurt(who, 2, hz), u); }
+    if (hz) { log("dmg", nm(who) + " is dragged into the " + hazName(hz) + "."); damage(who, hazHurt(who, 2, hz), u); }
   }
   function needsLift(a) { return Object.keys(a.st).some(bad); }
   // Its Own Kind of Road: once a fight, the free Sprint does what your mount does best
@@ -7698,7 +7700,7 @@
     log("pc", nm(t) + " drifts to " + esc(ZS()[to].name) + " on the wind of it (Light Body).");
     zoneEnter(t, from, to);
     if (!dance || !alive(t)) return;
-    var hz2 = feat(to, 0, "hazard", a), go = t.ctrl === "me" && asks() ? await askModal(t, "Lead Them a Dance", "Does " + nm(a) + " stumble after " + nm(t) + " to " + esc(ZS()[to].name) + (hz2 ? " and into the " + esc(hz2.name.toLowerCase()) : "") + "?", [{ label: "Lead it on", v: true, z: to }, { label: "Leave it behind", v: null }]) : !!hz2;
+    var hz2 = feat(to, 0, "hazard", a), go = t.ctrl === "me" && asks() ? await askModal(t, "Lead Them a Dance", "Does " + nm(a) + " stumble after " + nm(t) + " to " + esc(ZS()[to].name) + (hz2 ? " and into the " + hazName(hz2) : "") + "?", [{ label: "Lead it on", v: true, z: to }, { label: "Leave it behind", v: null }]) : !!hz2;
     if (go) { log("pc", nm(a) + " stumbles after " + nm(t) + " (Lead Them a Dance)."); moveAway(a, t, 1, true, true, { c: to, r: 0 }); }
   }
   // You Can't Hit Snow: once a round, 2 Drift turn a hit into a miss. The computer spends it on a Strike worth stopping
@@ -10013,7 +10015,7 @@
         T().used["Command Matter"] = true;
         var pl = commandPlan(u, t), z = ZS()[pl.z];
         if (pl.add) { z.feats = (z.feats || []).concat([{ type: "cover", name: "Raised stone", by: "Command Matter" }]); log("pc", nm(u) + " raises stone at " + esc(z.name) + ": cover (Command Matter)."); }
-        else { z.feats = z.feats.filter(function (f) { return f !== pl.f; }); log("pc", nm(u) + " unmakes the " + esc(pl.f.name.toLowerCase()) + " at " + esc(z.name) + " (Command Matter)."); }
+        else { z.feats = z.feats.filter(function (f) { return f !== pl.f; }); log("pc", nm(u) + " unmakes the " + hazName(pl.f) + " at " + esc(z.name) + " (Command Matter)."); }
       } },
     // ---- Angel
     { id: "Judgment", group: "abil", wager: true, show: function (u) { return inLoadout(u, "Judgment"); },
@@ -11403,9 +11405,9 @@
     if (at.pressDry) { t.pressDry = at.label || "shaken"; log("pc", nm(t) + " will gain no Flame from its next Press."); }
     if (at.curseVs) { t.curseVs = { id: u.id, why: at.label || "shaken" }; log("pc", nm(t) + "'s next attack against " + nm(u) + " takes a curse."); }
     if (at.noLeave) { t.leash = u.id; log("pc", nm(t) + " can't move away from " + nm(u) + "."); }
-    if (at.nearSt) { var ns = enemies(u).filter(function (f) { return f !== t && band(f, t) === 0; })[0]; if (ns) { at.nearSt.forEach(function (s) { setStatus(ns, s, 1, u); }); log("pc", nm(ns) + " is caught too: " + at.nearSt.join(" and ") + "."); } }
+    if (at.nearSt) { var ns = enemies(u).filter(function (f) { return f !== t && band(f, t) === 0; })[0]; if (ns) { at.nearSt.forEach(function (s) { setStatus(ns, s, 1, u); }); var nst = at.nearSt.filter(function (s) { return S(ns, s); }); if (nst.length) log("pc", nm(ns) + " is caught too: " + nst.join(" and ") + "."); } }
     if (crit && at.critSt) (at.critOnce ? firstSt(u, t, at.label + " crit", at.critSt) : at.critSt).forEach(function (s) { setStatus(t, s, 1, u); });
-    if (sts.length) log("info", nm(t) + " is " + sts.filter(function (s) { return S(t, s); }).join(" and ") + ".");
+    sts = sts.filter(function (s) { return S(t, s); }); if (sts.length) log("info", nm(t) + " is " + sts.join(" and ") + ".");
     if (at.stPay) await paySt(u, t, at.stPay, 1, at.label);
     if (at.hatred) { t.hated = u.id; setStatus(t, "Hatred", 1, u); log("info", nm(t) + " gains Hatred of " + nm(u) + "."); }
     if (at.drain) { var dn = Math.min(t.F, at.drain); t.F -= dn; log("info", nm(t) + " loses " + dn + " Flame."); }
@@ -11451,7 +11453,7 @@
       }
       if (at.follow && t.pos !== at0 && alive(u) && !S(u, "Immobile")) { setCell(u, t.pos); log("pc", nm(u) + " goes with " + nm(t) + "."); }
       var hz2 = at.hazx2 && alive(t) && featU(t, "hazard", t);
-      if (hz2) { log("dmg", nm(t) + " lands hard in the " + esc(hz2.name.toLowerCase()) + ": double damage."); damage(t, Math.max(2, hz2.dmg || 2), u); }
+      if (hz2) { log("dmg", nm(t) + " lands hard in the " + hazName(hz2) + ": double damage."); damage(t, Math.max(2, hz2.dmg || 2), u); }
     }
     if (at.move) T().extraMove = (T().extraMove || 0) + at.move;
   }
@@ -11895,7 +11897,7 @@
     await throwing(a, function () { return gPush(t, a, c.n); });
     if (t.pos === p0 || !alive(t)) return;
     var hz = featU(t, "hazard", t), into = c.foe && G.units.filter(function (x) { return x !== t && x.side === t.side && alive(x) && x.pos === t.pos; })[0];
-    if (hz) { log("dmg", nm(t) + " lands hard in the " + esc(hz.name.toLowerCase()) + ": double damage."); damage(t, Math.max(2, hz.dmg || 2), a); }
+    if (hz) { log("dmg", nm(t) + " lands hard in the " + hazName(hz) + ": double damage."); damage(t, Math.max(2, hz.dmg || 2), a); }
     if (into && !a.has["Man Into Men"]) { log("dmg", nm(t) + " crashes into " + nm(into) + "."); damage(t, a.edge, a); damage(into, a.edge, a); }
     if (c.prone && alive(t)) setStatus(t, "Prone", 1, a);
   }
@@ -12544,13 +12546,13 @@
         } else if (x.pull === -1) { beside(u, t, true); log("pc", nm(u) + " closes in on " + nm(t) + "."); }
         var xst = (x.st || []).concat(firstSt(u, t, name, x.stFirst));
         xst.forEach(function (st) { setStatus(t, st, st === "Concealed" || st === "Poisoned" ? 99 : x.turns || 1, u); });
-        if (xst.some(function (st) { return S(t, st); })) log("pc", nm(t) + " is " + xst.join(" and ") + " (" + esc(name) + ").");
+        xst = xst.filter(function (st) { return S(t, st); }); if (xst.length) log("pc", nm(t) + " is " + xst.join(" and ") + " (" + esc(name) + ").");
         if (x.dmg) { log("pc", nm(u) + " uses " + esc(name) + " on " + nm(t) + "."); hurt(t, x); }
         if (x.push && alive(t) && !gpushImmune(t)) {
           if (t.heldBy === u.id) releaseHold(t);
           await gPush(t, u, x.push);
           var hz3 = x.hazx2 && alive(t) && featU(t, "hazard", t);
-          if (hz3) { log("dmg", nm(t) + " lands hard in the " + esc(hz3.name.toLowerCase()) + ": double damage."); damage(t, Math.max(2, hz3.dmg || 2), u); }
+          if (hz3) { log("dmg", nm(t) + " lands hard in the " + hazName(hz3) + ": double damage."); damage(t, Math.max(2, hz3.dmg || 2), u); }
         }
         if (x.hazDmg && alive(t) && featU(t, "hazard", t)) damage(t, gv(x.hazDmg, u), u);
       } else if (x.x === "foes") {
@@ -12869,6 +12871,7 @@
         setStatus(u, st, tr.hold ? 99 : 1, by);
         if (st === "Immobile" && u.st.Immobile && tr.hold) u.st.Immobile.trap = true;
       });
+      tst = tst.filter(function (st) { return S(u, st); });
       if (tst.length) log("info", nm(u) + " is " + tst.join(" and ") + (tr.hold ? " until it spends an action" : "") + ".");
       if (tr.stop || tr.st.indexOf("Immobile") >= 0) stop = true;
       if (!tr.line && bites(by, u)) G.bites = (G.bites || []).concat([{ by: by.id, id: u.id }]);
@@ -12970,7 +12973,7 @@
     if (x.show) enemies(u).filter(function (f) { return f.pos === pl.z; }).forEach(function (f) { showUp(f, " (" + esc(name) + ")"); });
     if (pl.op === "remove") {
       z.feats = z.feats.filter(function (f) { return f !== pl.f; });
-      log("pc", nm(u) + " unmakes the " + esc(pl.f.name.toLowerCase()) + " at " + esc(z.name) + " (" + esc(name) + ").");
+      log("pc", nm(u) + " unmakes the " + hazName(pl.f) + " at " + esc(z.name) + " (" + esc(name) + ").");
       return pl;
     }
     var foesOnly = fx2 && fx2.foesOnly ? sideOf("pc").map(function (p) { return p.key; }) : null;
@@ -13009,7 +13012,7 @@
     z.feats = z.feats.filter(function (q) { return q !== f; });
     var haz = u.gp && gflag(u, "breakHaz") && f.type !== "hazard";
     if (haz) z.feats = z.feats.concat([{ type: "hazard", name: "Shattered " + f.name.toLowerCase(), dmg: 2, by: name }]);
-    log("pc", nm(u) + " breaks the " + esc(f.name.toLowerCase()) + " at " + esc(z.name) + " (" + esc(name) + ")" + (haz ? ": it's a hazard now." : "."));
+    log("pc", nm(u) + " breaks the " + hazName(f) + " at " + esc(z.name) + " (" + esc(name) + ")" + (haz ? ": it's a hazard now." : "."));
     return true;
   }
 
@@ -14074,7 +14077,7 @@
   // something dragged u into the hex it's in now: the hazard there hurts, as a push would
   function shoved(u, by) {
     var hz = alive(u) && featU(u, "hazard", u); if (!hz) return;
-    log("dmg", nm(u) + " ends up in the " + esc(hz.name.toLowerCase()) + ".");
+    log("dmg", nm(u) + " ends up in the " + hazName(hz) + ".");
     damage(u, hazHurt(u, Math.max(2, hz.dmg || 2), hz), by || null);
     if (hazOf(hz).prone && alive(u)) setStatus(u, "Prone", 1, by);
   }
@@ -19342,6 +19345,7 @@
         if (UI.look) lookAt(UI.look);
       }
     }
+    else UI.followed = G.turn && G.turn.u ? G.turn.u.id : null; // all of the map is in sight: zooming in later on this turn doesn't jump to them
     placeAsk();
     UI.look = null; zoom.look = false;
     if (fxQueue.length) flushFx(); // once the map has stopped moving, so they land on the right heads

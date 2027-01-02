@@ -47,7 +47,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
       const [e, ...more] = await box(p, '[data-cmd="end"]'); A.equal(more.length, 0, 'one End turn');
       A.ok(e.r <= w && e.r > w - 30 && e.t >= 0 && e.b < 80, 'not top right at ' + w + ': ' + JSON.stringify(e));
       // the words don't take clicks: an action goes through them, and clears them
-      A.equal(await p.evaluate(() => { const r = document.querySelector('.kg-turn').getBoundingClientRect(), x = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); return !!(x && x.closest('.kpa-map')); }), true, 'the words are in the way');
+      A.equal(await p.evaluate(() => { const n = document.querySelector('.kg-turn'), gone = n.hidden; n.hidden = false; const r = n.getBoundingClientRect(), x = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); n.hidden = gone; return !!(x && x.closest('.kpa-map')); }), true, 'the words are in the way');
       const id = await p.evaluate(() => KSBDPlay.state().waiting.u.id);
       await p.evaluate(() => { const g = KSBDPlay.state(), T = KSBDPlay._t; T.press(g.waiting.u, g.units.find(u => u.side === 'foe'), {}); });
       A.equal(await p.locator('.kg-turn:not([hidden])').count(), 0, 'still up while you act');

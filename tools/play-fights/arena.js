@@ -97,7 +97,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   await end(p, 'lose'); await done(p); await shot('lost', p); await next(p); await shot('over', p);
   A.match(await text(p), /The run is over[\s\S]*5 battles[\s\S]*round 2/); A((await arena(p)).over);
   A.equal(await p.evaluate(() => Object.values(JSON.parse(localStorage['ksbd-play-arena-v1']))[0].n), 5);
-  await tap('[data-arena=leave]', p); await p.locator('.kg-title').waitFor(); A.deepEqual(await S(p), own); A.match(await text(p), /Best: 5 battles won/);
+  await tap('[data-arena=leave]', p); await p.locator('.kg-title').waitFor(); A.deepEqual(await S(p), own); A.match(await p.locator('[data-arena=open]').textContent(), /Best: 5 battles won/); // phones hide the small print under the menu's names
   A.equal(await p.evaluate(() => localStorage['ksbd-play-runs-v1']), '{}'); A.equal(await p.evaluate(() => Object.keys(KSBDPlay.heroes).filter(k => /^c:ar-/.test(k)).length), 0);
 
   // ---- solo

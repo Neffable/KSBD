@@ -41,7 +41,7 @@ async function tap(b) {
   // into a fight, where its token has the model's picture
   await p.evaluate(id => { KSBDPlay.ui.setup.fb = { foes: [], map: 'alley', lvl: 'standard' }; KSBDPlay.monsters.open(id); }, m.id); await t('[data-mon=use]'); A.match(await p.locator('.ks-rows').innerText(), /The Brass Judge/); await shot(p, 'fight');
   await p.evaluate(() => KSBDPlay.setup({ party: { cutter: 'me', monk: 'me' }, ask: true, speed: 0, hideFoes: false })); await waits(p);
-  const f = await foe(p); A.equal(f.key, m.id); A.deepEqual(f.tags, ['Smashing']); A.deepEqual(f.list, ['Objection', 'Cruel Blow', 'Everything It Has']); A.equal(await p.locator('.kp-board .kp-facepic').count(), 1); await shot(p, 'token');
+  const f = await foe(p); A.equal(f.key, m.id); A.deepEqual(f.tags, ['Smashing']); A.deepEqual(f.list, ['Objection', 'Cruel Blow', 'Everything It Has']); A.equal(await p.locator('.kp-board .kp-cf[src*=jagganoth]').count(), 1); await shot(p, 'token');
   // what someone wrote into a saved one is cut down to what the lists have
   const bad = await p.evaluate(() => { const c = KSBDPlay.monsters.clean; return [c({ id: 'mo_a', base: 'nope' }), c({ id: 'mo_a' }), c({ id: 'mo_a', base: '', kin: 'constructor', look: { m: '__proto__', z: 9 }, atk: { t: '<b>(x);', g: ['Bow', 'x'] }, kind: 'standard', made: [{ p: 'constructor' }, { p: 'phase' }, { p: 'gambit', cost: 99, st: 'Dead' }, { p: 'sig', foe: 'solomon-david' }, { p: 'sig' }, null, 3] })]; });
   A.deepEqual(bad.slice(0, 2), [null, null]); A.deepEqual([bad[2].kin, bad[2].look, bad[2].atk, bad[2].made.map(x => x.p), bad[2].made[0].cost, bad[2].made[0].st, bad[2].made[1].foe], ['', undefined, { t: 'bx', g: ['Bow'] }, ['gambit', 'sig'], 3, 'Dazed', '']);
