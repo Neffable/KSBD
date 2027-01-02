@@ -31,6 +31,7 @@ const ok = (n, v, x) => { if (!v) bad++; console.log((v ? 'ok   ' : 'FAIL ') + n
     a.F = 9; f.HP = f.maxHP = 99; await t.strike(a, f, 5, {}); o.swoop = [a.alt || 0, G.log.some(l => /swoops down/.test(l.html)), G.log.filter(l => /high ground/.test(l.html)).length > 0]; o.noUp = t.liftInfo(a, 1).why;
     // falls
     const drop = async (n, st) => { turn(a); a.alt = n; t.setStatus(a, st, 1, f); return [a.alt || 0, a.maxHP - a.HP, !!a.st.Prone]; };
+    a.perks = []; // no Iron Will to shrug the first one off
     a.vig = 0; o.prone = await drop(1, 'Prone'); o.stun = await drop(2, 'Stunned');
     turn(a); a.alt = 2; a.shown = 0; t.fallCheck(); o.fold = [a.alt || 0, a.maxHP - a.HP]; a.shown = 1;
     // out of a sword's reach, until it swoops onto a readied Press
