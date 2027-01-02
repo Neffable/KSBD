@@ -1115,6 +1115,8 @@
 #ksbd-play .kpb-going, #ksbd-play .kpb-list { display: grid; gap: 0.5rem; margin-top: 0.45rem; }
 #ksbd-play .kpb-item { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; gap: 0.35rem 0.7rem; padding: 0.6rem; border: 1px solid var(--kp-line-2); border-radius: var(--kp-radius); background: var(--kp-surface); }
 #ksbd-play .kpb-in { border-color: var(--kp-accent); background: var(--kp-accent-bg); }
+#ksbd-play .kpb-used { opacity: 0.6; }
+#ksbd-play .kp-me .kpb-look { float: right; margin-left: 0.5rem; }
 #ksbd-play .kpb-what { min-width: 0; overflow-wrap: anywhere; }
 #ksbd-play .kpb-what .kpb-lab { margin-top: 0.3rem; }
 #ksbd-play .kpb .kpb-acts { grid-column: 1 / -1; flex-wrap: wrap; gap: 0.4rem; margin: 0; }

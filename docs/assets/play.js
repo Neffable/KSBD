@@ -18495,7 +18495,7 @@
     }
     return '<div class="kp-medal"><div class="kp-medl"><span class="kp-ppa kp-pp-' + esc(u.tpl || u.key) + '" style="--hp:' + Math.round(hp * 360) + "deg;--hpc:" + (hp > 0.5 ? "#6fbf73" : hp > 0.25 ? "#d8b968" : "#e07a62") + '"><span>' + face(u, initials(u.name)) + "</span>" + gemBadge(u) + "</span>" +
       '<span class="kp-r-hp" title="' + esc(o.why) + '">' + o.badge + "</span></div>" +
-      '<div class="kp-medr"><div class="kp-me"><b>' + esc(u.name) + "</b> <span>" + esc(o.sub) + "</span></div>" +
+      '<div class="kp-medr"><div class="kp-me"><b>' + esc(u.name) + "</b> <span>" + esc(o.sub) + "</span>" + (BAG ? BAG.lookBtn(u) : "") + "</div>" +
       gauge("flame", "Flame", u.F, "🔥", u.kind === "mob" ? "The crew's own Flame, for its Strikes." : "Flame: gained by Pressing, wagered on Strikes, spent on gambits. Over 10 turns into Halo.") +
       (u.kind === "mob" ? "" : gauge("halo", "Halo", u.halo || 0, "✦", "Halo: rises as you fight. Halo " + haloOn(u) + " and 6 light up powers; 6 readies your Signature.")) +
       (o.note ? '<small class="kp-medn">' + o.note + "</small>" : "") + "</div></div>";
@@ -18715,7 +18715,7 @@
     return '<div class="kpa-bar">' +
       '<div class="kpa-barrow"><span class="kp-ppa kp-ppa-sm kp-pp-' + esc(u.tpl || u.key) + '" style="--hp:' + Math.round(hp * 3.6) + 'deg;--hpc:' + (hp > 50 ? "#6fbf73" : hp > 25 ? "#d8b968" : "#e07a62") + '"><span>' + face(u, initials(u.name)) + '</span>' + gemBadge(u) + '</span><b>' + esc(u.name) + '</b><span class="kpa-hp" title="' + (u.crew ? "Bodies" : "HP") + '"><span style="width:' + hp + '%"></span></span><small>' + (u.crew ? u.bodies + "/" + u.startBodies + " bodies" : Math.max(0, u.HP) + "/" + u.maxHP + (u.vig ? " +" + u.vig : "")) + "</small>" +
         '<span class="kpa-res">🔥' + u.F + (u.crew ? "" : " ✦" + u.halo) + (u.will !== undefined ? " ◆" + willText(u) : "") + "</span>" + '<span class="kp-r kpa-pips">' + acts + "</span>" + '<span class="kpa-mv">' + (tt.moved ? "moved" : "move: tap a zone") + "</span>" + toughLine(u) +
-        '<span class="kp-sp"></span>' + '<button type="button" class="kp-btn kp-sm" data-sheet="turn">Details</button></div>' +
+        '<span class="kp-sp"></span>' + (BAG ? BAG.lookBtn(u) : "") + '<button type="button" class="kp-btn kp-sm" data-sheet="turn">Details</button></div>' +
       gangRow(u) + '<div class="kpa-picks"><div class="kpa-barrow kpa-tgtrow">' + (t ? '<button type="button" class="kp-btn kp-sm kpa-tgt" data-sheet="target">🎯 ' + esc(t.name) + " <small>" + bandName(span(u, t)) + (inReach(u, t) ? " ⚔ in reach" : ", out of reach") + (function (d) { return d && " · Def " + esc(d); })(hid(t) ? defSeen(t, u) : String(defense(t, u))) + " · Guard " + guardOf(t, u) + "</small></button>" : '<button type="button" class="kp-btn kp-sm kpa-tgt" data-sheet="target">🎯 Pick a target</button>') + "</div>" + stanceBar(u, true) + "</div>" + fireBar(u) +
       '<div class="kpa-actrow"><div class="kpa-acts">' + row + '</div>' + undoBtn("kpa-end") + endBtn(u, "kpa-end") + "</div>" + keysHtml() + "</div>";
   }
@@ -21180,6 +21180,7 @@
       if (!ev.ctrlKey && !ev.metaKey && /^[1-9]$/.test(ev.key) && clickIf('.kp-mopt[data-mopt="' + (+ev.key - 1) + '"]')) ev.preventDefault();
       return;
     }
+    if (UI.bag) return; // the bag is open over the fight
     var k = ev.key, mine = myWait() && !G.busy;
     if (root.querySelector(".kp-stbox")) {
       if (k === "Escape") { ev.preventDefault(); UI.stances = null; render(); }
