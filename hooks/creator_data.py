@@ -724,12 +724,13 @@ def parse_art(docs):
         for verb, name, eff in rows[1:]:
             art["spells"][plain(verb) + "|" + sub["name"]] = {"name": plain(name), "text": plain(eff)}
     words = set(verbs) | {s["name"] for s in art["subjects"]}
+    art["power"], art["powerUps"] = words_of_power(top, art)
     art["arts"], art["crossings"] = art_nodes(top, art), art_crossings(top, art, words)
     for s in art["subjects"]:  # a subject with an art of its own is never deepened as a Word
         s["art"] = s["name"] in art["arts"]
         if s["art"]:
             s["deep"] = ""
-    names = [s["name"] for s in art["spells"].values()] + [n["name"] for ns in art["arts"].values() for n in ns] + [x["name"] for x in art["crossings"]]
+    names = [s["name"] for s in art["spells"].values()] + [n["name"] for ns in art["arts"].values() for n in ns] + [x["name"] for x in art["crossings"] + art["power"] + art["powerUps"]]
     _need(len(names) == len(set(names)), ART_PAGE, "unique spell names")
     art["workings"] = []
     circles = table(top["Workings"])
@@ -757,6 +758,27 @@ def parse_art(docs):
     return art
 
 
+def words_of_power(top, art):
+    """Words of power (PERISH, FALL): one Word each, learned whole, and their upgrades. Each counts as a spell of
+    one verb, which gives it its type, slot and cost, and has the colour the section names."""
+    body = top.get("Words of power")
+    _need(body, ART_PAGE, "the Words of power")
+    m = re.search(r"you learn it whole, for \*\*3 XP\*\*\. It's (\S+), so", body, re.I)
+    _need(m, ART_PAGE, "the cost and colour of a Word of power")
+    tables = [table(t) for t in re.split(r"\n\n(?=\|)", body) if "|" in t][-2:]
+    _need(len(tables) == 2 and tables[0][0] == ["Word", "Tier", "Counts as", "Effect"] and tables[1][0] == ["Tier", "Ability", "Type", "Effect"], ART_PAGE, "the two tables of Words of power")
+    verbs, out, ups = {v["name"]: v for v in art["verbs"]}, [], []
+    for name, tier, verb, eff in tables[0][1:]:
+        v = verbs.get(plain(verb))
+        _need(v, ART_PAGE, f"the verb {plain(name)} counts as")
+        out.append({"name": plain(name), "tier": roman(tier), "verb": v["name"], "colour": m.group(1), "type": v["type"], "slot": v["slot"], "cost": v["cost"], "text": plain(eff)})
+    for tier, name, typ, eff in tables[1][1:]:
+        tc = type_cell(typ)
+        _need(tc and tc[0] == "Upgrade" and tc[3] in [w["name"] for w in out], ART_PAGE, f"the type of {plain(name)}")
+        ups.append({"name": plain(name), "tier": roman(tier), "xp": roman(tier) + 2, "word": tc[3], "type": "Upgrade", "slot": tc[1], "cost": tc[2], "of": tc[3], "needs": [], "text": plain(eff)})
+    return out, ups
+
+
 ART_HALVES = ("Keystone", "Last secret")  # besides an art's own two halves
 
 
@@ -779,7 +801,7 @@ def art_nodes(top, art):
                  "of": tc[3], "verb": mine.get(tc[3]), "needs": [] if needs in ("—", "") else _needs(needs), "text": plain(eff)}
             n["xp"] = n["tier"] + 2 + (2 if n["half"] == "Keystone" else 0)
             nodes.append(n)
-        names = {n["name"] for n in nodes}
+        names = {n["name"] for n in nodes} | {u["name"] for u in art["powerUps"]}
         for n in nodes:
             _need(all(a["t"] is None and a["n"] in names for g in n["needs"] for a in g), ART_PAGE, f"what {n['name']} needs")
         out[sub["name"]] = nodes
@@ -805,17 +827,18 @@ def art_crossings(top, art, words):
 
 
 def art_discipline_rules(discs, art):
-    """Free Words written into Art Disciplines' core traits ("You learn the verbs Cut and Bind free"),
-    and the extra free verb that comes with Tier II."""
+    """What an Art Discipline's core trait gives free: verbs ("You learn the verbs Cut and Bind free"), Words of
+    power ("You start with both Words of power, PERISH and FALL"), and the verb that comes with Tier II."""
     out = {}
-    verbs = {v["name"] for v in art["verbs"]}
+    verbs, power = {v["name"] for v in art["verbs"]}, {w["name"] for w in art["power"]}
     for d in discs:
-        m = re.search(r"You learn the verbs? (\w+)(?: and (\w+))? free", d["core"]["text"])
+        t = d["core"]["text"]
+        m = re.search(r"You learn the verbs? (\w+)(?: and (\w+))? free|You start with both Words of power, (\w+) and (\w+)", t)
         if not m:
             continue
         free = [w for w in m.groups() if w]
-        _need(all(w in verbs for w in free), "disciplines.md", f"the free verbs of {d['name']}")
-        out[d["name"]] = {"verbs": free, "rung2": 1 if re.search(r"From Tier II, you know one more verb", d["core"]["text"]) else 0}
+        _need(all(w in verbs | power for w in free), "disciplines.md", f"the free Words of {d['name']}")
+        out[d["name"]] = {"verbs": free, "rung2": 1 if re.search(r"From Tier II, you (?:also )?know one (?:more )?verb", t) else 0}
     return out
 
 

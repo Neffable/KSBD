@@ -4,7 +4,7 @@ title: Words of the Art
 
 # Words of the Art
 
-The Art is "the Art of Lying to the Face of God": a sorcerer hones their will to a cutting edge and speaks a lie convincingly enough that it becomes true (see [the Art](../lore/powers.md#the-art-making-lies-true) in the lore). So the Art isn't learned as a tree of techniques. It's learned as a language. You learn **verbs** (what the Art does: Cut, Bind, Turn, Shape, Open, Unmake) and **subjects** (what it works on: Space, Stone, Flesh, Mind and others) one at a time, and every verb you know works with every subject you know. Bind and Steel together is *Iron Fetters*; Cut and Flesh is the Word **PERISH**.
+The Art is "the Art of Lying to the Face of God": a sorcerer hones their will to a cutting edge and speaks a lie convincingly enough that it becomes true (see [the Art](../lore/powers.md#the-art-making-lies-true) in the lore). So the Art isn't learned as a tree of techniques. It's learned as a language. You learn **verbs** (what the Art does: Cut, Bind, Turn, Shape, Open, Unmake) and **subjects** (what it works on: Space, Stone, Flesh, Mind and others) one at a time, and every verb you know works with every subject you know. Bind and Steel together is *Iron Fetters*. A very few words need no grammar at all: **PERISH** is one word, and you [learn it whole](#words-of-power).
 
 Sorcery comes in two speeds:
 
@@ -13,9 +13,11 @@ Sorcery comes in two speeds:
 
 ??? note "Design note"
 
-    Ethan felt that sorcery shouldn't be a tree, so the Art trees were replaced by Words of the Art. There are 18 Words, 6 deepenings and 15 workings to choose from when you build a sorcerer, but a turn stays fast.
+    Ethan felt that sorcery shouldn't be a tree, so the Art trees were replaced by Words of the Art. There are 18 Words, 2 Words of power, 6 deepenings and 22 workings to choose from when you build a sorcerer, but a turn stays fast.
 
     Ethan then asked for spells as deep to explore as the martial arts, so each of the twelve subjects got [a small art of its own](#a-subjects-own-art).
+
+    *PERISH* used to be Cut + Flesh, and *FALL* was Bind + Flesh. Ethan pointed out that PERISH is literally one word, so both are now learned whole. Flesh got two new spells in their place.
 
 ## How the Art works
 
@@ -40,6 +42,7 @@ Sorcery comes in two speeds:
 - A spell aimed at a foe rolls d20 against its Defense like any attack, unless it says otherwise. A spell that covers an area rolls once and compares it with each foe's Defense; only foes it beats are affected (damage that a spell simply deals, with no roll named, still needs that roll). A target of a higher Tier resists: a curse per Tier of difference. Spells reach Short unless they say otherwise.
 - Fighters can't clash or parry a spell. Few abilities can stop one (see [You can't parry a lie](combat.md#you-cant-parry-a-lie)).
 - Spells need a voice: a Sealed or gagged sorcerer can't cast.
+- Another sorcerer's wall, fire or smoke can be turned on them for a round (see [Bend the Lie](#bend-the-lie)).
 - **Big powers need Halo**: Unmake spells are Tier IV actives that work once a fight, so they need Halo 6 or more and don't lower your Halo (see [Combat](combat.md#halo)).
 
 **Preparing spells (the loadout)**
@@ -47,6 +50,18 @@ Sorcery comes in two speeds:
 - Before a fight, put the spells you want into your [loadout](trees.md). Cut, Bind, Shape, Open and Unmake spells each take one of the six slots, shared with your Discipline abilities and tree actives.
 - **Turn spells** are interrupts, so like a tree's interrupts they take no slot: every Turn spell whose subject has the colour of your current Form is ready. You still use one interrupt a round.
 - Outside a fight, you can cast any spell you know, with an action roll if the GM asks for one ("Magic is never its own action": a teleport is Travel, a scrying is Sense; see [the action roll](beyond-combat.md#the-action-roll)).
+
+### Bend the Lie
+
+A spell that's still standing is a lie somebody is still telling. If you have the Art, you can finish the sentence for them.
+
+- **Spend an action** on something another sorcerer's spell has left on the field within Short: a wall, a fire, smoke, bad ground, a pillar of wind, the weather. Something that covers the whole field is always near enough.
+- **Win a [clash of wills](combat.md#clash-of-wills)** against whoever cast it. If they're out of the fight, nobody holds it, and you just take it.
+- **If you win**, it works for you and against them until the start of your next turn. Their fire burns only their side. Their smoke hides only yours. Your side walks, sees and attacks through their wall, and they can't.
+- **If you lose**, nothing happens, and your action is spent.
+- You get **one try at each spell** in a fight, and then it knows your voice.
+
+You can't bend what a spell has done to a creature, something it has called up to fight, or a last secret. Only the Art can do this, so a fighter still has to break the wall down.
 
 ### Implements
 
@@ -123,6 +138,26 @@ Knowing any subject of a colour gives you that colour's Form, which you choose b
 | **Mind** | Red-White | I | You can wear any face and voice for a scene. | See [the art of Mind](#the-art-of-mind). |
 | **Heart** | Red-White | II | You can tell what a creature you've spoken with wants most, and what it fears. | See [the art of Heart](#the-art-of-heart). |
 | **Soul** | Red-White | III | You see a creature's atum: its Tier, whether it holds a Key, and how much Debt it owes and to whom. | See [the art of Soul](#the-art-of-soul). |
+
+## Words of power
+
+Most of the Art is grammar. A **Word of power** isn't. It's one word, shouted, with no verb and no subject behind it, and it does one thing. Ordinary people have learned one and never another.
+
+- You learn it whole, for **3 XP**. It's Red-White, so you need a Red-White Discipline or a Red-White subject.
+- **Word-Smiths** start with both.
+- You prepare it like a spell, and it follows every rule for spells. *PERISH* counts as a Cut spell and *FALL* as a Bind spell for anything that makes those better, such as a deepened Cut. You don't need the verb to say the Word.
+
+| Word | Tier | Counts as | Effect |
+| --- | --- | --- | --- |
+| **PERISH** | I | Cut | The pointed Word: a blast of kinetic force, a Strike that pushes the target one band on a hit. |
+| **FALL** | I | Bind | The target is Prone and Dazed. |
+
+Each has an upgrade, which costs its Tier + 2 XP and never takes a loadout slot.
+
+| Tier | Ability | Type | Effect |
+| --- | --- | --- | --- |
+| II | **LOUDER** | Upgrade of *PERISH* | On a hit, if the target can't be pushed the full band, or lands beside another foe, it takes your Tier in damage. So does one foe it hits. |
+| II | **STAY DOWN** | Upgrade of *FALL* | Once a fight for each foe, standing up takes the target an action, not its free move. |
 
 ## Spells
 
@@ -226,7 +261,7 @@ Each subject's table gives the spell for every verb. A spell's Tier is the highe
 | Verb | Spell | Effect |
 | --- | --- | --- |
 | Cut | **Ignite the Air** | The air at a band within Short catches fire: Strike one foe there, and every other foe at that band takes your Tier in damage. |
-| Bind | **Hush** | The compulsion called SILENCE: the target's own hands bind themselves over its mouth. It's Sealed. |
+| Bind | **Hush** | The air won't carry the target's voice: its mouth moves, and nothing comes out. It's Sealed. |
 | Turn | **Gust** | When you or an ally within Short is attacked, a wall of wind rises: add your Will to their Defense, and once the attack is done, push the attacker one band. |
 | Shape | **Smoke and Dust** | Fill a band within Medium with smoke: it becomes Concealment. Spend your Will to also Blind the foes in it until the end of their next turn. |
 | Open | **Clear the Air** | Smoke, gas and Concealment at a band within Medium blow away, foes there stop being Concealed, and allies there end Poisoned and Blinded. |
@@ -234,12 +269,12 @@ Each subject's table gives the spell for every verb. A spell's Tier is the highe
 
 ### Flesh
 
-*Red-White, Tier I. Bodies: the Word that kills, the touch that heals, skin turned to iron.*
+*Red-White, Tier I. Bodies: the scar that opens, the touch that heals, skin turned to iron.*
 
 | Verb | Spell | Effect |
 | --- | --- | --- |
-| Cut | **PERISH** | The pointed Word: a blast of kinetic force, a Strike that pushes the target one band on a hit. |
-| Bind | **FALL** | The target is Prone and Dazed. |
+| Cut | **Every Old Scar** | Every wound the target ever had remembers it: a Strike with +1 boon if the target is bloodied. |
+| Bind | **Locked Joints** | The target's joints lock: it's Immobile and Weakened. |
 | Turn | **Iron Skin** | When you or an ally within Short is hit, their skin turns to iron for the blow: reduce the damage by your Will. |
 | Shape | **Knit** | An ally within Short regains HP equal to your Will + Tier. |
 | Open | **Read the Body** | Learn a creature's HP, Armor and what would harm it most; your side's attacks against it ignore 1 Armor until your next turn. |
@@ -476,17 +511,17 @@ Self only ever works on you. **Shade** is what you leave behind when you move, a
 
 *A body is a sentence. You can edit it.*
 
-**Mend** puts a body back together, and **Ruin** takes one apart. Whatever you mend has a price, and whoever you do it to keeps the scar.
+**Mend** puts a body back together, and **Ruin** takes one apart. Whatever you mend has a price, and whoever you do it to keeps the scar. If you know a [Word of power](#words-of-power), its upgrade counts as one of Ruin's.
 
 | Tier | Ability | Half | Type | Needs | Effect |
 | --- | --- | --- | --- | --- | --- |
 | II | **Clean Blood** | Mend | Upgrade of *Knit* | — | It also ends Bleeding, Poisoned and Weakened on the ally. |
-| II | **LOUDER** | Ruin | Upgrade of *PERISH* | — | On a hit, if the target can't be pushed the full band, or lands beside another foe, it takes your Tier in damage. So does one foe it hits. |
-| II | **STAY DOWN** | Ruin | Upgrade of *FALL* | — | Once a fight for each foe, standing up takes the target an action, not its free move. |
+| II | **Down to the Bone** | Ruin | Upgrade of *Every Old Scar* | — | On a hit, if the target is bloodied once the blow has landed, it takes your Tier in damage as well. |
+| II | **The Wrong Way** | Ruin | Upgrade of *Locked Joints* | — | If the target attacks while its joints are locked, something snaps: it takes twice your Tier in damage, once. |
 | III | **Iron All the Way Through** | Mend | Upgrade of *Iron Skin* | — | Whoever you protect can stay iron until the end of their next turn. Every hit on them deals your Tier less damage, and they can't change band. |
 | III | **One Blood** | Mend | Active · Action (2 Flame) | Clean Blood or Iron All the Way Through | Join yourself to a willing ally within Short until the fight ends. Every hit on one of you is split evenly between you, after Armor. If one of you is defeated, the other takes twice your Tier in damage, ignoring Armor. You can be joined to one ally at a time. |
-| III | **WITHER** | Ruin | Active · Action (3 Flame) | LOUDER or STAY DOWN | Once a fight for each foe, roll against a foe within Short that isn't a mob. If you beat it, one of its limbs turns to dead wood until the fight ends. **An arm**: its hits deal your Tier less damage. **A leg**: it has no free move. |
-| IV | **Storey High** | Keystone | Active · Action (4 Flame) | Clean Blood or Iron All the Way Through + LOUDER or STAY DOWN | Once a fight, you or a willing ally within Short grow as tall as a house until the fight ends. A giant can't be pushed, knocked Prone or grabbed by anything smaller. Its Strikes reach Short, and when one hits, every other foe at the target's band takes half the damage. It can't use cover, be Concealed or go indoors. When the fight ends, the giant takes a Wound. |
+| III | **WITHER** | Ruin | Active · Action (3 Flame) | Down to the Bone or The Wrong Way or LOUDER or STAY DOWN | Once a fight for each foe, roll against a foe within Short that isn't a mob. If you beat it, one of its limbs turns to dead wood until the fight ends. **An arm**: its hits deal your Tier less damage. **A leg**: it has no free move. |
+| IV | **Storey High** | Keystone | Active · Action (4 Flame) | Clean Blood or Iron All the Way Through + Down to the Bone or The Wrong Way or LOUDER or STAY DOWN | Once a fight, you or a willing ally within Short grow as tall as a house until the fight ends. A giant can't be pushed, knocked Prone or grabbed by anything smaller. Its Strikes reach Short, and when one hits, every other foe at the target's band takes half the damage. It can't use cover, be Concealed or go indoors. When the fight ends, the giant takes a Wound. |
 | V | **DIE** | Last secret | Active · Strike | Storey High | Once a fight, the word that most worlds forbid. A Strike at a foe within Short that is bloodied. On a hit, if its Tier isn't higher than yours, it dies. A Legend, or anything of a higher Tier, takes three times your Tier more damage. You can't use it to spare anybody. |
 
 **What it does to you**
@@ -569,6 +604,9 @@ A **crossing** is a longer sentence: one verb and two subjects. You need all thr
 | II | **The Long Look** | Open + Space + Sight | Active · Action | Pick a creature you can see. Until you pick another, you always know where it is, even in another world. It can't hide from you, and your Space spells reach it at any distance. It feels you looking, and it knows where you are too. Outside a fight, this counts as the token that *Door Between Worlds* needs. | — |
 | II | **Siege Works** | Shape + Stone + Steel | Active · Action (2 Flame) | Build an engine at a band within Short until the fight ends. Once a round, anybody standing there can fire it as their Strike: they wager their own Flame, it reaches Long, and on a hit it pushes the target one band. Foes can use it too. You can have one at a time. | — |
 | II | **Burning Letter** | Open + Paper + Air | Active · Action (2 Flame) | Set your paper soldiers, your paper bird or your paper house alight, and send the fire to any band within Long. Roll once against the foes there: each one you beat takes twice your Tier in damage. Your friends there take it with no roll. The paper is gone. | — |
+| III | **Wall of Flame** | Shape + Air + Stone | Active · Action (3 Flame) | Draw a line of fire through three bands in a row, starting at one within Medium, until the fight ends. Anybody can see and attack through it. Whoever walks or is pushed into it takes your Tier in damage, and so does whoever ends their turn in it, your friends too. You can have one at a time. | — |
+| III | **The Drain** | Open + Stone + Space | Active · Action (3 Flame) | Open a hole as small as a pin at a band within Medium until the fight ends. Everybody within Medium of it is dragged one band toward it at the start of their turn, through whatever is there, you and your friends too. It can't drag anybody who is Immobile, or of a higher Tier than you. You can have one at a time. | Smoke, dust and loose paper drift toward you. |
+| III | **Grasping Hands** | Shape + Flesh + Stone | Active · Action (3 Flame) | Hands come up out of the ground at a band within Medium until the fight ends. Roll once against the foes there: those you beat are Prone, and once a fight for each foe, standing up takes it an action. The hands stay, and they know whose they are. The band is Difficult for your foes, and any foe that ends its turn there takes your Tier in damage. You can have one patch at a time. | Statues reach for you a little when nobody else is looking. |
 | III | **Heart in Hand** | Cut + Space + Flesh | Active · Strike | A Strike at any foe you can see within Long, ignoring Armor and cover. On a hit, your hand is round its heart until the start of your next turn. The first time it attacks, you can spend your Will to squeeze once the attack is done: it takes that much plus your Tier in damage, ignoring Armor. | A thin white seam runs round your wrist and never closes. It shows that you're a vatra, even if you learned your second colour the hard way. |
 | III | **Yesterday's Sword** | Cut + Self + Time | Active · Strike | One wager, two blows at two different foes: one from where you stand, and one from where you stood at the start of your last turn. You roll for each. | — |
 | III | **Somebody You Loved** | Bind + Mind + Heart | Gambit (3 Flame) | On a hit, the target sees somebody it once loved in the place of one of your allies. It won't attack that ally until the end of its next turn, unless the ally attacks it first. | — |
@@ -606,6 +644,8 @@ Workings are the slow, grand sorcery of the comic, cast outside combat. Each is 
 | **Mend the Wound** | Shape + Flesh | An hour | Study | Clear one Wound now. A patient can be mended once an adventure. | Your blood: 1 damage per Tier. Backfire: the wound festers, and the patient starts the next fight Poisoned. |
 | **Glamour** | Shape + Mind | Ten minutes | Sway | An illusion that lasts a day: a disguise for up to five people, or a false room, sign or face. A touch or a successful Sense roll sees through it. | A lie spoken aloud that you must keep. Backfire: the illusion shows something true you wanted hidden. |
 | **Ward of Folds** | Turn + Space | An hour | Make | Seal a building for a day: nothing teleports in or out, and scrying into it fails. | Chalk, salt and silver (Resources 1, or 1 Debt). Backfire: the ward shuts you in instead. |
+| **Somebody Else's Dream** | Open + Mind | An hour, with a lock of their hair | Sway | You write what one person dreams tonight, wherever they sleep. In the morning they've forgotten the dream, and the idea in it stays with them. | You get their dream instead of your own. Backfire: they know it was you, and they dream something true about you. |
+| **The Paper Mansion** | Shape + Paper | Ten minutes | Make | Fold a mansion that stands for a night, with food, beds and room for a whole crew. In the morning it's a sheet of paper again. | Everyone who sleeps there wants to stay, you too, and somebody has to talk the rest into leaving. Backfire: it folds itself up while you're inside (twice your Tier in damage). |
 
 ### Second Circle
 
@@ -616,6 +656,11 @@ Workings are the slow, grand sorcery of the comic, cast outside combat. Each is 
 | **Read a Soul** | Open + Soul | An hour, while the subject sleeps or is held | Study | Learn the subject's true name, its Ideals and Burdens, and every contract it's bound by. | You dream its dreams: a curse on rolls the next day. Backfire: its soul reads yours as well. |
 | **Floating Box** | Shape + Air | Three days | Make | Carve a floating box that ignores the pull of the world: enough to lift a skiff, or with ten of them, a ship. | Rare woods and guild fees (Resources 2). Backfire: it fails at the worst moment, in the air. |
 | **Iron Skin of the War** | Shape + Flesh + Steel | An hour | Endure | Up to five allies' skin turns to iron for a day: +1 Armor (3 at most). | Each takes 1 damage per Tier as the iron peels off. Backfire: one ally's skin stays iron (a Scar). |
+| **What the Room Remembers** | Open + Time | An hour | Sense | Name a day. Pale figures act out what happened in this room, and you can stop them to look closer. They can't see or hear you. | The room also shows everyone present one thing that you did. Backfire: one of the figures is still there when the rest are gone. |
+| **The Word You Can't Say** | Bind + Mind | Ten minutes, while you touch the target | Command | Choose one subject. The target can never speak or write about it again. If they try, they cough up moths. | You can't speak of it either. Backfire: only you are bound. |
+| **The Borrowed Reflection** | Bind + Sight | An hour, at a mirror your rival has looked into today | Command | Steal a rival's reflection for a week. It lives in your mirror and knows their habits. It answers your questions, and it's rude about it. | You have no reflection while you keep it, and your rival can see that theirs is gone. Backfire: it goes home and tells your rival everything it saw. |
+| **The Honest Room** | Turn + Mind | An hour | Endure | For a day, nobody can lie in this room. The Art is a lie, so no spell or working does anything in it either. | You can't lie in it, and you can't cast in it. Backfire: the room lets everybody lie but you. |
+| **The Long Way Out** | Turn + Space | A night | Make | For three days a building is a maze for everybody but you and the friends you name. Strangers wander for hours, and come out where they went in. | One door in it never leads to the right place again. Backfire: you're lost in it too, for a day. |
 
 ### Third Circle
 

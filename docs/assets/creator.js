@@ -70,7 +70,7 @@
       abilities: {}, lost: [], mastery: "", masteries: [], // the free one from rung 4, and the ones bought at Tier V
       nodes: {}, form: "", gave: {}, gaveNote: {}, // what Twenty Five Purities has cost, by the eye that took it (takers)
       clan: "", formGift: "", // their hidden clan, in the Shadow Arts, and a Form they keep for free (see fromSaved)
-      artOpen: false, words: [], deep: [], workings: [], arts: [], artNote: false, artRefund: false, // arts: abilities of a subject's own art, and crossings, by name
+      artOpen: false, words: [], deep: [], workings: [], arts: [], artNote: false, artRefund: false, whole: 1, gift: [], // arts: abilities of a subject's own art, and crossings, by name
       implement: "", artRoads: {}, // what they cast through, and where each colour that isn't theirs came from (see roadCost)
       lineage: "", lineageNode: "",
       circle: 1, newCircle: false, // Five Elements as a circle, and whether to say so (see newCircle)
@@ -142,6 +142,7 @@
     // Until 31 December 2026 a style's own flame cost some peoples XP on every ability, or nothing. Whoever knew a Form by then pays nothing more for it.
     if (s.flameCost !== 1) { b.flameCost = 1; b.flameOld = Object.keys(s.nodes || {}).filter(function (t) { return Array.isArray(s.nodes[t]) && s.nodes[t].indexOf("root") >= 0; }); }
     if (!isObj(s.artRoads)) { b.artRoads = {}; b.oldVatra = true; } // a vatra from before the roads keeps what they paid (see normalize)
+    if (s.whole !== 1) b.whole = 0; // and a sorcerer from when PERISH was Cut + Flesh keeps what they had (wholeWords)
     if (!isObj(s.hand)) b.hand = null; // saved before the other hand held things (see normalizeHand)
     if (s.circle !== 1) b.circle = 0; // the same for Five Elements (see newCircle)
     if (s.web !== 1) b.web = 0; // the same for the Shadow Arts, a little later that day (see newWeb)
@@ -1131,13 +1132,28 @@
   function verb(n) { return byName(A.verbs, n); }
   function subject(n) { return byName(A.subjects, n); }
   function working(n) { return byName(A.workings, n); }
-  function wordInfo(n) { return verb(n) || subject(n); }
+  // PERISH and FALL: one Word each, learned whole, with no verb or subject behind it (art.md, Words of power)
+  function power(n) { return byName(A.power, n); }
+  function wordInfo(n) { return verb(n) || subject(n) || power(n); }
+  // Until January 2027 PERISH was Cut + Flesh, FALL was Bind + Flesh, and a Word-Smith began with Cut and Bind.
+  // Whoever had them keeps them all for nothing: S.gift holds the Words that never cost XP
+  function wholeWords() {
+    if (S.whole === 1) return;
+    S.whole = 1;
+    if (!artOpen()) return;
+    var smith = S.path === "Art" && S.discipline === "Word-Smith", flesh = S.words.indexOf("Flesh") >= 0;
+    S.gift = A.power.map(function (w) { return smith ? w.verb : flesh && S.words.indexOf(w.verb) >= 0 ? w.name : ""; }).filter(function (w) { return w && S.words.indexOf(w) < 0; });
+    S.words = S.gift.concat(S.words);
+    if (S.adv && S.adv.base && Array.isArray(S.adv.base.words)) S.adv.base.words = S.gift.concat(S.adv.base.words);
+    S.loadout = (S.loadout || []).map(function (id) { var w = A.power.filter(function (q) { return id === "s:" + q.verb + "|Flesh"; })[0]; return w && (smith || flesh) ? "w:" + w.name : id; });
+  }
+  function gifted(w) { return S.gift.indexOf(w) >= 0 && (!verb(w) || S.discipline === "Word-Smith"); }
   function artOpen() { return !pathBlock("Art") && (S.path === "Art" || !!S.artOpen); }
   function freeWordsFor() { var f = (A.freeWords || {})[S.discipline]; return S.path === "Art" && f ? f.verbs : []; }
   function knownWords() {
     if (!artOpen()) return [];
     var mine = freeWordsFor().concat(S.words);
-    return A.verbs.concat(A.subjects).map(function (x) { return x.name; }).filter(function (w) { return mine.indexOf(w) >= 0; });
+    return A.verbs.concat(A.subjects, A.power).map(function (x) { return x.name; }).filter(function (w) { return mine.indexOf(w) >= 0; });
   }
   function knows(w) { return knownWords().indexOf(w) >= 0; }
   function isDeep(w) { return S.deep.indexOf(w) >= 0 && knows(w); }
@@ -1147,12 +1163,13 @@
   function artNode(n) {
     var out = null;
     Object.keys(A.arts || {}).forEach(function (sub) { artNodes(sub).forEach(function (x) { if (x.name === n) out = Object.assign({ subject: sub }, x); }); });
+    if (byName(A.powerUps, n)) return Object.assign({}, byName(A.powerUps, n));
     return out || (byName(A.crossings || [], n) ? Object.assign({ crossing: true }, byName(A.crossings, n)) : null);
   }
   function hasArt(n) { return S.arts.indexOf(n) >= 0; }
   // what they still need to know or have before an ability opens, or ""
   function artNeeds(x) {
-    var miss = (x.crossing ? x.words : [x.subject].concat(x.verb || [])).filter(function (w) { return !knows(w); });
+    var miss = (x.word ? [x.word] : x.crossing ? x.words : [x.subject].concat(x.verb || [])).filter(function (w) { return !knows(w); });
     if (miss.length) return "Learn " + miss.join(" and ") + " first" + (x.of && miss.indexOf(x.verb) >= 0 ? ": it changes " + x.of : "") + ".";
     var g = (x.needs || []).filter(function (alts) { return !alts.some(function (a) { return hasArt(a.n); }); });
     return g.length ? "Needs " + g.map(function (alts) { return alts.map(function (a) { return a.n; }).join(" or "); }).join(", and ") + "." : "";
@@ -1178,7 +1195,7 @@
   function artUps(spell) { return S.arts.map(artNode).filter(function (x) { return x && x.of === spell; }); }
   function artActives() { return S.arts.map(artNode).filter(function (x) { return x && x.type !== "Upgrade"; }); }
   function artText(x) { return x.text + (x.tier >= 4 && !x.crossing && !x.of ? " Needs Halo 6." : ""); }
-  function artSub(x) { return x.crossing ? "Crossing · " + x.words.join(" + ") : "The art of " + x.subject; }
+  function artSub(x) { return x.word ? "Word of power" : x.crossing ? "Crossing · " + x.words.join(" + ") : "The art of " + x.subject; }
   function deepTier(w) { return Math.min(5, wordInfo(w).tier + A.deepTiers); }
   function homeColour() {
     if (S.path === "Art") return disc(S).colour || "";
@@ -1196,7 +1213,9 @@
     var out = {}, met = {}, home = homeColour(), freeSub = false, f = (A.freeWords || {})[S.discipline], freeVerb = S.path === "Art" && f && f.rung2 && S.tier >= 2;
     S.words.forEach(function (w) {
       var sb = subject(w);
-      if (sb && !freeSub && sb.colour === home) { out[w] = 0; freeSub = true; }
+      if (gifted(w)) out[w] = 0;
+      else if (power(w)) out[w] = 3;
+      else if (sb && !freeSub && sb.colour === home) { out[w] = 0; freeSub = true; }
       else if (!sb && freeVerb) { out[w] = 0; freeVerb = false; }
       else if (sb && sb.colour !== home && !met[sb.colour]) { out[w] = roadCost(sb.colour); met[sb.colour] = 1; }
       else out[w] = 3;
@@ -1224,7 +1243,9 @@
   }
   function wordCost(w) {
     if (S.words.indexOf(w) >= 0) return wordCosts()[w];
-    var c = wordCosts(), used = S.words.filter(function (x) { return c[x] === 0; }).map(function (x) { return !!subject(x); });
+    if (gifted(w)) return 0;
+    if (power(w)) return 3;
+    var c = wordCosts(), used = S.words.filter(function (x) { return c[x] === 0 && !gifted(x); }).map(function (x) { return !!subject(x); });
     var sb = subject(w), home = homeColour();
     if (sb && used.indexOf(true) < 0 && (!home || sb.colour === home)) return 0;
     var f = (A.freeWords || {})[S.discipline];
@@ -1241,6 +1262,7 @@
     return { total: total };
   }
   function openGate() { return pathBlock("Art") || (S.path === "Art" ? "" : lockedWhy("open") ? "" : xpBlock(A.openCost, "Opening the Art")); }
+  function powerShut(x) { return homeColour() === x.colour || artColours().indexOf(x.colour) >= 0 ? "" : "Learn a " + x.colour + " subject first."; }
   function wordGate(w) {
     var info = wordInfo(w);
     if (!info) return "That Word isn't in the rules any more.";
@@ -1248,12 +1270,14 @@
     if (!artOpen()) return "Open the Art first.";
     if (knows(w)) return "";
     if (!S.override && S.tier < info.tier) return "Needs Tier " + ROMAN[info.tier] + ".";
+    if (power(w)) return powerShut(info) || xpBlock(wordCost(w), "This Word");
     if (info.colour && needsRoad(info.colour) && !roadOf(info.colour) && artColours().indexOf(info.colour) < 0) return "First pick where your " + info.colour + " Art comes from, on the subject's card.";
     return xpBlock(wordCost(w), "This Word");
   }
   function deepGate(w) {
     if (!knows(w)) return "Learn the Word first.";
     if (isDeep(w)) return "";
+    if (power(w)) return "A Word of power is never deepened.";
     if ((subject(w) || {}).art) return w + " has an art of its own instead.";
     if (!S.override && S.tier < deepTier(w)) return "Deepening " + w + " needs Tier " + ROMAN[deepTier(w)] + ".";
     return xpBlock(A.deepCost, "Deepening a Word");
@@ -1278,8 +1302,10 @@
   }
   function pruneArt() {
     if (!artOpen()) { S.artOpen = false; S.words = []; S.deep = []; S.workings = []; S.arts = []; return; }
+    wholeWords();
     var fw = freeWordsFor();
     S.words = S.words.filter(function (w, i) { var info = wordInfo(w); return info && fw.indexOf(w) < 0 && S.words.indexOf(w) === i && (S.override || info.tier <= S.tier); });
+    S.words = S.words.filter(function (w) { return !power(w) || !powerShut(power(w)); });
     // A subject with an art of its own (Space, Self, Sight, Time since 31 December 2026) was deepened with one 3 XP purchase before. The XP comes back
     [S.deep, S.adv && S.adv.base && S.adv.base.deep || []].forEach(function (l) { for (var i = l.length - 1; i >= 0; i--) if ((subject(l[i]) || {}).art) { if (S.artRefund === true || !S.artRefund) S.artRefund = []; if (S.artRefund.indexOf(l[i]) < 0) S.artRefund.push(l[i]); l.splice(i, 1); } });
     S.deep = S.deep.filter(function (w, i) { return knows(w) && S.deep.indexOf(w) === i && (S.override || deepTier(w) <= S.tier); });
@@ -1293,9 +1319,12 @@
     var key = v.name + "|" + sb.name, sp = A.spells[key];
     return { id: "s:" + key, name: sp.name, verb: v.name, subject: sb.name, colour: sb.colour, type: v.type, slot: v.slot, cost: v.cost, text: sp.text };
   }
+  function powerObj(w) { return { id: "w:" + w.name, name: w.name, verb: w.verb, subject: "", word: true, colour: w.colour, type: w.type, slot: w.slot, cost: w.cost, text: w.text }; }
+  function madeOf(sp) { return sp.word ? "Word of power" : sp.verb + " + " + sp.subject; }
   function spells() {
     var out = [];
     if (!artOpen()) return out;
+    A.power.forEach(function (w) { if (knows(w.name)) out.push(powerObj(w)); });
     A.subjects.forEach(function (sb) {
       if (!knows(sb.name)) return;
       A.verbs.forEach(function (v) { if (knows(v.name)) out.push(spellObj(v, sb)); });
@@ -1303,6 +1332,7 @@
     return out;
   }
   function spellById(id) {
+    if (/^w:/.test(id || "")) return power(id.slice(2)) ? powerObj(power(id.slice(2))) : null;
     var m = /^s:([^|]+)\|(.+)$/.exec(id || ""), v = m && verb(m[1]), sb = m && subject(m[2]);
     return v && sb ? spellObj(v, sb) : null;
   }
@@ -1379,6 +1409,10 @@
         rows.push({ o: o, pl: pl, tier: Math.max(v.tier, sb.tier), q: (o.name + " " + o.verb + " " + o.subject + " " + o.colour + " " + o.type + " " + o.text).toLowerCase() });
       });
     });
+    A.power.forEach(function (w) {
+      var o = powerObj(w), g = knows(w.name) ? "" : wordGate(w.name);
+      rows.push({ o: o, pl: { miss: knows(w.name) ? [] : [w.name], cost: wordCost(w.name), why: g }, tier: w.tier, q: (o.name + " word of power " + o.colour + " " + o.type + " " + o.text).toLowerCase() });
+    });
     rows.sort(function (a, b) { return a.pl.miss.length - b.pl.miss.length || (a.pl.why ? 1 : 0) - (b.pl.why ? 1 : 0); });
     var h = '<div class="kc-sfind-bar"><p class="kc-hint">Tap a name to see it on the wheel.</p>' + chip(spellNear, "spellnear", "", "Only one Word away", "Hide spells that need two Words you don't know", "") + "</div>";
     h += '<div class="kc-sfind">';
@@ -1386,10 +1420,10 @@
       var o = r.o, pl = r.pl, known = !pl.miss.length;
       var status = known ? '<span class="kc-pill ok">Known</span>' :
         '<span class="kc-pill">Needs ' + esc(pl.miss.join(" + ")) + "</span>" + (pl.why ? "" : '<span class="kc-cost">' + (pl.cost ? pl.cost + " XP" : "free") + "</span>");
-      var btn = known ? "" : '<button type="button" class="kc-btn kc-small' + (pl.why ? " no" : " primary") + '"' + attrs("learnspell", o.verb + "|" + o.subject) + blocked(pl.why) +
+      var btn = known ? "" : '<button type="button" class="kc-btn kc-small' + (pl.why ? " no" : " primary") + '"' + (o.word ? attrs("word", o.name) : attrs("learnspell", o.verb + "|" + o.subject)) + blocked(pl.why) +
         ">Learn " + esc(pl.miss.join(" and ")) + (pl.cost ? " · " + pl.cost + " XP" : "") + "</button>";
       h += '<div class="kc-sfind-row' + (known ? " on" : pl.why ? " no" : "") + '" data-q="' + esc(r.q) + '" data-miss="' + pl.miss.length + '"' + (spellNear && pl.miss.length > 1 ? " hidden" : "") + ">" +
-        '<div class="kc-sfind-h"><button type="button" class="kc-sgo"' + attrs("spellgo", o.verb + "|" + o.subject) + ">" + esc(o.name) + "</button>" + typeBadge(o.type) + slotBadge(o) + typeBadge(o.colour) + '<span class="kc-card-s">' + esc(o.verb + " + " + o.subject) + " · Tier " + ROMAN[r.tier] + "</span>" + status + "</div>" +
+        '<div class="kc-sfind-h"><button type="button" class="kc-sgo"' + (o.word ? attrs("powersel", o.name) : attrs("spellgo", o.verb + "|" + o.subject)) + ">" + esc(o.name) + "</button>" + typeBadge(o.type) + slotBadge(o) + typeBadge(o.colour) + '<span class="kc-card-s">' + esc(madeOf(o)) + " · Tier " + ROMAN[r.tier] + "</span>" + status + "</div>" +
         '<p class="kc-abil-t">' + esc(o.text) + (pl.vatra ? " <b>Learning " + esc(o.subject) + " makes you a vatra.</b>" : "") + (pl.why ? ' <span class="kc-dim">(' + esc(pl.why) + ")</span>" : "") + "</p>" + btn + "</div>";
     });
     return h + '</div><p class="kc-hint kc-sfind-none" hidden>No spell matches.</p>';
@@ -1548,7 +1582,7 @@
   // A verb and a subject are always picked, and the spell they make is in the middle and on the card beside it.
   // The other views are one subject's art, the workings, and the spell search, which opens as soon as you type.
   var ARTSEC = "Words of the Art"; // the section a fault or the lesson points at
-  var artView = "wheel", artVerb = "", artWork = "", artFor = "";
+  var artView = "wheel", artVerb = "", artWork = "", artPower = "", artFor = "";
   function cardFoot(status, btn) { return '<div class="kc-msel-f"><span class="kc-node-f">' + esc(status) + "</span>" + (btn || "") + "</div>"; }
   function buyBtn(act, v, mine, cost, why) {
     return '<button type="button" class="kc-btn kc-small' + (mine ? "" : why ? " no" : " primary") + '"' + attrs(act, v) + blocked(why) + ">" + (mine ? lockMark(why) + "Forget it" : "Learn it (" + (cost ? cost + " XP" : "free") + ")") + "</button>";
@@ -1641,6 +1675,20 @@
     return '<div class="kc-msel kc-artd' + (mine ? " own" : "") + '"><h4>' + esc(wk.name) + '</h4><p class="kc-hint">' + esc(wk.asks + " · " + wk.time + " · " + wk.roll) + '</p><p class="kc-node-t">' + esc(wk.text) + '</p><p class="kc-hint"><b>Price:</b> ' + esc(wk.price) + "</p>" +
       cardFoot(mine ? "Learned" : why && !/XP and you have/.test(why) ? why : "3 XP", buyBtn("working", wk.name, mine, 3, why)) + "</div>";
   }
+  // PERISH and FALL, each with what makes it better
+  function powerList() {
+    return '<p class="kc-hint">One word, shouted, with no verb and no subject behind it. Tap one to read it. They take a loadout slot like any spell.</p><div class="kc-works">' + A.power.map(function (w) {
+      return "<div>" + [w].concat(A.powerUps.filter(function (x) { return x.word === w.name; })).map(function (x, i) {
+        var mine = i ? hasArt(x.name) : knows(x.name);
+        return '<button type="button" class="kc-work' + (mine ? " on" : (i ? artGate(x.name) : wordGate(x.name)) ? " no" : "") + (x.name === artPower ? " sel" : "") + '"' + attrs("powersel", x.name) + ' aria-pressed="' + (x.name === artPower) + '"><b>' + (mine ? "✓ " : "") + esc(x.name) + "</b><small>" + (i ? "Makes " + esc(w.name) + " stronger · " : "") + "Tier " + ROMAN[x.tier] + "</small></button>";
+      }).join("") + "</div>";
+    }).join("") + "</div>";
+  }
+  function powerCard(n) {
+    var w = power(n), x = w || artNode(n), mine = w ? knows(n) : hasArt(n), free = w && isFreeVerb(n), cost = w ? wordCost(n) : x.xp, why = mine ? lockedWhy(w ? "word" : "art", n) : w ? wordGate(n) : artGate(n);
+    return '<div class="kc-msel kc-artd' + (mine ? " own" : "") + '"><div class="kc-node-k">' + typeBadge(x.type) + (w ? slotBadge(w) + (w.cost ? '<span class="kc-flame">' + w.cost + " Flame</span>" : "") + typeBadge(w.colour) : "") + "</div><h4>" + esc(n) + '</h4><p class="kc-hint">' + (w ? "Counts as a " + esc(w.verb) + " spell" : "Upgrade of " + esc(x.of)) + " · Tier " + ROMAN[x.tier] + '</p><p class="kc-node-t">' + esc(w ? spellText(powerObj(w)) : x.text) + "</p>" +
+      cardFoot(free ? "Free with " + S.discipline : mine ? w && readied(powerObj(w)) ? "Ready for a fight" : "Learned" : why && !/XP and you have/.test(why) ? why : cost ? cost + " XP" : "Free", free ? "" : buyBtn(w ? "word" : "artbuy", n, mine, cost, why)) + "</div>";
+  }
   // type in the search box and the spells that match stand in for the view
   function showFinder() {
     var main = root.querySelector(".kc-artmain"), box = main && main.querySelector(".kc-artfind");
@@ -1660,10 +1708,12 @@
     if (artFor !== S.path + S.discipline) { artFor = S.path + S.discipline; artTab = artSel = artVerb = ""; }
     if (!artVerb) artVerb = (A.verbs.filter(function (v) { return knows(v.name); })[0] || A.verbs[0]).name;
     if (!artWork) artWork = (A.workings.filter(function (w) { return !workingGate(w.name); })[0] || A.workings[0]).name;
+    if (!wordInfo(artPower) && !artNode(artPower)) artPower = A.power[0].name;
     var sb = subject(artShown()), v = verb(artVerb), h = '<p class="kc-hint">Tap a verb and a subject to see the spell they make.' + (freeVerbLeft() && S.path === "Art" ? " <b>You have a free verb to pick.</b>" : "") + "</p>";
     h += '<details class="kc-needs kc-oath kc-how"><summary><b>How the Art works, and what it costs</b></summary><ul>' + [
       "A verb is what the Art does, and a subject is what it works on. Every verb you know works with every subject you know, and each pair is a spell.",
-      "Each Word costs 3 XP and needs its Tier. " + (S.path === "Art" ? "Your first " + home + " subject is free" + (freeWordsFor().length ? ", and " + S.discipline + " gives you the verbs " + freeWordsFor().join(" and ") + " free, plus one more verb of your choice from Tier II" : "") + "." : "Your first subject came with opening the Art, and it sets your colour."),
+      "Each Word costs 3 XP and needs its Tier. " + (S.path === "Art" ? "Your first " + home + " subject is free" + (freeWordsFor().length ? ", and " + S.discipline + " gives you the Words of power " + freeWordsFor().join(" and ") + " free, plus one verb of your choice from Tier II" : "") + "." : "Your first subject came with opening the Art, and it sets your colour."),
+      "A Word of power, such as PERISH, is a spell on its own. You learn it whole, with no verb or subject.",
       "Deepening a verb costs " + A.deepCost + " XP and makes all its spells better. A subject goes deeper through its own art, one ability at a time.",
       "Colour sits on the subjects. A subject of a second colour makes you a vatra, which is forbidden, and it has to come from somewhere.",
       "You prepare spells on the Stances & loadout step, and in a fight you pick from those."
@@ -1678,13 +1728,14 @@
         '<div class="kc-arthead"><h4>The art of ' + esc(sb.name) + '</h4><span class="kc-pill">' + n + " / " + all.length + '</span></div><div class="kc-artwrap">' + artMap(sb.name, false) + artMap(sb.name, true) + "</div>";
       side = artDetail(sb.name);
     } else if (artView === "workings") { main = workList(); side = workCard(working(artWork)); }
+    else if (artView === "power") { main = powerList(); side = powerCard(artPower); }
     else {
       var miss = spellPlan(v, sb).miss, only = miss.length === 1 ? miss[0] : ""; // the spell's card has this Word's button already
       main = wheelSvg(v, sb); side = spellCard(v, sb) + subjectCard(sb, only) + verbCard(v, only);
     }
     function tab(id, label) { return '<button type="button" role="tab" class="' + (artView === id ? "on" : "") + '" aria-selected="' + (artView === id) + '"' + attrs("artview", id) + ">" + esc(label) + "</button>"; }
-    h += '<section class="kc-sec kc-artpage a-' + artView + '"><header class="kc-sr"><h3>' + ARTSEC + "</h3></header>" + '<div class="kc-artmain"><div class="kc-artbar"><div role="tablist">' + tab("wheel", "The wheel") + tab("deep", "The art of " + sb.name) + tab("workings", "Workings" + (S.workings.length ? " (" + S.workings.length + ")" : "")) + "</div>" +
-      '<input type="search" data-spellq placeholder="Search ' + A.verbs.length * A.subjects.length + ' spells" value="' + esc(spellQuery) + '" aria-label="Search spells by name, Word or effect"></div>' +
+    h += '<section class="kc-sec kc-artpage a-' + artView + '"><header class="kc-sr"><h3>' + ARTSEC + "</h3></header>" + '<div class="kc-artmain"><div class="kc-artbar"><div role="tablist">' + tab("wheel", "The wheel") + tab("deep", "The art of " + sb.name) + tab("power", "Words of power") + tab("workings", "Workings" + (S.workings.length ? " (" + S.workings.length + ")" : "")) + "</div>" +
+      '<input type="search" data-spellq placeholder="Search ' + (A.verbs.length * A.subjects.length + A.power.length) + ' spells" value="' + esc(spellQuery) + '" aria-label="Search spells by name, Word or effect"></div>' +
       '<div class="kc-artview"' + (spellQuery.trim() ? " hidden" : "") + ">" + main + '</div><div class="kc-artfind"' + (spellQuery.trim() ? ">" + spellFinder() : " hidden>") + '</div></div><aside class="kc-artside">' + side + "</aside></section>";
     return h;
   }
@@ -1697,6 +1748,7 @@
     var kw = knownWords();
     h += '<div class="lr"><span class="k">Verbs</span>' + L(kw.filter(verb).map(function (w) { return w + (isDeep(w) ? "+" : ""); }).join(", ")) + "</div>";
     h += '<div class="lr"><span class="k">Subjects</span>' + L(kw.filter(subject).map(function (w) { return w + (isDeep(w) ? "+" : ""); }).join(", ")) + "</div>";
+    if (kw.some(power)) h += '<div class="lr"><span class="k">Words of power</span>' + L(kw.filter(power).join(", ")) + "</div>";
     if (S.arts.length) h += '<div class="lr"><span class="k">Arts</span>' + L(S.arts.join(", ")) + "</div>";
     h += '<div class="lr"><span class="k">Workings</span>' + L(S.workings.join(", ")) + "</div>";
     h += '<div class="lr"><span class="k">Implement</span>' + L([S.implement].concat(roadList().map(function (q) { return q[0] + ": " + q[1].name.toLowerCase(); })).filter(Boolean).join(" · ")) + "</div>";
@@ -2166,7 +2218,7 @@
       if (!SLOT_TYPES[sp.type]) return;
       var dp = [sp.verb, sp.subject].filter(isDeep);
       var au = artUps(sp.name).map(function (x) { return x.name; });
-      out.push({ id: sp.id, name: sp.name, type: sp.type, slot: slotOf(sp), src: "Spell · " + sp.verb + " + " + sp.subject + (dp.length ? " · deepened: " + dp.join(", ") : "") + (au.length ? " · upgraded: " + au.join(", ") : "") });
+      out.push({ id: sp.id, name: sp.name, type: sp.type, slot: slotOf(sp), src: "Spell · " + madeOf(sp) + (dp.length ? " · deepened: " + dp.join(", ") : "") + (au.length ? " · upgraded: " + au.join(", ") : "") });
     });
     artActives().forEach(function (x) { out.push({ id: "x:" + x.name, name: x.name, type: x.type, slot: slotOf(x), src: artSub(x) }); });
     return out;
@@ -3470,9 +3522,9 @@
       } else if (id.indexOf("r:") === 0) {
         var rp = relicPower(id.slice(2));
         put(rp.name, rp.type + (rp.cost ? " · " + rp.cost + " Flame" : "") + " · " + relicLabel(), relicText(rp), rp.type, slotOf(rp));
-      } else if (id.indexOf("s:") === 0) {
+      } else if (/^[sw]:/.test(id)) {
         var sp = spellById(id);
-        put(sp.name, sp.type + (sp.cost ? " · " + sp.cost + " Flame" : "") + " · " + sp.verb + " + " + sp.subject, spellText(sp), sp.type, slotOf(sp));
+        put(sp.name, sp.type + (sp.cost ? " · " + sp.cost + " Flame" : "") + " · " + madeOf(sp), spellText(sp), sp.type, slotOf(sp));
       } else if (id.indexOf("x:") === 0) {
         var ax = artNode(id.slice(2));
         put(ax.name, ax.type + (ax.cost ? " · " + ax.cost + " Flame" : "") + " · " + artSub(ax), artText(ax), ax.type, slotOf(ax));
@@ -3904,11 +3956,12 @@
       artColours().forEach(function (c) { var f = artFormOf(c); h += card(f.name, c + " Form", f.text, f.slot); });
       knownWords().forEach(function (w) {
         var v = verb(w), sb = subject(w);
+        if (power(w)) return; // it's among the spells
         var txt = v ? v.text : "Known: " + sb.known;
         if (isDeep(w)) txt += " Deepened: " + (v ? v.deep : sb.deep);
         h += card(w, v ? "Verb, " + v.type + (v.cost ? " " + v.cost + " Flame" : "") : sb.colour + " subject", txt, v && v.slot);
       });
-      spells().forEach(function (sp) { h += card(sp.name, sp.verb + " + " + sp.subject + " · " + sp.type, spellText(sp), slotOf(sp)); });
+      spells().forEach(function (sp) { h += card(sp.name, madeOf(sp) + " · " + sp.type, spellText(sp), slotOf(sp)); });
       artActives().forEach(function (x) { h += card(x.name, artSub(x) + " · " + x.type + (x.cost ? ", " + x.cost + " Flame" : ""), artText(x) + (x.mark ? " " + x.mark : ""), slotOf(x)); });
       S.workings.forEach(function (n) { var wk = working(n); if (wk) h += card(wk.name, wk.circle + " working · " + wk.time + " · " + wk.roll, wk.text + " Price: " + wk.price); });
     }
@@ -4209,6 +4262,7 @@
       case "artverb": artVerb = v; artTab = artShown(); break;
       case "artsubject": artTab = v; artSel = ""; break;
       case "worksel": artWork = v; break;
+      case "powersel": artPower = v; artView = "power"; spellQuery = ""; break;
       case "spellgo": artVerb = v.split("|")[0]; artTab = v.split("|")[1]; artSel = ""; artView = "wheel"; spellQuery = ""; break;
       case "arttab": artTab = v; artSel = ""; break;
       case "artbuy": if (hasArt(v)) { if (lockedWhy("art", v)) { flash(el, lockedWhy("art", v)); return; } S.arts.splice(S.arts.indexOf(v), 1); } else if (!artGate(v)) S.arts.push(v); else { flash(el, artGate(v)); return; } break;
@@ -4488,12 +4542,12 @@
     });
     MEET.nodes.forEach(function (n) { if (!has(MEET.name, n.name) && !nodeGate(MEET.name, n.name)) offer(nodeCost(MEET.name, n.name, free), n.tier, false, function () { owned(MEET.name).push(n.name); }); });
     if (S.path === "Art") {
-      A.verbs.concat(A.subjects.filter(function (x) { return x.colour === homeColour(); })).forEach(function (x) {
+      A.verbs.concat(A.subjects.concat(A.power).filter(function (x) { return x.colour === homeColour(); })).forEach(function (x) {
         if (!knows(x.name) && !wordGate(x.name)) offer(wordCost(x.name), x.tier, true, function () { S.words.push(x.name); });
-        else if (knows(x.name) && !isDeep(x.name) && !deepGate(x.name)) offer(A.deepCost, x.tier, false, function () { S.deep.push(x.name); });
+        else if (knows(x.name) && !power(x.name) && !isDeep(x.name) && !deepGate(x.name)) offer(A.deepCost, x.tier, false, function () { S.deep.push(x.name); });
       });
     }
-    if (artOpen()) Object.keys(A.arts).reduce(function (l, sub) { return l.concat(artNodes(sub)); }, []).concat(A.crossings).forEach(function (x) { if (!hasArt(x.name) && !artGate(x.name) && !(x.forbidden && !isVatra())) offer(x.xp, x.tier + (x.half === "Keystone" ? 1 : 0), x.type !== "Upgrade", function () { S.arts.push(x.name); }); });
+    if (artOpen()) Object.keys(A.arts).reduce(function (l, sub) { return l.concat(artNodes(sub)); }, []).concat(A.powerUps, A.crossings).forEach(function (x) { if (!hasArt(x.name) && !artGate(x.name) && !(x.forbidden && !isVatra())) offer(x.xp, x.tier + (x.half === "Keystone" ? 1 : 0), x.type !== "Upgrade", function () { S.arts.push(x.name); }); });
     disc(S).abilities.forEach(function (a) { if (!S.abilities[a.name] && !abilityBlock(a)) offer(3, 1, SLOT_TYPES[a.type], function () { S.abilities[a.name] = newAbility(); }); });
     talentsToBuy().forEach(function (q) { var m = S.abilities[q[0]]; offer(talentPrice(m, m.talents.length + 1) - talentPrice(m, m.talents.length), m.talents.length ? 0.5 : 1, false, function () { m.talents.push(q[1]); m.talents.sort(); }); });
     if (S.tier >= 5 && S.mastery) takenAbilities().forEach(function (a) { if (!hasMastery(a.name) && !masteryWhy(a.name)) offer(MASTERY_COST, 4, false, function () { S.masteries.push(a.name); }); });
