@@ -30,5 +30,4 @@ The comic's art is by Abbadon (Tom Bloom), from *Kill Six Billion Demons*. Anyth
 
 ### Other artists
 
-None yet.
 - `characters/drowned-postman.svg`: drawn in code by Claude for the ready-made story *Forty Years Late*.
