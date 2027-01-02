@@ -21,7 +21,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
       return (await Promise.all(keys.map(async k => (await fetch(KSBDPlay.looks.base + 'models/cut/' + k + '.webp')).ok ? '' : k))).concat(Object.keys(F.LEND).filter(k => k !== 'lieut' && !KSBDPlay.foes[k])).filter(Boolean);
     });
     A.deepEqual(lost, []);
-    A.deepEqual(await p.evaluate(() => KSBDPlay.state().units.map(u => KSBDPlay.figures.of(u))), ['mathra', 'frog', 'golden-army-warlord', 'saar'].filter((x, i) => i < 4));
+    A.deepEqual(await p.evaluate(() => KSBDPlay.state().units.map(u => KSBDPlay.figures.of(u))), ['mathra', 'gub', 'golden-army-warlord', 'saar'].filter((x, i) => i < 4));
     A.equal(await p.locator('.kp-tok.kp-foe:has(.kp-cbd) .kp-cf').count(), 4, 'a figure for each body'); A.equal(await p.locator('.kp-board .kp-facepic, .kp-board .kg-crest').count(), 0);
     await shot(p, 'phone');
     // names: none, then on the hex you tapped, then where you could go
