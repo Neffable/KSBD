@@ -1,7 +1,8 @@
 {#-
-  Material's header (mkdocs-material 9.8.3) with one change: the button that
+  Material's header (mkdocs-material 9.8.3) with two changes: the button that
   opened the slide-out drawer opens the page's own contents list instead
-  (partials/phone-nav.html). Pages without headings don't get the button.
+  (partials/phone-nav.html). Pages without headings don't get the button. And an "Open the app" button on computers
+  (phones and tablets have Play in the bottom bar).
 -#}
 {% set class = "md-header" %}
 {% if "navigation.tabs.sticky" in features %}
@@ -61,6 +62,7 @@
         {% include "partials/search.html" %}
       {% endif %}
     {% endif %}
+    <a class="kx-btn kx-appbtn" href="{{ 'app/' | url }}">{% include ".icons/material/sword-cross.svg" %}Open the app</a>
     {% if config.repo_url %}
       <div class="md-header__source">
         {% include "partials/source.html" %}
