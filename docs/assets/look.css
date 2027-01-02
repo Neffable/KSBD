@@ -1083,3 +1083,9 @@ html.ktree-open { overflow: hidden; }
   .md-typeset [data-stack] td[data-label]::before { content: attr(data-label) " "; margin-right: 0.3rem; font-size: 0.62rem; color: var(--kx-mute); }
   .md-typeset [data-stack] .kx-long[data-label]::before { display: block; }
 }
+
+/* The workings (art.md): seven columns, so the short ones shrink and the effect and the price get the room */
+@media (min-width: 45em) {
+  .md-typeset #workings ~ * table:has(th:nth-child(7)) :is(th, td) { min-width: 0; padding-left: 0.45em; padding-right: 0.45em; }
+  .md-typeset #workings ~ * table:has(th:nth-child(7)) td:nth-child(n + 6) { min-width: 7.9rem; }
+}

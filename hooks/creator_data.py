@@ -740,8 +740,8 @@ def parse_art(docs):
         if head not in tiers:
             continue
         rows = table(body)
-        _need(rows and rows[0] == ["Working", "Words", "Time", "Roll", "Effect", "Price"], ART_PAGE, f"the {head} table")
-        for name, wds, time, roll, eff, price in rows[1:]:
+        _need(rows and rows[0] == ["Working", "For", "Words", "Time", "Roll", "Effect", "Price"], ART_PAGE, f"the {head} table")
+        for name, what, wds, time, roll, eff, price in rows[1:]:
             # "Unmake + Time + a Red subject, all deepened": Words by name, any subject of a colour, and whether they must be deepened
             asks = plain(wds)
             deep = asks.endswith(", all deepened")
@@ -751,7 +751,7 @@ def parse_art(docs):
                 _need(not m or m.group(1) in colours, ART_PAGE, f"the colour working {plain(name)} asks for")
                 (any_of if m else need).append(m.group(1) if m else w.strip())
             _need(all(w in words for w in need), ART_PAGE, f"the Words of working {plain(name)}")
-            art["workings"].append({"name": plain(name), "circle": head, "tier": tiers[head], "words": need,
+            art["workings"].append({"name": plain(name), "circle": head, "for": plain(what), "tier": tiers[head], "words": need,
                                     "anyOf": any_of, "deep": deep, "asks": asks, "black": "word of the Black Art" in plain(eff),
                                     "time": plain(time), "roll": plain(roll), "text": plain(eff), "price": plain(price)})
     _need(art["workings"], ART_PAGE, "the workings")

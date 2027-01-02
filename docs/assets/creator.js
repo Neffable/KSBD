@@ -1582,7 +1582,7 @@
   // A verb and a subject are always picked, and the spell they make is in the middle and on the card beside it.
   // The other views are one subject's art, the workings, and the spell search, which opens as soon as you type.
   var ARTSEC = "Words of the Art"; // the section a fault or the lesson points at
-  var artView = "wheel", artVerb = "", artWork = "", artPower = "", artFor = "";
+  var artView = "wheel", artVerb = "", artWork = "", artPower = "", artFor = "", workFor = "";
   function cardFoot(status, btn) { return '<div class="kc-msel-f"><span class="kc-node-f">' + esc(status) + "</span>" + (btn || "") + "</div>"; }
   function buyBtn(act, v, mine, cost, why) {
     return '<button type="button" class="kc-btn kc-small' + (mine ? "" : why ? " no" : " primary") + '"' + attrs(act, v) + blocked(why) + ">" + (mine ? lockMark(why) + "Forget it" : "Learn it (" + (cost ? cost + " XP" : "free") + ")") + "</button>";
@@ -1659,11 +1659,14 @@
       '<circle class="hub' + (known ? " k" : "") + '" cx="480" cy="480" r="138"/><g class="mid"><text x="480" y="' + (y0 - lh - 8) + '" class="s">' + esc(v.name + " + " + sb.name) + "</text>" + lines.map(function (l, i) { return '<text x="480" y="' + (y0 + i * lh) + '" class="n' + (lines.length > 2 || l.length > 10 ? " l" : "") + '">' + esc(l) + "</text>"; }).join("") +
       '<text x="480" y="' + (y0 + lines.length * lh - 2) + '" class="t t-' + o.type.toLowerCase() + '">' + esc(o.type) + "</text></g></svg>";
   }
+  // what the workings are for, in the order art.md first names them
+  function workKinds() { return A.workings.map(function (wk) { return wk["for"]; }).filter(function (k, i, all) { return all.indexOf(k) === i; }); }
   function workList() {
-    var circles = [];
-    A.workings.forEach(function (wk) { if (circles.indexOf(wk.circle) < 0) circles.push(wk.circle); });
-    return '<p class="kc-hint">Slow sorcery cast outside fights, 3 XP each. Tap one to read it. You always pay its price, and on a roll of 1–4 it backfires.</p><div class="kc-works">' + circles.map(function (cn) {
-      var list = A.workings.filter(function (wk) { return wk.circle === cn; });
+    var circles = [], show = A.workings.filter(function (wk) { return workFor === "all" || wk["for"] === workFor; });
+    show.forEach(function (wk) { if (circles.indexOf(wk.circle) < 0) circles.push(wk.circle); });
+    var chip = function (k, label, n) { return '<button type="button" class="kc-wfor' + (k === workFor ? " on" : "") + '"' + attrs("workfor", k) + ' aria-pressed="' + (k === workFor) + '">' + esc(label) + " <small>" + n + "</small></button>"; };
+    return '<p class="kc-hint">Slow sorcery cast outside fights, 3 XP each. Tap one to read it. You always pay its price, and on a roll of 1–4 it backfires.</p><div class="kc-wfors" role="group" aria-label="What they are for">' + workKinds().map(function (k) { return chip(k, k, A.workings.filter(function (wk) { return wk["for"] === k; }).length); }).join("") + chip("all", "All", A.workings.length) + '</div><div class="kc-works">' + circles.map(function (cn) {
+      var list = show.filter(function (wk) { return wk.circle === cn; });
       return '<div><h4 class="kc-wcol">' + esc(cn) + ' <span class="kc-card-s">Tier ' + ROMAN[list[0].tier] + "</span></h4>" + list.map(function (wk) {
         var mine = S.workings.indexOf(wk.name) >= 0;
         return '<button type="button" class="kc-work' + (mine ? " on" : workingGate(wk.name) ? " no" : "") + (wk.name === artWork ? " sel" : "") + '"' + attrs("worksel", wk.name) + ' aria-pressed="' + (wk.name === artWork) + '"><b>' + (mine ? "✓ " : "") + esc(wk.name) + "</b><small>" + esc(wk.asks) + "</small></button>";
@@ -1707,7 +1710,8 @@
       '<div class="kc-abil-x">' + chip(false, "artopen", "", "Open the Art · " + A.openCost + " XP", "", openGate()) + '</div><p class="kc-hint">Full rules: <a href="' + RULES + 'art/">Words of the Art</a>.</p>');
     if (artFor !== S.path + S.discipline) { artFor = S.path + S.discipline; artTab = artSel = artVerb = ""; }
     if (!artVerb) artVerb = (A.verbs.filter(function (v) { return knows(v.name); })[0] || A.verbs[0]).name;
-    if (!artWork) artWork = (A.workings.filter(function (w) { return !workingGate(w.name); })[0] || A.workings[0]).name;
+    if (!workFor) workFor = artWork && working(artWork) ? working(artWork)["for"] : workKinds()[0];
+    if (!artWork || workFor !== "all" && working(artWork)["for"] !== workFor) { var ws = A.workings.filter(function (w) { return workFor === "all" || w["for"] === workFor; }); artWork = (ws.filter(function (w) { return !workingGate(w.name); })[0] || ws[0]).name; }
     if (!wordInfo(artPower) && !artNode(artPower)) artPower = A.power[0].name;
     var sb = subject(artShown()), v = verb(artVerb), h = '<p class="kc-hint">Tap a verb and a subject to see the spell they make.' + (freeVerbLeft() && S.path === "Art" ? " <b>You have a free verb to pick.</b>" : "") + "</p>";
     h += '<details class="kc-needs kc-oath kc-how"><summary><b>How the Art works, and what it costs</b></summary><ul>' + [
@@ -4266,6 +4270,7 @@
       case "spellgo": artVerb = v.split("|")[0]; artTab = v.split("|")[1]; artSel = ""; artView = "wheel"; spellQuery = ""; break;
       case "arttab": artTab = v; artSel = ""; break;
       case "artbuy": if (hasArt(v)) { if (lockedWhy("art", v)) { flash(el, lockedWhy("art", v)); return; } S.arts.splice(S.arts.indexOf(v), 1); } else if (!artGate(v)) S.arts.push(v); else { flash(el, artGate(v)); return; } break;
+      case "workfor": workFor = v; break;
       case "working": if (S.workings.indexOf(v) >= 0) { if (lockedWhy("working", v)) { flash(el, lockedWhy("working", v)); return; } S.workings.splice(S.workings.indexOf(v), 1); } else if (!workingGate(v)) S.workings.push(v); else { flash(el, workingGate(v)); return; } break;
       case "slot": flip(S.loadout, v, S.override ? null : LOADOUT_MAX); break;
       case "rpower": {
