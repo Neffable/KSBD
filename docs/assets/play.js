@@ -19279,7 +19279,7 @@
     UI.look = null; zoom.look = false;
     if (fxQueue.length) flushFx(); // once the map has stopped moving, so they land on the right heads
     hear();
-    pendingArea(); AIM.place(); SAY.place();
+    pendingArea(); AIM.place(); SAY.place(); COST.again();
     animateTokens(before);
     placePop();
     if (shift && UI.setup.speed && !reducedMotion()) {
@@ -20969,6 +20969,49 @@
     var b = ev.target.closest(".kp-askbox [data-mopt], .kp-askbox [data-pushto]"), c = ev.target.closest(".kp-board .kp-col.kp-pushopt"), i = b ? b.dataset.mopt || b.dataset.pushto : askedMe() ? askHit(ev.target) : c ? c.dataset.col : -1;
     askHot(i === "none" || +i < 0 ? null : +i);
   });
+  // ---- what a click on a foe would cost, on the mouse's own pointer: "−10" and a flame
+  var COST = (function () {
+    var self = {}, at = null, made = {}, body = ((window.KSBDIcons || {}).body || {}).flame || "";
+    // the Flame the picked action takes from u if it's used on x (a wager that has to change shows the new one)
+    function actCost(u, a, x) {
+      var was = UI.sel, gat = a.gen ? gatk(u, a.gname, x) : null, p = UI.pending;
+      if (a.id === "The Thirteenth School" || gat && gat.kind === "strike" && gat.allIn) return u.F;
+      if (takesWager(a, u)) { var wr = wagerRange(u, a, x); return clamp(p.wager === undefined ? u.F : p.wager, wr.min, wr.max) + wr.far + wr.cost; }
+      try { UI.sel = x.id; return flameCost(a, u); } finally { UI.sel = was; } // a price that goes by the target reads who's picked
+    }
+    function costOf(id) {
+      var x = byId(id), w = myWait(), gw = gmWait();
+      if (gw) { var o = gmSame(gw, id); return !o ? 0 : o.min === undefined ? o.flame || 0 : clamp(gmWager(gmPending(gw)), o.min, o.max); }
+      var a = w && w.kind === "act" && !G.busy && UI.pending ? actionById(UI.pending.id) : null;
+      return a && x && x.side === "foe" && targets(a, w.u) && !whyNot(a, w.u, x) ? actCost(w.u, a, x) : 0;
+    }
+    function pointer(n) {
+      if (made[n]) return made[n];
+      var t = "\u2212" + n, w = 30 + 11 * t.length;
+      return made[n] = 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + (w + 14) + '" height="42" viewBox="0 0 ' + (w + 14) + ' 42"><path d="M2 2v17l4.5-4 3 7 3-1.3-3-6.7H15z" fill="#fff" stroke="#000" stroke-width="1.3"/>' +
+        '<rect x="13" y="15" width="' + w + '" height="25" rx="12.5" fill="#1d1414" stroke="#ffb35c" stroke-width="1.5"/><text x="22" y="33.5" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#fff1d8">' + t + '</text>' +
+        '<svg x="' + (w - 10) + '" y="18" width="18" height="18" viewBox="0 0 512 512" fill="#ff8a3c">' + body + "</svg></svg>") + '") 2 2, crosshair';
+    }
+    // the foe under the pointer, as a click would read it: a lit one, or the ground under a lone lit one
+    function under(el) {
+      var b = el && el.closest && root.contains(el) && el.closest(".kp-board"); if (!b) return null;
+      var tk = el.closest(".kp-tok"); if (tk) return tk.classList.contains("kp-tgtable") ? tk : null;
+      var g = el.closest(".kp-hexp, .kp-colh, .kp-pet"), on = g ? g.closest(".kp-col").querySelectorAll(".kp-tok.kp-tgtable") : [];
+      return on.length === 1 ? on[0] : null;
+    }
+    self.show = function (el) {
+      var tk = G && UI.screen === "play" && !askedMe() && !UI.pushPick ? under(el) : null, n = tk ? costOf(tk.dataset.unit) : 0;
+      root.classList.toggle("kp-costing", n > 0);
+      if (n > 0) root.style.setProperty("--kp-cost", pointer(n));
+      self.n = n;
+    };
+    // after a redraw the same spot can mean something else
+    self.again = function () { if (at) self.show(document.elementFromPoint(at[0], at[1])); };
+    document.addEventListener("pointermove", function (ev) { at = ev.pointerType === "mouse" ? [ev.clientX, ev.clientY] : null; }, { passive: true });
+    document.addEventListener("pointerover", function (ev) { if (ev.pointerType === "mouse") self.show(ev.target); else self.show(null); });
+    document.addEventListener("pointerleave", function () { at = null; self.show(null); });
+    return self;
+  })();
   // drag your own token onto a lit zone to move there (mouse or touch)
   var drag = null;
   root.addEventListener("pointerdown", function (ev) {

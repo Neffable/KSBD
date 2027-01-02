@@ -597,6 +597,8 @@
 #ksbd-play .kp-dmap .kp-col.kp-dropover { background: none !important; outline: 0; }
 #ksbd-play .kp-dmap .kp-dropover .kp-hexp { fill: rgba(63,184,168,0.3) !important; stroke: rgba(63,184,168,0.95); stroke-width: 4; }
 #ksbd-play .kp-board .kp-tok.kp-tgtable { cursor: crosshair; }
+/* over a foe the picked ability can hit, the pointer carries its price in Flame (COST in play.js) */
+#ksbd-play.kp-costing:not(.kp-panning) .kp-board, #ksbd-play.kp-costing:not(.kp-panning) .kp-board * { cursor: var(--kp-cost, crosshair) !important; }
 #ksbd-play .kp-board .kp-tok.kp-tgtable .kp-av { box-shadow: 0 0 0 3px #e0644a, 0 0 12px 2px rgba(224,100,74,0.8) !important; animation: kp-tgtpulse 1s ease-in-out infinite alternate; }
 #ksbd-play .kp-board .kp-tok.kp-pc.kp-tgtable .kp-av { box-shadow: 0 0 0 3px #3fb8a8, 0 0 12px 2px rgba(63,184,168,0.8) !important; }
 #ksbd-play .kp-board .kp-tok.kp-tgtno { opacity: 0.55; }
