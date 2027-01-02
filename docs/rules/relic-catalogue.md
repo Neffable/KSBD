@@ -19,11 +19,12 @@ Each relic's powers are a short tree, with a card for each. The number on a card
 | [Guilds and gangs](#guilds-and-gangs) | A gang coat that says EVIL, The Holy Ledger, A Gun Witch's pair, A stoker's Everflame lamp |
 | [Devils, the dead and the Seven](#devils-the-dead-and-the-seven) | A devil-bound chain, A chain-blade of the Count, A crown of grave-iron, A veil of the Eye Revealed |
 | [Hammers, axes and hooks](#hammers-axes-and-hooks) | A gatebreaker's fist, A butcher's great axe, A bellfounder's maul, A goblin's pair of hatchets, A harpoon for something large |
-| [Bows and crossbows](#bows-and-crossbows) | A bow strung with an angel's hair, A poacher's horn bow, A siege crossbow off a wall, A bow with a devil for a string |
-| [Fists and claws](#fists-and-claws) | A pair of winter claws, A champion's hand-wraps, A mason's stone gauntlets, A pair of wolf-bone knuckles, A hand from a thousand-armed idol |
+| [Bows and crossbows](#bows-and-crossbows) | A bow strung with an angel's hair, A poacher's horn bow, A siege crossbow off a wall, A bow with a devil for a string, A crossbow of day and night |
+| [Fists and claws](#fists-and-claws) | A pair of winter claws, A champion's hand-wraps, A mason's stone gauntlets, A pair of wolf-bone knuckles, A hand from a thousand-armed idol, A pair of splinter claws, A pair of maybe-gauntlets |
+| [Knives, staves and one gun](#knives-staves-and-one-gun) | Two knives that hate each other, A scythe with two seasons, A dead gardener's crook, A staff with a word in its mouth, A gun that changes people |
 | [Armour and shields](#armour-and-shields) | A dead god's breastbone, A coat of ten thousand prayers, A river pilot's mail, A coat of someone else's skin, A cartwheel shield |
 | [Someone inside](#someone-inside) | A mace with a dead sorcerer in it, A sword that wants the next one, A box of paper generals, A drill sergeant's helmet, A collar with no hound in it |
-| [Charms and oddments](#charms-and-oddments) | A last messenger's sandals, A drum with a thunderclap in it, A mask that was everyone, A strongman's belt, A cloak of ten thousand moths, A splinter of the Wheel |
+| [Charms and oddments](#charms-and-oddments) | A last messenger's sandals, A drum with a thunderclap in it, A mask that was everyone, A strongman's belt, A cloak of ten thousand moths, A splinter of the Wheel, A sash of bad luck, A judge's walking chair |
 
 ## Iron Path
 
@@ -658,6 +659,20 @@ It groans when it's drawn and laughs when it's loosed. It will aim for you, for 
 | II | **Laughing Shot** | Gambit (3 Flame) | Everyone Has a Price | The target is Blinded. |
 | III | **Off the Bow** | Active · Action | Let It Aim or Laughing Shot | Once a fight, take 1 Debt to the devil: it leaves the bow and fights beside you until the end of the next round, making one Press at your band on each of your turns. |
 
+### A crossbow of day and night
+
+*Relic: medium ranged crossbow. Made of Art-worked wood, white on one side and black on the other. Resonates with Shivering Arrow.*
+
+The bolts come out of one box, gold ones and black ones, and nobody has ever had to fill it. The last owner was told to keep the two apart, and was the sort of person who has to see for themselves.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Day, Then Night** | Passive | — | When your Press hits, it marks the foe with day, and when your Strike hits, it marks the foe with night. A foe with both marks loses them and takes damage equal to your Tier. |
+| I | **Two Kinds of Bolt** | Passive | — | Out of a fight, a day bolt lights a room like noon for an hour, and a night bolt puts out every light in it. |
+| II | **Pick Your Bolt** | Passive | Day, Then Night | When you Aim, your next Strike that hits leaves both marks. |
+| II | **Lights Out** | Gambit (3 Flame) | Two Kinds of Bolt | The target is Blinded. |
+| III | **Eclipse** | Passive | Pick Your Bolt or Lights Out | When both marks go off, every other foe at Close to that foe takes the same damage. Resonant: and the foe with the marks loses 1 Flame. |
+
 ## Fists and claws
 
 Relics for people who fight with their hands. All but the idol's hand are weapons whose blows count as [Unarmed](equipment.md#attack-tags), so a style that wants empty hands still works with them on.
@@ -734,6 +749,120 @@ The idol lost one of its thousand hands, and the temple didn't notice for a cent
 | II | **Caught It** | Interrupt | Third Hand | Once a fight, a ranged Strike against you misses. |
 | II | **Open Palm** | Gambit (3 Flame) | Long Arm of the Temple | The target is pushed one band and can't use interrupts until its next turn. |
 | III | **Call the Other Nine Hundred** | Active · Action | Caught It or Open Palm | Once a fight, every foe within Short takes damage equal to your Tier and is pushed one band. Resonant: and loses 1 Flame. |
+
+### A pair of splinter claws
+
+*Relic: two light claws, Paired, Worn (one in each hand). Made of heartsblood bone. Resonates with Krayu Mat.*
+
+Somebody pulled them off a thing that lived inside a wall in Throne. They still shed, and what they shed still wants to go deeper.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **They Still Shed** | Passive | — | When your Press or Strike hits, it leaves a splinter in the foe. The third one sets them off: the foe takes damage equal to your Tier, and the splinters are gone. |
+| I | **Wall Thing** | Passive | — | Out of a fight, you can climb whatever the claws will go into, and a splinter left in a lock has it open by morning. |
+| II | **Work Deeper** | Passive | They Still Shed | Once a round, when a foe with a splinter in it moves, it takes 2 damage. |
+| II | **Dig In** | Gambit (2 Flame) | They Still Shed | The target gets two splinters. |
+| III | **All of Them, Now** | Active · Action | Work Deeper or Dig In | Once a fight, every splinter in every foe within Medium goes off: each foe takes damage equal to your Tier for each one in it. |
+
+### A pair of maybe-gauntlets
+
+*Relic: light gauntlets, Worn. Made of Art-worked brass. Resonates with Empty Palms.*
+
+The smith was never certain she'd made them, and neither is anybody who has been hit by one. They look different in every mirror.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Somebody Got Hit** | Passive | — | Once a fight, when your Strike misses, it was aimed at somebody else all along: use the same roll against another foe in your reach. |
+| I | **Seen in Two Places** | Passive | — | Out of a fight, once a day, two people can swear they saw you in two different places at the same time, and both of them are right. |
+| II | **Still Not Certain** | Upgrade of *Somebody Got Hit* | Somebody Got Hit | Somebody Got Hit works once a round. |
+| II | **Did That Land?** | Interrupt | Seen in Two Places | Once a fight, when a hit lands on you, it must reroll and keep the lower. |
+| III | **All of You, Probably** | Active · Strike | Still Not Certain or Did That Land? | Once a fight, Strike in a Sweep area, at full damage. Resonant: it rolls twice and keeps the better. |
+
+## Knives, staves and one gun
+
+Relics that don't much care what else you can do, as long as you do it with them.
+
+### Two knives that hate each other
+
+*Great relic: two light knives, Paired (one in each hand). Made of heartsblood iron. Resonates with the Duellist.*
+
+Two brothers made one each, to kill the other with, and both of them managed it. Nobody has told the knives that it's over.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Pick a Side** | Passive | — | The first foe your Strike hits is your rival, and one of the knives stays in them until they fall. Then the next foe you hit is. Your Strikes deal +1 damage to your rival. |
+| I | **Each One Knows the Way** | Passive | — | Out of a fight, each knife pulls toward the other. Leave one on somebody, and you can follow them across a city. |
+| II | **Come Back Here** | Active · Action | Pick a Side | Once a fight, call the knife home: your rival, if they're within Long, is dragged to Close with you and takes damage equal to twice your Tier. |
+| II | **Share It** | Interrupt | Pick a Side | Once a fight, when hit, take half the damage, and your rival takes the other half. |
+| III | **Nobody Else** | Passive | Come Back Here or Share It | Your rival takes a curse on attacks against anyone but you. You get +1 Defense against your rival. Resonant: +2 Defense instead. |
+| IV | **Both Points** | Active · Strike | Nobody Else | Once a fight, Strike your rival. It can't miss, and it ignores Armor. |
+| V | **Old Enemies** | Passive | Both Points | Your Strikes deal another +2 damage to your rival. |
+| IV | **Settle It** | Legend · Strike | Both Points | Once a story, take damage equal to your Tier, then Strike your rival anywhere in the scene with +2 × Tier damage. It can't miss, and it ignores Armor and Guard. For once, the knives want the same thing. |
+
+### A scythe with two seasons
+
+*Great relic: heavy scythe, Two-handed. Made of heartsblood wood and grey steel. Resonates with The Art of Cutting.*
+
+One side of the blade is green in all weathers, and the other is white. It was made to feed a village, and it has never understood that an army isn't a field.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Growing and Cutting** | Passive | — | The scythe starts each fight growing. While it grows, you get +1 Defense. When an attack misses you, it's ready to cut: your Strikes deal +1 damage until one hits, and then it grows again. |
+| I | **Whet the Blade** | Passive | — | When you Guard Up, your next Strike deals +2 damage. |
+| II | **Deep Roots** | Passive | Growing and Cutting | While the scythe grows, you can't be pushed. |
+| II | **Clear the Row** | Active · Strike | Whet the Blade | Once a fight, Strike in a Sweep area, at full damage. |
+| III | **Gleaning** | Passive | Deep Roots or Clear the Row | Once a fight, when a Strike hits while the scythe is ready to cut, regain HP equal to twice your Tier. Resonant: twice a fight. |
+| IV | **Down to the Stubble** | Active · Strike | Clear the Row | Once a fight, Strike with +Tier damage. It ignores Armor. |
+| V | **Long Winter** | Passive | Down to the Stubble + Gleaning | While the scythe grows, you get +1 Armor. |
+| IV | **Every Season at Once** | Legend · Action | Gleaning | Once a story, every foe within Short takes damage equal to twice your Tier. For the rest of the fight, the scythe grows and is ready to cut at the same time. Nothing planted within a mile knows what month it is. |
+
+### A dead gardener's crook
+
+*Great relic: medium staff, Defensive. Made of heartsblood wood, still in leaf. Resonates with the White Hand.*
+
+She kept the last garden in a universe that was being burned for fuel, and she never stopped weeding. The crook has her opinions about people who walk on the beds.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Where You Stood** | Passive | — | At the end of your turn, a garden grows in your hex, in up to three hexes at once (the oldest withers). A foe that ends its turn in the garden takes 1 damage. |
+| I | **Green Thumb** | Passive | — | Out of a fight, anything you plant comes up overnight, in any soil, and bears fruit within the week. |
+| II | **Mind the Beds** | Passive | Where You Stood | The garden is Difficult ground for foes. |
+| II | **Pull Up a Root** | Gambit (3 Flame) | Where You Stood | The target takes 2 damage and is Immobile. |
+| III | **It Won't Stay Put** | Passive | Mind the Beds or Pull Up a Root | At the start of your turn, the garden grows into one more hex, toward the nearest foe, in up to six hexes at once. Resonant: and foes in it take 1 more damage. |
+| IV | **Everything in Flower** | Active · Action | It Won't Stay Put | Once a fight, the garden grows into every hex next to you. Then every foe in the garden takes damage equal to twice your Tier and is Prone. |
+| V | **Her Last Garden** | Passive | Everything in Flower | A foe that ends its turn in the garden takes 2 more damage. |
+| IV | **A World's Worth** | Legend · Action | Everything in Flower | Once a story, every hex within Medium is garden for the rest of the fight, and every foe in it takes damage equal to three times your Tier and is Immobile until the end of its next turn. Some of it is still there years later, and it's nobody's to cut down. |
+
+### A staff with a word in its mouth
+
+*Relic: medium staff. Made of Art-worked ash, with a carved head that won't quite close its lips. Resonates with the Word-Smith.*
+
+It overheard something, once, and has been waiting ever since to be asked. It's a good listener and a terrible keeper of secrets.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Say the Word** | Interrupt | — | Once a fight, when a foe at Close attacks you, it takes damage equal to twice your Tier. Once the attack is done, push the attacker one band. |
+| I | **It Was Listening** | Passive | — | Out of a fight, the staff can hold one spell that somebody else speaks to it, and say it back once, in their voice. |
+| II | **Another Word** | Passive | Say the Word | When you Gather, Say the Word is ready to use again. |
+| II | **Speak Up** | Gambit (3 Flame) | It Was Listening | The target is Dazed. |
+| III | **The Whole Sentence** | Active · Strike | Another Word or Speak Up | Once a fight, Strike in a Wave out to Medium, at full damage. Resonant: each foe hit is pushed one band. |
+
+### A gun that changes people
+
+*Great relic: medium ranged weapon, Gun. Made of devil-bound brass. Resonates with Vertigo Bullet. Dissonant with angels.*
+
+There's a devil in the barrel who used to be a sculptor, and who thinks that everyone could do with a little more work. It has never once taken a commission.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **A Little Off the Top** | Passive | — | Once a fight on each foe, when your Strike hits, the foe changes shape for the rest of the fight: antlers, or a fish's head, or hands like wet clay. A changed foe's Strikes deal 2 less damage. |
+| I | **Near Enough** | Passive | — | Out of a fight, shoot a thing and it's some other thing of about the same size until sunrise. You don't get to choose what. |
+| II | **Hold This Pose** | Passive | A Little Off the Top | Your Strikes deal +2 damage to changed foes. |
+| II | **No More Fingers** | Gambit (3 Flame) | A Little Off the Top | The target is Disarmed. |
+| III | **Who's Next?** | Passive | Hold This Pose or No More Fingers | When you defeat a changed foe, another foe at Close to it changes too. Resonant: and takes damage equal to your Tier. |
+| IV | **Group Portrait** | Active · Action | Who's Next? | Once a fight, every foe in a Burst area within Medium takes damage equal to twice your Tier and changes. |
+| V | **Unfinished Work** | Passive | Group Portrait | Your Strikes against changed foes ignore 2 Armor. |
+| IV | **Goose** | Legend · Strike | Group Portrait | Once a story, Strike a foe. If it hits and the foe's Tier is no higher than yours, it's a goose, and out of the fight. A Legend or a foe of a higher Tier takes damage equal to three times your Tier instead, and changes. The goose remembers everything, and it holds you responsible. |
 
 ## Armour and shields
 
@@ -988,3 +1117,34 @@ The story is that it broke off the Wheel the first time the Wheel turned. It swi
 | IV | **What Goes Round** | Active · Strike | Rim Speed | Once a fight, Strike that rolls twice and keeps the better, with +Tier damage. |
 | V | **Hub of the Wheel** | Passive | What Goes Round | +1 Guard. |
 | IV | **Back One Spoke** | Legend · Free | What Goes Round + Seen This Before | Once a story, turn it back to how you were when the fight began: regain all your HP and end every status on yourself. |
+
+### A sash of bad luck
+
+*Relic: a red sash, much mended (worn). Made of devil-bound silk. Resonates with the Iron Monk.*
+
+One family wore it for eight generations. Every one of them died rich, in bed, and with nobody left to come to the funeral.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Not Today** | Interrupt | — | Once a fight, when hit, take half the damage, and the sash keeps the other half. The next foe your Strike hits takes what it kept. If that hasn't happened by the end of your next turn, you do. |
+| I | **Somebody Else's Problem** | Passive | — | Out of a fight, small bad luck that was meant for you lands on whoever is standing next to you. You don't get to choose who. |
+| II | **Worth the Risk** | Passive | Not Today | While the sash is keeping damage, your Strikes get +1 boon. |
+| II | **Trip on the Hem** | Gambit (2 Flame) | Somebody Else's Problem | The target is Prone. |
+| III | **It Runs in the Family** | Upgrade of *Not Today* | Worth the Risk | Not Today works twice a fight. Resonant: when a foe takes what the sash kept, it also takes a curse on its next attack. |
+
+### A judge's walking chair
+
+*Great relic: a high-backed chair on six bone legs (worn: you sit in it, and your hands are free). Made of heartsblood bone. Resonates with Rider of the Endless Path.*
+
+It carried a judge of Throne for two hundred years, up every stair and over every riot. The legs were a present from somebody she'd sentenced, and she never found out if it was meant kindly.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **It Kneels for You** | Passive | — | You ride the chair into the fight, but it's far too proud to gallop: use this, and not the rules for mounts. Once a fight, Sprint without spending an action. You get +1 Defense against attacks from foes at Close. |
+| I | **Any Stair in Throne** | Passive | — | Out of a fight, the chair walks up walls and along ceilings and never tires, and it goes wherever you'd want legs to go. You can't be knocked Prone. |
+| II | **Make Way** | Gambit (3 Flame) | It Kneels for You | The target is pushed one band and Prone. |
+| II | **Longer Legs** | Passive | It Kneels for You or Any Stair in Throne | Ignore Difficult ground. Once a round, when your Strike hits, you can move one band, ignoring Withdraw. |
+| III | **Over, Not Around** | Active · Press + Move | Make Way or Longer Legs | Once a fight, Rush two bands instead of one, without becoming Overextended. If the Press hits, the target is Prone. |
+| IV | **Six Left Feet** | Active · Strike | Over, Not Around | Once a fight, Strike in a Sweep that reaches Short, at full damage. Each foe hit is Prone. |
+| V | **All Rise** | Passive | Six Left Feet | You get +1 Armor. |
+| IV | **Court Is in Session** | Legend · Action | Six Left Feet | Once a story, the chair stands up to its full height: every foe within Short takes damage equal to three times your Tier and is Prone. For the rest of the fight, you have the high ground. Anyone who was ever sentenced from that chair feels it. |
