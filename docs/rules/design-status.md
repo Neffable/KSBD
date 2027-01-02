@@ -10,7 +10,7 @@ title: Design status
 
 ## Where the rules come from
 
-The game centres on combat, with three goals: **fast combat**, **deep character construction**, and a **power scale from Heroic to Demigod**. It gets there by merging two games studied in [Developer resources](../dev/index.md): *ICON 1.5* and *Exalted: Essence*. All rules here are original wording. This section is the only place in the rules that names other games.
+The game centres on combat, with three goals: **fast combat**, **deep character construction**, and a **power scale from Heroic to Demigod**. It gets there by merging two games: *ICON 1.5* and *Exalted: Essence*. All rules here are original wording. This section is the only place in the rules that names other games.
 
 Some lore also comes from *Broken Worlds*, the 2017 RPG by the comic's creator. It's used for **flavour only**, and none of its rules are reused. Three Disciplines began as its playbooks (Belligerent Knight, Wall of Throne and Iron Monk), and the Refined takes in another's pact magic. Medicine Palm, Diamond Soul, Murderous Blade, Howl of the Cursed, Vertigo Bullet, Rider of the Endless Path and Five Elements Internal Technique are styles it names or describes.
 
@@ -71,7 +71,6 @@ The theme gaps found in the first draft are now part of the rules:
 
 ## Still to build
 
-Problems and ideas for later are on the [Developers' to-do](to-do.md) page.
 
 The first round of mock fights is done (see [Mock fights](playtest.md)), and so is a second round with real parties, abilities, Halo and Signatures (see [Simulated playtest](simulated-playtest.md)), and its changes are in: one interrupt a round, Feint as the only shared gambit, automatic Declare on an all-in Strike, Signatures at Halo 6, capstones and Tier IV once-a-fight powers at Halo 6, the outlier fixes and foes retuned for a full party. Two of its proposals are still open (a floor on Guard, statuses on Legends). Next: playtests at the table.
 
