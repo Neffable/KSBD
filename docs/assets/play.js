@@ -17769,10 +17769,27 @@
     "Nothing Else Left": "Your clan's obsession takes its third step.",
     "Flicker Away": "Interrupt, 1 Flame. Once a round, when a Strike against you is over, hit or miss, move one band, ignoring Withdraw.",
     "Harry": "Interrupt, 1 Flame. When a foe at Close to your beast attacks you or an ally, your beast gets in the way and the attack takes a curse. Your next Strike against that foe gets +1 boon." };
+  // What an interrupt costs this hero now, for its note: the turn's interrupt, then all else it takes. The record
+  // the fight runs (u.gints) has their talents in it. A quick-start hero's hand-written one is read from the rules.
+  function intCost(u, n) {
+    var s = afx(n) || {}, c = (u.gints || []).filter(function (x) { return x.src === n; })[0], out = [];
+    if (!c) c = Object.assign({ src: n, cost: s.c || 0 }, (s.fx || []).filter(function (x) { return x.x === "int"; })[0]);
+    var does = c.do || [], flame = c.least ? c.cost : gIntCost(u, c);
+    function will(x) { return x.n === "W" || x.n === "2W"; }
+    out.push(gIntFree(u, c) ? "Doesn't use your interrupt" + (c.free === "always" ? "" : " this time") : "Interrupt");
+    if (flame) out.push(flame + " Flame" + (c.least || c.tierCost ? " or more" : ""));
+    if (does.some(function (x) { return x.e === "strike"; })) out.push("the Flame you wager");
+    if (does.some(function (x) { return x.e === "clashFor" || x.e === "shout"; })) out.push("the Flame you clash with");
+    if (c.on === "clash") out.push("the Flame you add"); // Overbear
+    if (does.some(will)) out.push("your Will");
+    if (c.miles) out.push(c.miles + " Miles");
+    if (c.burn) out.push(gv(c.burn, u) + " max HP");
+    return out.join(" · ");
+  }
   function passivesOf(u) {
     var h = u.side === "pc" && !u.crew && !u.lieut && HEROES[u.key] ? heroNow(u) : null, on = [], ints = [], seen = {};
     if (!h) return [];
-    function put(to, name, text, off) { if (!seen[name] && name !== h.form) { seen[name] = 1; to.push({ name: name, text: text, off: off || "" }); } }
+    function put(to, name, text, off) { if (!seen[name] && name !== h.form) { seen[name] = 1; to.push({ name: name, text: to === ints ? text.replace(/^Interrupt(, \d+ Flame)?\. /, "").replace(/^(Spell \([^)]*\)), interrupt\./, "$1.") : text, off: off || "", cost: to === ints ? intCost(u, name) : "Passive" }); } }
     function shut(n) { return (u.forgot || []).indexOf(n) >= 0 ? "Forgotten: a Scar." : ""; }
     [h.custom ? h : null, h.custom ? null : h.lootKit].forEach(function (k) {
       var pl = k && k.plan; if (!pl) return;
@@ -17799,11 +17816,11 @@
     var id = "pass-" + u.id;
     return '<details class="kp-pass" data-keep="' + esc(id) + '"' + ((UI.kept || {})[id] ? " open" : "") + "><summary>" + gs.map(function (g) { return g[0] + " " + g[1].length; }).join(" · ") + "</summary>" +
       gs.map(function (g) {
-        return '<div class="kp-r"><b>' + g[0] + "</b>" + g[1].map(function (x) { return '<span class="kp-slot kp-ok kp-note' + (x.off ? " kp-poff" : "") + '" tabindex="0" data-note="' + esc(x.text) + '"' + (x.off ? ' data-off="' + esc(x.off) + '"' : "") + ">" + esc(x.name) + "</span>"; }).join("") + "</div>";
+        return '<div class="kp-r"><b>' + g[0] + "</b>" + g[1].map(function (x) { return '<span class="kp-slot kp-ok kp-note' + (x.off ? " kp-poff" : "") + '" tabindex="0" data-note="' + esc(x.text) + '" data-cost="' + esc(x.cost) + '"' + (x.off ? ' data-off="' + esc(x.off) + '"' : "") + ">" + esc(x.name) + "</span>"; }).join("") + "</div>";
       }).join("") + "</details>";
   }
   function noteHtml(el) {
-    return '<div class="kp-tiph"><b>' + esc(el.textContent) + "</b></div><p>" + esc(el.dataset.note.replace(/([^.!?])$/, "$1.")) + "</p>" + (el.dataset.off ? '<p class="kp-stwhen">' + esc(el.dataset.off) + "</p>" : "");
+    return '<div class="kp-tiph"><b>' + esc(el.textContent) + "</b></div>" + (el.dataset.cost ? '<p class="kp-cost">' + esc(el.dataset.cost) + "</p>" : "") + "<p>" + esc(el.dataset.note.replace(/([^.!?])$/, "$1.")) + "</p>" + (el.dataset.off ? '<p class="kp-stwhen">' + esc(el.dataset.off) + "</p>" : "");
   }
   function stTipHtml(u, s) {
     if (!u || !u.st[s] && kept(u).indexOf(s) < 0) return "";

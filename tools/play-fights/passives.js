@@ -73,7 +73,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   p = await open({ viewport: { width: 1180, height: 820 }, hasTouch: true }, 'c:test', { name: 'Tester', disc: 'Cutter', path: 'Edge', tier: 1, Def: 11, HP: 13, armor: 0, guard: 3, edge: 3, hit: 1, form: 'First Cut', abil: ['Draw and Cut', 'Parting Cut'], loadout: ['Draw and Cut'], atags: ['Bladed'], gear: 'Sword (Medium)', halo3: 'Hair-Fine Edge: your Strikes ignore 1 Armor.', sig: 'Final Slash', plan: { actions: [{ name: 'Draw and Cut', text: 'x' }], always: many, watch: [{ name: 'Parting Cut', text: 'When a foe Withdraws from Close, Strike it.' }], once: [{ name: 'Draw and Cut', text: '', ref: true }] } });
   A.equal(await p.locator('.kp-pass[open]').count(), 0); await p.locator('.kp-pass summary').tap();
   A.deepEqual(await pass(p), many.map(x => x.name).concat('Hair-Fine Edge', 'Parting Cut'));
-  await note(p, 'Gift B').tap(); A.match((await tip(p)).text, /^Gift B It does B <b>& more<\/b>\.$/i); await note(p, 'Gift B').tap(); A.equal(await tip(p), null);
+  await note(p, 'Gift B').tap(); A.match((await tip(p)).text, /^Gift B Passive It does B <b>& more<\/b>\.$/i); await note(p, 'Gift B').tap(); A.equal(await tip(p), null);
   if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'own-character.png') });
   console.log('ok: your own character\'s are too, and a tap opens a note');
   A.deepEqual(errs, []); await b.close(); srv.close();
