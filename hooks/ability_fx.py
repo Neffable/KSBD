@@ -207,7 +207,7 @@ def riders(s, kind="strike"):
     sub(r"in a Wave(?: out to " + BANDS + r")?|against every foe at one band from you, up to " + BANDS + r" \(Wave\)",
         lambda m: (o.__setitem__("area", "wave"), o.__setitem__("reach", BAND[m.group(1) or m.group(2)]) if (m.group(1) or m.group(2)) else None))
     sub(r"(?:that )?deals your full damage to the target and half to every foe at Close to it|(?:that )?also deals half damage to every foe at Close to the target",
-        lambda m: (o.__setitem__("area", "burst"), o.__setitem__("mainFull", 1)))
+        lambda m: (o.__setitem__("area", "burst"), o.__setitem__("mainFull", 1), o.__setitem__("halfAll", 1)))
     sub(r",? each(?: foe)? for half damage", lambda m: o.__setitem__("half", 1))
     sub(r"(?:that )?(?:also )?hits everything in a line to the target \(Wave\) for half damage",
         lambda m: (o.__setitem__("area", "wave"), o.__setitem__("half", 1)))
@@ -268,15 +268,16 @@ FX_OK = {"edge", "dmg", "boon", "hit", "pierce", "ignGuard", "ignScale", "ignCov
 TRIG_ON = {"drop", "missed", "hit", "hurt", "strikeHit", "pressHit", "clashWin", "allyDown", "bloodied", "turn",
            "turnEnd", "strikeMiss", "declMiss", "lowRoll", "allyDownAny", "allyDrop", "hookHit", "foeBloodied",
            "strikeBloodied", "fightStart", "press", "teleport", "pressed", "strikeDmg", "allyMiss", "allyCrit", "pacAttack",
-           "struck", "allyStrike", "taught"}
+           "struck", "allyStrike", "taught", "gather", "guardUp", "aim", "sprint", "shoveHit", "feintHit"}  # the last six: after what anyone can do
 TRIG_WHAT = {"heap", "contempt", "flame", "halo", "haloTo", "vig", "hp", "drain", "hurtSrc", "stSrc", "guardSrc", "clear", "allyFlame", "keep",
              "keepHalf", "keepAll", "burnClose", "nextStrikeDamage", "nextStrikeEdge", "move", "nextVs", "curseSrc",
              "curseFoes", "drainNear", "teamFlame", "hatredAll", "conceal", "markFoe", "nameFoe",
              "clearSt", "ask", "theirFlame", "nextBoon", "strikeUp", "pushSrc",
-             "wise", "points", "readFoe", "sheathe", "doom", "def", "freeRush", "store", "perch", "bell", "orbit", "unhide", "sate", "starve", "calm", "bargain", "miles", "steps", "win", "drift", "hide", "bite", "hurtNear", "poem", "passVertigo", "eyeClear"}
+             "wise", "points", "readFoe", "sheathe", "doom", "def", "freeRush", "store", "perch", "bell", "orbit", "unhide", "sate", "starve", "calm", "bargain", "miles", "steps", "win", "drift", "hide", "bite", "hurtNear", "poem", "passVertigo", "eyeClear",
+             "charge", "hurtMe", "statue", "haul"}  # relics: Hold the Blow, It Sulks, Turned to Stone, Good Rope
 GIVE = {"nextBoon", "vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "armor", "zero", "fetch", "skin", "step", "hymn"}
 SELF = {"act", "clear", "steady", "ward", "onestone", "letgo", "layer", "flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "stepCut", "bloom",
-        "plant", "beg", "shut", "calm", "contempt", "drift", "undying", "cursed", "vanish", "feed", "mount", "snatch", "hide", "burn", "bellows", "nextHit", "nextDmg", "strikeBoon", "wound"}
+        "plant", "beg", "shut", "calm", "contempt", "drift", "undying", "cursed", "vanish", "feed", "mount", "snatch", "hide", "burn", "bellows", "nextHit", "nextDmg", "strikeBoon", "wound", "debt"}
 ATK_OK = {"weight", "leapIn", "fist", "blast", "flat", "halo6", "take", "kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
           "reach", "push", "mult", "wagerMult", "adv", "noClash", "auto", "steal", "st", "edgeFrom", "declared", "guardDrop", "turnDmg",
           "after", "area", "half", "mainFull", "sunder", "hatred", "drain", "gain", "noInt", "move", "slay",
@@ -287,7 +288,7 @@ ATK_OK = {"weight", "leapIn", "fist", "blast", "flat", "halo6", "take", "kind", 
          
           # rush: move, Press and perhaps a Strike in one action
           "bands", "noOver", "slip", "then", "perFoe", "stOnce", "stFirst", "stPay", "actSt", "stMain", "critOnce", "shake", "last", "edgeMax",
-          "res", "choice", "missHalf", "devilSt", "devilFull", "halfAll", "debt", "debt2", "allyBoon", "allIn", "dmgHits", "twin", "runs", "autoW", "eachGuard",
+          "owed", "res", "choice", "missHalf", "devilSt", "devilFull", "halfAll", "debt", "debt2", "allyBoon", "allIn", "dmgHits", "twin", "runs", "autoW", "eachGuard",
           "declIf", "willDecl", "max", "split", "many", "bend", "seeHidden", "boonIf", "curseNext", "curseIf", "splash",
           "loseInt", "fear", "haloDrain", "term", "knot", "spread", "hexIn", "hexTill", "mainDmg", "alsoMax", "alsoFull", "alsoPlus", "stay", "stayDrop", "also",
           "hitFlame", "dry2", "openMine", "disarm", "allyVig", "dmgWill", "goBack", "sunderAll",
@@ -317,7 +318,7 @@ COND_OK = {"declared", "scorn", "tMissedMe", "overhead", "bloodied", "tBloodied"
            "noAttackNow", "art", "tAlone", "tMarked", "tFresh", "tHeld", "drawn", "holding",
            "tNew", "firstTurn", "tRound", "tPressed", "crit", "wager", "by", "extraTurn", "headMove", "tUnbutted", "below", "bigger", "legend", "tHolds", "movedLast",
            "sorcery", "bands", "dropped", "aTag", "pressedNow", "onFeature", "usedInt", "fallen", "tier", "lesson", "own", "did",
-           "resonant", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "used", "usedNow", "isStrike", "notAttacked", "gnext", "hitMe",
+           "resonant", "charged", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "used", "usedNow", "isStrike", "notAttacked", "gnext", "hitMe",
            "word", "stepped", "armored", "tQuarry", "tPet", "petStrike", "tOwes", "@me", "atPost", "tTaught", "round", "always", "movedNow", "tStruck<2", "bleeding",
            "mySt", "tWise", "tRead", "aFirst", "tAtkUs", "tJudged", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "mateClose", "staff", "noShield", "iron", "blade", "vert", "spun", "speed", "rode2", "ride", "slip", "mounted", "beat", "beatNow",
            "hunt", "huntGuilty", "takeable", "adrift", "crash", "drift", "beast", "claws", "winded", "hitBlood", "hideLow", "hideUp", "tBitten", "savage", "focused", "act", "winged", "breath", "tBare",
