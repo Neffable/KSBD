@@ -14,6 +14,7 @@
   --kp-blue-bg: rgba(127, 178, 232, 0.12);
   --kp-gold: var(--ksbd-gold, #d4a84a);
   --kp-radius: 6px;
+  --rar-0: #b8b2a8; --rar-1: #5fcf7a; --rar-2: #58a6ff; --rar-3: #c583ff; --rar-4: #ff9a3c; --rar-5: #ff5b4d;
   margin: 1rem 0 2rem;
   font-size: 0.78rem;
   line-height: 1.4;
@@ -28,6 +29,7 @@
   --kp-red: #9b3220;
   --kp-blue: #1f5c99;
   --kp-gold: #8a6510;
+  --rar-0: #6a645c; --rar-1: #1f7a38; --rar-2: #1c5fb0; --rar-3: #7a35b8; --rar-4: #a85400; --rar-5: #b3201a;
 }
 #ksbd-play button { font: inherit; color: inherit; cursor: pointer; }
 #ksbd-play h3 { margin: 1rem 0 0.4rem; font-size: 0.95rem; }
@@ -1579,3 +1581,24 @@ html.kp-plain #ksbd-play .kg-menu { -webkit-backdrop-filter: none; backdrop-filt
 #ksbd-play .kp-netcard { justify-content: flex-start; }
 #ksbd-play .kp-netcard > div:last-child { margin-left: auto; }
 #ksbd-play .kp-lobbypic { flex: none; width: 2.2rem; height: 2.2rem; border-radius: 50%; object-fit: cover; }
+/* how special a thing is (equipment.md#item-colours): its colour, the word, and a relic's stones and glow.
+   --lit: how many of a relic's powers are awake, 0 to 1 (rarBox and rarGlow in play-items.js) */
+#ksbd-play .kpr-0 { --rar: var(--rar-0); }
+#ksbd-play .kpr-1 { --rar: var(--rar-1); }
+#ksbd-play .kpr-2 { --rar: var(--rar-2); }
+#ksbd-play .kpr-3 { --rar: var(--rar-3); }
+#ksbd-play .kpr-4 { --rar: var(--rar-4); }
+#ksbd-play .kpr-5 { --rar: var(--rar-5); }
+#ksbd-play .kpr .kpr-name { color: var(--rar); }
+#ksbd-play .kpr-word { display: inline-block; font-size: 0.72rem; font-weight: 500; letter-spacing: 0.02em; white-space: nowrap; color: var(--rar); }
+#ksbd-play :is(.kpb-item, .kpb-slot, .kpar-shelf, .kpar-prize, .kpar-says, .kpc-bag, .kpb-loot) .kpr-word::before { content: "· "; color: var(--kp-muted); }
+#ksbd-play :is(.kpb-item, .kpb-slot, .kpar-shelf > li).kpr { border-color: color-mix(in srgb, var(--rar) 75%, transparent); }
+#ksbd-play :is(.kpb-item, .kpb-slot, .kpar-shelf > li).kpr-dull { border-color: color-mix(in srgb, var(--rar) 40%, transparent); }
+#ksbd-play :is(.kpb-item, .kpb-slot, .kpar-shelf > li):is(.kpr-lit, .kpr-full) { border-color: var(--rar); box-shadow: 0 0 calc(0.3rem + 0.7rem * var(--lit)) color-mix(in srgb, var(--rar) calc(25% + 35% * var(--lit)), transparent); }
+#ksbd-play :is(.kpb-item, .kpb-slot, .kpar-shelf > li).kpr-full { box-shadow: 0 0 1.1rem color-mix(in srgb, var(--rar) 75%, transparent), inset 0 0 0 1px var(--rar), inset 0 0 1.2rem color-mix(in srgb, var(--rar) 22%, transparent); }
+#ksbd-play .kpar-relic.kpr { border-color: color-mix(in srgb, var(--rar) 60%, transparent); border-top-color: var(--rar); }
+#ksbd-play .kpr-gems { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin: 0.3rem 0 0.2rem; }
+#ksbd-play .kpr-gems i { flex: none; width: 0.55rem; height: 0.55rem; margin: 0 0.06rem; transform: rotate(45deg); border: 1px solid color-mix(in srgb, var(--rar) 65%, transparent); }
+#ksbd-play .kpr-gems i.kpr-on { background: var(--rar); border-color: var(--rar); box-shadow: 0 0 0.4rem var(--rar); }
+#ksbd-play .kpr-gems i.kpr-legend { background: #fff; }
+#ksbd-play .kpr-gems small { font-size: 0.74rem; color: var(--kp-muted); }

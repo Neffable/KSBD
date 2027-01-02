@@ -13,6 +13,7 @@
   --kc-red: var(--ksbd-red-bright, #e0644a);
   --kc-red-deep: var(--ksbd-red, #9b3220);
   --kc-gold: var(--ksbd-gold, #d4a84a);
+  --rar-3: #c583ff; --rar-4: #ff9a3c; --rar-5: #ff5b4d;
   --kc-radius: 6px;
   margin: 1.2rem 0 2rem;
 }
@@ -25,6 +26,7 @@
   --kc-accent-bg: rgba(23, 104, 94, 0.1);
   --kc-red: #9b3220;
   --kc-gold: #8a6510;
+  --rar-3: #7a35b8; --rar-4: #a85400; --rar-5: #b3201a;
 }
 #ksbd-creator button { font: inherit; color: inherit; cursor: pointer; }
 #ksbd-creator button:disabled, #ksbd-creator [aria-disabled="true"] { cursor: not-allowed; }
@@ -933,3 +935,14 @@ details.kc-models > summary::-webkit-details-marker { display: none; }
   #ksbd-creator .kc-newbar.kc-bad > .kc-btn { display: none; } /* the link at the top goes there too */
   #ksbd-creator.kl.kc-new .kc-step.kc-bad.on { background: var(--kc-wrong); color: #fff; }
 }
+
+/* how special the relic is, and a stone for each power (relicRankHtml in creator.js; the app's bags do the same) */
+.kc-rar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin: 0.6rem 0; }
+.kc-rar-3 { --rar: var(--rar-3); }
+.kc-rar-4 { --rar: var(--rar-4); }
+.kc-rar-5 { --rar: var(--rar-5); }
+.kc-rar b { margin-right: 0.3rem; color: var(--rar); }
+.kc-rar i { flex: none; width: 0.55rem; height: 0.55rem; margin: 0 0.06rem; transform: rotate(45deg); border: 1px solid color-mix(in srgb, var(--rar) 65%, transparent); }
+.kc-rar i.on { background: var(--rar); border-color: var(--rar); box-shadow: 0 0 0.4rem var(--rar); }
+.kc-rar i.legend { background: #fff; }
+.kc-rar span { margin-left: 0.25rem; font-size: 0.66rem; color: var(--kc-muted); }

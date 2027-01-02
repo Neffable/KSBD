@@ -22,7 +22,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
     await p.locator('[data-cmd=start]').first().click(); await mine(p);
     const was = await pack(p); await p.evaluate(() => { KSBDPlay.state().units.find(u => u.key === 'cutter').bag[0].used = true; KSBDPlay._t.render(); });
     await p.locator('[data-bag=look]').first().click(); await shot('open'); const t = await box(p), spell = await p.evaluate(() => KSBDPlay.bag.spells[0].text.slice(0, 30));
-    for (const w of [/Fire dust\s+Used/, /2 of 3 left/i, /Left in the bag[\s\S]*Smoke pellet/i, /For between fights[\s\S]*Pilgrim's wraps/i, /In the other hand/, /Nothing in the Bowl \(Passive\): /, /Greatsword/, /A rusted key/]) A.match(t, w);
+    for (const w of [/Fire dust\s+Uncommon\s+Used/, /2 of 3 left/i, /Left in the bag[\s\S]*Smoke pellet/i, /For between fights[\s\S]*Pilgrim's wraps/i, /In the other hand/, /Nothing in the Bowl \(Passive\): /, /Greatsword/, /A rusted key/]) A.match(t, w);
     A.ok(t.includes(spell), 'a talisman says what its spell does');
     A.deepEqual(await p.evaluate(() => [...document.querySelectorAll('.kpb-bag button, .kpb-bag select, .kpb-bag input')].map(e => e.dataset.bag)), ['close']); // nothing to change
     await p.keyboard.press('1'); await p.keyboard.press('e'); A.equal(await p.evaluate(() => KSBDPlay.ui.pending), null); // the fight's keys wait
