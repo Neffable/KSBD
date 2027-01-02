@@ -44,6 +44,20 @@ async function run(b, [name, width, height, d3, url]) {
   await p.mouse.click(...q); await p.waitForFunction(() => { const g = KSBDPlay.state(); return !g.busy && g.turn.struck; });
   ok(was - await F() === n, 'and the hit costs what it said', [was, await F(), n]); await p.waitForTimeout(200); ok(!await says(q), 'gone afterwards');
 
+  // ---- Wide Arc hits them both, so it has one price over either: what the lowest Guard asks
+  await p.evaluate(async () => {
+    const h = KSBDPlay.heroes.cutter, o = { party: { cutter: 'me', monk: 'me' }, enc: 'bridge', ask: false, speed: 0, confirm: true, hideFoes: false }; KSBDPlay.setup(o);
+    h.custom = true; h.loadout.push('Wide Arc'); h.atags = ['Bladed']; KSBDPlay.setup(o);
+    for (let i = 0; i < 400; i++) { const g = KSBDPlay.state(), w = g && g.waiting; if (w && w.kind === 'choose') w.resolve(w.ready.find(u => u.key === 'cutter')); if (w && w.kind === 'act' && !g.busy) break; await new Promise(r => setTimeout(r, 25)); }
+    h.custom = false; h.loadout.pop(); delete h.atags;
+    const g = KSBDPlay.state(), u = g.waiting.u, mid = g.enc.Z.findIndex(z => z.name === 'Mid deck'); u.F = 5; u.hit = 60; u.HP = u.maxHP = 90;
+    window.W = g.units.filter(x => x.side === 'foe'); g.units.forEach(x => { x.pos = mid; }); W.forEach((f, i) => { f.HP = f.maxHP = 200; f.intReady = false; f.guard = i ? 9 : 3; }); KSBDPlay._t.render();
+  });
+  if (name === '3d') await p.waitForTimeout(1500);
+  const wd = await p.evaluate(() => W.map(f => f.id)); await pick('Wide Arc'); await set(3);
+  for (const id of wd) { q = await over(id); ok(await says(q) === 3, 'one price for a sweep', [id, await says(q)]); }
+  await p.mouse.click(...q); await p.waitForFunction(() => { const g = KSBDPlay.state(); return !g.busy && g.turn.struck; }); ok(await F() === 2, 'and it pays that', await F());
+
   // ---- running the foes: the same, over a hero
   if (name === 'flat') {
     await p.evaluate(async () => {
