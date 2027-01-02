@@ -916,7 +916,9 @@
 #ksbd-play .kp-gangr .kp-idle:not(.kp-on) { border-color: var(--kp-accent); }
 #ksbd-play .kp-gangask { margin: 0.35rem 0 0; color: #f0c674; font-weight: 600; }
 #ksbd-play .kpa-bar .kp-gang { margin: 0.15rem 0 0.3rem; }
-#ksbd-play .kp-board .kp-tok.kp-swap { cursor: pointer; }
+#ksbd-play .kp-board :is(.kp-tok, .kp-pet).kp-swap { cursor: pointer; }
+#ksbd-play .kp-board .kp-pet.kp-act .kp-av { box-shadow: 0 0 0 2px #141214, 0 0 0 4px var(--kp-accent); }
+#ksbd-play .kp-board.kp-cut .kp-pet.kp-act .kp-av { box-shadow: none; }
 /* keyboard shortcuts (desktop): the list "?" shows under the turn panel */
 #ksbd-play .kp-keys { display: flex; flex-wrap: wrap; gap: 0.25rem 0.8rem; margin-top: 0.5rem; padding: 0.4rem 0.55rem; border: 1px solid var(--kp-line, #3a332c); border-radius: 6px; font-size: 0.72rem; color: var(--kp-muted); }
 #ksbd-play .kp-keys b { width: 100%; color: inherit; }

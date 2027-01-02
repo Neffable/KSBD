@@ -1854,7 +1854,7 @@
     sideOf("pc").forEach(function (u) { if (hunts(u) && !u.quarry) autoQuarry(u); });
     sideOf("pc").forEach(function (u) { nameBreaker(u, biggestFoe(u)); });
     G.units.forEach(function (u) { if (u.form === "Drinking Edge" && u.has && u.has["Drinking Edge"] && !u.iron) log("info", nm(u) + "'s weapon can't drink, so Drinking Edge does nothing: it needs iron or steel that touches the wound."); });
-    UI.sel = null; UI.pending = null; UI.card = null; UI.rangeFrom = null;
+    UI.sel = null; UI.pending = null; UI.card = null; UI.rangeFrom = UI.petOn = UI.swapTo = null;
     fxQueue.length = 0; fxLayer.textContent = "";
     root.innerHTML = ""; UI.sheet = null; UI.tools = UI.peek = false; UI.hand = UI.call = null;
     render();
@@ -9208,6 +9208,20 @@
   function petAt(u, t) { return !!petOf(u) && !!t && u.pet.c === t.pos; }
   function petZones(u) { return petOf(u) ? ZS().filter(function (z) { var d = dist(u.pet.c, z.i); return d === 1 || d === 2; }).map(function (z) { return z.i; }) : []; }
   var NOPET = "your beast isn't at Close to it";
+  // A tap on the beast turns the controls to it, as a tap on a Boss's crew does (Ethan, 2 January
+  // 2027): only what it does is in the panel, and the lit hexes are where it can run. It's still its
+  // Hunter's turn, so nothing but this screen knows: UI.petOn is that Hunter and that turn
+  function petKey(u) { return u.id + ":" + (G.turn && G.turn.no); }
+  function petOn(u) { var w = UI.petOn && !READ && myWait(); return !!(w && w.kind === "act" && u && w.u === u && petOf(u) && UI.petOn === petKey(u)); }
+  function petCan(u) { var w = myWait(); return !!(w && w.kind === "act" && !G.busy && !TUT.on && w.u === u && petOf(u)); }
+  function petPick(u, on) {
+    if (!petCan(u)) return false;
+    UI.pending = UI.card = UI.endAsk = UI.rangeFrom = UI.stances = UI.read = null;
+    UI.petOn = on ? petKey(u) : null; render();
+    return true;
+  }
+  // where a tap sends it right now, with nothing else picked
+  function petWalk(u) { return petOn(u) && !UI.pending && !G.busy && !whyNot(actionById("Move the Beast"), u, null) ? petZones(u) : []; }
   // what the beast does itself: worked out from where it stands, not from where the Hunter does
   async function petStrike(u, t, run) { G.petHit = { by: u.id, t: t.id }; try { return await run(); } finally { G.petHit = null; } }
   // a Beast Strike; if it drops the foe, Go for the Throat's Talent B lets the beast move once more
@@ -9238,7 +9252,7 @@
   // on the map it goes by "pet:" and its Hunter's id, among the ids of the fighters
   function petId(u) { return "pet:" + u.id; }
   function petHtml(u) {
-    var name = esc(u.name.split(" ")[0]) + "'s beast", open = '<span class="kp-pet" data-pet="' + petId(u) + '" style="--kp-pet:' + DICE.color(u) + '" title="' + esc(u.name + "'s beast: it has no HP and nothing can hurt it, but a foe can Press it for Flame.") + '">';
+    var name = esc(u.name.split(" ")[0]) + "'s beast", open = '<span class="kp-pet' + (petOn(u) ? " kp-act" : petCan(u) ? " kp-swap" : "") + '" data-pet="' + petId(u) + '" style="--kp-pet:' + DICE.color(u) + '" title="' + esc(u.name + "'s beast: it has no HP and nothing can hurt it, but a foe can Press it for Flame." + (petCan(u) && !petOn(u) ? " " + tapWord() + " it to move it." : "")) + '">';
     if (D3.now) return open + '<span class="kp-tag3"><span class="kp-tn">' + name + '</span></span><span class="kp-body3"></span></span>'; // its model stands there
     if (FIG.on) return open + '<span class="kp-av" style="--row:' + (2 + Math.round(G.enc.Z[u.pet.c].cy / 10)) + '"><span class="kp-cb"></span><span class="kp-cs">' + FIG.img("hound", "--k:0.8") + "</span></span></span>";
     return open + '<span class="kp-av">' + LOOKS.pic({ m: "hound" }, "kp-petpic") + '</span><span class="kp-tn">' + name + "</span></span>";
@@ -15793,6 +15807,20 @@
     if (NET.guest) NET.act({ k: "gang", u: u.id, sel: UI.sel }); else { gangTo(u); render(); }
     return true;
   }
+  // Before anyone has gone, a tap on someone's crew, Lieutenant or beast starts that hero's turn with
+  // the controls already on them: m is a unit, or a Hunter whose beast it was
+  function swapFirst(m, pet) {
+    var w = myWait(), o = pet ? m : m && m.owner && byId(m.owner);
+    if (!o || !w || w.kind !== "choose" || w.foe || w.ready.indexOf(o) < 0) return false;
+    UI.swapTo = { u: o.id, id: m.id, pet: !!pet }; w.resolve(o);
+    return true;
+  }
+  function swapDue() {
+    var s = UI.swapTo, w = s && !G.busy && !askedMe() && myWait();
+    if (!w || w.kind !== "act") return false;
+    UI.swapTo = null;
+    return w.u.id === s.u && (s.pet ? petPick(w.u, true) : gangPick(byId(s.id))) && !NET.guest;
+  }
   // who has done nothing yet but could
   function gangIdle() {
     var t = G.turn;
@@ -17907,15 +17935,15 @@
     return '<i class="kp-gem" title="' + esc("Gem skin on" + (u.form === "Gem Skin" ? "" : ", lent by " + byId(u.lent.by).name) + ": more Armor, and their Strikes deal half damage" + (n ? ". Patience of Stone: +" + n + " damage saved" : "")) + '">' + DIAMOND + (n ? "<b>" + n + "</b>" : "") + "</i>";
   }
   function token(u) {
-    var act = G.turn && G.turn.u === u;
+    var act = G.turn && G.turn.u === u && !petOn(u);
     var sel = UI.sel === u.id;
     var cls = "kp-tok kp-" + u.side + (act ? " kp-act" : "") + (sel ? " kp-sel" : "") + (u.down ? " kp-down" : "") + (u.crew || u.lieut ? " kp-crew" : "") + (alt(u) ? " kp-aloft" : "");
     var ready = myWait() && myWait().kind === "choose" && myWait().ready.indexOf(u) >= 0;
     if (ready) cls += " kp-ready";
-    if (gangCan(u)) cls += " kp-swap";
+    if (gangCan(u) || petOn(u)) cls += " kp-swap";
     var me = myWait() && myWait().kind === "act" ? myWait().u : null;
     if (me && u.side === "foe" && alive(u) && band(me, u) <= reachOf(me)) cls += " kp-inreach";
-    if (me && u === me && !G.busy && (!UI.pending || (UI.pending.id === "Sprint" || UI.pending.id === "Rush"))) cls += " kp-drag";
+    if (me && u === me && !G.busy && !petOn(u) && (!UI.pending || (UI.pending.id === "Sprint" || UI.pending.id === "Rush"))) cls += " kp-drag";
     var gw = gmWait();
     if (gw && gw.ts.indexOf(u.id) >= 0 && band(gw.u, u) <= gw.u.reach) cls += " kp-inreach";
     if (gw && gmSame(gw, u.id) || askFor("on", u.id) >= 0) cls += " kp-tgtable";
@@ -17972,6 +18000,7 @@
   function rangeRef() {
     var r = UI.rangeFrom && byId(UI.rangeFrom);
     if (r && !r.gone) return r;
+    var pw = myWait(); if (pw && pw.kind === "act" && petOn(pw.u)) return { id: petId(pw.u), name: pw.u.name.split(" ")[0] + "'s beast", side: "pc", pos: pw.u.pet.c, st: {} };
     return (G.turn && G.turn.u && (G.turn.u.side === "pc" || gmWait())) ? G.turn.u : (myWait() && myWait().kind === "act" ? myWait().u : null);
   }
 
@@ -18109,6 +18138,7 @@
   window.addEventListener("resize", function () { if (G && UI.screen !== "setup" && (portrait() !== lastPortrait || GAME.resized && GAME.resized() || (APP && wideApp() !== lastWide))) render(); });
   // the zones an ability that's being aimed can pick (traps, the ground)
   function zonePick(me) {
+    if (petOn(me) && !UI.pending && !G.busy) return petWalk(me);
     if (!me || !UI.pending || G.busy) return null;
     var a = actionById(UI.pending.id);
     if (!a || aimWhy(a, me, byId(UI.sel))) return null;
@@ -18153,7 +18183,7 @@
       var evs = fs.filter(function (f) { return f.ev; }).map(function (f) { return " kp-ev-" + f.ev; }).join(""); if (fs.some(function (f) { return f.type === "conceal"; })) evs += " kps-smoke";
       var pp = myPush() && UI.pushPick.opts.indexOf(c) >= 0 ? pushHz(c) : null;
       if (pp) evs += " kp-pushopt kp-aoe kp-aoe-" + (pp.hz ? "danger" : "push");
-      else if (zpick && zpick.indexOf(c) >= 0) evs += " kp-zpick" + (UI.pending.dest === c ? " kp-zpick-on" : "");
+      else if (zpick && zpick.indexOf(c) >= 0) evs += " kp-zpick" + (UI.pending && UI.pending.dest === c ? " kp-zpick-on" : "");
       else if (askFor("z", c) >= 0) evs += " kp-zpick";
       var traps = (G.traps || []).filter(function (tr) { return tr.z === c && alive(byId(tr.by)); });
       boxes.push('<div class="kp-col kp-dz' + (reach ? " kp-reach" : "") + (flat && / kp-zs-card/.test(cls) ? " kp-carded" : "") + evs + (cls && D3.now ? '" data-zs="' + cls : "") + '" data-col="' + c + '" data-row="0" style="left:' + (bx[0] / W * 100).toFixed(3) + "%;top:" + (bx[1] / H * 100).toFixed(3) + "%;width:" + (bx[2] / W * 100).toFixed(3) + "%;height:" + (bx[3] / H * 100).toFixed(3) + "%;padding:" + pad.map(function (v) { return (v / W * 100).toFixed(2) + "%"; }).join(" ") + '">' +
@@ -18177,7 +18207,7 @@
     if (!myWait() || myWait().kind !== "act" || G.busy) return null;
     if (TUT.on && !TUT.moves(c)) return null;
     var u = myWait().u, t = G.turn;
-    if (!u || aimedAt(u).length) return null; // with an action aimed, a tap on the map picks who, not where to walk
+    if (!u || petOn(u) || aimedAt(u).length) return null; // with an action aimed, a tap on the map picks who, not where to walk
     var dd = dist(u.pos, c);
     if (dd > 1 && links(u.pos).indexOf(c) >= 0) dd = 1; // an open doorway
     if (dd < 1 || dd > (UI.pending && UI.pending.id === "Rush" ? rushBands(u) : u.disc === "White Hand" && UI.moveTwo && !t.moved ? 2 : 1)) return null;
@@ -18660,7 +18690,8 @@
     var stuckWithdraw = !tt.moved && !tt.halfStep && u.disc !== "White Hand" && holders(u).length && tt.acts < 1 && u.role !== "skirmisher" && !S(u, "Prone");
     var canStep = !canMove(u, u.disc === "White Hand", !!(tt.halfStep || tt.moved && tt.extraMove)) && (!tt.moved || tt.halfStep || tt.extraMove || tt.moreMove) && !stuckWithdraw;
     var steps = canStep && !READ ? ZS().filter(function (z) { var mi = moveInfo(z.i, 0); return mi && mi.how !== "sprint"; }) : [];
-    var mv = '<div class="kp-row kp-moves">' + (steps.length ? steps.map(function (z) { var mi = moveInfo(z.i, 0); return '<button type="button" class="kp-btn kp-sm" data-move="' + z.i + '" title="' + esc(myStepTo(z.i, 0)) + '">→ ' + esc(z.name) + "<small>" + esc(mi.cost) + (mi.notes.some(function (n) { return /⚠/.test(n); }) ? " ⚠" : "") + "</small></button>"; }).join("") : '<span class="kp-hint">' + (tt.moved ? "Move used." : READ ? "You move on your turn." : "Can't move now.") + "</span>") +
+    var pet = petOn(u), runs = pet ? petWalk(u) : [];
+    var mv = pet ? '<div class="kp-row kp-moves">' + (runs.length ? runs.map(function (z) { return '<button type="button" class="kp-btn kp-sm" data-petgo="' + z + '">→ ' + esc(ZS()[z].name) + "<small>Beast, free</small></button>"; }).join("") : '<span class="kp-hint">The beast has run this turn.</span>') + "</div>" : '<div class="kp-row kp-moves">' + (steps.length ? steps.map(function (z) { var mi = moveInfo(z.i, 0); return '<button type="button" class="kp-btn kp-sm" data-move="' + z.i + '" title="' + esc(myStepTo(z.i, 0)) + '">→ ' + esc(z.name) + "<small>" + esc(mi.cost) + (mi.notes.some(function (n) { return /⚠/.test(n); }) ? " ⚠" : "") + "</small></button>"; }).join("") : '<span class="kp-hint">' + (tt.moved ? "Move used." : READ ? "You move on your turn." : "Can't move now.") + "</span>") +
       (u.disc === "White Hand" && !tt.moved && !READ ? '<label class="kp-chk"><input type="checkbox" data-two ' + (UI.moveTwo ? "checked" : "") + '> teleport 2 bands</label>' : "") +
       (S(u, "Prone") && !tt.moved && !READ ? '<span class="kp-hint">Your free move stands you up.</span>' : "") + "</div>";
     var legend = READ ? '<p class="kp-hint">It isn\'t your turn, but you can still read: hover an action (or tap it) to see what it does.' + (readable().length > 1 && !myWait() ? " Tap a portrait to read another hero's." : "") + "</p>" : "";
@@ -18691,6 +18722,7 @@
   // The Boss and the crew, on the Boss's turn: who you're moving, and what the others have left
   function gangRow(u) {
     var t = G.turn;
+    if (petCan(u) || petOn(u)) return petRow(u);
     if (READ || !t || !t.gang || t.u !== u) return "";
     var boss = byId(t.lead), l = [boss].concat(lackeysOf(boss)).filter(function (m) { return m === u || gangCan(m); }), idle = gangIdle();
     if (l.length < 2) return "";
@@ -18699,6 +18731,17 @@
       return '<button type="button" class="kp-btn kp-sm' + (on ? " kp-on" : "") + (idle.indexOf(m) >= 0 ? " kp-idle" : "") + '" data-gang="' + m.id + '" aria-pressed="' + on + '" title="' + esc(on ? "You're moving " + m.name : "Move " + m.name + ". Tapping them on the map does the same") + '"><b>' +
         esc(m.crew ? "Crew ×" + m.bodies : m.lieut ? "Lieutenant" : m.name) + "</b><small>" + (left ? left + " left" : "done") + "</small></button>";
     }).join("") + "</div>" + (endAsked() && idle.length ? '<p class="kp-gangask" role="status">' + (idle.length > 1 ? "Your crew and Lieutenant haven\'t acted" : idle[0].lieut ? "Your Lieutenant hasn\'t acted" : "Your crew hasn\'t acted") + " yet. End turn again to leave them.</p>" : "") + "</div>";
+  }
+
+  // The Hunter and the beast, the same way
+  function petRow(u) {
+    var on = petOn(u), runs = !whyNot(actionById("Move the Beast"), u, null), one = function (pet, name, left) {
+      var it = on === pet;
+      return '<button type="button" class="kp-btn kp-sm' + (it ? " kp-on" : "") + '" data-petto="' + (pet ? "pet" : "me") + '" aria-pressed="' + it + '" title="' + esc((it ? "You're moving " : "Move ") + (pet ? "the beast" : u.name) + (it ? "" : ". Tapping them on the map does the same")) + '"><b>' + esc(name) + "</b><small>" + left + "</small></button>";
+    }, x = G.turn;
+    return '<div class="kp-gang"><div class="kp-gangr" role="group" aria-label="Who you\'re moving">' +
+      one(false, u.name, [x.moved ? "" : "move", x.acts ? x.acts + (x.acts > 1 ? " actions" : " action") : ""].filter(Boolean).join(" + ") || "done") +
+      one(true, "Beast", runs ? "can run" : "has run") + "</div></div>";
   }
 
   // The stance button: a wide one that always shows the stance a hero is in and
@@ -18761,6 +18804,7 @@
     ACTIONS.forEach(function (a) {
       if (u.crew ? !a.crew && a.id !== "Sprint" && a.id !== "Bind wound" : a.crew) return;
       if (a.show && !a.show(u) || !lieutCan(u, a)) return;
+      if (petOn(u) && a.id !== "Move the Beast" && !petActs(u, a)) return;
       if (TUT.on && !TUT.shows(a.id)) return;
       if (a.id === "Change Form" || a.id === "Drop Form" || a.id === "Gem form" || a.id === "Light the fire" || a.id === "Put the fire out") return; // on or under the stance button
       if (a.id === "Signature") { if (u.halo < 6 || !u.sig) return; }
@@ -18799,7 +18843,7 @@
     var row = all.filter(function (h) { return !off(h); }).concat(all.filter(off)).join("");
     return '<div class="kpa-bar">' +
       '<div class="kpa-barrow"><span class="kp-ppa kp-ppa-sm kp-pp-' + esc(u.tpl || u.key) + '" style="--hp:' + Math.round(hp * 3.6) + 'deg;--hpc:' + (hp > 50 ? "#6fbf73" : hp > 25 ? "#d8b968" : "#e07a62") + '"><span>' + face(u, initials(u.name)) + '</span>' + gemBadge(u) + '</span><b>' + esc(u.name) + '</b><span class="kpa-hp" title="' + (u.crew ? "Bodies" : "HP") + '"><span style="width:' + hp + '%"></span></span><small>' + (u.crew ? u.bodies + "/" + u.startBodies + " bodies" : Math.max(0, u.HP) + "/" + u.maxHP + (u.vig ? " +" + u.vig : "")) + "</small>" +
-        '<span class="kpa-res">🔥' + u.F + (u.crew ? "" : " ✦" + u.halo) + (u.will !== undefined ? " ◆" + willText(u) : "") + "</span>" + '<span class="kp-r kpa-pips">' + acts + "</span>" + '<span class="kpa-mv">' + (tt.moved ? "moved" : "move: tap a zone") + "</span>" + toughLine(u) +
+        '<span class="kpa-res">🔥' + u.F + (u.crew ? "" : " ✦" + u.halo) + (u.will !== undefined ? " ◆" + willText(u) : "") + "</span>" + '<span class="kp-r kpa-pips">' + acts + "</span>" + '<span class="kpa-mv">' + (petOn(u) ? (petWalk(u).length ? "beast: tap a zone" : "beast has run") : tt.moved ? "moved" : "move: tap a zone") + "</span>" + toughLine(u) +
         '<span class="kp-sp"></span>' + (BAG ? BAG.lookBtn(u) : "") + '<button type="button" class="kp-btn kp-sm" data-sheet="turn">Details</button></div>' +
       gangRow(u) + '<div class="kpa-picks"><div class="kpa-barrow kpa-tgtrow">' + (t ? '<button type="button" class="kp-btn kp-sm kpa-tgt" data-sheet="target">🎯 ' + esc(t.name) + " <small>" + bandName(span(u, t)) + (inReach(u, t) ? " ⚔ in reach" : ", out of reach") + (function (d) { return d && " · Def " + esc(d); })(hid(t) ? defSeen(t, u) : String(defense(t, u))) + " · Guard " + guardOf(t, u) + "</small></button>" : '<button type="button" class="kp-btn kp-sm kpa-tgt" data-sheet="target">🎯 Pick a target</button>') + "</div>" + stanceBar(u, true) + "</div>" + fireBar(u) +
       '<div class="kpa-actrow"><div class="kpa-acts">' + row + '</div>' + undoBtn("kpa-end") + endBtn(u, "kpa-end") + "</div>" + keysHtml() + "</div>";
@@ -19300,6 +19344,7 @@
   }
   function render() { renderNow(); wordNotes(); }
   function renderNow() {
+    if (UI.swapTo && G && swapDue()) return; // that drew it
     music(); if (CAMP) CAMP.gm.flying();
     if (DICE.hold()) { if (NET.host) NET.changed(); return; } // the dice are still rolling: draw what came of it when they land
     if (TUT.before) TUT.before();
@@ -19649,7 +19694,7 @@
         looks: dr.m === "plain" ? [as] : self.wears(u).concat(as),
         ring: has("kp-askhot") ? "#fff0b0" : has("kp-tgtable") ? u.side === "pc" ? "#58e0cc" : "#ff6a48" : has("kp-act") ? "#ffd77e" : has("kp-sel") ? "#e0523c" : has("kp-ready") ? "#58e0cc" : "" };
     }
-    function pet3(u) { return { id: petId(u), zone: u.pet.c, side: "pc", up: 0, color: DICE.color(u), size: 1, bodies: 0, down: false, looks: ["hound"], ring: "", pet: true }; }
+    function pet3(u) { return { id: petId(u), zone: u.pet.c, side: "pc", up: 0, color: DICE.color(u), size: 1, bodies: 0, down: false, looks: ["hound"], ring: petOn(u) ? "#ffd77e" : "", pet: true }; }
     // and a pair with one stat block, told apart by name. Nameless Pursuers take turns: the ring dancer, the archer, the frog
     function twin(u) {
       if (u.key === "pursuer" && G) return ["", "archer", "frog"][G.units.filter(function (x) { return x.key === u.key; }).indexOf(u) % 3];
@@ -21342,6 +21387,7 @@
     if (gmWait() && (k === "Escape" && UI.gm || k === "e" || k === "E")) { ev.preventDefault(); if (k === "Escape") { UI.gm = null; render(); } else gmSend("end"); return; }
     if (k === "Escape" && UI.read && !UI.pending && !UI.card) { UI.read = null; render(); return; }
     if (k === "Escape" && UI.pending && !UI.card) { UI.pending = null; render(); return; }
+    if (k === "Escape" && mine && !UI.card && petOn(myWait().u)) { petPick(myWait().u, false); return; }
     if ((k === "s" || k === "S") && mine && myWait().kind === "act" && !UI.pushPick && stanceShown(myWait().u)) { ev.preventDefault(); UI.stances = myWait().u.id; render(); return; }
     if (k === "?") { UI.keys = !UI.keys; render(); return; }
     if (/^[qr]$/i.test(k) && D3.now) { ev.preventDefault(); D3.turn(/q/i.test(k) ? -1 : 1); return; }
@@ -21408,6 +21454,24 @@
     if (a.gzone && a.gzone.x === "terrain") p.mode = "0";
     usePending();
   }
+  // who a tap would turn the controls to. In 3D a token's box is one body wide, and a crew or a beast
+  // is wider than that, so a tap that only met the ground or a name is measured against the picture
+  function swapAt(ev) {
+    var w = myWait(), el = ev.target.closest(".kp-board .kp-tok, .kp-board .kp-pet"), b = ev.target.closest(".kp-board");
+    if (!w || w.kind !== "act" && w.kind !== "choose" || w.foe || G.busy || !b) return null;
+    function who(e) {
+      var u = byId((e.dataset.unit || e.dataset.pet).replace("pet:", "")), pet = !!e.dataset.pet, first = w.kind === "choose";
+      return u && (pet ? first ? w.ready.indexOf(u) >= 0 && petOf(u) : petCan(u) && !petOn(u) : first ? alive(u) && u.owner && w.ready.indexOf(byId(u.owner)) >= 0 : gangCan(u) || petOn(u)) ? { u: u, pet: pet } : null;
+    }
+    if (el) return who(el);
+    if (!D3.now || UI.pending || !ev.target.closest(".kp-hexp, .kp-colh, .kp-mv")) return null;
+    var x = ev.clientX, y = ev.clientY, hit = Array.prototype.filter.call(b.querySelectorAll(".kp-tok, .kp-pet"), function (e) {
+      var s = who(e); if (!s) return false;
+      var q = e.querySelector(".kp-body3").getBoundingClientRect(), g = e.querySelector(".kp-tn").getBoundingClientRect(), more = s.pet || s.u.crew ? q.height * 0.55 : 0;
+      return x > q.left - more && x < q.right + more && y > q.top && y < q.bottom || x > g.left && x < g.right && y > g.top && y < g.bottom;
+    }).sort(function (a, c) { return c.style.zIndex - a.style.zIndex; })[0];
+    return hit ? who(hit) : null;
+  }
   root.addEventListener("click", function (ev) {
     if (suppressClick) { suppressClick = false; ev.held = true; ev.preventDefault(); return; }
     if (ev.target.closest("[data-zoomfit]")) { zoomBtn(); return; }
@@ -21425,6 +21489,11 @@
     // the ground under a lit target (and its name) counts as the target, if it's the only one there
     var under = (aiming || G && gmWait() && gmPending(gmWait())) && ev.target.closest(".kp-board .kp-hexp, .kp-board .kp-colh, .kp-board .kp-pet"), on = under ? under.closest(".kp-col").querySelectorAll(".kp-tok.kp-tgtable") : [];
     if (on.length === 1 || on.length && aiming && sweepOf(actionById(UI.pending.id), myWait().u)) { on[0].click(); return; }
+    // a tap on a beast, or in 3D anywhere on a crew, a beast or its name: now you're moving them
+    var sw = G && UI.screen === "play" && !askedMe() && !myPush() && swapAt(ev);
+    if (sw && (!UI.pending || sw.pet || petOn(sw.u))) { if (sw.pet ? petPick(sw.u, true) || swapFirst(sw.u, true) : sw.u === (myWait() || {}).u ? petPick(sw.u, false) : gangPick(sw.u) || swapFirst(sw.u)) return; }
+    var pgo = !UI.pending && ev.target.closest(".kp-board .kp-col.kp-zpick");
+    if (pgo && root.contains(pgo) && !ev.target.closest(".kp-tok") && G && myWait() && petWalk(myWait().u).indexOf(+pgo.dataset.col) >= 0) { exec("Move the Beast", { dest: +pgo.dataset.col }); return; }
     var zh = ev.target.closest(".kp-board .kp-colh") || D3.named(ev.target);
     if (zh && G && UI.screen !== "setup") {
       var zc = +zh.parentNode.dataset.col, zr = +zh.parentNode.dataset.row;
@@ -21514,6 +21583,8 @@
     if (ds.readst) { var rs = reader(); UI.stances = ds.readst === "open" && rs ? rs.id : null; render(); return; }
     if (ds.sheet) { UI.sheet = ds.sheet === "close" || UI.sheet === ds.sheet && el.closest(".kpa-top, .kpa-main, .kpa-bar") ? null : ds.sheet; render(); return; }
     if (ds.unit && UI.pending && myWait() && myWait().kind === "act" && !G.busy && aimUnit(byId(ds.unit))) return;
+    if (ds.petto) { petPick((myWait() || {}).u, ds.petto === "pet"); return; }
+    if (ds.petgo) { exec("Move the Beast", { dest: +ds.petgo }); return; }
     if (ds.gang) { gangPick(byId(ds.gang)); return; }
     if (ds.unit && gangPick(byId(ds.unit))) return; // the Boss, or one of the crew: now you're moving them
     if (ds.unit) {
