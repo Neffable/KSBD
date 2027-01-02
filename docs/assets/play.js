@@ -675,7 +675,7 @@
     "Fold Aside": "Spell (Turn + Space), interrupt. When you or an ally within Short is attacked, spend your Will to add it to their Defense; once the attack is done, teleport them one band.",
     "Like Water": "Spell (Turn + Self), interrupt. When you're attacked, spend your Will to add it to your Defense. If it misses, move one band.",
     "Mending Press": "Healing Press. Press an ally at Close: they regain vigor equal to your Tier + 1. Or press your own points: you regain vigor equal to your Tier. Like any Press, it gives you 2 Flame.",
-    "Gem form": "Gem Skin. Turn the skin off, or back on, free, once a turn, before you attack: +1 Armor while it's on (more with Hardness and Adamant), but your Strikes deal half damage. You stay in the same Form. Changing to or from another Form costs an action.",
+    "Gem form": "Gem Skin. Turn the skin off, or back on, free, once a turn, before you attack: +2 Armor while it's on (more with Hardness and Adamant), but your Strikes deal half damage. You stay in the same Form. Changing to or from another Form costs an action.",
     "Lent skin": "The gem skin an ally lent you. Harden or let go, free, once a turn, before you attack: while you're hard you have the Armor their own skin gives them, but your Strikes deal half damage.",
     "Yebn Bal Pura's Last Purity": "Free, once a story. For the rest of the fight your Clarity is 5, the eye can't hurt you, and you're immune to every status.",
     "The Worldstone Whole": "Once a story: for the rest of the fight, nothing below your Tier can hurt you or any ally within Short, and everything else deals half damage to you. Any foe whose Strike hits you takes damage equal to your Tier, ignoring Armor. Your Strikes deal no damage until the fight is over.",
@@ -4831,7 +4831,7 @@
   // x.lent: a skin someone lent x: {by, hard, a (its Armor), n (which came first), round (One Stone's, until by's next turn)}.
   // u.ward: Nothing Gets Past. u.whole: The Worldstone Whole. u.oneStone: One Stone, until u's next turn.
   // what Gem Skin itself gives u, and whoever wears u's skin
-  function gemArmor(u) { return 1 + (u.has.Hardness ? 1 : 0) + (u.has.Adamant ? 1 : 0); }
+  function gemArmor(u) { return 2 + (u.has.Hardness ? 1 : 0) + (u.has.Adamant ? 1 : 0); }
   function gemSet(u, on) {
     if (on === (u.form === "Gem Skin")) return;
     if (on) { u.form = "Gem Skin"; u.formOff = null; } else { u.formOff = u.form; u.form = null; }
